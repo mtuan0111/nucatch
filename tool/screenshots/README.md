@@ -109,6 +109,29 @@ Raw per-device/-locale PNGs land in `build/screenshots/<device>_<locale>/`
 (stripping the `portrait_` prefix), prints each frame's dimensions, and flags any
 Android frame that exceeds Play's 2:1 aspect limit.
 
+By default only the curated 8-shot marketing subset
+(`store_screenshots_test.dart`'s `captureOnly` list) is captured. Set
+`ALL_SCREEN=1` to capture every screen the walkthrough visits instead — useful
+for a full visual sweep, but note this will put far more than the
+store-allowed number of PNGs in the upload folders, so review/trim before
+running `upload_screenshots`:
+
+```bash
+ALL_SCREEN=1 tool/screenshots/capture.sh ios
+```
+
+By default the app always renders with its plain default theme during
+capture — skeleton_core's `SeasonalTheme` otherwise swaps in a holiday
+palette based on the real calendar date (e.g. a Halloween re-skin in late
+October), which would leak into marketing frames unpredictably depending on
+when you happen to run this script. Set `TRACK_CURRENT_THEME=1` to capture
+whatever seasonal theme is actually active today instead (useful if you
+intentionally want a holiday-variant screenshot set):
+
+```bash
+TRACK_CURRENT_THEME=1 tool/screenshots/capture.sh ios
+```
+
 ### Captioned store frames
 
 Each copied shot is composed into a captioned marketing frame by
@@ -125,6 +148,37 @@ To change a headline, edit it there and re-run. To skip framing entirely:
 ```bash
 FRAME=0 tool/screenshots/capture.sh android
 ```
+
+To additionally keep an unframed raw copy of every shot (regardless of
+`FRAME`), set `RAW_COPY=1`. Raw PNGs land in a `frame_0/` subfolder inside
+each destination folder — `ios/fastlane/screenshots/<locale>/frame_0/` and
+`android/fastlane/metadata/android/<locale>/images/<bucket>Screenshots/frame_0/`:
+
+```bash
+RAW_COPY=1 tool/screenshots/capture.sh android
+```
+
+`frame_0/` is for local review/reuse only — it's not part of the flat PNG
+set the stores expect, so delete it (or re-run with `RAW_COPY=0`, the
+default, which clears it) before running `upload_screenshots`.
+
+### Reviewing a full set at a glance
+
+Set `MERGE_SCREENSHOT=1` to additionally compose each device+locale's shots
+into one contact-sheet grid image (`merge.swift`, compiled with `swiftc` into
+`build/screenshots/merge` on first use, same as `frame.swift`). Each tile
+keeps its full captured resolution — so text is exactly as readable as the
+source shot — and the grid lands in `build/screenshots/merged/<device>_<locale>.png`
+(gitignored, never touched by `upload_screenshots`):
+
+```bash
+MERGE_SCREENSHOT=1 tool/screenshots/capture.sh ios
+```
+
+Combine it with `ALL_SCREEN=1` to get one grid per device+locale covering
+every screen. Because tiles aren't downscaled, the grid image can be large
+(tens of megapixels for a full 13-shot set) — it's meant for opening and
+zooming in locally, not for uploading anywhere.
 
 ### Review before uploading
 

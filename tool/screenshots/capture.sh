@@ -21,6 +21,10 @@
 #   tool/screenshots/capture.sh android    # Android emulators only
 #   KEEP_DEVICES=1 tool/screenshots/capture.sh ios   # leave sims/emus running
 #   ANDROID_ONLY=tenInch tool/screenshots/capture.sh android   # tablet set only
+#   RAW_COPY=1 tool/screenshots/capture.sh ios   # also save unframed raw PNGs under frame_0/
+#   ALL_SCREEN=1 tool/screenshots/capture.sh ios   # capture every screen, not just the curated store set
+#   MERGE_SCREENSHOT=1 tool/screenshots/capture.sh ios   # also merge each device+locale's shots into one grid image
+#   TRACK_CURRENT_THEME=1 tool/screenshots/capture.sh ios   # capture today's real seasonal theme instead of the default
 #
 # Prereqs: Flutter, Xcode + simulators (iOS), Android SDK + AVDs (Android).
 # See tool/screenshots/README.md for the full runbook + how to upload.
@@ -47,6 +51,8 @@ TARGET="integration_test/store_screenshots_test.dart"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RAW_DIR="$REPO_ROOT/build/screenshots"        # per-device/-locale raw PNGs land here
 FRAME_BIN="$RAW_DIR/frame"                    # compiled frame.swift
+MERGE_BIN="$RAW_DIR/merge"                    # compiled merge.swift
+MERGED_DIR="$RAW_DIR/merged"                  # contact-sheet grids land here (local review only)
 IOS_SHOTS="$REPO_ROOT/ios/fastlane/screenshots"             # <locale>/ appended per run
 AND_META_ROOT="$REPO_ROOT/android/fastlane/metadata/android" # <locale>/images/... appended
 
@@ -145,11 +151,41 @@ store_copy() {
   fi
 }
 
+# merge_shots <out.png> <raw.png...> — one grid image per device+locale, each
+# tile at its full captured resolution (local review only; never uploaded).
+merge_shots() {
+  local out="$1"; shift
+  if [[ ! -x "$MERGE_BIN" ]]; then
+    mkdir -p "$RAW_DIR"
+    swiftc -O "$REPO_ROOT/tool/screenshots/merge.swift" -o "$MERGE_BIN" \
+      || die "couldn't compile merge.swift (Xcode command line tools needed), or run with MERGE_SCREENSHOT=0."
+  fi
+  mkdir -p "$MERGED_DIR"
+  "$MERGE_BIN" "$out" "$@"
+}
+
 MODE="${1:-all}"
 KEEP_DEVICES="${KEEP_DEVICES:-0}"
 # Capture one Android bucket only, e.g. ANDROID_ONLY=tenInch to redo just the
 # tablet set. Empty (default) captures every entry in ANDROID_DEVICES.
 ANDROID_ONLY="${ANDROID_ONLY:-}"
+# RAW_COPY=1 additionally saves the true pre-frame capture into a frame_0/
+# subfolder next to each destination's normal output, regardless of FRAME —
+# for local review/reuse, not part of the flat PNG set the stores expect.
+RAW_COPY="${RAW_COPY:-0}"
+# ALL_SCREEN=1 captures every screen the walkthrough visits instead of just
+# the curated store subset (store_screenshots_test.dart's captureOnly list) —
+# forwarded to the app as --dart-define=ALL_SCREEN=true/false.
+ALL_SCREEN="${ALL_SCREEN:-0}"
+# MERGE_SCREENSHOT=1 additionally composes each device+locale's shots into one
+# contact-sheet grid (build/screenshots/merged/<device>_<locale>.png), each
+# tile kept at full resolution so text stays readable. Local review only.
+MERGE_SCREENSHOT="${MERGE_SCREENSHOT:-0}"
+# TRACK_CURRENT_THEME=1 captures whatever skeleton_core's SeasonalTheme would
+# naturally render for today's real date (e.g. a Halloween re-skin in late
+# October) instead of the plain default theme — forwarded to the app as
+# --dart-define=TRACK_CURRENT_THEME=true/false.
+TRACK_CURRENT_THEME="${TRACK_CURRENT_THEME:-0}"
 
 log()  { printf '\033[1;36m▶ %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m⚠ %s\033[0m\n' "$*" >&2; }
@@ -161,7 +197,7 @@ die()  { printf '\033[1;31m✖ %s\033[0m\n' "$*" >&2; exit 1; }
 strip_prefix() { local b; b="$(basename "$1")"; echo "${b#portrait_}"; }
 
 cd "$REPO_ROOT"
-rm -f "$FRAME_BIN" # rebuilt on first use, so frame.swift edits always apply
+rm -f "$FRAME_BIN" "$MERGE_BIN" # rebuilt on first use, so *.swift edits always apply
 
 RELEASED_VERSION=""; RELEASED_BUILD=""
 read_released_version "$REPO_ROOT/CHANGELOG.md"
@@ -170,9 +206,15 @@ if [[ -n "$RELEASED_VERSION" ]]; then
 else
   warn "No production build command found in CHANGELOG.md — frames show pubspec's version."
 fi
+ALL_SCREEN_DEFINE="false"
+[[ "$ALL_SCREEN" == "1" ]] && ALL_SCREEN_DEFINE="true"
+TRACK_CURRENT_THEME_DEFINE="false"
+[[ "$TRACK_CURRENT_THEME" == "1" ]] && TRACK_CURRENT_THEME_DEFINE="true"
 VERSION_DEFINES=(
   --dart-define=NUCATCH_VERSION="$RELEASED_VERSION"
   --dart-define=NUCATCH_BUILD_NUMBER="${RELEASED_BUILD:-0}"
+  --dart-define=ALL_SCREEN="$ALL_SCREEN_DEFINE"
+  --dart-define=TRACK_CURRENT_THEME="$TRACK_CURRENT_THEME_DEFINE"
 )
 
 # adb / emulator are often not on PATH (e.g. non-login shells, CI, IDE
@@ -215,6 +257,7 @@ capture_ios() {
   # uploaded next to the new ones (deliver uploads every PNG in the folder).
   for loc in "${LOCALES[@]}"; do
     rm -f "$IOS_SHOTS/${loc%%|*}"/*.png
+    rm -rf "$IOS_SHOTS/${loc%%|*}/frame_0"
   done
 
   for entry in "${IOS_DEVICES[@]}"; do
@@ -256,7 +299,15 @@ capture_ios() {
       for png in "$out"/*.png; do
         [[ -e "$png" ]] || { warn "no PNGs produced for '$name' ($fdir)"; break; }
         store_copy "$png" "$ios_out/${tag}_$(strip_prefix "$png")" "$dloc"
+        if [[ "$RAW_COPY" == "1" ]]; then
+          mkdir -p "$ios_out/frame_0"
+          cp "$png" "$ios_out/frame_0/${tag}_$(strip_prefix "$png")"
+        fi
       done
+      if [[ "$MERGE_SCREENSHOT" == "1" ]]; then
+        log "iOS: merging '$tag'/'$fdir' shots into $MERGED_DIR/$(basename "$out").png"
+        merge_shots "$MERGED_DIR/$(basename "$out").png" "$out"/*.png
+      fi
     done
 
     xcrun simctl status_bar "$udid" clear 2>/dev/null || true
@@ -373,7 +424,15 @@ capture_android() {
       for png in "$out"/*.png; do
         [[ -e "$png" ]] || { warn "no PNGs produced for '$avd' ($fdir)"; break; }
         store_copy "$png" "$dest/$(strip_prefix "$png")" "$dloc"
+        if [[ "$RAW_COPY" == "1" ]]; then
+          mkdir -p "$dest/frame_0"
+          cp "$png" "$dest/frame_0/$(strip_prefix "$png")"
+        fi
       done
+      if [[ "$MERGE_SCREENSHOT" == "1" ]]; then
+        log "Android: merging '$bucket'/'$fdir' shots into $MERGED_DIR/$(basename "$out").png"
+        merge_shots "$MERGED_DIR/$(basename "$out").png" "$out"/*.png
+      fi
     done
 
     adb -s "$serial" shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null || true

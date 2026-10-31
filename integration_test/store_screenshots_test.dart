@@ -21,7 +21,15 @@ import 'screen_walkthrough.dart';
 ///     the "redact sensitive information" requirement is met — by construction.
 ///  3. `captureOnly: …` — only the curated marketing subset below is written
 ///     (Play caps at 8 screenshots per device; App Store allows 10). Every other
-///     screen is still navigated to and asserted, just not captured.
+///     screen is still navigated to and asserted, just not captured. Set
+///     `--dart-define=ALL_SCREEN=true` (`capture.sh`'s `ALL_SCREEN` flag) to
+///     capture every screen instead.
+///  4. `forceDefaultTheme: true` by default — skeleton_core's SeasonalTheme
+///     otherwise swaps in a holiday palette based on the real calendar date
+///     (e.g. Halloween in late October), which would leak into marketing
+///     frames unpredictably. Set `--dart-define=TRACK_CURRENT_THEME=true`
+///     (`capture.sh`'s `TRACK_CURRENT_THEME` flag) to capture today's actual
+///     seasonal theme instead.
 ///
 /// Run per device via `tool/screenshots/capture.sh`, which drives it with
 /// `test_driver/screenshot_driver.dart` (that driver writes each screenshot's
@@ -32,23 +40,37 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('captures store screenshots of the main screens', (tester) async {
+    // --dart-define=ALL_SCREEN=true (tool/screenshots/capture.sh's ALL_SCREEN
+    // flag) captures every screen the walkthrough visits instead of just the
+    // curated store subset below.
+    const allScreen = bool.fromEnvironment('ALL_SCREEN', defaultValue: false);
+    // --dart-define=TRACK_CURRENT_THEME=true (tool/screenshots/capture.sh's
+    // TRACK_CURRENT_THEME flag) opts into whatever skeleton_core's
+    // SeasonalTheme would naturally pick for today's real date; default
+    // false forces the plain default theme so marketing frames stay
+    // deterministic.
+    const trackCurrentTheme =
+        bool.fromEnvironment('TRACK_CURRENT_THEME', defaultValue: false);
     await runScreenWalkthrough(
       tester,
       binding,
       landscape: false,
       nativeViewport: true,
       seedDemoData: true,
+      forceDefaultTheme: !trackCurrentTheme,
       // Base names (the part after the 'portrait_' prefix). Keep ≤ 8 for Play.
-      captureOnly: const {
-        '01_home',
-        '05_select_play_mode',
-        '07_play_screen',
-        '08_game_over',
-        '04_leaderboard',
-        '09_combat_setup',
-        '12_combat_play',
-        '13_combat_game_end',
-      },
+      captureOnly: allScreen
+          ? null
+          : const {
+              '01_home',
+              '05_select_play_mode',
+              '07_play_screen',
+              '08_game_over',
+              '04_leaderboard',
+              '09_combat_setup',
+              '12_combat_play',
+              '13_combat_game_end',
+            },
     );
   });
 }

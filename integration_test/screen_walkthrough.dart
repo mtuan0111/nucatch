@@ -22,7 +22,9 @@ import 'package:skeleton_core/skeleton_core.dart'
         AnimatedButton,
         AdMobBanner,
         CoreLocalizations,
-        CustomElevatedButton;
+        CustomElevatedButton,
+        SeasonalTheme,
+        ThemeType;
 
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/main.dart' as app;
@@ -117,6 +119,13 @@ Future<void> runScreenWalkthrough(
   // so no real player's username reaches a public store frame. Only the store
   // run sets this; smoke-test output stays byte-identical.
   bool seedDemoData = false,
+  // When true, forces skeleton_core's SeasonalTheme to the plain default
+  // palette instead of whatever it would naturally pick for today's real
+  // calendar date (e.g. a Halloween re-skin in late October) — marketing
+  // frames should be deterministic, not vary by when capture.sh happens to
+  // run. Only the store run sets this; smoke-test callers leave it false and
+  // keep rendering today's actual seasonal theme, as before.
+  bool forceDefaultTheme = false,
 }) async {
   void step(String name) => debugPrint('TEST_STEP: $name');
   // Layout-only matrix runs pass --dart-define=SKIP_SHOTS=true: the pure
@@ -639,6 +648,7 @@ Future<void> runScreenWalkthrough(
     // Static flag on a shared widget — reset so it can't leak into another
     // suite that reuses the same process.
     AdMobBanner.disableForTest = false;
+    SeasonalTheme.setManualOverride(null);
   });
 
   // 1080x2400 physical pixels at a 2.625 device pixel ratio (the default
@@ -721,6 +731,10 @@ Future<void> runScreenWalkthrough(
       buildSignature: real.buildSignature,
       installerStore: real.installerStore,
     );
+  }
+
+  if (forceDefaultTheme) {
+    SeasonalTheme.setManualOverride(ThemeType.defaultTheme);
   }
 
   step('calling app.main()');
