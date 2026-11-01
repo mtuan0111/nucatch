@@ -68,6 +68,14 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
   }
 
   Widget _buildNeonArcade(NuTheme theme, NuMotion motion) {
+    // Deviation from component-spec §3 Theme B C06 ("Same as C05" — i.e.
+    // cyan outline, cyan label): the Home screen sheet shows secondary
+    // buttons with a magenta-to-cyan two-tone glow (magenta inner line,
+    // cyan bloom bleeding from the outer edge) and plain white
+    // icon/label — found on the same visual-match pass that corrected
+    // C05's fill. C05 stays cyan (it's the one button in every sheet
+    // that's visually distinct from the rest); C06 follows what's
+    // actually drawn for the secondary row.
     const bgDark = Color(0xFF0B0420); // C06: dark transparent fill, as C05
     const outlineWidth = 1.5; // C06: "outline 1.5px" (C05 uses 2px)
     const glowBlur = 10.0; // C06: "bloom 10" (static, no idle breathe)
@@ -96,11 +104,11 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
               builder: (context, child) {
                 final pressT =
                     motion.pressCurve.transform(_pressController.value);
-                final glowColor =
-                    Color.lerp(theme.primary, theme.accent, pressT)!;
+                final borderColor =
+                    Color.lerp(theme.accent, theme.primary, pressT)!;
                 final fillColor = Color.lerp(
                   bgDark.withValues(alpha: 0.6),
-                  theme.accent.withValues(alpha: 0.15),
+                  theme.primary.withValues(alpha: 0.15),
                   pressT,
                 )!;
                 return Container(
@@ -110,13 +118,19 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                   decoration: BoxDecoration(
                     color: fillColor,
                     borderRadius: BorderRadius.circular(theme.radiusButton),
-                    border: Border.all(color: glowColor, width: outlineWidth),
+                    border: Border.all(color: borderColor, width: outlineWidth),
                     boxShadow: _disabled
                         ? const []
                         : [
                             BoxShadow(
-                              color: glowColor.withValues(alpha: 0.5),
-                              blurRadius: glowBlur,
+                              color: borderColor.withValues(alpha: 0.55),
+                              blurRadius: glowBlur * 0.6,
+                            ),
+                            BoxShadow(
+                              color: Color.lerp(
+                                      theme.primary, theme.accent, pressT)!
+                                  .withValues(alpha: 0.3),
+                              blurRadius: glowBlur * 1.6,
                             ),
                           ],
                   ),
@@ -128,20 +142,21 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (widget.icon != null) ...[
-                            Icon(widget.icon, size: 20, color: theme.primary),
+                            Icon(widget.icon,
+                                size: 20, color: theme.textPrimary),
                             const SizedBox(width: 8),
                           ],
                           Text(
                             label,
                             style: theme.label.copyWith(
                               fontSize: 15,
-                              color: theme.primary,
+                              color: theme.textPrimary,
                               shadows: _disabled
                                   ? null
                                   : [
                                       Shadow(
-                                        color: theme.primary
-                                            .withValues(alpha: 0.7),
+                                        color:
+                                            borderColor.withValues(alpha: 0.6),
                                         blurRadius: 6,
                                       ),
                                     ],

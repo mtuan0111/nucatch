@@ -23,22 +23,60 @@ class NuLogo extends StatelessWidget {
   }
 
   Widget _buildNeonArcade(NuTheme theme) {
+    // The Home screen sheet shows a big soft magenta glow behind the whole
+    // logo+wordmark+tagline lockup — a distinct backdrop from the lower
+    // "retro sunset" background motif (NuBackground), found on the same
+    // visual-match pass that corrected the secondary button colors.
+    return Stack(
+      alignment: Alignment.topCenter,
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          top: -40,
+          child: Container(
+            width: 340,
+            height: 340,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [
+                theme.accent.withValues(alpha: 0.4),
+                theme.accent.withValues(alpha: 0),
+              ]),
+            ),
+          ),
+        ),
+        _NeonArcadeLogoContent(theme: theme),
+      ],
+    );
+  }
+}
+
+class _NeonArcadeLogoContent extends StatelessWidget {
+  final NuTheme theme;
+  const _NeonArcadeLogoContent({required this.theme});
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 96,
-          height: 96,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFF0B0420).withValues(alpha: 0.6),
-            border: Border.all(color: theme.primary, width: 2.5),
-            boxShadow: [
-              BoxShadow(
-                  color: theme.primary.withValues(alpha: 0.6), blurRadius: 20),
+        // No circular frame — the reference's mark is a standalone chrome
+        // glyph sitting directly on the background, not badged in a circle.
+        ShaderMask(
+          shaderCallback: (bounds) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.white, Color(0xFFC9D6FF), Colors.white],
+          ).createShader(bounds),
+          child: Icon(
+            Icons.bolt,
+            color: Colors.white,
+            size: 72,
+            shadows: [
+              Shadow(
+                  color: theme.primary.withValues(alpha: 0.85), blurRadius: 22),
             ],
           ),
-          child: Icon(Icons.bolt, color: theme.primary, size: 48),
         ),
         const SizedBox(height: 4),
         ShaderMask(
@@ -54,8 +92,8 @@ class NuLogo extends StatelessWidget {
               color: Colors.white,
               shadows: [
                 Shadow(
-                    color: theme.primary.withValues(alpha: 0.9),
-                    blurRadius: 18),
+                    color: theme.primary.withValues(alpha: 0.45),
+                    blurRadius: 14),
               ],
             ),
           ),
