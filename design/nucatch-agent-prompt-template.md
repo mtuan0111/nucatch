@@ -263,6 +263,114 @@ Motion feel: boot-up line expand, decode/scramble numbers, lock-on snaps; screen
 
 ---
 
+## Part D — Visual match loop (test until ≥ 95% match)
+
+Paste this as one task when the screens for a theme are built. The agent renders every screen of the app, compares it with the matching panel of the reference screen sheet (`<theme>_screens_<device>_<lang>.png`, the 3×3 "merged" image of 8 screens), fixes the code, and repeats until each screen scores ≥ 95% or a stop rule triggers.
+
+```
+TASK: Visual match loop — make the app's screens match the reference sheets.
+THEME(S): {{teal | neon | clay | cosmic | pixel | swiss | doodle | holo | all}}
+DEVICES: {{phone, tablet10, ipad13, iphone69}}   LANG: {{en | vi | both}}
+TARGET: every screen scores ≥ 0.95 on the composite score below.
+
+REFERENCES
+- Sheets: design/refs/<theme>_screens_<device>_<lang>.png
+  (3×3 grid with light-grey gaps; panels 1–8, panel 9 is empty)
+- Panel order: 1 Home · 2 Top score · 3 Select Play Mode · 4 Gameplay ·
+  5 Game Over · 6 Combat Mode · 7 Combat duel · 8 You Win
+- Component board for fixes: design/refs/<theme>_board.png (cell map in Part C)
+- Spec + rules: design/nucatch-component-spec.md, design/nucatch-design-consistency-rules.md
+
+STEP 1 — Build the tooling once (commit it)
+a) tool/vr/crop_refs.py
+   - Load each sheet.
+   - Find the grid automatically: rows/columns whose pixels are mostly the
+     light-grey gap colour (±12 RGB of the most common border colour) are
+     separators; the 3×3 boxes between them are the panels.
+   - Save panels 1–8 to build/vr/ref/<theme>_<device>_<lang>_p<n>.png.
+   - Print each panel size; fail loudly if the grid is not exactly 3×3.
+b) test/vr/render_screens_test.dart (flutter test, no device needed)
+   - For each theme/device/lang/panel, pump the real screen widget inside
+     MaterialApp(theme: NuTheme for <theme>, locale: <lang>) at the logical
+     size below, with DemoData from rules R7 (scores 980/915/870,
+     Level 3-1, Score 60, number 34, final 145, answer 478, duel 6–4).
+   - Logical sizes:
+     · phone 390×844
+     · tablet10 1280×800
+     · ipad13 1032×1376
+     · iphone69 440×956
+   - Freeze motion: MediaQuery(disableAnimations: true), fixed particle
+     seed, settle with tester.pumpAndSettle() then capture the final frame.
+   - Load real fonts (bundle the .ttf files; load them with FontLoader in
+     flutter_test_config.dart) so text does not render as boxes.
+   - Wrap in RepaintBoundary, toImage(pixelRatio: 2), save PNG to
+     build/vr/app/<theme>_<device>_<lang>_p<n>.png.
+c) tool/vr/compare.py (python: pillow, numpy, scikit-image, opencv-python)
+   - Resize the app render to the reference panel size.
+   - Normalise both: downscale to 360 px on the long side, Gaussian blur σ=1.5
+     (we judge the look, not anti-aliasing or exact glyphs).
+   - Mask: mask out text boxes (detect with OCR, e.g. easyocr or pytesseract,
+     on the reference). AI references often misspell text, so text is
+     checked by spec, not by pixels.
+   - Scores (each 0–1):
+     · S_struct = SSIM on luminance (skimage structural_similarity, masked)
+     · S_color  = 1 − mean ΔE2000 / 25 between the two images in Lab,
+                  clamped 0–1 (palette / fill / glow match)
+     · S_layout = IoU of Canny edge maps dilated 5 px (shapes and positions)
+   - Composite = 0.5·S_struct + 0.3·S_color + 0.2·S_layout
+   - Write build/vr/report.md (table: theme, device, lang, panel, the 3
+     scores, composite, PASS/FAIL) and a diff heat-map per panel at
+     build/vr/diff/<…>_p<n>.png (red = largest difference).
+
+STEP 2 — Loop
+repeat:
+  1. python tool/vr/crop_refs.py   (only first time / when refs change)
+  2. flutter test test/vr/render_screens_test.dart
+  3. python tool/vr/compare.py
+  4. For every FAIL panel, open its diff heat-map and the reference panel,
+     list the top 3 differences, and fix them in this order:
+     a) colours/tokens    b) layout/sizes/spacing
+     c) shapes/radii/borders/shadows    d) decorations/background motif
+     e) icons/illustrations
+     Fix by changing NuTheme tokens or the Nu* widget (never by hacking a
+     single screen), so the fix carries to every device.
+  5. Log one line per fix in build/vr/changelog.md: panel, change, score
+     before→after.
+until all panels ≥ 0.95 OR a stop rule triggers.
+
+STOP RULES (do not loop forever)
+- Max 10 iterations per panel.
+- Plateau: if a panel improves < 0.005 over 3 iterations, stop that panel.
+- Never break the rules to score higher:
+  · no hard-coded colours/sizes in screens
+  · no copying the reference image into the app as a background
+  · keep spec text, not the image's misspelled text
+  · keep accessibility and touch targets
+- Never edit the reference images or the scoring weights to pass.
+
+ALSO REQUIRED (pass/fail, not scored)
+- Text on every panel matches the spec strings (EN or VI) exactly.
+- Same component looks identical across devices (rule R5): compare the
+  same component's crop between phone and tablet renders.
+- Existing golden tests still pass.
+
+OUTPUT WHEN DONE
+- build/vr/report.md with final scores, plus the diff images.
+- A short summary:
+  · panels passed / total
+  · panels stopped below 0.95, each with its score, the remaining
+    differences and why they can't be closed (e.g. AI artwork, an
+    illustration that needs a real asset, a font not available)
+  · assets needed from the designer
+```
+
+**Notes for you (not part of the prompt):**
+- The references are AI images, so some panels can't reach a literal 95% pixel match: misspelled text, illustration details, glow noise. The score therefore blurs the images, masks out text and measures structure, colour and layout. 95% on that composite means it matches by eye. The stop rules make the agent report what's left instead of looping forever.
+- Run one theme first, the one you'll ship, before running `all`, because each iteration re-renders 8 panels × 4 devices.
+- For Teal Glow, use the root `teal_*` files. The `alternates/` folder holds other versions.
+
+---
+
 ## Picking which Flow version to export (2 versions per run)
 
 - **Board:** the version whose 24 cells follow the R/C map above with no merged or missing cells.

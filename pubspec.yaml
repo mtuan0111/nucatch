@@ -132,6 +132,22 @@ flutter:
       fonts:
         - asset: assets/fonts/Dancing_Script/DancingScript-VariableFont_wght.ttf
 
+    - family: Baloo 2
+      fonts:
+        - asset: assets/fonts/Baloo_2/Baloo2-VariableFont_wght.ttf
+
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito/Nunito-VariableFont_wght.ttf
+
+    - family: Audiowide
+      fonts:
+        - asset: assets/fonts/Audiowide/Audiowide-Regular.ttf
+
+    - family: Exo 2
+      fonts:
+        - asset: assets/fonts/Exo_2/Exo2-VariableFont_wght.ttf
+
     - family: Roboto Mono
       fonts:
         - asset: assets/fonts/Roboto_Mono/RobotoMono-VariableFont_wght.ttf
