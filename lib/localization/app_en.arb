@@ -8,6 +8,84 @@
   "@instantStart": {
     "description": "Instant start button label for quick game start"
   },
+  "welcome": "Welcome!",
+  "@welcome": {
+    "description": "Home screen hero greeting"
+  },
+  "tagline": "Test your memory and math skills today!",
+  "@tagline": {
+    "description": "Home screen hero subtitle, under the welcome greeting"
+  },
+  "start": "Start",
+  "@start": {
+    "description": "Home screen menu button: go choose a play mode"
+  },
+  "topScore": "Top score",
+  "@topScore": {
+    "description": "Home screen menu button: open the leaderboard"
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Home screen menu button: open app settings"
+  },
+  "about": "About",
+  "@about": {
+    "description": "Home screen menu button: open the about screen"
+  },
+  "exit": "Exit",
+  "@exit": {
+    "description": "Home screen menu button: quit the app"
+  },
+  "version": "Version: {version}",
+  "@version": {
+    "description": "Home screen footer version caption",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2.8.13"
+      }
+    }
+  },
+  "best": "Best",
+  "@best": {
+    "description": "Home screen chip label: the player's best score"
+  },
+  "level": "Level",
+  "@level": {
+    "description": "Home screen chip label: the player's current level"
+  },
+  "catchIt": "Catch it!",
+  "@catchIt": {
+    "description": "Gameplay screen cue text, shown below the number ring"
+  },
+  "score": "Score",
+  "@score": {
+    "description": "Gameplay screen HUD label for the player's current score"
+  },
+  "paused": "Paused",
+  "@paused": {
+    "description": "Title of the Gameplay screen's pause dialog"
+  },
+  "resume": "Resume",
+  "@resume": {
+    "description": "Pause dialog: primary button that resumes the game"
+  },
+  "sound": "Sound",
+  "@sound": {
+    "description": "Pause dialog: sound toggle label"
+  },
+  "vibrate": "Vibrate",
+  "@vibrate": {
+    "description": "Pause dialog: vibration toggle label"
+  },
+  "restart": "Restart",
+  "@restart": {
+    "description": "Pause dialog: button that restarts the current game"
+  },
+  "mainMenu": "Main menu",
+  "@mainMenu": {
+    "description": "Pause dialog: button that returns to the main menu"
+  },
   "lastPlayedLabel": "Last played",
   "@lastPlayedLabel": {
     "description": "Badge shown on the difficulty the player used most recently (smart default)"

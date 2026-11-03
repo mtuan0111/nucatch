@@ -107,7 +107,8 @@ Layout per screen: each `.dc.html` has a portrait branch and a landscape branch 
 
 Screen notes:
 - **Home**: logo lockup, best/level chips, Instant Start, Start / Top score / Settings, About / Exit, version. Wide landscape: centered primary, row of 3, row of About/Exit; compact landscape: hero left, menu right.
-- **Gameplay / Duel**: keypad is the only thing in the bottom area. Pause/sound are NOT side buttons — the keypad's back (`fn: menu`) key opens a menu dialog (Resume, Sound toggle, Main menu). Landscape splits the keypad left/right with ring/answer in the middle.
+- **Gameplay**: keypad is the only thing in the bottom area (no sound/vibrate side buttons). The keypad's pause key opens a "Paused" dialog: Resume, Sound toggle, Vibrate toggle, Restart, Main menu (canvas tweak `pausedOpen`).
+- **Duel**: same idea — the keypad's back (`fn: menu`) key opens a Menu dialog: Resume, Sound toggle, Main menu (canvas tweak `menuOpen`). Landscape splits the keypad left/right with ring/answer in the middle.
 - **TopScore**: 8 rows portrait, 6 rows in 2 columns landscape; "only my records" toggle.
 - **GameOver**: portrait stack; landscape = result panel left, actions right.
 

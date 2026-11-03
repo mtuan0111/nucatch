@@ -17,6 +17,11 @@ class NuDialog extends StatelessWidget {
   final String? message;
   final String primaryLabel;
   final VoidCallback? onPrimary;
+
+  /// Extra content between the primary and secondary actions — e.g.
+  /// `Duel.dc.html`'s menu dialog, which places a sound [NuToggle] there
+  /// (`title → primary → children → secondary`).
+  final List<Widget>? children;
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
 
@@ -26,6 +31,7 @@ class NuDialog extends StatelessWidget {
     this.message,
     required this.primaryLabel,
     this.onPrimary,
+    this.children,
     this.secondaryLabel,
     this.onSecondary,
   });
@@ -75,6 +81,11 @@ class NuDialog extends StatelessWidget {
                     ],
                     const SizedBox(height: 20),
                     NuPrimaryButton(label: primaryLabel, onPressed: onPrimary),
+                    if (children != null)
+                      for (final child in children!) ...[
+                        const SizedBox(height: 10),
+                        child,
+                      ],
                     if (secondaryLabel != null) ...[
                       const SizedBox(height: 10),
                       NuSecondaryButton(

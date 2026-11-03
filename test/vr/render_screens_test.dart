@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 
 /// Renders each built screen at every device size and saves a PNG to
 /// `build/vr/app/{theme}_{device}_{lang}_p{n}.png`, matching
@@ -41,19 +42,12 @@ class _ScreenRender {
 }
 
 final _renders = [
-  _ScreenRender(
-    theme: 'neon',
-    lang: 'en',
-    panel: 1,
-    themeId: NuThemeId.neonArcade,
-    build: () => NuHomeScreen(
-      onInstantStart: () {},
-      onStart: () {},
-      onTopScore: () {},
-      onSettings: () {},
-      onAbout: () {},
-    ),
-  ),
+  // No Neon Arcade entry for panel 1 (Home): `design/HANDOFF_teal_glow.md`
+  // step 3 gave `NuHomeScreen` two sub-widgets that are Teal Glow-only
+  // (`NuChip`, `NuIconButton` — the footer's "restart tour" button is
+  // unconditional in portrait), so Home no longer renders under Neon
+  // Arcade at all. It happened to work before only because every widget it
+  // used until now had a Neon Arcade branch too.
   _ScreenRender(
     theme: 'teal',
     lang: 'en',
@@ -94,7 +88,18 @@ final _renders = [
     lang: 'en',
     panel: 4,
     themeId: NuThemeId.tealGlow,
-    build: () => const NuGameplayMemorizeScreen(),
+    // `design/HANDOFF_teal_glow.md` step 4 replaced the memorize/recall
+    // split with one unified `NuGameplayScreen` (`Gameplay.dc.html`) —
+    // `NuGameplayMemorizeScreen`/`NuGameplayRecallScreen` stay in the
+    // catalog (`NuPreviewMenuScreen`) but no longer own panel 4.
+    build: () => const NuGameplayScreen(
+      level: '3-1',
+      score: '60',
+      hudProgress: 0.6,
+      stars: 2,
+      ringValue: '34',
+      ringProgress: 0.75,
+    ),
   ),
   _ScreenRender(
     theme: 'teal',
@@ -154,6 +159,9 @@ Future<void> _renderAndSave({
       create: (_) => NuThemeCubit(render.themeId),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        locale: Locale(render.lang),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: ThemeData(
           platform: TargetPlatform.android, // deterministic across CI/dev
         ),

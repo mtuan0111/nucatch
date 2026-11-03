@@ -1,5 +1,22 @@
 import 'package:flutter/widgets.dart';
 
+/// A screen's layout branch (`design/canvas/Home.dc.html` `renderVals()`'s
+/// `d[2]`: `0` phone-family portrait, `1` tablet-family landscape (wide),
+/// `2` phone-family landscape (compact) — reused by any `Nu*` screen with
+/// the same three-way branch, not just Home.
+enum NuLayout { portrait, landWide, landCompact }
+
+/// Resolves [NuLayout] for the current window, using the same device-family
+/// split as [NuSizes.resolve] (`shortestSide < 600` → phone family).
+NuLayout resolveNuLayout(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  final isLandscape = size.width > size.height;
+  if (size.shortestSide < 600) {
+    return isLandscape ? NuLayout.landCompact : NuLayout.portrait;
+  }
+  return isLandscape ? NuLayout.landWide : NuLayout.portrait;
+}
+
 /// Phone/tablet breakpoint for the redesign (`design/nucatch-component-spec.md`
 /// §1: "phone < 600dp, tablet ≥ 600dp"). Layout-only (rule R5/R10) — `Nu*`
 /// widgets use this to size/space themselves, never to change style.
@@ -49,6 +66,16 @@ class NuSizes {
   final double labelMedium;
   final double labelSmall;
 
+  /// Home screen only (`design/canvas/Home.dc.html` `renderVals()`'s `D`
+  /// table, columns 4/5) — not a `.nu-screen--*` token in `nu.css` itself.
+  final double logo;
+  final double homePadTop;
+
+  /// Gameplay screen only (`design/canvas/Gameplay.dc.html` `renderVals()`'s
+  /// `D` table, column 3: the `NuNumberRing` diameter) — not a
+  /// `.nu-screen--*` token in `nu.css` itself.
+  final double ringSize;
+
   const NuSizes({
     required this.gutter,
     required this.touch,
@@ -78,6 +105,9 @@ class NuSizes {
     required this.labelLarge,
     required this.labelMedium,
     required this.labelSmall,
+    required this.logo,
+    required this.homePadTop,
+    required this.ringSize,
   });
 
   /// `:root` values — also the `.nu-screen--phone` class, which overrides
@@ -111,6 +141,9 @@ class NuSizes {
     labelLarge: 18,
     labelMedium: 16,
     labelSmall: 13,
+    logo: 180,
+    homePadTop: 32,
+    ringSize: 230,
   );
 
   /// `.nu-screen--iphone69` — only partially overrides the root; unset
@@ -146,6 +179,9 @@ class NuSizes {
     labelLarge: 18,
     labelMedium: 16,
     labelSmall: 13,
+    logo: 200,
+    homePadTop: 40,
+    ringSize: 260,
   );
 
   /// `.nu-screen--ipad` (1032×1376 portrait, "content max 600" branch —
@@ -179,6 +215,9 @@ class NuSizes {
     labelLarge: 22,
     labelMedium: 19,
     labelSmall: 16,
+    logo: 300,
+    homePadTop: 88,
+    ringSize: 340,
   );
 
   /// `.nu-screen--tablet-land` (Android 10" landscape, 1280×800).
@@ -211,6 +250,9 @@ class NuSizes {
     labelLarge: 19,
     labelMedium: 17,
     labelSmall: 14,
+    logo: 170,
+    homePadTop: 28,
+    ringSize: 300,
   );
 
   /// `.nu-screen--ipad-land` (iPad 13" landscape, 1376×1032).
@@ -243,6 +285,9 @@ class NuSizes {
     labelLarge: 22,
     labelMedium: 19,
     labelSmall: 16,
+    logo: 240,
+    homePadTop: 48,
+    ringSize: 400,
   );
 
   /// `.nu-screen--phone-land` (compact phone landscape, 844×390).
@@ -275,6 +320,9 @@ class NuSizes {
     labelLarge: 16,
     labelMedium: 14,
     labelSmall: 12,
+    logo: 130,
+    homePadTop: 12,
+    ringSize: 190,
   );
 
   /// Resolves the [NuSizes] for the current window, following the handoff's
@@ -328,6 +376,9 @@ class NuSizes {
       labelLarge: f(a.labelLarge, b.labelLarge),
       labelMedium: f(a.labelMedium, b.labelMedium),
       labelSmall: f(a.labelSmall, b.labelSmall),
+      logo: f(a.logo, b.logo),
+      homePadTop: f(a.homePadTop, b.homePadTop),
+      ringSize: f(a.ringSize, b.ringSize),
     );
   }
 }

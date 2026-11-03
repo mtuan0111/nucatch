@@ -1,29 +1,38 @@
 import 'package:flutter/material.dart';
 
+import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
-/// Tone variants for [NuChip] (component-spec §2 C10: "tone: neutral,
-/// primary, gold, danger").
-enum NuChipTone { neutral, primary, gold, danger }
+/// `design/canvas/NuChip.dc.html` `tone` prop.
+enum NuChipTone { neutral, primary, success, tertiary, info, gold, timer }
 
-/// C10 — a small pill of optional icon + caption text in one of 4 tones
-/// (component-spec §2/§3 C10, e.g. "Best 980", streak, "LAST PLAYED", "5s",
-/// "Your turn").
+/// C10 — a small pill of optional icon + label + bold value, in one of 7
+/// tones (component-spec §2/§3 C10, e.g. "Best 980", "Level 3-1", "5s",
+/// "Your turn"); `design/HANDOFF_teal_glow.md` step 3 /
+/// `design/canvas/NuChip.dc.html` for the exact Teal Glow look.
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
 /// other themes throw [UnimplementedError] until their C10 row is built,
 /// matching [NuThemeRegistry]'s "not implemented yet" convention.
 class NuChip extends StatelessWidget {
-  final String label;
-  final IconData? icon;
+  final String? label;
+  final String? value;
   final NuChipTone tone;
+  final IconData? icon;
+
+  /// `design/canvas/NuChip.dc.html` `iconColor` prop — overrides the tone's
+  /// own icon color (e.g. Home's "Best" chip uses a gold star regardless of
+  /// its tertiary tone).
+  final Color? iconColor;
 
   const NuChip({
     super.key,
-    required this.label,
-    this.icon,
+    this.label,
+    this.value,
     this.tone = NuChipTone.neutral,
+    this.icon,
+    this.iconColor,
   });
 
   @override
@@ -31,52 +40,192 @@ class NuChip extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.tealGlow:
-        return _buildTealGlow(theme);
+        return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuChip for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow(NuTheme theme) {
-    final toneColor = switch (tone) {
-      NuChipTone.neutral => theme.muted,
-      NuChipTone.primary => theme.primary,
-      NuChipTone.gold => theme.gold,
-      // Spec names a lighter pink (#FF8FB4) for chip text than
-      // theme.tertiary (#FF4D8D, used for solid combat/danger fills
-      // elsewhere) — derive it from the theme token instead of a new
-      // literal hex.
-      NuChipTone.danger => Color.lerp(theme.tertiary, Colors.white, 0.3)!,
-    };
-    // Deviation from component-spec §3 Theme A C10 text ("14% fill + 40%
-    // border"): the design artifact's own live-rendered Component Board
-    // shows chips as true outline pills with no visible translucent fill —
-    // built to match the board (more authoritative, a real rendered
-    // stylesheet rather than AI-image interpretation).
+  Widget _buildTealGlow(BuildContext context, NuTheme theme) {
+    final size = NuSizes.resolve(context).chip;
+    final fontSize = size * 0.53; // nu.css: calc(chip * 0.53)
+
+    if (tone == NuChipTone.timer) {
+      // `.nu-chip--timer`: a filled circle, no separate label/value split.
+      final text = value ?? label ?? '';
+      return Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const RadialGradient(
+            center: Alignment(-0.2, -0.4),
+            colors: [Color(0xFFFFF0B0), Color(0xFFE3A92C)],
+          ),
+          boxShadow: [
+            BoxShadow(
+                color: theme.gold.withValues(alpha: 0.55), blurRadius: 14),
+          ],
+        ),
+        child: icon != null
+            ? Icon(icon, size: fontSize, color: const Color(0xFF3A2500))
+            : Text(
+                text,
+                style: theme.label.copyWith(
+                  fontSize: fontSize,
+                  color: const Color(0xFF3A2500),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+      );
+    }
+
+    final style = _styleFor(theme);
+
     return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      height: size,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        border: Border.all(color: toneColor, width: 1.5),
+        color: style.background,
+        gradient: style.gradient,
+        border: style.borderColor != null
+            ? Border.all(color: style.borderColor!, width: style.borderWidth)
+            : null,
         borderRadius: BorderRadius.circular(999),
+        boxShadow: style.glow != null ? [style.glow!] : null,
       ),
       child: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 14, color: toneColor),
-              const SizedBox(width: 4),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: fontSize, color: iconColor ?? style.textColor),
+                const SizedBox(width: 6),
+              ],
+              if (label != null)
+                Text(
+                  style.uppercase ? label!.toUpperCase() : label!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.normal,
+                    color: style.textColor,
+                  ),
+                ),
+              if (label != null && value != null) const SizedBox(width: 4),
+              if (value != null)
+                Text(
+                  value!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w800,
+                    color: style.valueColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
             ],
-            Text(
-              label,
-              style: theme.caption
-                  .copyWith(color: toneColor, fontWeight: FontWeight.w800),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
+
+  _NuChipStyle _styleFor(NuTheme theme) {
+    // Base `.nu-chip`: surface-container fill, a generic white-wash outline
+    // (`--md-sys-color-outline-variant`, not a dedicated NuTheme field — a
+    // one-off wash with no other consumer yet), inverse-surface text,
+    // primary-bold value.
+    const outlineVariant = Color(0x24FFFFFF);
+    switch (tone) {
+      case NuChipTone.neutral:
+        return _NuChipStyle(
+          background: theme.container,
+          borderColor: outlineVariant,
+          textColor: theme.onSurface,
+          valueColor: theme.primary,
+        );
+      case NuChipTone.primary:
+        return _NuChipStyle(
+          background: theme.container,
+          // nu.css: `rgba(61, 245, 168, 0.35)` — `glowPrimary` at this alpha.
+          borderColor: theme.glowPrimary.withValues(alpha: 0.35),
+          textColor: theme.primaryBright,
+          valueColor: theme.primary,
+        );
+      case NuChipTone.success:
+        return _NuChipStyle(
+          gradient: theme.gradSuccess,
+          textColor: theme.onSurface,
+          valueColor: theme.primary,
+          glow: BoxShadow(
+            color: theme.success.withValues(alpha: 0.45),
+            blurRadius: 10,
+          ),
+        );
+      case NuChipTone.tertiary:
+        return _NuChipStyle(
+          background: theme.tertiary.withValues(alpha: 0.18),
+          // nu.css literal `#FF6FA2` — close to but distinct from
+          // `theme.tertiary` (`#FA5B93`); no reusable token for it yet.
+          borderColor: const Color(0xFFFF6FA2),
+          borderWidth: 1.5,
+          textColor: theme.onTertiaryContainer,
+          valueColor: theme.onSurface,
+          // nu.css `--nu-glow-tertiary`: `rgba(255, 77, 141, 0.45)` — an
+          // elevation-recipe literal, not tied to `theme.tertiary`.
+          glow: const BoxShadow(
+            color: Color(0x73FF4D8D),
+            blurRadius: 20,
+          ),
+        );
+      case NuChipTone.info:
+        return _NuChipStyle(
+          background: theme.infoContainer,
+          // nu.css literal `rgba(120, 160, 230, 0.6)` — a lighter blue wash
+          // than `theme.info`, no reusable token for it yet.
+          borderColor: const Color(0x99789DE6),
+          textColor: theme.onSurface,
+          valueColor: theme.primary,
+          uppercase: true,
+        );
+      case NuChipTone.gold:
+        return _NuChipStyle(
+          background: theme.gold.withValues(alpha: 0.16),
+          borderColor: theme.gold.withValues(alpha: 0.7),
+          borderWidth: 1.5,
+          textColor: theme.gold,
+          valueColor: theme.primary,
+          // nu.css `--nu-glow-gold`: `rgba(255, 200, 61, 0.55)` == `theme.gold`.
+          glow: BoxShadow(
+              color: theme.gold.withValues(alpha: 0.55), blurRadius: 14),
+        );
+      case NuChipTone.timer:
+        throw StateError('handled above');
+    }
+  }
+}
+
+class _NuChipStyle {
+  final Color? background;
+  final Gradient? gradient;
+  final Color? borderColor;
+  final double borderWidth;
+  final Color textColor;
+  final Color valueColor;
+  final BoxShadow? glow;
+  final bool uppercase;
+
+  _NuChipStyle({
+    this.background,
+    this.gradient,
+    this.borderColor,
+    this.borderWidth = 1,
+    required this.textColor,
+    required this.valueColor,
+    this.glow,
+    this.uppercase = false,
+  });
 }

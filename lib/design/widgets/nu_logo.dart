@@ -1,25 +1,42 @@
-import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
-
 import 'package:flutter/material.dart';
 
-import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
-/// The nuCatch wordmark + mark — signature motif 1 in rules §3 (e.g. Neon
-/// Arcade: "chrome nuCatch wordmark with neon edge"; Teal Glow: "mint
-/// lightning-N tile inside an orbiting ring of glowing digits"). Appears
-/// once per theme on Home, so it isn't numbered C01-C29 in the catalog, but
-/// is still a themed `Nu*` widget per the architecture rules, not inline
-/// screen code.
+/// `design/canvas/NuLogo.dc.html` `variant` prop.
+enum NuLogoVariant { full, mark }
+
+/// The nuCatch wordmark + mark — signature motif 1 in rules §3.
+/// `design/HANDOFF_teal_glow.md` step 3 / `design/canvas/NuLogo.dc.html` for
+/// the exact Teal Glow look: the real logo artwork
+/// (`assets/images/nucatch-logo.png` full lockup, `nucatch-mark.png` emblem
+/// only — both white-on-transparent, copied from
+/// `design/canvas/assets/`), not a procedurally-drawn placeholder.
 ///
-/// Stateful (not `StatelessWidget`, despite having no params) because Teal
-/// Glow's motif is continuously animated — the digit ring orbits and the
-/// tile glow breathes (rules §3b Theme A object O2) — which Neon Arcade's
-/// static chrome mark never needed.
+/// Stateful (not `StatelessWidget`, despite Teal Glow's build being fully
+/// static) because Neon Arcade has no asset of its own yet and still uses
+/// the earlier continuously-animated placeholder mark (rules §3b Theme A
+/// object O2) — only its controllers run, Teal Glow's build never ticks.
 class NuLogo extends StatefulWidget {
-  const NuLogo({super.key});
+  /// `design/canvas/NuLogo.dc.html` `variant` prop.
+  final NuLogoVariant variant;
+
+  /// `design/canvas/NuLogo.dc.html` `size` prop — width/height in px.
+  final double size;
+
+  /// `design/canvas/NuLogo.dc.html` `glow` prop — a soft ambient backdrop
+  /// behind the mark, approximating nu.css's
+  /// `filter: drop-shadow(0 0 14px rgba(61,245,168,.45))` (Flutter has no
+  /// alpha-aware drop-shadow for an arbitrary PNG silhouette, so this is a
+  /// blurred radial glow sitting behind the image instead).
+  final bool glow;
+
+  const NuLogo({
+    super.key,
+    this.variant = NuLogoVariant.full,
+    this.size = 150,
+    this.glow = true,
+  });
 
   @override
   State<NuLogo> createState() => _NuLogoState();
@@ -41,17 +58,19 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final theme = Theme.of(context).extension<NuTheme>()!;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (reduceMotion) {
+    final shouldAnimate = theme.id == NuThemeId.neonArcade && !reduceMotion;
+    if (shouldAnimate) {
+      if (!_orbitController.isAnimating) _orbitController.repeat();
+      if (!_glowController.isAnimating) _glowController.repeat(reverse: true);
+    } else {
       if (_orbitController.isAnimating) _orbitController.stop();
       if (_glowController.isAnimating) {
         _glowController
           ..stop()
           ..value = 0.5;
       }
-    } else {
-      if (!_orbitController.isAnimating) _orbitController.repeat();
-      if (!_glowController.isAnimating) _glowController.repeat(reverse: true);
     }
   }
 
@@ -76,11 +95,51 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
     }
   }
 
+  Widget _buildTealGlow(NuTheme theme) {
+    final path = widget.variant == NuLogoVariant.mark
+        ? 'assets/images/nucatch-mark.png'
+        : 'assets/images/nucatch-logo.png';
+    final image = Image.asset(
+      path,
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      semanticLabel: 'nuCatch – Catch the numbers',
+    );
+    if (!widget.glow) return image;
+    return SizedBox.square(
+      dimension: widget.size * 1.3,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: widget.size * 1.3,
+            height: widget.size * 1.3,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  theme.glowPrimary.withValues(alpha: 0.35),
+                  theme.glowPrimary.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          ),
+          image,
+        ],
+      ),
+    );
+  }
+
   Widget _buildNeonArcade(NuTheme theme) {
     // The Home screen sheet shows a big soft magenta glow behind the whole
     // logo+wordmark+tagline lockup — a distinct backdrop from the lower
     // "retro sunset" background motif (NuBackground), found on the same
     // visual-match pass that corrected the secondary button colors.
+    //
+    // No Neon Arcade canvas/asset exists yet — this placeholder mark
+    // doesn't read `widget.variant`/`widget.size` (it's full-lockup, fixed
+    // scale only); revisit once Neon Arcade gets its own logo artwork.
     return Stack(
       alignment: Alignment.topCenter,
       clipBehavior: Clip.none,
@@ -103,98 +162,6 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
       ],
     );
   }
-
-  Widget _buildTealGlow(NuTheme theme) {
-    final motion = Theme.of(context).extension<NuMotion>()!;
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_orbitController, _glowController]),
-        builder: (context, _) {
-          final glowT = motion.ctaPulseCurve.transform(_glowController.value);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: 132,
-                height: 132,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    CustomPaint(
-                      size: const Size(132, 132),
-                      painter: _OrbitRingPainter(
-                          t: _orbitController.value, color: theme.primary),
-                    ),
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [theme.primary, theme.energy],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: theme.primary.withValues(
-                                alpha: lerpDouble(0.35, 0.65, glowT)!),
-                            blurRadius: lerpDouble(16, 28, glowT)!,
-                          ),
-                        ],
-                      ),
-                      child: const Icon(Icons.bolt,
-                          color: Color(0xFF04201F), size: 34),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text('nuCatch', style: theme.h1.copyWith(fontSize: 32)),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Orbiting ring of glowing digits around the Teal Glow mark (rules §3b
-/// Theme A O2: "digit ring orbits the N tile").
-class _OrbitRingPainter extends CustomPainter {
-  final double t;
-  final Color color;
-
-  _OrbitRingPainter({required this.t, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const digitCount = 8;
-    final center = size.center(Offset.zero);
-    final radius = size.width / 2 - 8;
-    for (var i = 0; i < digitCount; i++) {
-      final angle = 2 * math.pi * (i / digitCount + t);
-      final pos = center + Offset(math.cos(angle), math.sin(angle)) * radius;
-      final painter = TextPainter(
-        text: TextSpan(
-          text: '${i % 10}',
-          style: TextStyle(
-            color: color.withValues(alpha: 0.55),
-            fontFamily: 'Baloo 2',
-            fontWeight: FontWeight.w800,
-            fontSize: 13,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      painter.paint(
-          canvas, pos - Offset(painter.width / 2, painter.height / 2));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _OrbitRingPainter oldDelegate) =>
-      oldDelegate.t != t || oldDelegate.color != color;
 }
 
 class _NeonArcadeLogoContent extends StatelessWidget {

@@ -1,148 +1,484 @@
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
+import '../theme/nu_theme.dart';
 import '../widgets/nu_background.dart';
+import '../widgets/nu_chip.dart';
+import '../widgets/nu_icon_button.dart';
 import '../widgets/nu_logo.dart';
 import '../widgets/nu_primary_button.dart';
 import '../widgets/nu_secondary_button.dart';
 import '../widgets/nu_text.dart';
 
-/// Home — component-spec §4 screen recipe: C01 · logo (motif 1) · C04 h2
-/// "Welcome!" · C04 muted tagline · C05 "Instant Start" (pulse) · C06 x4-5
-/// (Start, Top score, Settings, About, Exit) · C04 caption version.
+/// Home — `design/HANDOFF_teal_glow.md` step 3 /
+/// `design/canvas/Home.dc.html` for the exact layout, spacing and per-device
+/// sizing (logo + top padding scale smoothly through [NuSizes.logo] /
+/// [NuSizes.homePadTop], never a hard per-frame switch).
 ///
-/// Two deviations from the recipe text, both following the Neon Arcade
-/// master reference (`neon_screens_phone_en.png` panel 1) and every device
-/// sheet over the recipe's prose (rule R1, the master is the style/content
-/// source of truth):
-/// - C10 chips ("best, streak") are skipped — no sheet shows a chip row.
-/// - Exit is skipped — the recipe itself allows "4-5" secondary buttons,
-///   and no sheet, on any device, shows a 5th (Exit) button on Home.
+/// One widget, three [NuLayout] branches — `portrait` and `landWide` share
+/// the same hero (logo, welcome, tagline, chips); `landCompact` builds its
+/// own smaller hero inline on the left, menu on the right. Purely
+/// presentational (no BLoC reads) — every value and action comes in through
+/// a constructor param, same convention as every other `Nu*` screen; the
+/// real app wires a separate adapter around this (not in `lib/design/`).
 class NuHomeScreen extends StatelessWidget {
+  /// The player's best score, already formatted (e.g. `'980'`); the "Best"
+  /// chip is omitted entirely when null (no data yet), not shown as `0`.
+  final String? bestScore;
+
+  /// The player's current level, already formatted (e.g. `'3-1'`); the
+  /// "Level" chip is omitted entirely when null.
+  final String? level;
+
+  /// Just the version number (e.g. `'2.8.13'`) — [AppLocalizations.version]
+  /// supplies the "Version: " wrapper text.
+  final String version;
+
   final VoidCallback? onInstantStart;
   final VoidCallback? onStart;
   final VoidCallback? onTopScore;
   final VoidCallback? onSettings;
   final VoidCallback? onAbout;
-  final String version;
+  final VoidCallback? onExit;
+  final VoidCallback? onRestartTour;
+
+  /// `landWide`-only "Language" icon button (Home.dc.html has no language
+  /// picker on the other two branches).
+  final VoidCallback? onLanguage;
+
+  /// Optional tour-spotlight [Key]s for the six menu actions — forwarded
+  /// onto the equivalent button in whichever branch is active, so the same
+  /// key resolves correctly regardless of layout. Left null by every
+  /// current caller (the debug preview and the real-app adapter both avoid
+  /// colliding with the production menu's own copies of these keys while
+  /// both can be mounted at once); wire them once Home actually replaces
+  /// the production menu screen.
+  final Key? instantStartKey;
+  final Key? startKey;
+  final Key? topScoreKey;
+  final Key? settingsKey;
+  final Key? aboutKey;
+  final Key? exitKey;
 
   const NuHomeScreen({
     super.key,
+    this.bestScore,
+    this.level,
+    this.version = '',
     this.onInstantStart,
     this.onStart,
     this.onTopScore,
     this.onSettings,
     this.onAbout,
-    this.version = 'v2.8.13',
+    this.onExit,
+    this.onRestartTour,
+    this.onLanguage,
+    this.instantStartKey,
+    this.startKey,
+    this.topScoreKey,
+    this.settingsKey,
+    this.aboutKey,
+    this.exitKey,
   });
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final sizes = NuSizes.resolve(context);
+    final layout = resolveNuLayout(context);
+
     return NuBackground(
       child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final landscapeTablet = nuIsTablet(context) &&
-                constraints.maxWidth > constraints.maxHeight;
-            return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 8),
-                    const NuLogo(),
-                    const SizedBox(height: 16),
-                    const NuText('Welcome!', variant: NuTextVariant.h2),
-                    const SizedBox(height: 2),
-                    const NuText(
-                      'Test your memory and math skills today!',
-                      variant: NuTextVariant.body,
-                      muted: true,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    NuPrimaryButton(
-                      label: 'Instant Start',
-                      icon: Icons.sentiment_satisfied_alt,
-                      pulse: true,
-                      onPressed: onInstantStart,
-                    ),
-                    const SizedBox(height: 10),
-                    _SecondaryActions(
-                      landscapeTablet: landscapeTablet,
-                      onStart: onStart,
-                      onTopScore: onTopScore,
-                      onSettings: onSettings,
-                      onAbout: onAbout,
-                    ),
-                    const SizedBox(height: 16),
-                    NuText(version,
-                        variant: NuTextVariant.caption, muted: true),
-                  ],
-                ),
-              ),
-            );
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            sizes.gutter,
+            layout == NuLayout.landCompact ? sizes.gutter : sizes.homePadTop,
+            sizes.gutter,
+            sizes.gutter,
+          ),
+          child: switch (layout) {
+            NuLayout.portrait => _buildPortrait(context, t, sizes),
+            NuLayout.landWide => _buildLandWide(context, t, sizes),
+            NuLayout.landCompact => _buildLandCompact(context, t, sizes),
           },
         ),
       ),
     );
   }
-}
 
-class _SecondaryActions extends StatelessWidget {
-  final bool landscapeTablet;
-  final VoidCallback? onStart;
-  final VoidCallback? onTopScore;
-  final VoidCallback? onSettings;
-  final VoidCallback? onAbout;
-
-  const _SecondaryActions({
-    required this.landscapeTablet,
-    required this.onStart,
-    required this.onTopScore,
-    required this.onSettings,
-    required this.onAbout,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final buttons = [
-      NuSecondaryButton(
-          label: 'Start', icon: Icons.play_arrow, onPressed: onStart),
-      NuSecondaryButton(
-          label: 'Top Score', icon: Icons.emoji_events, onPressed: onTopScore),
-      NuSecondaryButton(
-          label: 'Settings', icon: Icons.settings, onPressed: onSettings),
-      NuSecondaryButton(
-          label: 'About', icon: Icons.info_outline, onPressed: onAbout),
-    ];
-
-    if (!landscapeTablet) {
-      return Column(
-        children: [
-          for (final b in buttons) ...[b, const SizedBox(height: 10)],
-        ]..removeLast(),
-      );
-    }
-
-    // Landscape tablet: 2-column grid (rule R5 layout reflow).
+  // ---------------------------------------------------------------------
+  // Shared hero (portrait + landWide): logo, welcome, tagline, chips.
+  // ---------------------------------------------------------------------
+  Widget _buildHero(BuildContext context, AppLocalizations t, NuSizes sizes) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < buttons.length; i += 2) ...[
+        NuLogo(size: sizes.logo),
+        const SizedBox(height: 16), // --nu-space-4
+        NuText(t.welcome, variant: NuTextVariant.h2),
+        const SizedBox(height: 2),
+        NuText(
+          t.tagline,
+          variant: NuTextVariant.body,
+          muted: true,
+          textAlign: TextAlign.center,
+        ),
+        if (bestScore != null || level != null) ...[
+          const SizedBox(height: 12), // --nu-space-3
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(child: buttons[i]),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: i + 1 < buttons.length
-                      ? buttons[i + 1]
-                      : const SizedBox()),
+              if (bestScore != null)
+                NuChip(
+                  label: t.best,
+                  value: bestScore,
+                  tone: NuChipTone.tertiary,
+                  icon: Icons.star,
+                  iconColor: theme.gold,
+                ),
+              if (bestScore != null && level != null) const SizedBox(width: 8),
+              if (level != null)
+                NuChip(
+                  label: t.level,
+                  value: level,
+                  tone: NuChipTone.primary,
+                  icon: Icons.access_time,
+                  iconColor: theme.primaryBright,
+                ),
             ],
           ),
-          if (i + 2 < buttons.length) const SizedBox(height: 10),
         ],
+      ],
+    );
+  }
+
+  Widget _buildFooter(
+    BuildContext context,
+    AppLocalizations t, {
+    required bool showCompass,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showCompass) ...[
+          NuIconButton(
+            icon: Icons.explore,
+            semanticLabel: t.tourRestartFromSettings,
+            onPressed: onRestartTour,
+          ),
+          const SizedBox(height: 8),
+        ],
+        NuText(t.version(version), variant: NuTextVariant.caption, muted: true),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Portrait (phone, iPhone 6.9, iPad).
+  // ---------------------------------------------------------------------
+  Widget _buildPortrait(
+      BuildContext context, AppLocalizations t, NuSizes sizes) {
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildHero(context, t, sizes),
+          const SizedBox(height: 24), // --nu-space-6
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: nuContentMaxWidth),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NuPrimaryButton(
+                  key: instantStartKey,
+                  label: t.instantStart,
+                  icon: Icons.sentiment_satisfied_alt,
+                  pulse: true,
+                  onPressed: onInstantStart,
+                ),
+                const SizedBox(
+                    height: 20), // --nu-space-4 gap + a --nu-space-1 spacer
+                NuSecondaryButton(
+                  key: startKey,
+                  label: t.start,
+                  icon: Icons.play_arrow,
+                  onPressed: onStart,
+                ),
+                const SizedBox(height: 16),
+                NuSecondaryButton(
+                  key: topScoreKey,
+                  label: t.topScore,
+                  icon: Icons.emoji_events,
+                  onPressed: onTopScore,
+                ),
+                const SizedBox(height: 16),
+                NuSecondaryButton(
+                  key: settingsKey,
+                  label: t.settings,
+                  icon: Icons.settings,
+                  onPressed: onSettings,
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: NuSecondaryButton(
+                        key: aboutKey,
+                        label: t.about,
+                        icon: Icons.info_outline,
+                        onPressed: onAbout,
+                      ),
+                    ),
+                    const SizedBox(width: 12), // --nu-space-3
+                    Expanded(
+                      child: NuSecondaryButton(
+                        key: exitKey,
+                        label: t.exit,
+                        icon: Icons.logout,
+                        onPressed: onExit,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          _buildFooter(context, t, showCompass: true),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Landscape wide (Android 10" landscape, iPad landscape).
+  // ---------------------------------------------------------------------
+  Widget _buildLandWide(
+      BuildContext context, AppLocalizations t, NuSizes sizes) {
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildHero(context, t, sizes),
+          const SizedBox(height: 24), // --nu-space-6
+          SizedBox(
+            width: sizes.buttonPrimary * 7.5,
+            child: NuPrimaryButton(
+              key: instantStartKey,
+              label: t.instantStart,
+              icon: Icons.sentiment_satisfied_alt,
+              pulse: true,
+              onPressed: onInstantStart,
+            ),
+          ),
+          const SizedBox(height: 20), // --nu-space-5
+          SizedBox(
+            width: sizes.buttonSecondary * 13,
+            child: Row(
+              children: [
+                Expanded(
+                  child: NuSecondaryButton(
+                    key: startKey,
+                    label: t.start,
+                    icon: Icons.play_arrow,
+                    onPressed: onStart,
+                  ),
+                ),
+                const SizedBox(width: 16), // --nu-space-4
+                Expanded(
+                  child: NuSecondaryButton(
+                    key: topScoreKey,
+                    label: t.topScore,
+                    icon: Icons.emoji_events,
+                    onPressed: onTopScore,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: NuSecondaryButton(
+                    key: settingsKey,
+                    label: t.settings,
+                    icon: Icons.settings,
+                    onPressed: onSettings,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16), // --nu-space-4
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: sizes.buttonSecondary * 4.2,
+                child: NuSecondaryButton(
+                  key: aboutKey,
+                  label: t.about,
+                  icon: Icons.info_outline,
+                  onPressed: onAbout,
+                ),
+              ),
+              const SizedBox(width: 16),
+              SizedBox(
+                width: sizes.buttonSecondary * 4.2,
+                child: NuSecondaryButton(
+                  key: exitKey,
+                  label: t.exit,
+                  icon: Icons.logout,
+                  onPressed: onExit,
+                ),
+              ),
+              const SizedBox(width: 16),
+              NuIconButton(
+                icon: Icons.language,
+                semanticLabel: 'Language',
+                onPressed: onLanguage,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _buildFooter(context, t, showCompass: false),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Landscape compact (phone landscape): hero left, menu right.
+  // ---------------------------------------------------------------------
+  Widget _buildLandCompact(
+      BuildContext context, AppLocalizations t, NuSizes sizes) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                NuLogo(size: sizes.logo),
+                const SizedBox(height: 8), // --nu-space-2
+                NuText(t.welcome, variant: NuTextVariant.h2),
+                const SizedBox(height: 2),
+                NuText(
+                  t.tagline,
+                  variant: NuTextVariant.body,
+                  muted: true,
+                  textAlign: TextAlign.center,
+                ),
+                if (bestScore != null || level != null) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (bestScore != null)
+                        NuChip(
+                          label: t.best,
+                          value: bestScore,
+                          tone: NuChipTone.tertiary,
+                          icon: Icons.star,
+                          iconColor: theme.gold,
+                        ),
+                      if (bestScore != null && level != null)
+                        const SizedBox(width: 8),
+                      if (level != null)
+                        NuChip(
+                          label: t.level,
+                          value: level,
+                          tone: NuChipTone.primary,
+                          icon: Icons.access_time,
+                          iconColor: theme.primaryBright,
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 24), // --nu-space-6
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NuPrimaryButton(
+                  key: instantStartKey,
+                  label: t.instantStart,
+                  icon: Icons.sentiment_satisfied_alt,
+                  pulse: true,
+                  onPressed: onInstantStart,
+                ),
+                const SizedBox(height: 14), // --nu-space-3 gap + 2px spacer
+                Row(
+                  children: [
+                    Expanded(
+                      child: NuSecondaryButton(
+                        key: startKey,
+                        label: t.start,
+                        icon: Icons.play_arrow,
+                        iconSize: 15,
+                        onPressed: onStart,
+                      ),
+                    ),
+                    const SizedBox(width: 12), // --nu-space-3
+                    Expanded(
+                      child: NuSecondaryButton(
+                        key: topScoreKey,
+                        label: t.topScore,
+                        icon: Icons.emoji_events,
+                        iconSize: 15,
+                        onPressed: onTopScore,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: NuSecondaryButton(
+                        key: settingsKey,
+                        label: t.settings,
+                        icon: Icons.settings,
+                        iconSize: 15,
+                        onPressed: onSettings,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: NuSecondaryButton(
+                        key: aboutKey,
+                        label: t.about,
+                        icon: Icons.info_outline,
+                        iconSize: 15,
+                        onPressed: onAbout,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                NuSecondaryButton(
+                  key: exitKey,
+                  label: t.exit,
+                  icon: Icons.logout,
+                  iconSize: 15,
+                  onPressed: onExit,
+                ),
+                const SizedBox(height: 12),
+                NuText(
+                  t.version(version),
+                  variant: NuTextVariant.caption,
+                  muted: true,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

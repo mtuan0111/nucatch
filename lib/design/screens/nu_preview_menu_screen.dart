@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../screens/menu_screens/nu_home_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_gameplay_screen_wired.dart';
 import '../nu_design.dart';
 
 /// Debug-only picker listing every built Teal Glow screen, so the redesign
@@ -11,7 +13,12 @@ import '../nu_design.dart';
 /// Every screen's optional callbacks are wired to pop back to this list:
 /// `Nu*` buttons/cards/links render visibly dimmed when their `onPressed`
 /// is null, so this keeps every control looking "alive" without touching
-/// any real app/game state.
+/// any real app/game state. "Home (live)" and "Gameplay (live)" are the
+/// exceptions — [NuHomeScreenWired] and [NuGameplayScreenWired] read the
+/// same real `MenuBloc`/`TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/
+/// `TurnBloc` state the production `MenuScreen`/`PlayScreen` do, so their
+/// actions behave like the real app (Instant Start starts a real game,
+/// digit taps really play a turn, ...), not a pop-back demo.
 class NuPreviewMenuScreen extends StatelessWidget {
   const NuPreviewMenuScreen({super.key});
 
@@ -20,16 +27,7 @@ class NuPreviewMenuScreen extends StatelessWidget {
     void pop() => Navigator.of(context).maybePop();
 
     final entries = <(String, Widget Function())>[
-      (
-        'Home',
-        () => NuHomeScreen(
-              onInstantStart: pop,
-              onStart: pop,
-              onTopScore: pop,
-              onSettings: pop,
-              onAbout: pop,
-            ),
-      ),
+      ('Home (live)', () => const NuHomeScreenWired()),
       (
         'Top Score',
         () => NuTopScoreScreen(
@@ -55,6 +53,7 @@ class NuPreviewMenuScreen extends StatelessWidget {
       ),
       ('Gameplay — Memorize', () => const NuGameplayMemorizeScreen()),
       ('Gameplay — Recall', () => const NuGameplayRecallScreen()),
+      ('Gameplay (live)', () => const NuGameplayScreenWired()),
       (
         'Combat Mode',
         () =>

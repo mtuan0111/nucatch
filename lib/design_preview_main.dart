@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 
 /// Standalone entry point for previewing the nuCatch redesign's `Nu*`
 /// catalog widgets and screens live on a device/simulator, independent of
@@ -11,8 +12,15 @@ void main() {
   runApp(const NuDesignPreviewApp());
 }
 
-class NuDesignPreviewApp extends StatelessWidget {
+class NuDesignPreviewApp extends StatefulWidget {
   const NuDesignPreviewApp({super.key});
+
+  @override
+  State<NuDesignPreviewApp> createState() => _NuDesignPreviewAppState();
+}
+
+class _NuDesignPreviewAppState extends State<NuDesignPreviewApp> {
+  Locale _locale = const Locale('en');
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +28,171 @@ class NuDesignPreviewApp extends StatelessWidget {
       create: (_) => NuThemeCubit(NuThemeId.tealGlow),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        locale: _locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: NuThemeScope(
-          child: _ButtonKeypadCatalog(),
+          child: _PreviewShell(
+            locale: _locale,
+            onLocaleChanged: (locale) => setState(() => _locale = locale),
+          ),
         ),
       ),
+    );
+  }
+}
+
+enum _PreviewScreen { home, gameplay, catalog }
+
+/// Which `Home.dc.html`/`Gameplay.dc.html` device frame to render the
+/// current screen at (`design/HANDOFF_teal_glow.md` steps 3/4 "Done when":
+/// a device + locale switcher), independent of the window this preview
+/// actually runs in.
+enum _HomeDevice {
+  phone(Size(390, 844), 'Phone'),
+  iphone69(Size(440, 956), 'iPhone 6.9'),
+  ipad(Size(1032, 1376), 'iPad'),
+  tabletLand(Size(1280, 800), 'Android 10" land'),
+  ipadLand(Size(1376, 1032), 'iPad land'),
+  phoneLand(Size(844, 390), 'Phone land');
+
+  final Size size;
+  final String label;
+  const _HomeDevice(this.size, this.label);
+}
+
+class _PreviewShell extends StatefulWidget {
+  final Locale locale;
+  final ValueChanged<Locale> onLocaleChanged;
+  const _PreviewShell({required this.locale, required this.onLocaleChanged});
+
+  @override
+  State<_PreviewShell> createState() => _PreviewShellState();
+}
+
+class _PreviewShellState extends State<_PreviewShell> {
+  _PreviewScreen _screen = _PreviewScreen.home;
+  _HomeDevice _device = _HomeDevice.phone;
+
+  @override
+  Widget build(BuildContext context) {
+    return NuBackground(
+      child: SafeArea(
+        child: Column(
+          children: [
+            _buildControls(context),
+            Expanded(
+              child: switch (_screen) {
+                _PreviewScreen.catalog => const _ButtonKeypadCatalog(),
+                _PreviewScreen.home => _DeviceFrame(
+                    size: _device.size,
+                    child: const NuHomeScreen(
+                      bestScore: '980',
+                      level: 'Medium',
+                      version: '2.8.13',
+                    ),
+                  ),
+                _PreviewScreen.gameplay => _DeviceFrame(
+                    size: _device.size,
+                    // Interactive, static demo data — tap the keypad's
+                    // pause key to preview the paused dialog (NuDialog
+                    // "Paused": Resume/Sound/Vibrate/Restart/Main menu).
+                    child: const NuGameplayScreen(
+                      level: '3-1',
+                      score: '60',
+                      hudProgress: 0.6,
+                      stars: 2,
+                      ringValue: '34',
+                      ringProgress: 0.75,
+                    ),
+                  ),
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildControls(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SegmentedButton<_PreviewScreen>(
+              segments: const [
+                ButtonSegment(value: _PreviewScreen.home, label: Text('Home')),
+                ButtonSegment(
+                    value: _PreviewScreen.gameplay, label: Text('Gameplay')),
+                ButtonSegment(
+                    value: _PreviewScreen.catalog, label: Text('Catalog')),
+              ],
+              selected: {_screen},
+              onSelectionChanged: (s) => setState(() => _screen = s.first),
+            ),
+            if (_screen == _PreviewScreen.home ||
+                _screen == _PreviewScreen.gameplay) ...[
+              DropdownButton<_HomeDevice>(
+                value: _device,
+                onChanged: (d) => setState(() => _device = d!),
+                items: [
+                  for (final d in _HomeDevice.values)
+                    DropdownMenuItem(value: d, child: Text(d.label)),
+                ],
+              ),
+              DropdownButton<Locale>(
+                value: widget.locale,
+                onChanged: (l) => widget.onLocaleChanged(l!),
+                items: const [
+                  DropdownMenuItem(value: Locale('en'), child: Text('EN')),
+                  DropdownMenuItem(value: Locale('vi'), child: Text('VI')),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Renders [child] as if the window were exactly [size] (not the real
+/// window this preview is running in), scaled down/up to fit — lets the
+/// device switcher show every `Home.dc.html` frame from one running app.
+class _DeviceFrame extends StatelessWidget {
+  final Size size;
+  final Widget child;
+  const _DeviceFrame({required this.size, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = (constraints.maxWidth / size.width)
+            .clamp(0.0, constraints.maxHeight / size.height);
+        return Center(
+          child: Transform.scale(
+            scale: scale,
+            child: SizedBox(
+              width: size.width,
+              height: size.height,
+              child: MediaQuery(
+                data: MediaQueryData(
+                  size: size,
+                  devicePixelRatio: 1,
+                  textScaler: TextScaler.noScaling,
+                ),
+                child: Material(color: Colors.transparent, child: child),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

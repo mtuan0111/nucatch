@@ -8,6 +8,84 @@
   "@instantStart": {
     "description": "Nút bắt đầu nhanh để khởi động trò chơi ngay lập tức"
   },
+  "welcome": "Chào mừng!",
+  "@welcome": {
+    "description": "Lời chào ở phần giới thiệu màn hình chính"
+  },
+  "tagline": "Thử thách trí nhớ và kỹ năng tính toán của bạn ngay lúc này!",
+  "@tagline": {
+    "description": "Phụ đề dưới lời chào ở màn hình chính"
+  },
+  "start": "Bắt đầu",
+  "@start": {
+    "description": "Nút trên màn hình chính: đi tới chọn chế độ chơi"
+  },
+  "topScore": "Điểm cao nhất",
+  "@topScore": {
+    "description": "Nút trên màn hình chính: mở bảng xếp hạng"
+  },
+  "settings": "Cài đặt",
+  "@settings": {
+    "description": "Nút trên màn hình chính: mở cài đặt ứng dụng"
+  },
+  "about": "Giới thiệu",
+  "@about": {
+    "description": "Nút trên màn hình chính: mở màn hình giới thiệu"
+  },
+  "exit": "Thoát",
+  "@exit": {
+    "description": "Nút trên màn hình chính: thoát ứng dụng"
+  },
+  "version": "Phiên bản: {version}",
+  "@version": {
+    "description": "Chú thích phiên bản ở chân màn hình chính",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2.8.13"
+      }
+    }
+  },
+  "best": "Cao nhất",
+  "@best": {
+    "description": "Nhãn chip trên màn hình chính: điểm cao nhất của người chơi"
+  },
+  "level": "Cấp độ",
+  "@level": {
+    "description": "Nhãn chip trên màn hình chính: cấp độ hiện tại của người chơi"
+  },
+  "catchIt": "Bắt lấy!",
+  "@catchIt": {
+    "description": "Gameplay screen cue text, shown below the number ring"
+  },
+  "score": "Điểm số",
+  "@score": {
+    "description": "Gameplay screen HUD label for the player's current score"
+  },
+  "paused": "Tạm dừng",
+  "@paused": {
+    "description": "Title of the Gameplay screen's pause dialog"
+  },
+  "resume": "Tiếp tục",
+  "@resume": {
+    "description": "Pause dialog: primary button that resumes the game"
+  },
+  "sound": "Âm thanh",
+  "@sound": {
+    "description": "Pause dialog: sound toggle label"
+  },
+  "vibrate": "Rung",
+  "@vibrate": {
+    "description": "Pause dialog: vibration toggle label"
+  },
+  "restart": "Chơi lại",
+  "@restart": {
+    "description": "Pause dialog: button that restarts the current game"
+  },
+  "mainMenu": "Trang chính",
+  "@mainMenu": {
+    "description": "Pause dialog: button that returns to the main menu"
+  },
   "lastPlayedLabel": "Chơi gần nhất",
   "@lastPlayedLabel": {
     "description": "Badge shown on the difficulty the player used most recently (smart default)"

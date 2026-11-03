@@ -29,6 +29,7 @@ const _onPrimaryContainer = Color(0xFF9FEAD0);
 const _secondary = Color(0xFF248A8E);
 const _secondaryContainer = Color(0xFF1F6468);
 const _tertiaryContainer = Color(0xFF461326);
+const _onTertiaryContainer = Color(0xFFFF8FB4);
 const _error = Color(0xFFFF6B4A);
 const _surfaceDim = Color(0xFF011111);
 const _surface = Color(0xFF062A2A);
@@ -46,6 +47,8 @@ const _vsHot = Color(0xFFF0601E);
 // New in this pass — `design/canvas/nu.css` :root values this theme had no
 // slot for before (handoff step 1 "Fields NuTheme is missing today").
 const _info = Color(0xFF4A77CC);
+// `design/HANDOFF_teal_glow.md` step 3 — found while matching NuChip exactly.
+const _infoContainer = Color(0xFF2D4A74);
 const _easy = Color(0xFF90F358);
 const _medium = Color(0xFF40E5D7);
 const _hard = Color(0xFFEDB23E);
@@ -155,6 +158,7 @@ final NuTheme tealGlowTheme = NuTheme(
   secondaryContainer: _secondaryContainer,
   tertiary: _pink,
   tertiaryContainer: _tertiaryContainer,
+  onTertiaryContainer: _onTertiaryContainer,
   error: _error,
   surfaceDim: _surfaceDim,
   surface: _surface,
@@ -173,6 +177,7 @@ final NuTheme tealGlowTheme = NuTheme(
   track: _track,
   vsHot: _vsHot,
   info: _info,
+  infoContainer: _infoContainer,
   easy: _easy,
   medium: _medium,
   hard: _hard,

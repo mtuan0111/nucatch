@@ -14,7 +14,17 @@ class NuToggle extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
 
-  const NuToggle({super.key, required this.value, this.onChanged});
+  /// `design/canvas/NuToggle.dc.html`'s own markup bundles a label with the
+  /// switch in one row (`label` left, switch right, space-between); left
+  /// null for a bare switch (e.g. `NuTopScoreScreen`'s own adjacent label).
+  final String? label;
+
+  const NuToggle({
+    super.key,
+    required this.value,
+    this.onChanged,
+    this.label,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -32,39 +42,65 @@ class NuToggle extends StatelessWidget {
     final motion = Theme.of(context).extension<NuMotion>()!;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
+    final switchVisual = _buildSwitchVisual(theme, duration);
 
+    // `NuToggle.dc.html`: the whole `<label onClick=...>` row is the
+    // clickable control, not just the switch — one `GestureDetector`/
+    // `Semantics` node covers the label text too when [label] is set, so
+    // the tap target (and a test's `tester.tap(find.byType(NuToggle))`)
+    // covers the full row rather than missing the gap a `spaceBetween` row
+    // would otherwise leave between the label and the switch.
     return Semantics(
       toggled: value,
       button: true,
       enabled: onChanged != null,
+      label: label,
       child: GestureDetector(
         onTap: onChanged == null ? null : () => onChanged!(!value),
-        child: AnimatedContainer(
-          duration: duration,
-          width: 52,
-          height: 32,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: value ? theme.primary : Colors.white.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: AnimatedAlign(
-            duration: duration,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              width: 24,
-              height: 24,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 4,
-                      offset: Offset(0, 2)),
+        child: label == null
+            ? switchVisual
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(label!, style: theme.label),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  switchVisual,
                 ],
               ),
-            ),
+      ),
+    );
+  }
+
+  Widget _buildSwitchVisual(NuTheme theme, Duration duration) {
+    return AnimatedContainer(
+      duration: duration,
+      width: 52,
+      height: 32,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: value ? theme.primary : Colors.white.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: AnimatedAlign(
+        duration: duration,
+        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          width: 24,
+          height: 24,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+            ],
           ),
         ),
       ),

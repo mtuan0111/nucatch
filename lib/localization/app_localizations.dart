@@ -126,6 +126,114 @@ abstract class AppLocalizations {
   /// **'Instant Start'**
   String get instantStart;
 
+  /// Home screen hero greeting
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome!'**
+  String get welcome;
+
+  /// Home screen hero subtitle, under the welcome greeting
+  ///
+  /// In en, this message translates to:
+  /// **'Test your memory and math skills today!'**
+  String get tagline;
+
+  /// Home screen menu button: go choose a play mode
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// Home screen menu button: open the leaderboard
+  ///
+  /// In en, this message translates to:
+  /// **'Top score'**
+  String get topScore;
+
+  /// Home screen menu button: open app settings
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// Home screen menu button: open the about screen
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// Home screen menu button: quit the app
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exit;
+
+  /// Home screen footer version caption
+  ///
+  /// In en, this message translates to:
+  /// **'Version: {version}'**
+  String version(String version);
+
+  /// Home screen chip label: the player's best score
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get best;
+
+  /// Home screen chip label: the player's current level
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get level;
+
+  /// Gameplay screen cue text, shown below the number ring
+  ///
+  /// In en, this message translates to:
+  /// **'Catch it!'**
+  String get catchIt;
+
+  /// Gameplay screen HUD label for the player's current score
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get score;
+
+  /// Title of the Gameplay screen's pause dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// Pause dialog: primary button that resumes the game
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// Pause dialog: sound toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get sound;
+
+  /// Pause dialog: vibration toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate'**
+  String get vibrate;
+
+  /// Pause dialog: button that restarts the current game
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get restart;
+
+  /// Pause dialog: button that returns to the main menu
+  ///
+  /// In en, this message translates to:
+  /// **'Main menu'**
+  String get mainMenu;
+
   /// Badge shown on the difficulty the player used most recently (smart default)
   ///
   /// In en, this message translates to:

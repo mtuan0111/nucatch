@@ -57,8 +57,7 @@ void main() {
       (name: 'phone', size: Size(390, 500)),
       (name: 'tablet', size: Size(1280, 500)),
     ]) {
-      testWidgets('${size.name} — plain / progress+stars+hearts',
-          (tester) async {
+      testWidgets('${size.name} — plain / progress+stars', (tester) async {
         tester.view.physicalSize = size.size;
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
@@ -75,8 +74,7 @@ void main() {
                 level: '2-4',
                 score: '915',
                 progress: 0.6,
-                starsOf3: 2,
-                heartsOf3: 2,
+                stars: 2,
               ),
             ],
           ),

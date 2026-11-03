@@ -15,6 +15,63 @@ class AppLocalizationsVi extends AppLocalizations {
   String get instantStart => 'Bắt đầu nhanh';
 
   @override
+  String get welcome => 'Chào mừng!';
+
+  @override
+  String get tagline =>
+      'Thử thách trí nhớ và kỹ năng tính toán của bạn ngay lúc này!';
+
+  @override
+  String get start => 'Bắt đầu';
+
+  @override
+  String get topScore => 'Điểm cao nhất';
+
+  @override
+  String get settings => 'Cài đặt';
+
+  @override
+  String get about => 'Giới thiệu';
+
+  @override
+  String get exit => 'Thoát';
+
+  @override
+  String version(String version) {
+    return 'Phiên bản: $version';
+  }
+
+  @override
+  String get best => 'Cao nhất';
+
+  @override
+  String get level => 'Cấp độ';
+
+  @override
+  String get catchIt => 'Bắt lấy!';
+
+  @override
+  String get score => 'Điểm số';
+
+  @override
+  String get paused => 'Tạm dừng';
+
+  @override
+  String get resume => 'Tiếp tục';
+
+  @override
+  String get sound => 'Âm thanh';
+
+  @override
+  String get vibrate => 'Rung';
+
+  @override
+  String get restart => 'Chơi lại';
+
+  @override
+  String get mainMenu => 'Trang chính';
+
+  @override
   String get lastPlayedLabel => 'Chơi gần nhất';
 
   @override

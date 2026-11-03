@@ -28,6 +28,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
   final Color secondaryContainer;
   final Color tertiary;
   final Color tertiaryContainer;
+  final Color onTertiaryContainer;
   final Color error;
   final Color surfaceDim;
   final Color surface;
@@ -48,6 +49,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
   final Color track;
   final Color vsHot;
   final Color info;
+  final Color infoContainer;
 
   // Difficulty tiles (`--nu-color-easy/medium/hard/extreme` +
   // `--nu-grad-easy/medium/hard/extreme`): solid candy colors for text/icons,
@@ -134,6 +136,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
     required this.secondaryContainer,
     required this.tertiary,
     required this.tertiaryContainer,
+    required this.onTertiaryContainer,
     required this.error,
     required this.surfaceDim,
     required this.surface,
@@ -152,6 +155,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
     required this.track,
     required this.vsHot,
     required this.info,
+    required this.infoContainer,
     required this.easy,
     required this.medium,
     required this.hard,
@@ -206,6 +210,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
     Color? secondaryContainer,
     Color? tertiary,
     Color? tertiaryContainer,
+    Color? onTertiaryContainer,
     Color? error,
     Color? surfaceDim,
     Color? surface,
@@ -224,6 +229,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
     Color? track,
     Color? vsHot,
     Color? info,
+    Color? infoContainer,
     Color? easy,
     Color? medium,
     Color? hard,
@@ -276,6 +282,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
       secondaryContainer: secondaryContainer ?? this.secondaryContainer,
       tertiary: tertiary ?? this.tertiary,
       tertiaryContainer: tertiaryContainer ?? this.tertiaryContainer,
+      onTertiaryContainer: onTertiaryContainer ?? this.onTertiaryContainer,
       error: error ?? this.error,
       surfaceDim: surfaceDim ?? this.surfaceDim,
       surface: surface ?? this.surface,
@@ -294,6 +301,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
       track: track ?? this.track,
       vsHot: vsHot ?? this.vsHot,
       info: info ?? this.info,
+      infoContainer: infoContainer ?? this.infoContainer,
       easy: easy ?? this.easy,
       medium: medium ?? this.medium,
       hard: hard ?? this.hard,
@@ -357,6 +365,8 @@ class NuTheme extends ThemeExtension<NuTheme> {
       tertiary: Color.lerp(tertiary, other.tertiary, t)!,
       tertiaryContainer:
           Color.lerp(tertiaryContainer, other.tertiaryContainer, t)!,
+      onTertiaryContainer:
+          Color.lerp(onTertiaryContainer, other.onTertiaryContainer, t)!,
       error: Color.lerp(error, other.error, t)!,
       surfaceDim: Color.lerp(surfaceDim, other.surfaceDim, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
@@ -376,6 +386,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
       track: Color.lerp(track, other.track, t)!,
       vsHot: Color.lerp(vsHot, other.vsHot, t)!,
       info: Color.lerp(info, other.info, t)!,
+      infoContainer: Color.lerp(infoContainer, other.infoContainer, t)!,
       easy: Color.lerp(easy, other.easy, t)!,
       medium: Color.lerp(medium, other.medium, t)!,
       hard: Color.lerp(hard, other.hard, t)!,

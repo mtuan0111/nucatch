@@ -1,12 +1,26 @@
 import 'package:flutter/material.dart';
 
+import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import 'nu_stars.dart';
 
-/// C19 — the top bar during Gameplay/Duel: level + score pills, an optional
-/// progress bar, and optional stars/hearts (component-spec §2/§3 C19:
-/// "level label, score label, NuProgressBar, NuStars(n of 3), NuHearts(n of
-/// 3)").
+/// nu.css `--nu-grad-progress` — a one-off 2-stop vertical gradient with no
+/// other consumer yet (Duel's own split timer bar is a separate, already-
+/// built widget), not worth a dedicated [NuTheme] field for this alone.
+const _gradProgress = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0xFF7DF2A6), Color(0xFF45C47B)],
+);
+
+/// nu.css `.nu-progress__fill`'s `box-shadow: 0 0 8px rgba(95,196,118,.6)` —
+/// a literal close to but distinct from [_gradProgress]'s own stops.
+const _progressGlow = Color(0xFF5FC476);
+
+/// C19 — the top bar during Gameplay/Duel: an optional level-progress bar,
+/// level + score, and an optional stars/hearts row
+/// (`design/canvas/NuHud.dc.html` / `design/canvas/Gameplay.dc.html`).
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
 /// other themes throw [UnimplementedError] until their C19 row is built,
@@ -14,17 +28,25 @@ import '../theme/nu_theme_id.dart';
 class NuHud extends StatelessWidget {
   final String level;
   final String score;
+  final String levelLabel;
+  final String scoreLabel;
+
+  /// Level-progress fill, 0..1 — `NuHud.dc.html`'s `progress` prop (percent,
+  /// 0..100 there); omitted entirely when null (no progress bar at all).
   final double? progress;
-  final int? starsOf3;
-  final int? heartsOf3;
+
+  /// 0..[NuStars]'s fixed `total: 3` — omitted entirely when null (no stars
+  /// row at all).
+  final int? stars;
 
   const NuHud({
     super.key,
     required this.level,
     required this.score,
+    this.levelLabel = 'Level',
+    this.scoreLabel = 'Score',
     this.progress,
-    this.starsOf3,
-    this.heartsOf3,
+    this.stars,
   });
 
   @override
@@ -32,130 +54,95 @@ class NuHud extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.tealGlow:
-        return _buildTealGlow(theme);
+        return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuHud for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow(NuTheme theme) {
+  Widget _buildTealGlow(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (progress != null) ...[
+          _ProgressBar(progress: progress!, height: sizes.progress),
+          const SizedBox(height: 10),
+        ],
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _stat(Icons.flag, 'Level', level, theme),
-            _stat(Icons.bolt, 'Score', score, theme),
+            Flexible(
+                child:
+                    _stat(Icons.access_time, levelLabel, level, theme, sizes)),
+            const SizedBox(width: 12),
+            Flexible(
+                child: _stat(Icons.bar_chart, scoreLabel, score, theme, sizes)),
           ],
         ),
-        if (progress != null) ...[
+        if (stars != null) ...[
           const SizedBox(height: 10),
-          _ProgressBar(progress: progress!, theme: theme),
-        ],
-        if (starsOf3 != null || heartsOf3 != null) ...[
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              if (starsOf3 != null) _stars(starsOf3!, theme),
-              if (starsOf3 != null && heartsOf3 != null)
-                const SizedBox(width: 16),
-              if (heartsOf3 != null) _hearts(heartsOf3!, theme),
-            ],
-          ),
+          Center(child: NuStars(count: stars!, total: 3)),
         ],
       ],
     );
   }
 
-  // Deviation from component-spec §3 Theme A C19 text ("Level/Score in
-  // glass pills"): the design artifact's own live-rendered Component Board
-  // shows this as plain inline "Level : 3-1" / "Score : 60" label:value
-  // text with a small leading icon, no pill chrome at all — built to match
-  // the board (more authoritative, a real rendered stylesheet rather than
-  // AI-image interpretation).
-  Widget _stat(IconData icon, String label, String value, NuTheme theme) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: theme.muted),
-        const SizedBox(width: 4),
-        Text('$label : ', style: theme.caption),
-        Text(
-          value,
-          style: theme.label.copyWith(
-            color: theme.energy,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _stars(int filled, NuTheme theme) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < 3; i++)
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Icon(
-              Icons.star,
-              size: 18,
-              color: i < filled
-                  ? theme.gold
-                  : Colors.white.withValues(alpha: 0.18),
+  Widget _stat(
+      IconData icon, String label, String value, NuTheme theme, NuSizes sizes) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: theme.onSurface),
+          const SizedBox(width: 6),
+          Text('$label: ',
+              style: theme.body.copyWith(fontSize: sizes.bodyLarge)),
+          Text(
+            value,
+            style: theme.body.copyWith(
+              fontSize: sizes.bodyLarge,
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-      ],
-    );
-  }
-
-  Widget _hearts(int filled, NuTheme theme) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < 3; i++)
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Icon(
-              i < filled ? Icons.favorite : Icons.favorite_border,
-              size: 18,
-              color: theme.tertiary,
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
 
 class _ProgressBar extends StatelessWidget {
   final double progress;
-  final NuTheme theme;
+  final double height;
 
-  const _ProgressBar({required this.progress, required this.theme});
+  const _ProgressBar({required this.progress, required this.height});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
     return RepaintBoundary(
       child: Container(
-        height: 10,
+        height: height,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.1),
+          color: theme.track,
           borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
         child: FractionallySizedBox(
           alignment: Alignment.centerLeft,
           widthFactor: progress.clamp(0.0, 1.0),
-          child: Container(
+          child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [theme.primary, theme.energy]),
-              borderRadius: BorderRadius.circular(999),
+              gradient: _gradProgress,
               boxShadow: [
                 BoxShadow(
-                    color: theme.primary.withValues(alpha: 0.5), blurRadius: 8),
+                    color: _progressGlow.withValues(alpha: 0.6), blurRadius: 8),
               ],
             ),
           ),
