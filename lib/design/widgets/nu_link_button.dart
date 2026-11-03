@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+
+import '../layout/nu_breakpoints.dart';
+import '../theme/nu_motion.dart';
+import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
+
+/// `design/canvas/NuLinkButton.dc.html` `variant` prop.
+enum NuLinkButtonVariant { pill, text }
+
+/// nu.css `.nu-btn--link`'s decorative border
+/// (`border: 1px solid rgba(120, 220, 210, 0.35)`) — a one-off wash that
+/// doesn't match any existing [NuTheme] color closely enough to reuse, and
+/// is only ever drawn here, so it isn't worth promoting to a theme field.
+const _linkPillBorder = Color(0x5978DCD2);
+
+/// C07 — a small pill text link (component-spec §2/§3 C07, e.g. "Difficulty
+/// Setting", "Main Menu", "Check for Updates");
+/// `design/HANDOFF_teal_glow.md` step 2 / `design/canvas/NuLinkButton.dc.html`
+/// for the exact Teal Glow look.
+///
+/// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
+/// other themes throw [UnimplementedError] until their C07 row is built,
+/// matching [NuThemeRegistry]'s "not implemented yet" convention.
+class NuLinkButton extends StatefulWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+
+  /// `design/canvas/NuLinkButton.dc.html` `variant` prop. Defaults to
+  /// [NuLinkButtonVariant.text] — the look every existing caller already
+  /// gets (plain underlined text, chrome-free); pass `.pill` for the
+  /// `nu-btn--link` pill chrome nu.css also defines.
+  final NuLinkButtonVariant variant;
+
+  /// `design/canvas/NuLinkButton.dc.html` `iconSize` prop.
+  final double iconSize;
+
+  const NuLinkButton({
+    super.key,
+    required this.label,
+    this.icon,
+    this.onPressed,
+    this.variant = NuLinkButtonVariant.text,
+    this.iconSize = 20,
+  });
+
+  @override
+  State<NuLinkButton> createState() => _NuLinkButtonState();
+}
+
+class _NuLinkButtonState extends State<NuLinkButton> {
+  bool _pressed = false;
+  bool get _disabled => widget.onPressed == null;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    switch (theme.id) {
+      case NuThemeId.tealGlow:
+        return widget.variant == NuLinkButtonVariant.pill
+            ? _buildPill(context, theme)
+            : _buildText(context, theme);
+      default:
+        throw UnimplementedError(
+            'NuLinkButton for ${theme.id} is not implemented yet.');
+    }
+  }
+
+  Widget _buildPill(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final height = NuSizes.resolve(context).buttonLink;
+    final fontSize = height * 0.38; // nu.css: calc(button-link * 0.38)
+    // `--md-sys-color-on-secondary` is `#FFFFFF` — identical to `onSurface`
+    // post step-1 correction, so no dedicated theme field is needed.
+    final onLink = theme.onSurface;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedContainer(
+            duration: duration,
+            transform: Matrix4.translationValues(0, _pressed ? 3 : 0, 0),
+            transformAlignment: Alignment.center,
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              gradient: theme.gradLink,
+              borderRadius: BorderRadius.circular(height / 2),
+              border: Border.all(
+                color: _linkPillBorder,
+                width: theme.outlineWidth > 0 ? theme.outlineWidth : 1,
+              ),
+              boxShadow: [
+                BoxShadow(offset: const Offset(0, 4), color: theme.edgeLink),
+              ],
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.icon != null) ...[
+                      Icon(widget.icon, size: widget.iconSize, color: onLink),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(
+                      widget.label,
+                      style: theme.label
+                          .copyWith(fontSize: fontSize, color: onLink),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildText(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    // Caption-styled, not label-styled (component-spec §2 C07: "caption-size
+    // label") — so `caps` doesn't apply; the reference shows title case
+    // ("Difficulty Setting", "Main Menu").
+    final label = widget.label;
+
+    // Deviation from component-spec §3 Theme A C07 text ("Pill, radius 999,
+    // white 7% fill, mint 22% border"): the design artifact's own
+    // live-rendered Component Board shows this as plain underlined text with
+    // no pill chrome at all — built to match the board (more authoritative,
+    // a real rendered stylesheet rather than AI-image interpretation).
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: label,
+      child: GestureDetector(
+        // Without any fill/decoration left (the pill chrome is gone — see
+        // below), the default `HitTestBehavior.deferToChild` only catches
+        // taps that land on a painted descendant (the small icon/text), not
+        // the empty space around it — `opaque` makes the whole control
+        // tappable, matching every other `Nu*` control's effective behavior
+        // (they all paint an opaque fill that does this implicitly).
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedOpacity(
+            opacity: _pressed ? 0.6 : 1,
+            duration: duration,
+            child: ConstrainedBox(
+              // token "icon-button 36" — keeps a real touch/tap target even
+              // though the chrome itself (fill/border/radius) is gone. A
+              // `minHeight` constraint (not `Align`/`Center`, which expand to
+              // fill any *loose* incoming constraints by default) so the
+              // content still hugs its own width.
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: 16, color: theme.primary),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    label,
+                    style: theme.caption.copyWith(
+                      fontStyle: FontStyle.italic,
+                      color: theme.primary,
+                      decoration: TextDecoration.underline,
+                      decorationColor: theme.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

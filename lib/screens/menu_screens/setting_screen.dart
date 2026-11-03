@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeleton_core/skeleton_core.dart' hide SettingScreen;
@@ -5,6 +6,7 @@ import 'package:skeleton_core/src/screens/setting_screen.dart' as core;
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart'
     as tlre;
+import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/widgets/account_setting_row.dart';
 
@@ -84,6 +86,37 @@ class SettingScreen extends StatelessWidget {
             ],
           ),
         ),
+        // Debug-only: live preview of the in-progress Teal Glow redesign.
+        // Compiled out of profile/release builds by kDebugMode.
+        if (kDebugMode)
+          buildField(
+            context,
+            iconData: FontAwesomeIcons.palette,
+            title: 'Design Preview (debug)',
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const NuPreviewMenuScreen(),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).primaryColor,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  child: const FaIcon(
+                    FontAwesomeIcons.eye,
+                    size: kIconSizeS,
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }

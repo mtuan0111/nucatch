@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuPrimaryButton</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<a href="{{href}}" class="{{cls}}" style="height:{{height}}; font-size:{{fontSize}}; font-family:var(--nu-font-ui); color:var(--md-sys-color-on-primary)">
+<span aria-hidden="true" class="{{shineCls}}"></span>
+<sc-if value="{{hasIcon}}" hint-placeholder-val="{{ true }}"><dc-import name="NuIcon" icon="{{icon}}" size="{{iconSize}}" color="var(--md-sys-color-on-primary)" hint-size="26px,26px"></dc-import></sc-if>
+<span class="nu-btn__label">{{label}}</span>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label":{"editor":"text","default":"Instant Start"},"href":{"editor":"text","default":"#"},"icon":{"editor":"enum","options":["","smile","bolt","restart","play","check"],"default":"smile"},"caps":{"editor":"boolean","default":true},"pulse":{"editor":"boolean","default":true},"pressed":{"editor":"boolean","default":false},"size":{"editor":"enum","options":["auto","regular","large","compact"],"default":"auto"},"$preview":{"width":358,"height":70}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const caps = this.props.caps ?? true;
+    const pressed = this.props.pressed ?? false;
+    const pulse = (this.props.pulse ?? true) && !pressed;
+    const size = this.props.size ?? 'auto';
+    const px = { regular: 62, large: 72, compact: 52 }[size];
+    const icon = this.props.icon ?? 'smile';
+    return {
+      label: this.props.label ?? 'Instant Start',
+      href: this.props.href ?? '#',
+      icon: icon,
+      hasIcon: icon !== '',
+      cls: 'nu-btn nu-btn--primary' + (caps ? ' nu-btn--caps' : '') + (pulse ? ' nu-anim-pulse' : '') + (pressed ? ' is-pressed' : ''),
+      shineCls: 'nu-btn__shine' + (pulse ? ' nu-anim-shine' : ''),
+      height: px ? px + 'px' : 'var(--nu-size-button-primary)',
+      fontSize: px ? Math.round(px * 0.37) + 'px' : 'calc(var(--nu-size-button-primary) * 0.37)',
+      iconSize: px ? Math.round(px * 0.42) : 26
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -8,8 +8,15 @@ import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
+/// `design/canvas/NuPrimaryButton.dc.html` `size` prop — `auto` resolves
+/// through [NuSizes.buttonPrimary] (device-dependent); the other three are
+/// fixed heights regardless of device (62/72/52).
+enum NuButtonSize { auto, regular, large, compact }
+
 /// C05 — the main call-to-action (Instant Start, Play Again, Next Level,
-/// Ready). `design/nucatch-component-spec.md` §2/§3 C05.
+/// Ready). `design/nucatch-component-spec.md` §2/§3 C05;
+/// `design/HANDOFF_teal_glow.md` step 2 / `design/canvas/NuPrimaryButton.dc.html`
+/// for the exact Teal Glow look.
 ///
 /// Builds its look per [NuTheme.id] — only Neon Arcade is implemented so
 /// far; other themes throw [UnimplementedError] until their C05 row is
@@ -24,6 +31,13 @@ class NuPrimaryButton extends StatefulWidget {
   /// the Home screen's "Instant Start" (component-spec §4 screen recipes).
   final bool pulse;
 
+  /// `design/canvas/NuPrimaryButton.dc.html` `caps` prop — per-instance
+  /// uppercase override (default true), not theme-wide.
+  final bool caps;
+
+  /// `design/canvas/NuPrimaryButton.dc.html` `size` prop.
+  final NuButtonSize size;
+
   const NuPrimaryButton({
     super.key,
     required this.label,
@@ -31,6 +45,8 @@ class NuPrimaryButton extends StatefulWidget {
     this.onPressed,
     this.focusNode,
     this.pulse = false,
+    this.caps = true,
+    this.size = NuButtonSize.auto,
   });
 
   @override
@@ -97,6 +113,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     switch (theme.id) {
       case NuThemeId.neonArcade:
         return _buildNeonArcade(context, theme, motion);
+      case NuThemeId.tealGlow:
+        return _buildTealGlow(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuPrimaryButton for ${theme.id} is not implemented yet.');
@@ -159,7 +177,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     final pressT =
                         motion.pressCurve.transform(_pressController.value);
                     final glowColor =
-                        Color.lerp(theme.primary, theme.accent, pressT)!;
+                        Color.lerp(theme.primary, theme.energy, pressT)!;
                     final idleBlur = lerpDouble(
                       theme.glowBlurMin,
                       theme.glowBlurMax,
@@ -169,7 +187,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                         lerpDouble(idleBlur, theme.glowBlurMax, pressT)!;
                     final fillColor = Color.lerp(
                       theme.primary.withValues(alpha: 0.92),
-                      theme.accent.withValues(alpha: 0.15),
+                      theme.energy.withValues(alpha: 0.15),
                       pressT,
                     )!;
                     final contentColor =
@@ -233,6 +251,230 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
           ),
         ),
       ),
+    );
+  }
+
+  /// nu.css `.nu-btn--primary` height per [NuButtonSize]
+  /// (`design/canvas/NuPrimaryButton.dc.html` `renderVals()`:
+  /// `{regular:62, large:72, compact:52}`; `auto` falls through to the
+  /// device-resolved [NuSizes.buttonPrimary]).
+  double _heightFor(NuSizes sizes) => switch (widget.size) {
+        NuButtonSize.regular => 62,
+        NuButtonSize.large => 72,
+        NuButtonSize.compact => 52,
+        NuButtonSize.auto => sizes.buttonPrimary,
+      };
+
+  /// `renderVals()`: `iconSize: px ? round(px * 0.42) : 26` — `auto` keeps a
+  /// fixed 26 regardless of device; only the three fixed sizes scale.
+  double _iconSizeFor(double height) =>
+      widget.size == NuButtonSize.auto ? 26 : height * 0.42;
+
+  Widget _buildTealGlow(BuildContext context, NuTheme theme, NuMotion motion) {
+    final sizes = NuSizes.resolve(context);
+    final height = _heightFor(sizes);
+    final iconSize = _iconSizeFor(height);
+    final fontSize = height * 0.37; // renderVals(): round(px * 0.37)
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+
+    return Focus(
+      focusNode: widget.focusNode,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      onKeyEvent: (node, event) {
+        if (_disabled) return KeyEventResult.ignored;
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.space)) {
+          widget.onPressed!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Semantics(
+        button: true,
+        enabled: !_disabled,
+        label: label,
+        child: GestureDetector(
+          onTapDown: _disabled ? null : _handleTapDown,
+          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTap: _disabled ? null : widget.onPressed,
+          child: Opacity(
+            opacity: _disabled ? 0.4 : 1,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(height / 2 + 2),
+                border: _focused
+                    ? Border.all(color: theme.primary, width: 2)
+                    : null,
+              ),
+              padding: const EdgeInsets.all(2),
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation:
+                      Listenable.merge([_pulseController, _pressController]),
+                  builder: (context, child) {
+                    final pressT =
+                        motion.pressCurve.transform(_pressController.value);
+                    // `--nu-elev-primary` edge 5px idle → `-pressed` edge
+                    // 2px, nudging the pill down 3px (component-spec says
+                    // 6→offset; the board's own live render shows 3px, kept
+                    // from the earlier pass).
+                    final edgeDepth = lerpDouble(5.0, 2.0, pressT)!;
+                    final translateY = lerpDouble(0, 3, pressT)!;
+                    // Idle glow is always on (`--nu-elev-primary`'s `0 0
+                    // 22px rgba(.., .55)` is part of the resting shadow, not
+                    // only the pulse animation); `nu-anim-pulse` breathes it
+                    // out to 34px/.7 at its peak; pressed settles to the
+                    // smaller 12px/.35 from `--nu-elev-primary-pressed`.
+                    final pulseActive = widget.pulse &&
+                        !_disabled &&
+                        _pulseController.isAnimating;
+                    final glowBlur = lerpDouble(
+                      pulseActive
+                          ? lerpDouble(22, 34, _pulseController.value)!
+                          : 22,
+                      12,
+                      pressT,
+                    )!;
+                    final glowAlpha = lerpDouble(
+                      pulseActive
+                          ? lerpDouble(0.55, 0.7, _pulseController.value)!
+                          : 0.55,
+                      0.35,
+                      pressT,
+                    )!;
+                    final shineT =
+                        motion.ctaPulseCurve.transform(_pulseController.value);
+                    return Transform.translate(
+                      offset: Offset(0, translateY),
+                      child: Container(
+                        height: height,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: Gradient.lerp(theme.gradPrimary,
+                              theme.gradPrimaryPressed, pressT),
+                          borderRadius: BorderRadius.circular(height / 2),
+                          boxShadow: _disabled
+                              ? const []
+                              : [
+                                  BoxShadow(
+                                    offset: Offset(0, edgeDepth),
+                                    color: theme.edgePrimary,
+                                  ),
+                                  BoxShadow(
+                                    color: theme.glowPrimary
+                                        .withValues(alpha: glowAlpha),
+                                    blurRadius: glowBlur,
+                                  ),
+                                ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(height / 2),
+                          child: Stack(
+                            children: [
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                child: Container(
+                                  height: 2,
+                                  // nu.css's primary highlight is brighter
+                                  // (0.55) than the 0.35 general recipe
+                                  // (`theme.innerHighlightOpacity`) other
+                                  // components use.
+                                  color: Colors.white.withValues(alpha: 0.55),
+                                ),
+                              ),
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                    child: _ShineStreak(t: shineT)),
+                              ),
+                              Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (widget.icon != null) ...[
+                                          Icon(widget.icon,
+                                              size: iconSize,
+                                              color: theme.onPrimary),
+                                          const SizedBox(width: 8),
+                                        ],
+                                        Text(
+                                          label,
+                                          style: theme.label.copyWith(
+                                            fontSize: fontSize,
+                                            color: theme.onPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// White diagonal shine band sweeping across the button (rules §3b Theme A
+/// O3 "white shine sweep"), driven by the same 0..1 pulse value as the glow
+/// breathe — when [NuPrimaryButton.pulse] is false the controller is pinned
+/// at 0.5, so the shine simply sits static mid-sweep.
+///
+/// A plain translucent overlay band, not a `ShaderMask`: masking a white
+/// gradient against a white child under `BlendMode.srcATop` degenerates to
+/// solid opaque white everywhere (both source and destination colors are
+/// white, so only resulting alpha would vary, but `srcATop` always takes the
+/// *destination*'s alpha — which is 1 from the opaque child — so the output
+/// is uniformly opaque white regardless of the gradient's alpha curve).
+class _ShineStreak extends StatelessWidget {
+  final double t;
+  const _ShineStreak({required this.t});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dx = lerpDouble(-0.6, 1.6, t)! * constraints.maxWidth;
+        return Transform.translate(
+          offset: Offset(dx, 0),
+          child: Transform.rotate(
+            angle: -0.35,
+            child: Container(
+              width: constraints.maxWidth * 0.28,
+              height: constraints.maxHeight * 2,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Colors.white.withValues(alpha: 0),
+                    Colors.white.withValues(alpha: 0.35),
+                    Colors.white.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

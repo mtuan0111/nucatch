@@ -1,0 +1,162 @@
+import 'package:flutter/material.dart';
+
+import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
+
+/// C13 — a draggable value slider (component-spec §2/§3 C13: "Track white
+/// 10% 6px; active mint->lime gradient; thumb white 20 with mint glow;
+/// value badge = dark pill").
+///
+/// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
+/// other themes throw [UnimplementedError] until their C13 row is built,
+/// matching [NuThemeRegistry]'s "not implemented yet" convention.
+class NuSlider extends StatefulWidget {
+  final double value;
+  final double min;
+  final double max;
+  final ValueChanged<double>? onChanged;
+  final String Function(double value)? labelBuilder;
+
+  const NuSlider({
+    super.key,
+    required this.value,
+    this.min = 0,
+    this.max = 1,
+    this.onChanged,
+    this.labelBuilder,
+  });
+
+  @override
+  State<NuSlider> createState() => _NuSliderState();
+}
+
+class _NuSliderState extends State<NuSlider> {
+  double? _dragFraction;
+  bool get _disabled => widget.onChanged == null;
+
+  double get _fraction {
+    if (_dragFraction != null) return _dragFraction!;
+    final range = widget.max - widget.min;
+    if (range <= 0) return 0;
+    return ((widget.value - widget.min) / range).clamp(0.0, 1.0);
+  }
+
+  void _updateFromLocalX(double localX, double width) {
+    if (width <= 0) return;
+    final frac = (localX / width).clamp(0.0, 1.0);
+    setState(() => _dragFraction = frac);
+    widget.onChanged?.call(widget.min + frac * (widget.max - widget.min));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    switch (theme.id) {
+      case NuThemeId.tealGlow:
+        return _buildTealGlow(theme);
+      default:
+        throw UnimplementedError(
+            'NuSlider for ${theme.id} is not implemented yet.');
+    }
+  }
+
+  static const _thumbSize = 20.0;
+
+  Widget _buildTealGlow(NuTheme theme) {
+    final label = (widget.labelBuilder ?? (v) => v.round().toString())(
+        widget.min + _fraction * (widget.max - widget.min));
+
+    return Opacity(
+      opacity: _disabled ? 0.4 : 1,
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth - _thumbSize;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - _thumbSize / 2, width),
+                    onHorizontalDragUpdate: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - _thumbSize / 2, width),
+                    onHorizontalDragEnd: _disabled
+                        ? null
+                        : (_) => setState(() => _dragFraction = null),
+                    child: SizedBox(
+                      height: 44,
+                      child: Stack(
+                        alignment: Alignment.centerLeft,
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: theme.track,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                          FractionallySizedBox(
+                            widthFactor: _fraction,
+                            child: Container(
+                              height: 6,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                    colors: [theme.primary, theme.energy]),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: _fraction * width,
+                            child: Container(
+                              width: _thumbSize,
+                              height: _thumbSize,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: theme.primary.withValues(alpha: 0.6),
+                                    blurRadius: 8,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: theme.containerLow,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                    color: theme.primaryContainer.withValues(alpha: 0.6)),
+              ),
+              child: Text(
+                label,
+                style: theme.caption.copyWith(
+                  color: theme.onPrimaryContainer,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

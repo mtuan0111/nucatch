@@ -67,9 +67,9 @@ class _HarnessBody extends StatelessWidget {
                 Row(
                   children: [
                     _Swatch(theme.primary),
-                    _Swatch(theme.accent),
+                    _Swatch(theme.energy),
                     _Swatch(theme.gold),
-                    _Swatch(theme.danger),
+                    _Swatch(theme.tertiary),
                   ],
                 ),
               ],
@@ -113,7 +113,7 @@ void main() {
       expect(NuThemeRegistry.isImplemented(NuThemeId.tealGlow), isTrue);
       final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
       expect(bundle.theme.id, NuThemeId.tealGlow);
-      expect(bundle.theme.primary, const Color(0xFF3DF5A8));
+      expect(bundle.theme.primary, const Color(0xFF4DF8A9));
       expect(bundle.motion.stepped, isFalse);
     });
 

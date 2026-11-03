@@ -1,0 +1,367 @@
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../layout/nu_breakpoints.dart';
+import '../theme/nu_motion.dart';
+import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
+
+/// `design/canvas/NuKeypad.dc.html` `layout` prop.
+enum NuKeypadLayout { grid, left, right }
+
+/// `design/canvas/NuKeypad.dc.html` `fn` prop — the keypad's utility key:
+/// `shuffle` or `menu` (a back-to-menu icon).
+enum NuKeypadFn { shuffle, menu }
+
+/// `design/canvas/NuKeypad.dc.html` `action` prop — the keypad's confirm
+/// key: `pause` or `submit` (a check icon).
+enum NuKeypadAction { pause, submit }
+
+/// `design/nucatch-component-spec.md` §2 C16: "key: digit or icon (shuffle,
+/// menu, pause, submit)". [NuKey] is also used standalone outside
+/// [NuKeypad] (e.g. a lone pause/shuffle key in a screen's header row).
+enum NuKeyKind { digit, shuffle, menu, pause, submit }
+
+/// C16 — a single keypad key, digit or icon (component-spec §2/§3 C16);
+/// `design/HANDOFF_teal_glow.md` step 2 / `design/canvas/NuKeypad.dc.html`
+/// for the exact Teal Glow look.
+///
+/// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
+/// other themes throw [UnimplementedError] until their C16 row is built,
+/// matching [NuThemeRegistry]'s "not implemented yet" convention.
+class NuKey extends StatefulWidget {
+  final NuKeyKind kind;
+  final String? label;
+  final VoidCallback? onPressed;
+
+  /// True during the Gameplay memorize phase, when the keypad is shown but
+  /// not yet interactive (component-spec §4: "C16 keypad dimmed").
+  final bool dimmed;
+
+  /// `design/canvas/NuKeypad.dc.html` `iconSize` prop (only applies to
+  /// non-digit keys).
+  final double iconSize;
+
+  const NuKey({
+    super.key,
+    required this.kind,
+    this.label,
+    this.onPressed,
+    this.dimmed = false,
+    this.iconSize = 28,
+  });
+
+  @override
+  State<NuKey> createState() => _NuKeyState();
+}
+
+class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
+  late final AnimationController _pressController;
+  bool get _disabled => widget.onPressed == null || widget.dimmed;
+
+  @override
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    _pressController
+      ..duration = motion.press
+      ..reverseDuration = motion.release;
+  }
+
+  @override
+  void dispose() {
+    _pressController.dispose();
+    super.dispose();
+  }
+
+  (IconData?, String) get _iconAndAria => switch (widget.kind) {
+        NuKeyKind.shuffle => (Icons.shuffle, 'Shuffle'),
+        NuKeyKind.menu => (Icons.arrow_back, 'Back to menu'),
+        NuKeyKind.pause => (Icons.pause, 'Pause'),
+        NuKeyKind.submit => (Icons.check, 'Submit'),
+        NuKeyKind.digit => (null, ''),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    switch (theme.id) {
+      case NuThemeId.tealGlow:
+        return _buildTealGlow(context, theme, motion);
+      default:
+        throw UnimplementedError(
+            'NuKey for ${theme.id} is not implemented yet.');
+    }
+  }
+
+  Widget _buildTealGlow(BuildContext context, NuTheme theme, NuMotion motion) {
+    final size = NuSizes.resolve(context).key;
+    final isAction =
+        widget.kind == NuKeyKind.pause || widget.kind == NuKeyKind.submit;
+    final isFn =
+        widget.kind == NuKeyKind.shuffle || widget.kind == NuKeyKind.menu;
+    // `.nu-key--fn` only overrides `background`, not `box-shadow` — fn keys
+    // still use `--nu-elev-key` (edgeKey), only the success/action key gets
+    // its own edge.
+    final idleGradient =
+        isAction ? theme.gradSuccess : (isFn ? theme.gradKeyFn : theme.gradKey);
+    final idleEdge = isAction ? theme.edgeSuccess : theme.edgeKey;
+    final (icon, aria) = _iconAndAria;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label ?? aria,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                // nu.css `.nu-key:active`: `translateY(4px) scale(0.96)`,
+                // background → `--nu-grad-key-pressed` (same gradient for
+                // every kind), box-shadow → `--nu-elev-key-pressed` (edge
+                // always `edgeKey`, even for the success/action key; a
+                // glow that's absent while idle; highlight 0.4).
+                final translateY = lerpDouble(0, 4, pressT)!;
+                final scale = lerpDouble(1, 0.96, pressT)!;
+                final gradient =
+                    Gradient.lerp(idleGradient, theme.gradKeyPressed, pressT);
+                final edgeColor = Color.lerp(idleEdge, theme.edgeKey, pressT)!;
+                final edgeDepth = lerpDouble(5.0, 1.0, pressT)!;
+                final glowAlpha = pressT * 0.55;
+                final highlightAlpha =
+                    lerpDouble(theme.innerHighlightOpacity, 0.4, pressT)!;
+                return Transform.translate(
+                  offset: Offset(0, translateY),
+                  child: Transform.scale(
+                    scale: scale,
+                    child: Container(
+                      width: size,
+                      height: size,
+                      decoration: BoxDecoration(
+                        gradient: gradient,
+                        borderRadius: BorderRadius.circular(theme.radiusKey),
+                        boxShadow: _disabled
+                            ? const []
+                            : [
+                                BoxShadow(
+                                  offset: Offset(0, edgeDepth),
+                                  color: edgeColor,
+                                ),
+                                if (glowAlpha > 0)
+                                  BoxShadow(
+                                    color: theme.glowPrimary
+                                        .withValues(alpha: glowAlpha),
+                                    blurRadius: 16,
+                                  ),
+                              ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(theme.radiusKey),
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              child: Container(
+                                height: 2,
+                                color: Colors.white
+                                    .withValues(alpha: highlightAlpha),
+                              ),
+                            ),
+                            Center(child: _buildContent(theme, size, icon)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(NuTheme theme, double size, IconData? icon) {
+    // `.nu-key { color: #FFFFFF }` — uniform white content on every key,
+    // digit or icon (the old lime success fill needed dark text for
+    // contrast; the exact `nu.css` success green doesn't).
+    if (icon != null) {
+      return Icon(icon, color: theme.onSurface, size: widget.iconSize);
+    }
+    // Closest themed style for "big bold tabular numerals" — nu.css wants
+    // Nunito 900; `theme.display` is the nearest theme-sourced match (its
+    // own font-family is a separate, already-flagged gap, not fixed here).
+    return Text(
+      widget.label ?? '',
+      style:
+          theme.display.copyWith(fontSize: size * 0.48, color: theme.onSurface),
+    );
+  }
+}
+
+/// C16 — the numeric keypad built from [NuKey]s
+/// (`design/canvas/NuKeypad.dc.html`): a 3×4 grid (1–9, fn, 0, action) or a
+/// 2-column landscape cluster split into `left` (1–5, fn) / `right` (6–9, 0,
+/// action).
+///
+/// Theme-agnostic itself (pure composition/layout) — [NuKey] is what throws
+/// for an unimplemented theme.
+class NuKeypad extends StatelessWidget {
+  final NuKeypadLayout layout;
+  final NuKeypadFn fn;
+  final NuKeypadAction action;
+  final double iconSize;
+  final void Function(int digit)? onDigit;
+  final VoidCallback? onFn;
+  final VoidCallback? onAction;
+  final bool dimmed;
+
+  const NuKeypad({
+    super.key,
+    this.layout = NuKeypadLayout.grid,
+    this.fn = NuKeypadFn.shuffle,
+    this.action = NuKeypadAction.pause,
+    this.iconSize = 28,
+    this.onDigit,
+    this.onFn,
+    this.onAction,
+    this.dimmed = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    NuKey digitKey(int d) => NuKey(
+          kind: NuKeyKind.digit,
+          label: '$d',
+          dimmed: dimmed,
+          onPressed: dimmed ? null : () => onDigit?.call(d),
+        );
+    final fnKey = NuKey(
+      kind: fn == NuKeypadFn.menu ? NuKeyKind.menu : NuKeyKind.shuffle,
+      dimmed: dimmed,
+      iconSize: iconSize,
+      onPressed: dimmed ? null : onFn,
+    );
+    final actionKey = NuKey(
+      kind:
+          action == NuKeypadAction.submit ? NuKeyKind.submit : NuKeyKind.pause,
+      dimmed: dimmed,
+      iconSize: iconSize,
+      onPressed: dimmed ? null : onAction,
+    );
+
+    final List<Widget> keys;
+    final int columns;
+    final String ariaLabel;
+    switch (layout) {
+      case NuKeypadLayout.left:
+        keys = [
+          digitKey(1),
+          digitKey(2),
+          digitKey(3),
+          digitKey(4),
+          digitKey(5),
+          fnKey,
+        ];
+        columns = 2;
+        ariaLabel = 'Keypad left';
+        break;
+      case NuKeypadLayout.right:
+        keys = [
+          digitKey(6),
+          digitKey(7),
+          digitKey(8),
+          digitKey(9),
+          digitKey(0),
+          actionKey,
+        ];
+        columns = 2;
+        ariaLabel = 'Keypad right';
+        break;
+      case NuKeypadLayout.grid:
+        keys = [
+          digitKey(1),
+          digitKey(2),
+          digitKey(3),
+          digitKey(4),
+          digitKey(5),
+          digitKey(6),
+          digitKey(7),
+          digitKey(8),
+          digitKey(9),
+          fnKey,
+          digitKey(0),
+          actionKey,
+        ];
+        columns = 3;
+        ariaLabel = 'Keypad';
+        break;
+    }
+
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: _KeyGrid(keys: keys, columns: columns),
+    );
+  }
+}
+
+/// Lays [keys] out into rows of [columns] (nu.css `.nu-keypad`/
+/// `.nu-keypad--cluster`: row-gap 16 / column-gap 12 — `--nu-space-4` /
+/// `--nu-space-3`).
+class _KeyGrid extends StatelessWidget {
+  final List<Widget> keys;
+  final int columns;
+  const _KeyGrid({required this.keys, required this.columns});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <List<Widget>>[
+      for (var i = 0; i < keys.length; i += columns)
+        keys.sublist(i, (i + columns).clamp(0, keys.length)),
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var r = 0; r < rows.length; r++) ...[
+          if (r > 0) const SizedBox(height: 16),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var c = 0; c < rows[r].length; c++) ...[
+                if (c > 0) const SizedBox(width: 12),
+                rows[r][c],
+              ],
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}

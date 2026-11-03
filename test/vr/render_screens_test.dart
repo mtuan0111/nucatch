@@ -54,6 +54,87 @@ final _renders = [
       onAbout: () {},
     ),
   ),
+  _ScreenRender(
+    theme: 'teal',
+    lang: 'en',
+    panel: 1,
+    themeId: NuThemeId.tealGlow,
+    build: () => NuHomeScreen(
+      onInstantStart: () {},
+      onStart: () {},
+      onTopScore: () {},
+      onSettings: () {},
+      onAbout: () {},
+    ),
+  ),
+  _ScreenRender(
+    theme: 'teal',
+    lang: 'en',
+    panel: 3,
+    themeId: NuThemeId.tealGlow,
+    build: () => NuSelectPlayModeScreen(
+      onBack: () {},
+      onSolo: () {},
+      onCombat: () {},
+    ),
+  ),
+  _ScreenRender(
+    theme: 'teal',
+    lang: 'en',
+    panel: 6,
+    themeId: NuThemeId.tealGlow,
+    build: () => NuCombatModeScreen(
+      onBack: () {},
+      onCreateRoom: () {},
+      onJoinRoom: () {},
+    ),
+  ),
+  _ScreenRender(
+    theme: 'teal',
+    lang: 'en',
+    panel: 4,
+    themeId: NuThemeId.tealGlow,
+    build: () => const NuGameplayMemorizeScreen(),
+  ),
+  _ScreenRender(
+    theme: 'teal',
+    lang: 'en',
+    panel: 7,
+    themeId: NuThemeId.tealGlow,
+    build: () => const NuCombatDuelScreen(),
+  ),
+  _ScreenRender(
+    theme: 'teal',
+    lang: 'en',
+    panel: 2,
+    themeId: NuThemeId.tealGlow,
+    build: () => NuTopScoreScreen(
+      onBack: () {},
+      onRangeChanged: (_) {},
+      onShowOnlyMineChanged: (_) {},
+    ),
+  ),
+  _ScreenRender(
+    theme: 'teal',
+    lang: 'en',
+    panel: 5,
+    themeId: NuThemeId.tealGlow,
+    build: () => NuGameOverScreen(
+      onPlayAgain: () {},
+      onDifficultySetting: () {},
+      onMainMenu: () {},
+    ),
+  ),
+  _ScreenRender(
+    theme: 'teal',
+    lang: 'en',
+    panel: 8,
+    themeId: NuThemeId.tealGlow,
+    build: () => NuYouWinScreen(
+      onReadyPlayAgain: () {},
+      onReturnToMenu: () {},
+    ),
+  ),
 ];
 
 Future<void> _renderAndSave({

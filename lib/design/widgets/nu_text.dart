@@ -39,7 +39,7 @@ class NuText extends StatelessWidget {
       NuTextVariant.caption => theme.caption,
     };
     if (muted) {
-      style = style.copyWith(color: theme.textMuted);
+      style = style.copyWith(color: theme.muted);
     }
     final content = variant == NuTextVariant.label && theme.labelUppercase
         ? text.toUpperCase()

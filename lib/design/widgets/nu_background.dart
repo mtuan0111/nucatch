@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -9,8 +10,9 @@ import '../theme/nu_theme_id.dart';
 /// C01 — the full-screen gradient/motif/ambient layer every screen sits on.
 /// `design/nucatch-component-spec.md` §2/§3 C01.
 ///
-/// Builds its look per [NuTheme.id] — only Neon Arcade is implemented so far
-/// (grid floor, retro sunset, starfield, scanlines — rules §3 Theme B
+/// Builds its look per [NuTheme.id]: Neon Arcade (grid floor, retro sunset,
+/// starfield, scanlines — rules §3 Theme B signature motif 2, §3b object O1)
+/// and Teal Glow (radial glow + faint drifting digits — rules §3 Theme A
 /// signature motif 2, §3b object O1).
 class NuBackground extends StatefulWidget {
   final Widget child;
@@ -57,6 +59,8 @@ class _NuBackgroundState extends State<NuBackground>
     switch (theme.id) {
       case NuThemeId.neonArcade:
         return _buildNeonArcade(theme);
+      case NuThemeId.tealGlow:
+        return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuBackground for ${theme.id} is not implemented yet.');
@@ -82,8 +86,44 @@ class _NuBackgroundState extends State<NuBackground>
                   painter: _NeonBackgroundPainter(
                     t: _controller.value,
                     primary: theme.primary,
-                    accent: theme.accent,
+                    accent: theme.energy,
                     gold: theme.gold,
+                  ),
+                ),
+              ),
+            ),
+            widget.child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTealGlow(BuildContext context, NuTheme theme) {
+    // Theme A's radial gradient (deep teal center -> near-black edge) is
+    // already `theme.background` — signature motif 2 is just that gradient
+    // plus faint drifting digits (rules §3b O1), no separate grid/sunset
+    // layers like Neon Arcade needs.
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final tablet = nuIsTablet(context);
+    final particleCount = tablet
+        ? math.min((motion.ambientParticles * 1.5).round(), 60)
+        : motion.ambientParticles;
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(gradient: theme.background),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => CustomPaint(
+                  painter: _TealGlowBackgroundPainter(
+                    t: _controller.value,
+                    color: theme.primary,
+                    particleCount: particleCount,
                   ),
                 ),
               ),
@@ -199,4 +239,61 @@ class _NeonBackgroundPainter extends CustomPainter {
       oldDelegate.primary != primary ||
       oldDelegate.accent != accent ||
       oldDelegate.gold != gold;
+}
+
+/// Faint digits drifting upward and fading, slight rotation (rules §3b
+/// Theme A O1). Each particle's path/size/phase is derived once from a
+/// fixed-seed RNG so the set is stable across rebuilds; only its vertical
+/// position (driven by [t]) and opacity change frame to frame.
+class _TealGlowBackgroundPainter extends CustomPainter {
+  final double t;
+  final Color color;
+  final int particleCount;
+
+  _TealGlowBackgroundPainter({
+    required this.t,
+    required this.color,
+    required this.particleCount,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rnd = math.Random(11); // fixed seed: deterministic for goldens
+    for (var i = 0; i < particleCount; i++) {
+      final dxFrac = rnd.nextDouble();
+      final phaseSeed = rnd.nextDouble();
+      final digit = rnd.nextInt(10);
+      final fontSize = 14.0 + rnd.nextDouble() * 20;
+      final speed = 0.6 + rnd.nextDouble() * 0.8;
+      final rotation = (rnd.nextDouble() - 0.5) * 0.5;
+      final phase = (phaseSeed + t * speed) % 1.0;
+      final dy = size.height * (1 - phase);
+      final dx = dxFrac * size.width;
+      final opacity = (math.sin(phase * math.pi) * 0.3).clamp(0.0, 0.3);
+      if (opacity < 0.01) continue;
+      final painter = TextPainter(
+        text: TextSpan(
+          text: '$digit',
+          style: TextStyle(
+            fontFamily: 'Baloo 2',
+            fontWeight: FontWeight.w800,
+            fontSize: fontSize,
+            color: color.withValues(alpha: opacity),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      canvas.save();
+      canvas.translate(dx, dy);
+      canvas.rotate(rotation);
+      painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TealGlowBackgroundPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.color != color ||
+      oldDelegate.particleCount != particleCount;
 }

@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+
+import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
+
+/// C09 — a section container: optional header row (icon + label) + child
+/// (component-spec §2/§3 C09, e.g. Settings sections, About, the Game Over
+/// score card).
+///
+/// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
+/// other themes throw [UnimplementedError] until their C09 row is built,
+/// matching [NuThemeRegistry]'s "not implemented yet" convention.
+class NuPanel extends StatelessWidget {
+  final IconData? icon;
+  final String? label;
+  final Widget child;
+
+  const NuPanel({super.key, this.icon, this.label, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    switch (theme.id) {
+      case NuThemeId.tealGlow:
+        return _buildTealGlow(theme);
+      default:
+        throw UnimplementedError(
+            'NuPanel for ${theme.id} is not implemented yet.');
+    }
+  }
+
+  Widget _buildTealGlow(NuTheme theme) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        border: Border.all(
+          color: theme.primary.withValues(alpha: 0.18),
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (label != null) ...[
+            Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: theme.primary),
+                  const SizedBox(width: 8),
+                ],
+                Text(label!, style: theme.label),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+          child,
+        ],
+      ),
+    );
+  }
+}

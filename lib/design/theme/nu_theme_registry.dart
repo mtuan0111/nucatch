@@ -20,6 +20,25 @@ class NuThemeBundle {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: Colors.transparent,
+      // Lets stock Material widgets (Switch, Slider, Dialog, SnackBar) that
+      // `Nu*` screens embed inherit the theme instead of Flutter's default
+      // dark scheme (`design/HANDOFF_teal_glow.md` step 1 §3). Roles this
+      // theme doesn't carry a field for (e.g. `onSecondary`, `outline`) fall
+      // back to `ColorScheme.dark`'s own defaults.
+      colorScheme: ColorScheme.dark(
+        primary: theme.primary,
+        onPrimary: theme.onPrimary,
+        primaryContainer: theme.primaryContainer,
+        onPrimaryContainer: theme.onPrimaryContainer,
+        secondary: theme.secondary,
+        secondaryContainer: theme.secondaryContainer,
+        tertiary: theme.tertiary,
+        tertiaryContainer: theme.tertiaryContainer,
+        error: theme.error,
+        surface: theme.surface,
+        onSurface: theme.onSurface,
+        onSurfaceVariant: theme.onSurfaceVariant,
+      ),
       extensions: [theme, motion],
     );
   }

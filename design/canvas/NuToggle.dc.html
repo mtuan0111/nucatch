@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuToggle</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<label class="nu-row" style="justify-content:space-between; gap:var(--nu-space-3); min-height:36px; font-family:var(--nu-font-ui); font-size:var(--md-sys-typescale-label-large-size); color:var(--md-sys-color-on-surface); cursor:pointer">
+<span>{{label}}</span>
+<button type="button" role="switch" aria-checked="{{aria}}" aria-label="{{label}}" class="{{cls}}" onClick="{{toggle}}" style="padding:0; cursor:pointer"></button>
+</label>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label":{"editor":"text","default":"Toggle"},"on":{"editor":"boolean","default":true},"$preview":{"width":200,"height":36}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const on = (this.state && this.state.on != null) ? this.state.on : (this.props.on ?? true);
+    return { label: this.props.label ?? 'Toggle', cls: 'nu-switch' + (on ? ' is-on' : ''), aria: on ? 'true' : 'false', toggle: () => this.setState({ on: !on }) };
+  }
+}
+</script>
+</body>
+</html>

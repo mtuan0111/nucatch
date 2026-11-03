@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuDivider</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div role="separator" style="position:relative; height:24px; display:flex; align-items:center; font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<div class="nu-divider" style="flex-grow:1"></div>
+<sc-if value="{{spark}}" hint-placeholder-val="{{ true }}"><span style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); filter:drop-shadow(0 0 6px #70F7D7)"><dc-import name="NuIcon" icon="sparkle" size="18" color="#70F7D7" hint-size="18px,18px"></dc-import></span></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"spark":{"editor":"boolean","default":true},"$preview":{"width":320,"height":24}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { spark: this.props.spark ?? true };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,25 +1,39 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
 /// C06 — a secondary action (Start, Top Score, Settings, About, Exit).
-/// `design/nucatch-component-spec.md` §2/§3 C06.
+/// `design/nucatch-component-spec.md` §2/§3 C06;
+/// `design/HANDOFF_teal_glow.md` step 2 / `design/canvas/NuSecondaryButton.dc.html`
+/// for the exact Teal Glow look.
 ///
 /// Same construction as [NuPrimaryButton] (per the spec: "Same as C05 but..."),
-/// just smaller and without the idle pulse loop. Only Neon Arcade is built.
+/// just smaller and without the idle pulse loop.
 class NuSecondaryButton extends StatefulWidget {
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
+
+  /// `design/canvas/NuSecondaryButton.dc.html` `caps` prop — per-instance
+  /// uppercase override (default true), not theme-wide.
+  final bool caps;
+
+  /// `design/canvas/NuSecondaryButton.dc.html` `iconSize` prop.
+  final double iconSize;
 
   const NuSecondaryButton({
     super.key,
     required this.label,
     this.icon,
     this.onPressed,
+    this.caps = true,
+    this.iconSize = 18,
   });
 
   @override
@@ -61,6 +75,8 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
     switch (theme.id) {
       case NuThemeId.neonArcade:
         return _buildNeonArcade(theme, motion);
+      case NuThemeId.tealGlow:
+        return _buildTealGlow(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuSecondaryButton for ${theme.id} is not implemented yet.');
@@ -105,7 +121,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                 final pressT =
                     motion.pressCurve.transform(_pressController.value);
                 final borderColor =
-                    Color.lerp(theme.accent, theme.primary, pressT)!;
+                    Color.lerp(theme.energy, theme.primary, pressT)!;
                 final fillColor = Color.lerp(
                   bgDark.withValues(alpha: 0.6),
                   theme.primary.withValues(alpha: 0.15),
@@ -128,7 +144,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                             ),
                             BoxShadow(
                               color: Color.lerp(
-                                      theme.primary, theme.accent, pressT)!
+                                      theme.primary, theme.energy, pressT)!
                                   .withValues(alpha: 0.3),
                               blurRadius: glowBlur * 1.6,
                             ),
@@ -142,15 +158,14 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (widget.icon != null) ...[
-                            Icon(widget.icon,
-                                size: 20, color: theme.textPrimary),
+                            Icon(widget.icon, size: 20, color: theme.onSurface),
                             const SizedBox(width: 8),
                           ],
                           Text(
                             label,
                             style: theme.label.copyWith(
                               fontSize: 15,
-                              color: theme.textPrimary,
+                              color: theme.onSurface,
                               shadows: _disabled
                                   ? null
                                   : [
@@ -160,6 +175,114 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                                         blurRadius: 6,
                                       ),
                                     ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTealGlow(BuildContext context, NuTheme theme, NuMotion motion) {
+    final height = NuSizes.resolve(context).buttonSecondary;
+    final fontSize = height * 0.34; // nu.css: calc(button-secondary * 0.34)
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+    // `--md-sys-color-on-secondary` is `#FFFFFF` — identical to `onSurface`
+    // post step-1 correction, so no dedicated theme field is needed.
+    final onSecondary = theme.onSurface;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: label,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                // nu.css doesn't override `.nu-btn--secondary`'s box-shadow
+                // on `:active` — only the generic `.nu-btn:active {
+                // transform: translateY(3px) }` applies, so the 4px edge
+                // itself stays constant and the whole pill (edge included)
+                // just shifts down.
+                final translateY = lerpDouble(0, 3, pressT)!;
+                return Transform.translate(
+                  offset: Offset(0, translateY),
+                  child: Container(
+                    height: height,
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      gradient: theme.gradSecondary,
+                      borderRadius: BorderRadius.circular(height / 2),
+                      boxShadow: _disabled
+                          ? const []
+                          : [
+                              BoxShadow(
+                                offset: const Offset(0, 4),
+                                color: theme.edgeSecondary,
+                              ),
+                            ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(height / 2),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            child: Container(
+                              height: 1,
+                              color: Colors.white.withValues(
+                                  alpha: theme.innerHighlightOpacity),
+                            ),
+                          ),
+                          Center(
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (widget.icon != null) ...[
+                                      Icon(widget.icon,
+                                          size: widget.iconSize,
+                                          color: onSecondary),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Text(
+                                      label,
+                                      style: theme.label.copyWith(
+                                        fontSize: fontSize,
+                                        color: onSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ],

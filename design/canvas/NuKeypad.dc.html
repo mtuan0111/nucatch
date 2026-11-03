@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuKeypad</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="{{cls}}" role="group" aria-label="{{ariaLabel}}" style="font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface); padding-bottom:5px">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+<sc-if value="{{k.isDigit}}" hint-placeholder-val="{{ true }}"><button type="button" class="nu-key">{{k.label}}</button></sc-if>
+<sc-if value="{{k.isIcon}}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{k.aria}}" class="{{k.cls}}"><dc-import name="NuIcon" icon="{{k.icon}}" size="{{iconSize}}" color="#FFFFFF" hint-size="28px,28px"></dc-import></button></sc-if>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"action":{"editor":"enum","options":["pause","submit"],"default":"pause"},"layout":{"editor":"enum","options":["grid","left","right"],"default":"grid"},"fn":{"editor":"enum","options":["shuffle","menu"],"default":"shuffle"},"iconSize":{"editor":"int","default":28,"min":16,"max":44},"$preview":{"width":358,"height":310}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const submit = (this.props.action ?? 'pause') === 'submit';
+    const layout = this.props.layout ?? 'grid';
+    const d = (n) => ({ isDigit: true, isIcon: false, label: String(n) });
+    const shuffle = (this.props.fn ?? 'shuffle') === 'menu'
+      ? { isDigit: false, isIcon: true, icon: 'back', aria: 'Back to menu', cls: 'nu-key nu-key--fn' }
+      : { isDigit: false, isIcon: true, icon: 'shuffle', aria: 'Shuffle', cls: 'nu-key nu-key--fn' };
+    const act = { isDigit: false, isIcon: true, icon: submit ? 'check' : 'pause', aria: submit ? 'Submit' : 'Pause', cls: 'nu-key nu-key--success' };
+    let keys;
+    if (layout === 'left') keys = [d(1), d(2), d(3), d(4), d(5), shuffle];
+    else if (layout === 'right') keys = [d(6), d(7), d(8), d(9), d(0), act];
+    else keys = [d(1), d(2), d(3), d(4), d(5), d(6), d(7), d(8), d(9), shuffle, d(0), act];
+    return {
+      keys: keys,
+      cls: layout === 'grid' ? 'nu-keypad' : 'nu-keypad nu-keypad--cluster',
+      ariaLabel: layout === 'grid' ? 'Keypad' : (layout === 'left' ? 'Keypad left' : 'Keypad right'),
+      iconSize: Number(this.props.iconSize ?? 28)
+    };
+  }
+}
+</script>
+</body>
+</html>

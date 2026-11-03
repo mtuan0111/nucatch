@@ -10,12 +10,32 @@ import '../nu_theme_id.dart';
 ///
 /// Rules §3 gives no separate "danger/combat" color for this theme (unlike
 /// Teal Glow); combat screens reuse the magenta accent (signature motif 7 —
-/// "magenta neon frames"), so [NuTheme.danger] == [NuTheme.accent] here.
+/// "magenta neon frames"), so [NuTheme.tertiary] == [NuTheme.energy] here.
 const _cyan = Color(0xFF22F0FF);
 const _magenta = Color(0xFFFF2BD6);
 const _gold = Color(0xFFFFD447);
 const _textPrimary = Color(0xFFF4ECFF);
 const _textMuted = Color(0xFFB9A6E0);
+const _bgDark = Color(0xFF0B0420);
+const _bgLight = Color(0xFF1A0638);
+
+// Material 3 roles Neon Arcade has no widget consumer for yet (no
+// `case NuThemeId.neonArcade:` branch reads them today) — derived from the
+// theme's own cyan/magenta/gold palette, never copied from another theme's
+// token sheet. Precision matters less here than for Teal Glow since nothing
+// renders them; revisit if/when a widget actually needs one.
+const _successGreen = Color(0xFF39FF88); // component-spec §3 Theme B "easy"
+const _orange = Color(0xFFFFA22B); // component-spec §3 Theme B "medium"
+
+// `info` + the `grad*`/`edge*` tokens `NuTheme` gained for Teal Glow's exact
+// `design/canvas/nu.css` pass (`design/HANDOFF_teal_glow.md` step 1) have no
+// Neon Arcade canvas of their own yet, so these are placeholders in the same
+// spirit as `_successGreen`/`_orange` above: derived from this theme's own
+// cyan/magenta/gold palette (never copied from Teal Glow's token sheet),
+// revisit once Neon Arcade gets a canvas/handoff and a widget reads them.
+const _info = Color(0xFF4AA7CC);
+const _hardGold = Color(0xFFFFD447); // = _gold, named for the difficulty role
+const _extremeMagenta = Color(0xFFFF2BD6); // = _magenta
 
 final NuTheme neonArcadeTheme = NuTheme(
   id: NuThemeId.neonArcade,
@@ -23,16 +43,90 @@ final NuTheme neonArcadeTheme = NuTheme(
   background: const LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF1A0638), Color(0xFF0B0420)],
+    colors: [_bgLight, _bgDark],
   ),
-  surface: Colors.transparent,
-  surfaceBorder: _textMuted.withValues(alpha: 0.40),
   primary: _cyan,
-  accent: _magenta,
+  onPrimary: _bgDark,
+  primaryContainer: Color.lerp(_cyan, Colors.black, 0.6)!,
+  onPrimaryContainer: Color.lerp(_cyan, Colors.white, 0.3)!,
+  secondary: Color.lerp(_cyan, _magenta, 0.5)!,
+  secondaryContainer: Color.lerp(_cyan, _magenta, 0.5)!.withValues(alpha: 0.4),
+  tertiary: _magenta,
+  tertiaryContainer: Color.lerp(_magenta, Colors.black, 0.6)!,
+  error: Color.lerp(_magenta, Colors.red, 0.4)!,
+  surfaceDim: _bgDark,
+  surface: Color.lerp(_bgDark, _bgLight, 0.5)!,
+  surfaceBright: _bgLight,
+  containerLow: Color.lerp(_bgDark, _bgLight, 0.25)!,
+  container: Color.lerp(_bgDark, _bgLight, 0.5)!,
+  containerHigh: Color.lerp(_bgDark, _bgLight, 0.75)!,
+  onSurface: _textPrimary,
+  onSurfaceVariant: _textMuted,
+  energy: _magenta,
   gold: _gold,
-  danger: _magenta,
-  textPrimary: _textPrimary,
-  textMuted: _textMuted,
+  success: _successGreen,
+  primaryBright: Color.lerp(_cyan, Colors.white, 0.3)!,
+  muted: _textMuted,
+  empty: _bgLight,
+  track: _bgDark,
+  vsHot: _orange,
+  info: _info,
+  easy: _successGreen,
+  medium: _orange,
+  hard: _hardGold,
+  extreme: _extremeMagenta,
+  gradEasy: LinearGradient(
+    colors: [Color.lerp(_successGreen, Colors.white, 0.3)!, _successGreen],
+  ),
+  gradMedium: LinearGradient(
+    colors: [Color.lerp(_orange, Colors.white, 0.3)!, _orange],
+  ),
+  gradHard: LinearGradient(
+    colors: [Color.lerp(_hardGold, Colors.white, 0.3)!, _hardGold],
+  ),
+  gradExtreme: LinearGradient(
+    colors: [Color.lerp(_extremeMagenta, Colors.white, 0.3)!, _extremeMagenta],
+  ),
+  gradPrimary: LinearGradient(
+    colors: [Color.lerp(_cyan, Colors.white, 0.3)!, _cyan],
+  ),
+  gradPrimaryPressed: LinearGradient(
+    colors: [_cyan, Color.lerp(_cyan, Colors.black, 0.3)!],
+  ),
+  edgePrimary: Color.lerp(_cyan, Colors.black, 0.5)!,
+  gradSecondary: LinearGradient(
+    colors: [
+      Color.lerp(_cyan, _magenta, 0.5)!.withValues(alpha: 0.9),
+      Color.lerp(_cyan, _magenta, 0.5)!,
+    ],
+  ),
+  edgeSecondary: Color.lerp(_cyan, _magenta, 0.5)!.withValues(alpha: 0.6),
+  gradLink: LinearGradient(
+    colors: [
+      Color.lerp(_cyan, Colors.white, 0.1)!,
+      Color.lerp(_cyan, Colors.black, 0.2)!,
+    ],
+  ),
+  edgeLink: Color.lerp(_cyan, Colors.black, 0.5)!,
+  gradKey: LinearGradient(
+    colors: [Color.lerp(_cyan, Colors.white, 0.2)!, _cyan],
+  ),
+  gradKeyPressed: LinearGradient(
+    colors: [_cyan, Color.lerp(_cyan, Colors.black, 0.2)!],
+  ),
+  gradKeyFn: LinearGradient(
+    colors: [Color.lerp(_magenta, Colors.white, 0.2)!, _magenta],
+  ),
+  edgeKey: Color.lerp(_cyan, Colors.black, 0.5)!,
+  gradSuccess: LinearGradient(
+    colors: [Color.lerp(_successGreen, Colors.white, 0.2)!, _successGreen],
+  ),
+  edgeSuccess: Color.lerp(_successGreen, Colors.black, 0.5)!,
+  gradCombat: LinearGradient(
+    colors: [Color.lerp(_magenta, Colors.white, 0.2)!, _magenta],
+  ),
+  edgeCombat: Color.lerp(_magenta, Colors.black, 0.5)!,
+  glowPrimary: _cyan,
   display: const TextStyle(
     fontFamily: 'Audiowide',
     fontSize: 72,

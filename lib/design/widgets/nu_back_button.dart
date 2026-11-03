@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../theme/nu_motion.dart';
+import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
+
+/// C02 — the 44x44 icon-only "back" control shown on every sub-screen.
+/// `design/nucatch-component-spec.md` §2/§3 C02.
+///
+/// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
+/// other themes throw [UnimplementedError] until their C02 row is built,
+/// matching [NuThemeRegistry]'s "not implemented yet" convention.
+class NuBackButton extends StatefulWidget {
+  final VoidCallback? onPressed;
+
+  const NuBackButton({super.key, this.onPressed});
+
+  @override
+  State<NuBackButton> createState() => _NuBackButtonState();
+}
+
+class _NuBackButtonState extends State<NuBackButton> {
+  bool _pressed = false;
+  bool get _disabled => widget.onPressed == null;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    switch (theme.id) {
+      case NuThemeId.tealGlow:
+        return _buildTealGlow(context, theme);
+      default:
+        throw UnimplementedError(
+            'NuBackButton for ${theme.id} is not implemented yet.');
+    }
+  }
+
+  Widget _buildTealGlow(BuildContext context, NuTheme theme) {
+    // Deviation from component-spec §3 Theme A text ("44 square, radius
+    // 14"): every Teal Glow reference (component board R1C2, every
+    // sub-screen panel) draws this control as a circle, not a square — built
+    // circular per rule R1 (the reference screens are the style source of
+    // truth over the recipe prose).
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: 'Back',
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                setState(() => _pressed = true);
+              },
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedScale(
+            scale: _pressed ? 0.9 : 1,
+            duration: duration,
+            curve: motion.pressCurve,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.08),
+                border: Border.all(
+                  color: theme.primary.withValues(alpha: 0.2),
+                  width: 1,
+                ),
+              ),
+              child: Icon(Icons.chevron_left, color: theme.onSurface, size: 26),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

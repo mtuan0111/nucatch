@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuChoiceCard</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<a href="{{href}}" class="{{cls}}" style="font-family:var(--nu-font-ui); {{tileStyle}}">
+<sc-if value="{{hasIndex}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="nu-card__index">{{index}}</span></sc-if>
+<sc-if value="{{showIcon}}" hint-placeholder-val="{{ true }}">
+<span class="{{iconCls}}">
+<sc-if value="{{isLevel}}" hint-placeholder-val="{{ false }}"><span class="nu-level-bars" aria-hidden="true"><sc-for list="{{bars}}" as="bar" hint-placeholder-count="4"><span class="{{bar.cls}}" style="height:{{bar.h}}px"></span></sc-for></span></sc-if>
+<sc-if value="{{hasGlyph}}" hint-placeholder-val="{{ true }}"><dc-import name="NuIcon" icon="{{glyph}}" size="{{glyphSize}}" color="currentColor" hint-size="30px,30px"></dc-import></sc-if>
+</span>
+</sc-if>
+<span class="nu-card__body" style="{{bodyStyle}}">
+<span class="nu-card__title" style="{{titleStyle}}">{{title}}<sc-if value="{{hasBadge}}" hint-placeholder-val="{{ false }}"><dc-import name="NuChip" label="{{badge}}" value="" tone="info" hint-size="100px,30px"></dc-import></sc-if></span>
+<sc-if value="{{hasDesc}}" hint-placeholder-val="{{ true }}"><span class="nu-card__desc">{{desc}}</span></sc-if>
+</span>
+<sc-if value="{{showIcon}}" hint-placeholder-val="{{ true }}"><dc-import name="NuIcon" icon="chevron" size="20" color="currentColor" hint-size="20px,20px"></dc-import></sc-if>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["solo","combat","createRoom","joinRoom","pickRight","easy","medium","hard","extreme"],"default":"solo"},"layout":{"editor":"enum","options":["row","tile"],"default":"row"},"title":{"editor":"text","default":"Solo Mode"},"desc":{"editor":"text","default":"Play alone and challenge yourself to beat your high score"},"href":{"editor":"text","default":"#"},"index":{"editor":"text","default":""},"badge":{"editor":"text","default":""},"$preview":{"width":358,"height":112}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'solo';
+    const tile = (this.props.layout ?? 'row') === 'tile';
+    const map = {
+      solo: ['nu-card--primary', 'person', 0],
+      combat: ['nu-card--tertiary', 'bluetooth', 0],
+      createRoom: ['nu-card--tertiary', 'addPerson', 0],
+      joinRoom: ['nu-card--outline-tertiary', 'join', 0],
+      pickRight: ['nu-card--secondary nu-card--compact', 'target', 0],
+      easy: ['nu-card--easy nu-card--compact', '', 1],
+      medium: ['nu-card--medium nu-card--compact', '', 2],
+      hard: ['nu-card--hard nu-card--compact', '', 3],
+      extreme: ['nu-card--extreme nu-card--compact', '', 4]
+    };
+    const m = map[v] || map.solo;
+    const level = m[2];
+    const desc = this.props.desc ?? (v === 'solo' ? 'Play alone and challenge yourself to beat your high score' : '');
+    const index = this.props.index ?? '';
+    const badge = this.props.badge ?? '';
+    const compact = m[0].indexOf('compact') !== -1;
+    return {
+      href: this.props.href ?? '#',
+      cls: 'nu-card ' + m[0],
+      tileStyle: tile ? 'justify-content:center; text-align:center; padding:var(--nu-space-2)' : '',
+      bodyStyle: tile ? 'align-items:center' : '',
+      titleStyle: tile ? 'justify-content:center; white-space:normal' : '',
+      showIcon: !tile,
+      iconCls: 'nu-card__icon' + (v === 'solo' || v === 'combat' ? ' nu-anim-bob' : ''),
+      glyph: m[1], hasGlyph: m[1] !== '', glyphSize: compact ? 28 : 30,
+      isLevel: level > 0,
+      bars: [8, 14, 20, 26].map((h, i) => ({ h: h, cls: i < level ? 'is-on' : '' })),
+      title: this.props.title ?? 'Solo Mode',
+      desc: desc, hasDesc: desc !== '',
+      index: index, hasIndex: index !== '' && !tile,
+      badge: badge, hasBadge: badge !== ''
+    };
+  }
+}
+</script>
+</body>
+</html>

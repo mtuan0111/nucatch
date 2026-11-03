@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuDialog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="dialog" aria-label="{{title}}" class="nu-dialog" style="width:{{width}}px; font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<span class="nu-dialog__title">{{title}}</span>
+<div style="align-self:stretch"><dc-import name="NuPrimaryButton" label="{{primary}}" icon="" pulse="{{ false }}" size="auto" href="#" hint-size="100%,52px"></dc-import></div>
+<div style="align-self:stretch"><dc-import name="NuSecondaryButton" label="{{secondary}}" icon="" href="#" hint-size="100%,52px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Paused"},"primary":{"editor":"text","default":"Resume"},"secondary":{"editor":"text","default":"Quit"},"width":{"editor":"int","default":220,"min":160,"max":420},"$preview":{"width":220,"height":200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      title: this.props.title ?? 'Paused',
+      primary: this.props.primary ?? 'Resume',
+      secondary: this.props.secondary ?? 'Quit',
+      width: Number(this.props.width ?? 220)
+    };
+  }
+}
+</script>
+</body>
+</html>

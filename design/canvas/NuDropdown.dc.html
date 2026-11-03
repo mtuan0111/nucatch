@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuDropdown</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<label class="nu-row" style="gap:var(--nu-space-3); font-family:var(--nu-font-ui); font-size:var(--md-sys-typescale-label-large-size); color:var(--md-sys-color-on-surface)">
+<span style="min-width:72px">{{label}}</span>
+<span class="nu-field nu-grow"><select><sc-for list="{{options}}" as="o" hint-placeholder-count="2"><option>{{o}}</option></sc-for></select><dc-import name="NuIcon" icon="caret" size="18" color="var(--md-sys-color-on-surface)" hint-size="18px,18px"></dc-import></span>
+</label>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label":{"editor":"text","default":"Dropdown"},"options":{"editor":"text","default":"English,Tiếng Việt"},"$preview":{"width":280,"height":40}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { label: this.props.label ?? 'Dropdown', options: String(this.props.options ?? 'English,Tiếng Việt').split(',') };
+  }
+}
+</script>
+</body>
+</html>

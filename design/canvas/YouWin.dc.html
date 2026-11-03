@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nuCatch You Win</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,800;0,900;1,900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<main lang="{{lang}}" class="{{screenCls}}">
+<div style="position:relative; align-self:stretch"><dc-import name="NuScreenHeader" title="" back="{{h.back}}" hint-size="100%,48px"></dc-import></div>
+
+<div class="{{layoutCls}}" style="flex-grow:1; align-self:stretch; align-items:center; gap:var(--nu-space-6)">
+<!-- result -->
+<div class="nu-stack" style="align-items:center">
+<h1 class="nu-text-win">{{t.title}}</h1>
+<dc-import name="NuReward" kind="win" width="{{reward}}" hint-size="260px,187px"></dc-import>
+<div class="nu-row" style="align-items:flex-end; gap:var(--nu-space-6)">
+<div class="nu-stack" style="align-items:center"><span class="nu-text-body">{{t.you}}</span><span class="nu-num nu-num--large" style="color:var(--nu-color-primary-bright)">6</span></div>
+<span class="nu-num nu-num--large" style="color:var(--nu-color-muted)">–</span>
+<div class="nu-stack" style="align-items:center"><span class="nu-text-body">{{t.opp}}</span><span class="nu-num nu-num--large" style="color:var(--md-sys-color-on-tertiary-container)">4</span></div>
+</div>
+<span class="nu-text-body" style="margin-top:var(--nu-space-1)">{{t.answer}}</span>
+<span class="nu-num nu-num--medium">58</span>
+<div style="margin-top:var(--nu-space-2)"><dc-import name="NuChip" label="{{t.lives}}" value="" tone="tertiary" hint-size="190px,30px"></dc-import></div>
+</div>
+<!-- rematch -->
+<div class="nu-stack" style="align-items:center; gap:var(--nu-space-5); margin-top:{{cardTop}}">
+<section aria-label="{{t.ready}}" class="nu-glass nu-stack" style="width:{{cardW}}; padding:14px var(--nu-space-5) var(--nu-space-5); align-items:center; gap:14px">
+<div class="nu-row" style="gap:var(--nu-space-8)">
+<div class="nu-stack" style="align-items:center; gap:var(--nu-space-1)"><span class="nu-avatar nu-avatar--you" style="border:2px solid var(--nu-color-primary-bright)"><dc-import name="NuIcon" icon="hourglass" size="26" color="#0E4A3E" hint-size="26px,26px"></dc-import></span><span style="font-size:var(--md-sys-typescale-body-small-size); font-weight:700">{{t.you}}</span><span class="nu-text-caption">{{t.waiting}}</span></div>
+<div class="nu-stack" style="align-items:center; gap:var(--nu-space-1)"><span class="nu-avatar nu-avatar--opponent" style="border:2px solid var(--md-sys-color-on-tertiary-container)"><dc-import name="NuIcon" icon="hourglass" size="26" color="#5A1030" hint-size="26px,26px"></dc-import></span><span style="font-size:var(--md-sys-typescale-body-small-size); font-weight:700">{{t.opp}}</span><span class="nu-text-caption">{{t.waiting}}</span></div>
+</div>
+<div style="align-self:stretch"><dc-import name="NuPrimaryButton" label="{{t.ready}}" icon="" caps="{{ false }}" href="{{h.duel}}" hint-size="100%,62px"></dc-import></div>
+</section>
+<dc-import name="NuLinkButton" label="{{t.menu}}" icon="" href="{{h.home}}" hint-size="150px,46px"></dc-import>
+</div>
+</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","iphone69","ipad","tabletLand","ipadLand","phoneLand"],"default":"phone"},"lang":{"editor":"enum","options":["en","vi"],"default":"en"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      phone: ['nu-screen--phone', '', 0, 250, '310px', 'auto'], iphone69: ['nu-screen--iphone69', 'iPhone69', 0, 290, '350px', 'auto'], ipad: ['nu-screen--ipad', 'iPad', 0, 400, '480px', 'auto'],
+      tabletLand: ['nu-screen--tablet-land', 'Tab10', 1, 300, '420px', '0px'], ipadLand: ['nu-screen--ipad-land', 'iPadLand', 1, 380, '480px', '0px'], phoneLand: ['nu-screen--phone-land', 'PhoneLand', 1, 170, '320px', '0px']
+    };
+    const d = D[this.props.device ?? 'phone'] || D.phone;
+    const lang = this.props.lang ?? 'en';
+    const S = {
+      en: { title: 'You Win!', you: 'You', opp: 'Opponent', answer: 'The answer was', lives: 'Opponent ran out of lives', waiting: 'Waiting', ready: 'Ready – Play Again', menu: 'Return to Menu' },
+      vi: { title: 'Bạn thắng!', you: 'Bạn', opp: 'Đối thủ', answer: 'Đáp án đúng là', lives: 'Đối thủ đã hết mạng', waiting: 'Đang chờ', ready: 'Sẵn sàng - Chơi lại', menu: 'Về menu' }
+    };
+    const p = d[1];
+    const land = d[2] === 1;
+    return {
+      lang: lang, t: S[lang] || S.en,
+      screenCls: 'nu-screen nu-screen--center ' + d[0],
+      layoutCls: land ? 'nu-cols' : 'nu-stack',
+      reward: d[3], cardW: d[4], cardTop: d[5],
+      h: { back: p + 'CombatMode.dc.html', duel: p + 'Duel.dc.html', home: p + 'Home.dc.html' }
+    };
+  }
+}
+</script>
+</body>
+</html>

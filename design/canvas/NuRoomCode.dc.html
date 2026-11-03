@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuRoomCode</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="group" aria-label="Room code {{code}}" style="display:grid; grid-template-columns:repeat({{cols}}, max-content); gap:var(--nu-space-3); font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<sc-for list="{{digits}}" as="d" hint-placeholder-count="4"><span class="nu-room-tile">{{d}}</span></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"code":{"editor":"text","default":"4729"},"layout":{"editor":"enum","options":["row","grid"],"default":"grid"},"$preview":{"width":120,"height":140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const code = String(this.props.code ?? '4729');
+    return { code: code, digits: code.split(''), cols: (this.props.layout ?? 'grid') === 'row' ? code.length : 2 };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nuCatch Combat Mode</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,800;0,900;1,900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<main lang="{{lang}}" class="{{screenCls}}">
+<div aria-hidden="true" style="position:absolute; left:{{radarX}}; top:{{radarY}}; transform:translate(-50%,-50%); opacity:0.9"><dc-import name="NuRadar" tone="tertiary" size="{{radar}}" center="{{ true }}" hint-size="440px,440px"></dc-import></div>
+<dc-import name="NuScreenHeader" title="{{t.title}}" back="{{h.back}}" hint-size="100%,48px"></dc-import>
+<p class="nu-text-body" style="position:relative; align-self:center; max-width:560px; margin-top:{{descTop}}; text-align:center; font-size:var(--md-sys-typescale-body-large-size); color:var(--md-sys-color-inverse-surface)">{{t.desc}}</p>
+<div class="{{bodyCls}}" style="margin-top:var(--nu-space-7); gap:var(--nu-space-6)">
+<dc-import name="NuChoiceCard" variant="createRoom" title="{{t.create}}" desc="{{t.createDesc}}" href="{{h.duel}}" hint-size="100%,104px"></dc-import>
+<dc-import name="NuChoiceCard" variant="joinRoom" title="{{t.join}}" desc="{{t.joinDesc}}" href="{{h.duel}}" hint-size="100%,104px"></dc-import>
+</div>
+<sc-if value="{{showToast}}" hint-placeholder-val="{{ false }}"><div class="nu-push-down" style="position:relative; align-self:center"><dc-import name="NuToast" message="{{t.toast}}" hint-size="320px,48px"></dc-import></div></sc-if>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","iphone69","ipad","tabletLand","ipadLand","phoneLand"],"default":"phone"},"lang":{"editor":"enum","options":["en","vi"],"default":"en"},"showToast":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      phone: ['nu-screen--phone', '', 0, 440, '50%', '100%', '40px'], iphone69: ['nu-screen--iphone69', 'iPhone69', 0, 480, '50%', '100%', '48px'], ipad: ['nu-screen--ipad', 'iPad', 0, 760, '50%', '100%', '120px'],
+      tabletLand: ['nu-screen--tablet-land', 'Tab10', 1, 520, '50%', '100%', '24px'], ipadLand: ['nu-screen--ipad-land', 'iPadLand', 1, 640, '50%', '100%', '48px'], phoneLand: ['nu-screen--phone-land', 'PhoneLand', 1, 300, '50%', '100%', '4px']
+    };
+    const d = D[this.props.device ?? 'phone'] || D.phone;
+    const lang = this.props.lang ?? 'en';
+    const S = {
+      en: { title: 'Combat Mode', desc: 'Play with another player via Bluetooth connection and take turns', create: 'Create Room', createDesc: 'Host a new game and wait for another player to join', join: 'Join Room', joinDesc: 'Enter a room code to join an existing game', toast: 'Advertising room! Waiting for opponent…' },
+      vi: { title: 'Chế độ đối kháng', desc: 'Chơi với người chơi khác qua kết nối Bluetooth và luân phiên', create: 'Tạo phòng', createDesc: 'Tạo phòng mới và chờ người chơi khác tham gia', join: 'Tham gia phòng', joinDesc: 'Nhập mã phòng để tham gia trận đấu', toast: 'Đang quảng bá phòng! Chờ đối thủ…' }
+    };
+    const p = d[1];
+    return {
+      lang: lang, t: S[lang] || S.en,
+      screenCls: 'nu-screen ' + d[0],
+      bodyCls: d[2] ? 'nu-cols' : 'nu-content',
+      radar: d[3], radarX: d[4], radarY: d[5], descTop: d[6],
+      showToast: this.props.showToast ?? false,
+      h: { back: p + 'SelectMode.dc.html', duel: p + 'Duel.dc.html' }
+    };
+  }
+}
+</script>
+</body>
+</html>

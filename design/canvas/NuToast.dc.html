@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuToast</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="status" class="nu-toast" style="font-family:var(--nu-font-ui)">
+<dc-import name="NuIcon" icon="bell" size="20" color="var(--md-sys-color-primary)" hint-size="20px,20px"></dc-import>
+<span>{{message}}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"message":{"editor":"text","default":"Advertising room! Waiting for opponent…"},"$preview":{"width":320,"height":48}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { message: this.props.message ?? 'Advertising room! Waiting for opponent…' };
+  }
+}
+</script>
+</body>
+</html>

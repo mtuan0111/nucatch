@@ -5,3 +5,329 @@ import 'package:flutter/widgets.dart';
 /// widgets use this to size/space themselves, never to change style.
 bool nuIsTablet(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= 600;
+
+/// `.nu-content { max-width: 600px }` in `design/canvas/nu.css` — the
+/// content column's cap on every device class, most visible on the `ipad`
+/// portrait class (component-spec "(content max 600)").
+const double nuContentMaxWidth = 600;
+
+/// Per-device size/type tokens (`design/HANDOFF_teal_glow.md` step 1 §4,
+/// values transcribed from the six `.nu-screen--*` blocks in
+/// `design/canvas/nu.css`). Device classes change **sizes only, never
+/// colors** — color stays on [NuTheme]. Not yet read by any widget; widgets
+/// still use [nuIsTablet] + their own literal sizes until their dedicated
+/// handoff step rewires them onto this.
+@immutable
+class NuSizes {
+  final double gutter;
+  final double touch;
+  final double iconButton;
+  final double buttonPrimary;
+  final double buttonSecondary;
+  final double buttonLink;
+  final double chip;
+  final double key;
+  final double card;
+  final double cardCompact;
+  final double progress;
+  final double podium;
+  final double row;
+
+  final double displayLarge;
+  final double displayMedium;
+  final double displaySmall;
+  final double headlineLarge;
+  final double headlineMedium;
+  final double headlineSmall;
+  final double titleLarge;
+  final double titleMedium;
+  final double titleSmall;
+  final double bodyLarge;
+  final double bodyMedium;
+  final double bodySmall;
+  final double labelLarge;
+  final double labelMedium;
+  final double labelSmall;
+
+  const NuSizes({
+    required this.gutter,
+    required this.touch,
+    required this.iconButton,
+    required this.buttonPrimary,
+    required this.buttonSecondary,
+    required this.buttonLink,
+    required this.chip,
+    required this.key,
+    required this.card,
+    required this.cardCompact,
+    required this.progress,
+    required this.podium,
+    required this.row,
+    required this.displayLarge,
+    required this.displayMedium,
+    required this.displaySmall,
+    required this.headlineLarge,
+    required this.headlineMedium,
+    required this.headlineSmall,
+    required this.titleLarge,
+    required this.titleMedium,
+    required this.titleSmall,
+    required this.bodyLarge,
+    required this.bodyMedium,
+    required this.bodySmall,
+    required this.labelLarge,
+    required this.labelMedium,
+    required this.labelSmall,
+  });
+
+  /// `:root` values — also the `.nu-screen--phone` class, which overrides
+  /// nothing but `--nu-gutter` (already equal to the root default).
+  static const _phone = NuSizes(
+    gutter: 16,
+    touch: 44,
+    iconButton: 36,
+    buttonPrimary: 62,
+    buttonSecondary: 52,
+    buttonLink: 46,
+    chip: 30,
+    key: 62,
+    card: 104,
+    cardCompact: 80,
+    progress: 11,
+    podium: 70,
+    row: 46,
+    displayLarge: 84,
+    displayMedium: 76,
+    displaySmall: 52,
+    headlineLarge: 44,
+    headlineMedium: 32,
+    headlineSmall: 26,
+    titleLarge: 25,
+    titleMedium: 21,
+    titleSmall: 19,
+    bodyLarge: 19,
+    bodyMedium: 17,
+    bodySmall: 15,
+    labelLarge: 18,
+    labelMedium: 16,
+    labelSmall: 13,
+  );
+
+  /// `.nu-screen--iphone69` — only partially overrides the root; unset
+  /// tokens (touch, iconButton, buttonLink, progress, podium, row,
+  /// displaySmall, headlineLarge/Medium, titleMedium/Small, bodyLarge/Small,
+  /// labelLarge/Medium/Small) fall back to [_phone]'s root values.
+  static const _iphone69 = NuSizes(
+    gutter: 20,
+    touch: 44,
+    iconButton: 36,
+    buttonPrimary: 66,
+    buttonSecondary: 54,
+    buttonLink: 46,
+    chip: 32,
+    key: 68,
+    card: 112,
+    cardCompact: 86,
+    progress: 11,
+    podium: 70,
+    row: 46,
+    displayLarge: 92,
+    displayMedium: 82,
+    displaySmall: 52,
+    headlineLarge: 44,
+    headlineMedium: 32,
+    headlineSmall: 28,
+    titleLarge: 26,
+    titleMedium: 21,
+    titleSmall: 19,
+    bodyLarge: 19,
+    bodyMedium: 18,
+    bodySmall: 15,
+    labelLarge: 18,
+    labelMedium: 16,
+    labelSmall: 13,
+  );
+
+  /// `.nu-screen--ipad` (1032×1376 portrait, "content max 600" branch —
+  /// combine with [nuContentMaxWidth]). Fully self-contained in `nu.css`.
+  static const _ipad = NuSizes(
+    gutter: 32,
+    touch: 52,
+    iconButton: 44,
+    buttonPrimary: 72,
+    buttonSecondary: 60,
+    buttonLink: 54,
+    chip: 36,
+    key: 80,
+    card: 128,
+    cardCompact: 96,
+    progress: 13,
+    podium: 84,
+    row: 56,
+    displayLarge: 108,
+    displayMedium: 92,
+    displaySmall: 64,
+    headlineLarge: 54,
+    headlineMedium: 40,
+    headlineSmall: 32,
+    titleLarge: 30,
+    titleMedium: 25,
+    titleSmall: 23,
+    bodyLarge: 23,
+    bodyMedium: 20,
+    bodySmall: 18,
+    labelLarge: 22,
+    labelMedium: 19,
+    labelSmall: 16,
+  );
+
+  /// `.nu-screen--tablet-land` (Android 10" landscape, 1280×800).
+  static const _tabletLand = NuSizes(
+    gutter: 40,
+    touch: 48,
+    iconButton: 40,
+    buttonPrimary: 64,
+    buttonSecondary: 52,
+    buttonLink: 48,
+    chip: 32,
+    key: 72,
+    card: 112,
+    cardCompact: 88,
+    progress: 12,
+    podium: 72,
+    row: 52,
+    displayLarge: 100,
+    displayMedium: 80,
+    displaySmall: 56,
+    headlineLarge: 46,
+    headlineMedium: 34,
+    headlineSmall: 28,
+    titleLarge: 26,
+    titleMedium: 22,
+    titleSmall: 20,
+    bodyLarge: 20,
+    bodyMedium: 18,
+    bodySmall: 16,
+    labelLarge: 19,
+    labelMedium: 17,
+    labelSmall: 14,
+  );
+
+  /// `.nu-screen--ipad-land` (iPad 13" landscape, 1376×1032).
+  static const _ipadLand = NuSizes(
+    gutter: 56,
+    touch: 52,
+    iconButton: 44,
+    buttonPrimary: 72,
+    buttonSecondary: 60,
+    buttonLink: 54,
+    chip: 36,
+    key: 88,
+    card: 128,
+    cardCompact: 96,
+    progress: 13,
+    podium: 84,
+    row: 56,
+    displayLarge: 120,
+    displayMedium: 92,
+    displaySmall: 64,
+    headlineLarge: 54,
+    headlineMedium: 40,
+    headlineSmall: 32,
+    titleLarge: 30,
+    titleMedium: 25,
+    titleSmall: 23,
+    bodyLarge: 23,
+    bodyMedium: 20,
+    bodySmall: 18,
+    labelLarge: 22,
+    labelMedium: 19,
+    labelSmall: 16,
+  );
+
+  /// `.nu-screen--phone-land` (compact phone landscape, 844×390).
+  static const _phoneLand = NuSizes(
+    gutter: 24,
+    touch: 40,
+    iconButton: 34,
+    buttonPrimary: 50,
+    buttonSecondary: 42,
+    buttonLink: 40,
+    chip: 26,
+    key: 52,
+    card: 84,
+    cardCompact: 62,
+    progress: 9,
+    podium: 52,
+    row: 40,
+    displayLarge: 64,
+    displayMedium: 56,
+    displaySmall: 40,
+    headlineLarge: 34,
+    headlineMedium: 26,
+    headlineSmall: 22,
+    titleLarge: 20,
+    titleMedium: 18,
+    titleSmall: 16,
+    bodyLarge: 16,
+    bodyMedium: 15,
+    bodySmall: 13,
+    labelLarge: 16,
+    labelMedium: 14,
+    labelSmall: 12,
+  );
+
+  /// Resolves the [NuSizes] for the current window, following the handoff's
+  /// "Suggested selection": `shortestSide < 600` → phone family, else
+  /// tablet; within a family, interpolate by width between the two frame
+  /// widths `nu.css` gives for that orientation (single-reference classes —
+  /// `ipad` portrait, `phone-land` landscape — are used as-is).
+  factory NuSizes.resolve(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final isLandscape = size.width > size.height;
+    if (size.shortestSide < 600) {
+      if (!isLandscape) {
+        final t = ((size.width - 390) / (440 - 390)).clamp(0.0, 1.0);
+        return _lerp(_phone, _iphone69, t);
+      }
+      return _phoneLand;
+    }
+    if (!isLandscape) return _ipad;
+    final t = ((size.width - 1280) / (1376 - 1280)).clamp(0.0, 1.0);
+    return _lerp(_tabletLand, _ipadLand, t);
+  }
+
+  static NuSizes _lerp(NuSizes a, NuSizes b, double t) {
+    double f(double x, double y) => x + (y - x) * t;
+    return NuSizes(
+      gutter: f(a.gutter, b.gutter),
+      touch: f(a.touch, b.touch),
+      iconButton: f(a.iconButton, b.iconButton),
+      buttonPrimary: f(a.buttonPrimary, b.buttonPrimary),
+      buttonSecondary: f(a.buttonSecondary, b.buttonSecondary),
+      buttonLink: f(a.buttonLink, b.buttonLink),
+      chip: f(a.chip, b.chip),
+      key: f(a.key, b.key),
+      card: f(a.card, b.card),
+      cardCompact: f(a.cardCompact, b.cardCompact),
+      progress: f(a.progress, b.progress),
+      podium: f(a.podium, b.podium),
+      row: f(a.row, b.row),
+      displayLarge: f(a.displayLarge, b.displayLarge),
+      displayMedium: f(a.displayMedium, b.displayMedium),
+      displaySmall: f(a.displaySmall, b.displaySmall),
+      headlineLarge: f(a.headlineLarge, b.headlineLarge),
+      headlineMedium: f(a.headlineMedium, b.headlineMedium),
+      headlineSmall: f(a.headlineSmall, b.headlineSmall),
+      titleLarge: f(a.titleLarge, b.titleLarge),
+      titleMedium: f(a.titleMedium, b.titleMedium),
+      titleSmall: f(a.titleSmall, b.titleSmall),
+      bodyLarge: f(a.bodyLarge, b.bodyLarge),
+      bodyMedium: f(a.bodyMedium, b.bodyMedium),
+      bodySmall: f(a.bodySmall, b.bodySmall),
+      labelLarge: f(a.labelLarge, b.labelLarge),
+      labelMedium: f(a.labelMedium, b.labelMedium),
+      labelSmall: f(a.labelSmall, b.labelSmall),
+    );
+  }
+}

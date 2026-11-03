@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuPlayerPanel</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<section aria-label="{{label}}" class="{{cls}}" style="height:{{height}}px; font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<span style="font-weight:700; font-size:var(--md-sys-typescale-title-medium-size)">{{label}}</span>
+<sc-if value="{{hasLevel}}" hint-placeholder-val="{{ true }}"><span class="nu-row" style="gap:5px; font-size:var(--md-sys-typescale-body-small-size); color:var(--md-sys-color-on-surface-variant)"><dc-import name="NuIcon" icon="clock" size="14" color="currentColor" hint-size="14px,14px"></dc-import>{{levelLabel}}: {{level}}</span></sc-if>
+<span class="nu-row" style="gap:5px; font-size:var(--md-sys-typescale-body-small-size); color:var(--md-sys-color-on-surface-variant)"><dc-import name="NuIcon" icon="chart" size="14" color="currentColor" hint-size="14px,14px"></dc-import>{{scoreLabel}}: <b style="color:var(--md-sys-color-on-surface)">{{score}}</b></span>
+<dc-import name="NuStars" count="{{stars}}" total="3" size="20" hint-size="66px,20px"></dc-import>
+<sc-if value="{{showTurn}}" hint-placeholder-val="{{ true }}"><span style="margin-top:auto"><dc-import name="NuChip" label="{{turnLabel}}" value="" tone="success" icon="bolt" iconColor="#FFFFFF" hint-size="104px,30px"></dc-import></span></sc-if>
+<sc-if value="{{showAvatar}}" hint-placeholder-val="{{ false }}"><span class="{{avatarCls}}" style="margin-top:auto"><dc-import name="NuIcon" icon="avatar" size="36" color="currentColor" hint-size="36px,36px"></dc-import></span></sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"side":{"editor":"enum","options":["you","opponent"],"default":"you"},"label":{"editor":"text","default":"You"},"level":{"editor":"text","default":"4 · 1/3"},"score":{"editor":"text","default":"6"},"stars":{"editor":"int","default":2,"min":0,"max":3},"active":{"editor":"boolean","default":true},"height":{"editor":"int","default":156},"levelLabel":{"editor":"text","default":"Level"},"scoreLabel":{"editor":"text","default":"Score"},"turnLabel":{"editor":"text","default":"Your turn"},"$preview":{"width":171,"height":156}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const side = this.props.side ?? 'you';
+    const active = this.props.active ?? true;
+    const level = this.props.level ?? (side === 'you' ? '4 · 1/3' : '');
+    const you = side === 'you';
+    return {
+      cls: 'nu-player nu-player--' + side + (active ? ' is-active' : ''),
+      label: this.props.label ?? (you ? 'You' : 'Opponent'),
+      level: level, hasLevel: level !== '',
+      score: this.props.score ?? '6',
+      stars: Number(this.props.stars ?? 2),
+      showTurn: you && active,
+      showAvatar: !(you && active),
+      avatarCls: 'nu-avatar nu-avatar--' + side,
+      height: Number(this.props.height ?? 156),
+      levelLabel: this.props.levelLabel ?? 'Level',
+      scoreLabel: this.props.scoreLabel ?? 'Score',
+      turnLabel: this.props.turnLabel ?? 'Your turn'
+    };
+  }
+}
+</script>
+</body>
+</html>

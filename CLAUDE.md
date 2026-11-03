@@ -125,3 +125,6 @@ Firestore holds leaderboard records (`turn_services.dart`) and an `app_versions`
 - **Foldable emulator (`Foldable_7_6`)**: set postures with `adb emu posture 1|2|3` (closed / half-opened / opened). Its "closed" posture keeps reporting the inner display to the app, so the cover screen is tested with `--dart-define=FOLD_COVER=true` instead. Half-open reports a 0.3 dp `hinge` (real Samsung hardware reports a zero-width `fold`).
 - **Disk space**: repeated integration runs fill `.dart_tool/flutter_build`, `build/` and Xcode DerivedData; "No space left on device" during a build means clear those caches (they regenerate).
 - An optional update prompt (`UpdateNoticeDialog`) can appear during tests; integration tests dismiss it only when it's actually on top (`find.text('Later').hitTestable()`) — a covered "Later" sits under the tour's "Previous".
+
+## Teal Glow redesign
+- For any UI/redesign work, read `design/HANDOFF_teal_glow.md` first; exact design source (tokens, components, screens) is in `design/canvas/` (`nu.css` + `*.dc.html`).

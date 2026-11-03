@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuRankBadge</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<span style="display:inline-flex; width:{{width}}px; font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<sc-if value="{{is1}}" hint-placeholder-val="{{ true }}"><svg width="100%" viewBox="0 0 100 92" role="img" aria-label="Rank 1" style="filter:drop-shadow(0 0 10px rgba(255,77,141,0.45))"><defs><linearGradient id="nurb1s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8DB5"/><stop offset="1" stop-color="#D42F6C"/></linearGradient><linearGradient id="nurb1w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB0CC"/><stop offset="1" stop-color="#E84784"/></linearGradient></defs><path d="M38 8l6 8 6-11 6 11 6-8 1 13H37z" fill="#FFC83D" stroke="#C88A12" stroke-width="1.4" stroke-linejoin="round"/><path d="M34 42C22 34 10 34 2 28c2 12 10 20 22 24-8 1-14 0-18-2 5 9 15 12 26 8z" fill="url(#nurb1w)"/><path d="M66 42c12-8 24-8 32-14-2 12-10 20-22 24 8 1 14 0 18-2-5 9-15 12-26 8z" fill="url(#nurb1w)"/><path d="M33 24h34v30c0 11-9 17-17 22-8-5-17-11-17-22z" fill="url(#nurb1s)" stroke="#FFD3E2" stroke-width="2.5"/><text x="50" y="60" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="24" fill="#FFFFFF">1</text></svg></sc-if>
+<sc-if value="{{is2}}" hint-placeholder-val="{{ false }}"><svg width="100%" viewBox="0 0 100 84" role="img" aria-label="Rank 2"><defs><linearGradient id="nurb2s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB4FF"/><stop offset="1" stop-color="#3B5FC0"/></linearGradient><linearGradient id="nurb2w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9C6FF"/><stop offset="1" stop-color="#4A77CC"/></linearGradient></defs><path d="M34 34C22 26 10 26 2 20c2 12 10 20 22 24-8 1-14 0-18-2 5 9 15 12 26 8z" fill="url(#nurb2w)"/><path d="M66 34c12-8 24-8 32-14-2 12-10 20-22 24 8 1 14 0 18-2-5 9-15 12-26 8z" fill="url(#nurb2w)"/><path d="M34 20h32v28c0 10-8 16-16 20-8-4-16-10-16-20z" fill="url(#nurb2s)" stroke="#DCE7FF" stroke-width="2.5"/><text x="50" y="52" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="22" fill="#FFFFFF">2</text></svg></sc-if>
+<sc-if value="{{is3}}" hint-placeholder-val="{{ false }}"><svg width="100%" viewBox="0 0 100 84" role="img" aria-label="Rank 3"><defs><linearGradient id="nurb3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FDA8A"/><stop offset="1" stop-color="#4E8E43"/></linearGradient><linearGradient id="nurb3w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CCB7A"/><stop offset="1" stop-color="#3F7A38"/></linearGradient></defs><path d="M34 34C22 26 10 26 2 20c2 12 10 20 22 24-8 1-14 0-18-2 5 9 15 12 26 8z" fill="url(#nurb3w)"/><path d="M66 34c12-8 24-8 32-14-2 12-10 20-22 24 8 1 14 0 18-2-5 9-15 12-26 8z" fill="url(#nurb3w)"/><path d="M34 20h32v28c0 10-8 16-16 20-8-4-16-10-16-20z" fill="url(#nurb3s)" stroke="#E2F7DA" stroke-width="2.5"/><text x="50" y="52" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="22" fill="#FFFFFF">3</text></svg></sc-if>
+<sc-if value="{{isMedal}}" hint-placeholder-val="{{ false }}"><svg width="100%" viewBox="0 0 100 84" role="img" aria-label="Medal"><defs><linearGradient id="nurbms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#D98A12"/></linearGradient><linearGradient id="nurbmw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD98A"/><stop offset="1" stop-color="#C47A10"/></linearGradient></defs><path d="M34 34C22 26 10 26 2 20c2 12 10 20 22 24-8 1-14 0-18-2 5 9 15 12 26 8z" fill="url(#nurbmw)"/><path d="M66 34c12-8 24-8 32-14-2 12-10 20-22 24 8 1 14 0 18-2-5 9-15 12-26 8z" fill="url(#nurbmw)"/><path d="M34 18h32v30c0 10-8 16-16 20-8-4-16-10-16-20z" fill="url(#nurbms)" stroke="#FFF3C4" stroke-width="2.5"/><path d="M43 30h14v4.5a7 7 0 0 1-14 0zM48 41h4v5h3v3H45v-3h3z" fill="#7A4A00"/></svg></sc-if>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rank":{"editor":"enum","options":["1","2","3","medal"],"default":"1"},"width":{"editor":"int","default":80,"min":40,"max":160},"$preview":{"width":80,"height":72}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const r = String(this.props.rank ?? '1');
+    return { width: Number(this.props.width ?? 80), is1: r === '1', is2: r === '2', is3: r === '3', isMedal: r === 'medal' };
+  }
+}
+</script>
+</body>
+</html>

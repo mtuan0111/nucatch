@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+
+import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
+
+/// C27 — a bottom status bar (component-spec §2/§3 C27: "h 44, top radius
+/// 12").
+///
+/// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
+/// other themes throw [UnimplementedError] until their C27 row is built,
+/// matching [NuThemeRegistry]'s "not implemented yet" convention.
+class NuToast extends StatelessWidget {
+  final IconData? icon;
+  final String message;
+
+  const NuToast({super.key, this.icon, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    switch (theme.id) {
+      case NuThemeId.tealGlow:
+        return _buildTealGlow(theme);
+      default:
+        throw UnimplementedError(
+            'NuToast for ${theme.id} is not implemented yet.');
+    }
+  }
+
+  Widget _buildTealGlow(NuTheme theme) {
+    // Deviation from component-spec §3 Theme A C27 text ("mint 90% bar,
+    // dark text"): the design artifact's own live-rendered Component Board
+    // shows this as a dark bar, not a bright solid-mint one — built to
+    // match the board (more authoritative, a real rendered stylesheet
+    // rather than AI-image interpretation; a near-opaque mint background
+    // would also be an unusually bright, hard-to-read-repeatedly treatment
+    // for a status bar a player sees often).
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: theme.containerHigh,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 18, color: theme.primary),
+            const SizedBox(width: 10),
+          ],
+          Flexible(
+            child: Text(
+              message,
+              style: theme.body.copyWith(color: theme.onSurface),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
