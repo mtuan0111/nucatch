@@ -76,6 +76,25 @@ class NuSizes {
   /// `.nu-screen--*` token in `nu.css` itself.
   final double ringSize;
 
+  /// Game Over screen only (`design/canvas/GameOver.dc.html` `renderVals()`'s
+  /// `D` table, columns 3-7) — not `.nu-screen--*` tokens in `nu.css` itself.
+  final double gameOverPanelWidth;
+  final double gameOverCtaWidth;
+  final double gameOverMedalWidth;
+  final double gameOverPadTop;
+  final double gameOverPadBottom;
+
+  /// Top score screen only (`design/canvas/TopScore.dc.html`
+  /// `renderVals()`'s `D` table, column 4: `NuLeaderRow`'s `badgeWidth`).
+  final double topScoreBadgeWidth;
+
+  /// Select Play Mode / Difficulty screens only (`design/canvas/
+  /// SelectMode.dc.html` / `Difficulty.dc.html` `renderVals()`'s `D` table:
+  /// the top margin above the card list) — not `.nu-screen--*` tokens in
+  /// `nu.css` itself.
+  final double selectModeGapTop;
+  final double difficultyGapTop;
+
   const NuSizes({
     required this.gutter,
     required this.touch,
@@ -108,6 +127,14 @@ class NuSizes {
     required this.logo,
     required this.homePadTop,
     required this.ringSize,
+    required this.gameOverPanelWidth,
+    required this.gameOverCtaWidth,
+    required this.gameOverMedalWidth,
+    required this.gameOverPadTop,
+    required this.gameOverPadBottom,
+    required this.topScoreBadgeWidth,
+    required this.selectModeGapTop,
+    required this.difficultyGapTop,
   });
 
   /// `:root` values — also the `.nu-screen--phone` class, which overrides
@@ -144,6 +171,14 @@ class NuSizes {
     logo: 180,
     homePadTop: 32,
     ringSize: 230,
+    gameOverPanelWidth: 300,
+    gameOverCtaWidth: 250,
+    gameOverMedalWidth: 84,
+    gameOverPadTop: 56,
+    gameOverPadBottom: 40,
+    topScoreBadgeWidth: 76,
+    selectModeGapTop: 96,
+    difficultyGapTop: 24,
   );
 
   /// `.nu-screen--iphone69` — only partially overrides the root; unset
@@ -182,6 +217,14 @@ class NuSizes {
     logo: 200,
     homePadTop: 40,
     ringSize: 260,
+    gameOverPanelWidth: 340,
+    gameOverCtaWidth: 280,
+    gameOverMedalWidth: 92,
+    gameOverPadTop: 72,
+    gameOverPadBottom: 48,
+    topScoreBadgeWidth: 80,
+    selectModeGapTop: 110,
+    difficultyGapTop: 40,
   );
 
   /// `.nu-screen--ipad` (1032×1376 portrait, "content max 600" branch —
@@ -218,6 +261,14 @@ class NuSizes {
     logo: 300,
     homePadTop: 88,
     ringSize: 340,
+    gameOverPanelWidth: 480,
+    gameOverCtaWidth: 380,
+    gameOverMedalWidth: 112,
+    gameOverPadTop: 110,
+    gameOverPadBottom: 96,
+    topScoreBadgeWidth: 92,
+    selectModeGapTop: 260,
+    difficultyGapTop: 96,
   );
 
   /// `.nu-screen--tablet-land` (Android 10" landscape, 1280×800).
@@ -253,6 +304,14 @@ class NuSizes {
     logo: 170,
     homePadTop: 28,
     ringSize: 300,
+    gameOverPanelWidth: 420,
+    gameOverCtaWidth: 300,
+    gameOverMedalWidth: 84,
+    gameOverPadTop: 28,
+    gameOverPadBottom: 28,
+    topScoreBadgeWidth: 80,
+    selectModeGapTop: 64,
+    difficultyGapTop: 64,
   );
 
   /// `.nu-screen--ipad-land` (iPad 13" landscape, 1376×1032).
@@ -288,6 +347,14 @@ class NuSizes {
     logo: 240,
     homePadTop: 48,
     ringSize: 400,
+    gameOverPanelWidth: 480,
+    gameOverCtaWidth: 340,
+    gameOverMedalWidth: 104,
+    gameOverPadTop: 40,
+    gameOverPadBottom: 40,
+    topScoreBadgeWidth: 92,
+    selectModeGapTop: 120,
+    difficultyGapTop: 120,
   );
 
   /// `.nu-screen--phone-land` (compact phone landscape, 844×390).
@@ -323,6 +390,14 @@ class NuSizes {
     logo: 130,
     homePadTop: 12,
     ringSize: 190,
+    gameOverPanelWidth: 330,
+    gameOverCtaWidth: 240,
+    gameOverMedalWidth: 56,
+    gameOverPadTop: 12,
+    gameOverPadBottom: 12,
+    topScoreBadgeWidth: 54,
+    selectModeGapTop: 40,
+    difficultyGapTop: 16,
   );
 
   /// Resolves the [NuSizes] for the current window, following the handoff's
@@ -379,6 +454,14 @@ class NuSizes {
       logo: f(a.logo, b.logo),
       homePadTop: f(a.homePadTop, b.homePadTop),
       ringSize: f(a.ringSize, b.ringSize),
+      gameOverPanelWidth: f(a.gameOverPanelWidth, b.gameOverPanelWidth),
+      gameOverCtaWidth: f(a.gameOverCtaWidth, b.gameOverCtaWidth),
+      gameOverMedalWidth: f(a.gameOverMedalWidth, b.gameOverMedalWidth),
+      gameOverPadTop: f(a.gameOverPadTop, b.gameOverPadTop),
+      gameOverPadBottom: f(a.gameOverPadBottom, b.gameOverPadBottom),
+      topScoreBadgeWidth: f(a.topScoreBadgeWidth, b.topScoreBadgeWidth),
+      selectModeGapTop: f(a.selectModeGapTop, b.selectModeGapTop),
+      difficultyGapTop: f(a.difficultyGapTop, b.difficultyGapTop),
     );
   }
 }

@@ -3,190 +3,297 @@ import 'package:flutter/material.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
-/// C20 — the rank badge: a winged circular badge for ranks 1-3 (crown on
-/// #1), a plain glossy square badge for 4+ (component-spec §2/§3 C20).
+/// `design/canvas/NuRankBadge.dc.html` `rank` prop — `medal` is the
+/// generic "you finished" badge Game Over uses (not a leaderboard
+/// position); [NuRankRow] handles its own rank-4+ fallback separately
+/// (that badge isn't part of this component's spec).
+enum NuRankBadgeKind { one, two, three, medal }
+
+class _RankPalette {
+  final Color shieldTop, shieldBottom, wingTop, wingBottom, stroke;
+  const _RankPalette({
+    required this.shieldTop,
+    required this.shieldBottom,
+    required this.wingTop,
+    required this.wingBottom,
+    required this.stroke,
+  });
+}
+
+// Exact gradient stops transcribed from `NuRankBadge.dc.html`'s inline SVG
+// `<linearGradient>`s — a bespoke per-rank palette, not derived from
+// `NuTheme` roles.
+const _rank1Palette = _RankPalette(
+  shieldTop: Color(0xFFFF8DB5),
+  shieldBottom: Color(0xFFD42F6C),
+  wingTop: Color(0xFFFFB0CC),
+  wingBottom: Color(0xFFE84784),
+  stroke: Color(0xFFFFD3E2),
+);
+const _rank2Palette = _RankPalette(
+  shieldTop: Color(0xFF8FB4FF),
+  shieldBottom: Color(0xFF3B5FC0),
+  wingTop: Color(0xFFA9C6FF),
+  wingBottom: Color(0xFF4A77CC),
+  stroke: Color(0xFFDCE7FF),
+);
+const _rank3Palette = _RankPalette(
+  shieldTop: Color(0xFF9FDA8A),
+  shieldBottom: Color(0xFF4E8E43),
+  wingTop: Color(0xFF8CCB7A),
+  wingBottom: Color(0xFF3F7A38),
+  stroke: Color(0xFFE2F7DA),
+);
+const _medalPalette = _RankPalette(
+  shieldTop: Color(0xFFFFE27A),
+  shieldBottom: Color(0xFFD98A12),
+  wingTop: Color(0xFFFFD98A),
+  wingBottom: Color(0xFFC47A10),
+  stroke: Color(0xFFFFF3C4),
+);
+const _crownFill = Color(0xFFFFC83D);
+const _crownStroke = Color(0xFFC88A12);
+const _medalGlyphColor = Color(0xFF7A4A00);
+// Rank 1's own `filter:drop-shadow(0 0 10px rgba(255,77,141,.45))`.
+const _rank1Glow = Color(0x73FF4D8D);
+
+/// C20 — the podium rank badge: winged shield for ranks 1-3 (crown on #1,
+/// white numeral) and a winged medal (bell + ribbon glyph, no numeral) for
+/// a plain "you finished" result (`design/canvas/NuRankBadge.dc.html`).
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
 /// other themes throw [UnimplementedError] until their C20 row is built,
 /// matching [NuThemeRegistry]'s "not implemented yet" convention.
 class NuRankBadge extends StatelessWidget {
-  final int rank;
+  final NuRankBadgeKind kind;
 
-  const NuRankBadge({super.key, required this.rank});
+  /// `design/canvas/NuRankBadge.dc.html` `width` prop — height follows the
+  /// SVG's own aspect ratio (rank 1's viewBox is taller, for its crown).
+  final double width;
+
+  const NuRankBadge({super.key, required this.kind, this.width = 80});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.tealGlow:
-        return _buildTealGlow(theme);
+        return _buildTealGlow();
       default:
         throw UnimplementedError(
             'NuRankBadge for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow(NuTheme theme) {
-    if (rank > 3) {
-      return Container(
-        width: 36,
-        height: 36,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text('$rank', style: theme.label.copyWith(fontSize: 14)),
-      );
-    }
-    final color = switch (rank) {
-      1 => theme.gold,
-      2 => const Color(0xFF6FA8FF),
-      _ => theme.primary,
+  Widget _buildTealGlow() {
+    final viewBoxHeight = kind == NuRankBadgeKind.one ? 92.0 : 84.0;
+    final label = switch (kind) {
+      NuRankBadgeKind.one => 'Rank 1',
+      NuRankBadgeKind.two => 'Rank 2',
+      NuRankBadgeKind.three => 'Rank 3',
+      NuRankBadgeKind.medal => 'Medal',
     };
-    // Deviation from the original circle + Icons.star-as-crown placeholder:
-    // the design artifact's own live-rendered Component Board shows ranks
-    // 1-3 as genuine winged shield/ribbon badges, not plain circles — built
-    // to match the board (more authoritative, a real rendered stylesheet
-    // rather than AI-image interpretation) via a CustomPainter shield+wing
-    // silhouette; the crown on #1 is implied by a drawn crown shape, not a
-    // separate icon glyph.
-    return RepaintBoundary(
-      child: SizedBox(
-        width: 56,
-        height: 54,
-        child: Stack(
-          alignment: Alignment.center,
-          clipBehavior: Clip.none,
-          children: [
-            CustomPaint(
-              size: const Size(56, 54),
-              painter: _ShieldBadgePainter(color: color, crown: rank == 1),
-            ),
-            Padding(
-              padding: EdgeInsets.only(top: rank == 1 ? 8 : 2),
-              child: Text(
-                '$rank',
-                style: const TextStyle(
-                  fontFamily: 'Baloo 2',
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  color: Color(0xFF04201F),
-                ),
-              ),
-            ),
-          ],
+    return Semantics(
+      image: true,
+      label: label,
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: width,
+          height: width * (viewBoxHeight / 100),
+          child: CustomPaint(painter: _RankBadgePainter(kind: kind)),
         ),
       ),
     );
   }
 }
 
-/// A shield silhouette with swept-back wing shapes on either side (rules §3
-/// Theme A signature: "winged gold/blue/mint badges"), optionally topped
-/// with a small crown for rank #1.
-class _ShieldBadgePainter extends CustomPainter {
-  final Color color;
-  final bool crown;
+class _RankBadgePainter extends CustomPainter {
+  final NuRankBadgeKind kind;
+  _RankBadgePainter({required this.kind});
 
-  _ShieldBadgePainter({required this.color, required this.crown});
+  _RankPalette get _palette => switch (kind) {
+        NuRankBadgeKind.one => _rank1Palette,
+        NuRankBadgeKind.two => _rank2Palette,
+        NuRankBadgeKind.three => _rank3Palette,
+        NuRankBadgeKind.medal => _medalPalette,
+      };
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2 + 2);
-    const shieldWidth = 34.0;
-    const shieldHeight = 40.0;
-    final shieldRect = Rect.fromCenter(
-        center: center, width: shieldWidth, height: shieldHeight);
+    final s = size.width / 100;
+    canvas.save();
+    canvas.scale(s, s);
 
-    final wingPaint = Paint()..color = color.withValues(alpha: 0.55);
-    final leftWing = Path()
-      ..moveTo(shieldRect.left + 2, shieldRect.top + shieldRect.height * 0.22)
-      ..quadraticBezierTo(
-        shieldRect.left - 16,
-        shieldRect.top + shieldRect.height * 0.05,
-        shieldRect.left - 20,
-        shieldRect.top + shieldRect.height * 0.4,
-      )
-      ..quadraticBezierTo(
-        shieldRect.left - 9,
-        shieldRect.top + shieldRect.height * 0.38,
-        shieldRect.left + 2,
-        shieldRect.top + shieldRect.height * 0.5,
-      )
-      ..close();
-    final rightWing = Path()
-      ..moveTo(shieldRect.right - 2, shieldRect.top + shieldRect.height * 0.22)
-      ..quadraticBezierTo(
-        shieldRect.right + 16,
-        shieldRect.top + shieldRect.height * 0.05,
-        shieldRect.right + 20,
-        shieldRect.top + shieldRect.height * 0.4,
-      )
-      ..quadraticBezierTo(
-        shieldRect.right + 9,
-        shieldRect.top + shieldRect.height * 0.38,
-        shieldRect.right - 2,
-        shieldRect.top + shieldRect.height * 0.5,
-      )
-      ..close();
-    canvas.drawPath(leftWing, wingPaint);
-    canvas.drawPath(rightWing, wingPaint);
+    // Rank 2/3/medal's wings/shield share one shape, positioned with their
+    // first point at y=34; rank 1's identical shape sits 8 units lower
+    // (y=42) to leave room for the crown above it.
+    final dy = kind == NuRankBadgeKind.one ? 8.0 : 0.0;
+    final palette = _palette;
 
-    final shieldPath = Path()
-      ..moveTo(shieldRect.left, shieldRect.top + shieldRect.height * 0.16)
-      ..lineTo(shieldRect.left, shieldRect.top)
-      ..quadraticBezierTo(
-          center.dx, shieldRect.top - 4, shieldRect.right, shieldRect.top)
-      ..lineTo(shieldRect.right, shieldRect.top + shieldRect.height * 0.16)
-      ..quadraticBezierTo(
-          shieldRect.right,
-          shieldRect.top + shieldRect.height * 0.62,
-          center.dx,
-          shieldRect.bottom)
-      ..quadraticBezierTo(
-          shieldRect.left,
-          shieldRect.top + shieldRect.height * 0.62,
-          shieldRect.left,
-          shieldRect.top + shieldRect.height * 0.16)
-      ..close();
+    if (kind == NuRankBadgeKind.one) {
+      final glowPaint = Paint()
+        ..color = _rank1Glow
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+      canvas.drawPath(_leftWing(dy), glowPaint);
+      canvas.drawPath(_rightWing(dy), glowPaint);
+      canvas.drawPath(_shieldRank1(), glowPaint);
+    }
 
+    _paintWing(canvas, _leftWing(dy), palette);
+    _paintWing(canvas, _rightWing(dy), palette);
+
+    final shieldPath =
+        kind == NuRankBadgeKind.one ? _shieldRank1() : _shieldSmall();
     final shieldPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [color, Color.lerp(color, Colors.black, 0.35)!],
-      ).createShader(shieldRect);
+        colors: [palette.shieldTop, palette.shieldBottom],
+      ).createShader(shieldPath.getBounds());
     canvas.drawShadow(shieldPath, Colors.black, 3, false);
     canvas.drawPath(shieldPath, shieldPaint);
+    canvas.drawPath(
+      shieldPath,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..color = palette.stroke,
+    );
 
-    if (crown) {
-      final crownPaint = Paint()..color = const Color(0xFFFFD447);
-      const crownW = 22.0;
-      const crownH = 10.0;
-      final crownTop = shieldRect.top - crownH - 1;
-      final crownLeft = center.dx - crownW / 2;
-      final crownPath = Path()
-        ..moveTo(crownLeft, crownTop + crownH)
-        ..lineTo(crownLeft, crownTop + crownH * 0.4)
-        ..lineTo(crownLeft + crownW * 0.2, crownTop + crownH * 0.75)
-        ..lineTo(crownLeft + crownW * 0.5, crownTop)
-        ..lineTo(crownLeft + crownW * 0.8, crownTop + crownH * 0.75)
-        ..lineTo(crownLeft + crownW, crownTop + crownH * 0.4)
-        ..lineTo(crownLeft + crownW, crownTop + crownH)
-        ..close();
-      canvas.drawPath(crownPath, crownPaint);
+    if (kind == NuRankBadgeKind.one) {
+      canvas.drawPath(_crown(), Paint()..color = _crownFill);
+      canvas.drawPath(
+        _crown(),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..strokeJoin = StrokeJoin.round
+          ..color = _crownStroke,
+      );
     }
+
+    if (kind == NuRankBadgeKind.medal) {
+      final glyphPaint = Paint()..color = _medalGlyphColor;
+      canvas.drawPath(_medalCup(), glyphPaint);
+      canvas.drawPath(_medalRibbon(), glyphPaint);
+    } else {
+      final text = switch (kind) {
+        NuRankBadgeKind.one => '1',
+        NuRankBadgeKind.two => '2',
+        NuRankBadgeKind.three => '3',
+        NuRankBadgeKind.medal => '',
+      };
+      final fontSize = kind == NuRankBadgeKind.one ? 24.0 : 22.0;
+      final baselineY = kind == NuRankBadgeKind.one ? 60.0 : 52.0;
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            fontFamily: 'Baloo 2',
+            fontWeight: FontWeight.w800,
+            fontSize: fontSize,
+            color: Colors.white,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(50 - tp.width / 2, baselineY - tp.height * 0.72));
+    }
+
+    canvas.restore();
   }
 
+  void _paintWing(Canvas canvas, Path wing, _RankPalette palette) {
+    final paint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [palette.wingTop, palette.wingBottom],
+      ).createShader(wing.getBounds());
+    canvas.drawPath(wing, paint);
+  }
+
+  // `NuRankBadge.dc.html` rank 2/3/medal left/right wing `d` paths — rank
+  // 1 reuses the exact same shape shifted down by [dy] (8 units) to clear
+  // the crown.
+  Path _leftWing(double dy) => Path()
+    ..moveTo(34, 34 + dy)
+    ..cubicTo(22, 26 + dy, 10, 26 + dy, 2, 20 + dy)
+    ..cubicTo(4, 32 + dy, 12, 40 + dy, 24, 44 + dy)
+    ..cubicTo(16, 45 + dy, 10, 44 + dy, 6, 42 + dy)
+    ..cubicTo(11, 51 + dy, 21, 54 + dy, 32, 50 + dy)
+    ..close();
+
+  Path _rightWing(double dy) => Path()
+    ..moveTo(66, 34 + dy)
+    ..cubicTo(78, 26 + dy, 90, 26 + dy, 98, 20 + dy)
+    ..cubicTo(96, 32 + dy, 88, 40 + dy, 76, 44 + dy)
+    ..cubicTo(84, 45 + dy, 90, 44 + dy, 94, 42 + dy)
+    ..cubicTo(89, 51 + dy, 79, 54 + dy, 68, 50 + dy)
+    ..close();
+
+  // Rank 2/3/medal shield: `M34 20h32v28c0 10-8 16-16 20-8-4-16-10-16-20z`.
+  Path _shieldSmall() => Path()
+    ..moveTo(34, 20)
+    ..lineTo(66, 20)
+    ..lineTo(66, 48)
+    ..cubicTo(66, 58, 58, 64, 50, 68)
+    ..cubicTo(42, 64, 34, 58, 34, 48)
+    ..close();
+
+  // Rank 1's own larger shield: `M33 24h34v30c0 11-9 17-17 22-8-5-17-11-17-22z`.
+  Path _shieldRank1() => Path()
+    ..moveTo(33, 24)
+    ..lineTo(67, 24)
+    ..lineTo(67, 54)
+    ..cubicTo(67, 65, 58, 71, 50, 76)
+    ..cubicTo(42, 71, 33, 65, 33, 54)
+    ..close();
+
+  // `M38 8l6 8 6-11 6 11 6-8 1 13H37z`.
+  Path _crown() => Path()
+    ..moveTo(38, 8)
+    ..lineTo(44, 16)
+    ..lineTo(50, 5)
+    ..lineTo(56, 16)
+    ..lineTo(62, 8)
+    ..lineTo(63, 21)
+    ..lineTo(37, 21)
+    ..close();
+
+  // Medal glyph cup: `M43 30h14v4.5a7 7 0 0 1-14 0z`.
+  Path _medalCup() => Path()
+    ..moveTo(43, 30)
+    ..lineTo(57, 30)
+    ..lineTo(57, 34.5)
+    ..arcToPoint(const Offset(43, 34.5),
+        radius: const Radius.circular(7), clockwise: true)
+    ..close();
+
+  // Medal glyph ribbon tail: `M48 41h4v5h3v3H45v-3h3z`.
+  Path _medalRibbon() => Path()
+    ..moveTo(48, 41)
+    ..lineTo(52, 41)
+    ..lineTo(52, 46)
+    ..lineTo(55, 46)
+    ..lineTo(55, 49)
+    ..lineTo(45, 49)
+    ..lineTo(45, 46)
+    ..lineTo(48, 46)
+    ..close();
+
   @override
-  bool shouldRepaint(covariant _ShieldBadgePainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.crown != crown;
+  bool shouldRepaint(covariant _RankBadgePainter oldDelegate) =>
+      oldDelegate.kind != kind;
 }
 
 /// C20 — one leaderboard row: rank badge, avatar initial, name, mode/date
 /// subtext, score (component-spec §2 C20: "row: rank, name, mode chip,
 /// date, score", "row h 58").
+///
+/// Ranks 1-3 use [NuRankBadge]; rank 4+ falls back to a plain numbered
+/// square — that generic badge isn't part of `NuRankBadge.dc.html`'s own
+/// spec (ranks 1/2/3/medal only), so it lives here instead.
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
 /// other themes throw [UnimplementedError] until their C20 row is built,
@@ -219,6 +326,28 @@ class NuRankRow extends StatelessWidget {
     }
   }
 
+  Widget _buildBadge() {
+    final kind = switch (rank) {
+      1 => NuRankBadgeKind.one,
+      2 => NuRankBadgeKind.two,
+      3 => NuRankBadgeKind.three,
+      _ => null,
+    };
+    if (kind != null) return NuRankBadge(kind: kind, width: 40);
+    return Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text('$rank',
+          style: const TextStyle(
+              fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white)),
+    );
+  }
+
   Widget _buildTealGlow(NuTheme theme) {
     return Container(
       constraints: const BoxConstraints(minHeight: 58),
@@ -235,7 +364,7 @@ class NuRankRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          NuRankBadge(rank: rank),
+          _buildBadge(),
           const SizedBox(width: 10),
           CircleAvatar(
             radius: 16,

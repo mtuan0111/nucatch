@@ -115,7 +115,7 @@ final _renders = [
     themeId: NuThemeId.tealGlow,
     build: () => NuTopScoreScreen(
       onBack: () {},
-      onRangeChanged: (_) {},
+      onPeriodChanged: (_) {},
       onShowOnlyMineChanged: (_) {},
     ),
   ),
@@ -125,6 +125,7 @@ final _renders = [
     panel: 5,
     themeId: NuThemeId.tealGlow,
     build: () => NuGameOverScreen(
+      playedAt: DateTime(2026, 10, 31, 8, 12),
       onPlayAgain: () {},
       onDifficultySetting: () {},
       onMainMenu: () {},

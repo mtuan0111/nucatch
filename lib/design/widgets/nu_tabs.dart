@@ -1,0 +1,204 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../layout/nu_breakpoints.dart';
+import '../theme/nu_motion.dart';
+import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
+
+/// `.nu-tab.is-selected`'s own gradient — a one-off 2-stop mint distinct
+/// from [NuTheme.gradPrimary] (which is 3-stop), no shared slot.
+const _gradSelected = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0xFF7DFFC6), Color(0xFF4DF8A9)],
+);
+
+/// C11 — a 2-3 segment tab track (`design/canvas/NuTabs.dc.html`), e.g.
+/// "In a day / In a week / All time". The selected segment gets the primary
+/// gradient + glow; others stay transparent.
+///
+/// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
+/// other themes throw [UnimplementedError] until their row is built,
+/// matching [NuThemeRegistry]'s "not implemented yet" convention.
+class NuTabs extends StatelessWidget {
+  final List<String> items;
+  final int selected;
+  final ValueChanged<int>? onChanged;
+  final String? ariaLabel;
+
+  const NuTabs({
+    super.key,
+    required this.items,
+    required this.selected,
+    this.onChanged,
+    this.ariaLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    switch (theme.id) {
+      case NuThemeId.tealGlow:
+        return _buildTealGlow(context, theme);
+      default:
+        throw UnimplementedError(
+            'NuTabs for ${theme.id} is not implemented yet.');
+    }
+  }
+
+  Widget _buildTealGlow(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: Container(
+        height: sizes.chip + 20,
+        padding: const EdgeInsets.all(4), // --nu-space-1
+        decoration: BoxDecoration(
+          color: theme.containerLow,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x59000000),
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                  child: _Tab(
+                label: items[i],
+                selected: i == selected,
+                onTap: onChanged == null ? null : () => onChanged!(i),
+              )),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Tab extends StatefulWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  const _Tab({required this.label, required this.selected, this.onTap});
+
+  @override
+  State<_Tab> createState() => _TabState();
+}
+
+class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
+  late final AnimationController _pressController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    _pressController
+      ..duration = motion.press
+      ..reverseDuration = motion.release;
+  }
+
+  @override
+  void dispose() {
+    _pressController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: widget.onTap == null
+            ? null
+            : (_) {
+                HapticFeedback.selectionClick();
+                _pressController.forward();
+              },
+        onTapUp:
+            widget.onTap == null ? null : (_) => _pressController.reverse(),
+        onTapCancel:
+            widget.onTap == null ? null : () => _pressController.reverse(),
+        onTap: widget.onTap,
+        child: AnimatedBuilder(
+          animation: _pressController,
+          builder: (context, child) {
+            final scale = 1 - 0.04 * _pressController.value;
+            return Transform.scale(scale: scale, child: child);
+          },
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: widget.selected ? _gradSelected : null,
+              borderRadius: BorderRadius.circular(999),
+              boxShadow: widget.selected
+                  ? [
+                      BoxShadow(
+                          color: theme.glowPrimary.withValues(alpha: 0.55),
+                          blurRadius: 22),
+                    ]
+                  : null,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // `inset 0 1px 0 rgba(255,255,255,.5)` — a real highlight
+                  // strip (Flutter `BoxShadow` has no inset variant), same
+                  // technique `NuKey`/`NuPrimaryButton` already use.
+                  if (widget.selected)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        height: 1,
+                        color: Colors.white.withValues(alpha: 0.5),
+                      ),
+                    ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(
+                        widget.label,
+                        maxLines: 1,
+                        style: theme.label.copyWith(
+                          fontSize: 13,
+                          fontWeight: widget.selected
+                              ? FontWeight.w800
+                              : FontWeight.normal,
+                          color: widget.selected
+                              ? theme.onPrimary
+                              : theme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

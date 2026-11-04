@@ -54,6 +54,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get score => 'Điểm số';
 
   @override
+  String get gameOver => 'Kết thúc trò chơi';
+
+  @override
+  String get answerWas => 'Đáp án đúng là';
+
+  @override
+  String get anonymous => 'Ẩn danh';
+
+  @override
+  String get playAgain => 'Chơi lại';
+
+  @override
+  String get difficultySetting => 'Cài đặt độ khó';
+
+  @override
   String get paused => 'Tạm dừng';
 
   @override
@@ -70,6 +85,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get mainMenu => 'Trang chính';
+
+  @override
+  String get difficultySub => 'Chọn mức độ khó của các con số';
+
+  @override
+  String get easy => 'Dễ';
+
+  @override
+  String get medium => 'Trung bình';
+
+  @override
+  String get hard => 'Khó';
+
+  @override
+  String get extreme => 'Cực kỳ khó';
+
+  @override
+  String get pickRightDesc => 'Chọn đáp án đúng';
+
+  @override
+  String get noScoresYet => 'Chưa có điểm số nào';
 
   @override
   String get lastPlayedLabel => 'Chơi gần nhất';

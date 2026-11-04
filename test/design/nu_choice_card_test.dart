@@ -114,8 +114,7 @@ void main() {
                 icon: Icons.speed,
                 title: 'Medium',
                 index: 2,
-                badge:
-                    const NuChip(label: 'LAST PLAYED', tone: NuChipTone.gold),
+                badge: 'LAST PLAYED',
                 onPressed: () {},
               ),
               const SizedBox(height: 12),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../screens/menu_screens/nu_home_screen_wired.dart';
+import '../../screens/menu_screens/nu_top_score_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_game_over_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_gameplay_screen_wired.dart';
 import '../nu_design.dart';
 
@@ -13,12 +15,15 @@ import '../nu_design.dart';
 /// Every screen's optional callbacks are wired to pop back to this list:
 /// `Nu*` buttons/cards/links render visibly dimmed when their `onPressed`
 /// is null, so this keeps every control looking "alive" without touching
-/// any real app/game state. "Home (live)" and "Gameplay (live)" are the
-/// exceptions — [NuHomeScreenWired] and [NuGameplayScreenWired] read the
-/// same real `MenuBloc`/`TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/
-/// `TurnBloc` state the production `MenuScreen`/`PlayScreen` do, so their
-/// actions behave like the real app (Instant Start starts a real game,
-/// digit taps really play a turn, ...), not a pop-back demo.
+/// any real app/game state. "Home (live)", "Gameplay (live)", "Game
+/// Over (live)" and "Top Score (live)" are the exceptions —
+/// [NuHomeScreenWired], [NuGameplayScreenWired], [NuGameOverScreenWired] and
+/// [NuTopScoreScreenWired] read the same real `MenuBloc`/
+/// `TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/`TurnBloc` state the
+/// production `MenuScreen`/`PlayScreen`/`GameOverScreen`/`TopScoreScreen` do,
+/// so their actions behave like the real app (Instant Start starts a real
+/// game, digit taps really play a turn, the period tabs/mine toggle really
+/// filter the leaderboard, ...), not a pop-back demo.
 class NuPreviewMenuScreen extends StatelessWidget {
   const NuPreviewMenuScreen({super.key});
 
@@ -32,10 +37,11 @@ class NuPreviewMenuScreen extends StatelessWidget {
         'Top Score',
         () => NuTopScoreScreen(
               onBack: pop,
-              onRangeChanged: (_) {},
+              onPeriodChanged: (_) {},
               onShowOnlyMineChanged: (_) {},
             ),
       ),
+      ('Top Score (live)', () => NuTopScoreScreenWired(onBack: pop)),
       (
         'Select Play Mode',
         () => NuSelectPlayModeScreen(onBack: pop, onSolo: pop, onCombat: pop),
@@ -44,6 +50,7 @@ class NuPreviewMenuScreen extends StatelessWidget {
         'Difficulty',
         () => NuDifficultyScreen(
               onBack: pop,
+              lastPlayed: NuChoiceCardVariant.medium,
               onEasy: pop,
               onMedium: pop,
               onHard: pop,
@@ -63,10 +70,15 @@ class NuPreviewMenuScreen extends StatelessWidget {
       (
         'Game Over',
         () => NuGameOverScreen(
+              playedAt: DateTime(2026, 10, 31, 8, 12),
               onPlayAgain: pop,
               onDifficultySetting: pop,
               onMainMenu: pop,
             ),
+      ),
+      (
+        'Game Over (live)',
+        () => NuGameOverScreenWired(onDifficultySetting: pop)
       ),
       (
         'You Win',

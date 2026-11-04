@@ -62,6 +62,26 @@
   "@score": {
     "description": "Gameplay screen HUD label for the player's current score"
   },
+  "gameOver": "Kết thúc trò chơi",
+  "@gameOver": {
+    "description": "Game Over screen hero title"
+  },
+  "answerWas": "Đáp án đúng là",
+  "@answerWas": {
+    "description": "Game Over screen: label before the correct answer"
+  },
+  "anonymous": "Ẩn danh",
+  "@anonymous": {
+    "description": "Game Over screen: fallback player name when none is set"
+  },
+  "playAgain": "Chơi lại",
+  "@playAgain": {
+    "description": "Game Over screen: primary button that restarts the same mode/difficulty"
+  },
+  "difficultySetting": "Cài đặt độ khó",
+  "@difficultySetting": {
+    "description": "Game Over screen: link button that opens difficulty selection"
+  },
   "paused": "Tạm dừng",
   "@paused": {
     "description": "Title of the Gameplay screen's pause dialog"
@@ -85,6 +105,34 @@
   "mainMenu": "Trang chính",
   "@mainMenu": {
     "description": "Pause dialog: button that returns to the main menu"
+  },
+  "difficultySub": "Chọn mức độ khó của các con số",
+  "@difficultySub": {
+    "description": "Difficulty screen subtitle"
+  },
+  "easy": "Dễ",
+  "@easy": {
+    "description": "Difficulty screen: short Easy card title (distinct from difficultyEasyTitle's \"Easy Mode\")"
+  },
+  "medium": "Trung bình",
+  "@medium": {
+    "description": "Difficulty screen: short Medium card title (distinct from difficultyMediumTitle's \"Medium Mode\")"
+  },
+  "hard": "Khó",
+  "@hard": {
+    "description": "Difficulty screen: short Hard card title (distinct from difficultyHardTitle's \"Hard Mode\")"
+  },
+  "extreme": "Cực kỳ khó",
+  "@extreme": {
+    "description": "Difficulty screen: short Extreme card title (distinct from difficultyExtremeTitle's \"Extreme Mode\")"
+  },
+  "pickRightDesc": "Chọn đáp án đúng",
+  "@pickRightDesc": {
+    "description": "Difficulty screen: short description on the Pick Right card"
+  },
+  "noScoresYet": "Chưa có điểm số nào",
+  "@noScoresYet": {
+    "description": "Top score screen: empty state when there are no recorded turns"
   },
   "lastPlayedLabel": "Chơi gần nhất",
   "@lastPlayedLabel": {

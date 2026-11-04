@@ -45,6 +45,14 @@ final NuTheme neonArcadeTheme = NuTheme(
     end: Alignment.bottomCenter,
     colors: [_bgLight, _bgDark],
   ),
+  // Placeholder — no Neon Arcade canvas/handoff defines a glass-surface
+  // recipe yet; derived from this theme's own cyan wash, same convention as
+  // its other new-field placeholders in this file.
+  gradGlass: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [_cyan.withValues(alpha: 0.13), _cyan.withValues(alpha: 0.05)],
+  ),
   primary: _cyan,
   onPrimary: _bgDark,
   primaryContainer: Color.lerp(_cyan, Colors.black, 0.6)!,

@@ -62,6 +62,26 @@
   "@score": {
     "description": "Gameplay screen HUD label for the player's current score"
   },
+  "gameOver": "Game Over",
+  "@gameOver": {
+    "description": "Game Over screen hero title"
+  },
+  "answerWas": "The answer was",
+  "@answerWas": {
+    "description": "Game Over screen: label before the correct answer"
+  },
+  "anonymous": "Anonymous",
+  "@anonymous": {
+    "description": "Game Over screen: fallback player name when none is set"
+  },
+  "playAgain": "Play Again",
+  "@playAgain": {
+    "description": "Game Over screen: primary button that restarts the same mode/difficulty"
+  },
+  "difficultySetting": "Difficulty Setting",
+  "@difficultySetting": {
+    "description": "Game Over screen: link button that opens difficulty selection"
+  },
   "paused": "Paused",
   "@paused": {
     "description": "Title of the Gameplay screen's pause dialog"
@@ -85,6 +105,34 @@
   "mainMenu": "Main menu",
   "@mainMenu": {
     "description": "Pause dialog: button that returns to the main menu"
+  },
+  "difficultySub": "Choose how hard the numbers get",
+  "@difficultySub": {
+    "description": "Difficulty screen subtitle"
+  },
+  "easy": "Easy",
+  "@easy": {
+    "description": "Difficulty screen: short Easy card title (distinct from difficultyEasyTitle's \"Easy Mode\")"
+  },
+  "medium": "Medium",
+  "@medium": {
+    "description": "Difficulty screen: short Medium card title (distinct from difficultyMediumTitle's \"Medium Mode\")"
+  },
+  "hard": "Hard",
+  "@hard": {
+    "description": "Difficulty screen: short Hard card title (distinct from difficultyHardTitle's \"Hard Mode\")"
+  },
+  "extreme": "Extreme",
+  "@extreme": {
+    "description": "Difficulty screen: short Extreme card title (distinct from difficultyExtremeTitle's \"Extreme Mode\")"
+  },
+  "pickRightDesc": "Choose the correct answer",
+  "@pickRightDesc": {
+    "description": "Difficulty screen: short description on the Pick Right card"
+  },
+  "noScoresYet": "No scores yet",
+  "@noScoresYet": {
+    "description": "Top score screen: empty state when there are no recorded turns"
   },
   "lastPlayedLabel": "Last played",
   "@lastPlayedLabel": {

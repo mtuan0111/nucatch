@@ -39,6 +39,12 @@ class NuTheme extends ThemeExtension<NuTheme> {
   final Color onSurface;
   final Color onSurfaceVariant;
 
+  /// `--nu-grad-glass` — the translucent surface wash every `.nu-glass`
+  /// panel uses (score/player cards, toasts, rank rows): white top-to-bottom,
+  /// alpha 0.13 → 0.05. The matching outline/shadow are one-off literals
+  /// (see `NuGlassPanel`), not reusable enough yet for their own slot here.
+  final Gradient gradGlass;
+
   // nu-extensions: theme accents the Material 3 role set has no slot for.
   final Color energy;
   final Color gold;
@@ -128,6 +134,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
     required this.id,
     required this.name,
     required this.background,
+    required this.gradGlass,
     required this.primary,
     required this.onPrimary,
     required this.primaryContainer,
@@ -202,6 +209,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
     NuThemeId? id,
     String? name,
     Gradient? background,
+    Gradient? gradGlass,
     Color? primary,
     Color? onPrimary,
     Color? primaryContainer,
@@ -274,6 +282,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
       id: id ?? this.id,
       name: name ?? this.name,
       background: background ?? this.background,
+      gradGlass: gradGlass ?? this.gradGlass,
       primary: primary ?? this.primary,
       onPrimary: onPrimary ?? this.onPrimary,
       primaryContainer: primaryContainer ?? this.primaryContainer,
@@ -353,6 +362,7 @@ class NuTheme extends ThemeExtension<NuTheme> {
       id: snapToOther ? other.id : id,
       name: snapToOther ? other.name : name,
       background: Gradient.lerp(background, other.background, t)!,
+      gradGlass: Gradient.lerp(gradGlass, other.gradGlass, t)!,
       primary: Color.lerp(primary, other.primary, t)!,
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
       primaryContainer:

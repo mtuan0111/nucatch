@@ -53,6 +53,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get score => 'Score';
 
   @override
+  String get gameOver => 'Game Over';
+
+  @override
+  String get answerWas => 'The answer was';
+
+  @override
+  String get anonymous => 'Anonymous';
+
+  @override
+  String get playAgain => 'Play Again';
+
+  @override
+  String get difficultySetting => 'Difficulty Setting';
+
+  @override
   String get paused => 'Paused';
 
   @override
@@ -69,6 +84,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mainMenu => 'Main menu';
+
+  @override
+  String get difficultySub => 'Choose how hard the numbers get';
+
+  @override
+  String get easy => 'Easy';
+
+  @override
+  String get medium => 'Medium';
+
+  @override
+  String get hard => 'Hard';
+
+  @override
+  String get extreme => 'Extreme';
+
+  @override
+  String get pickRightDesc => 'Choose the correct answer';
+
+  @override
+  String get noScoresYet => 'No scores yet';
 
   @override
   String get lastPlayedLabel => 'Last played';

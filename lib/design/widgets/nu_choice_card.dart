@@ -3,52 +3,113 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import 'nu_chip.dart';
 
-/// `design/nucatch-component-spec.md` §2 C08: "icon tile (56) + H2 title +
-/// Body description + chevron; variant: solo, combat, easy, medium, hard,
-/// extreme, pickRight, createRoom, joinRoom".
+/// `design/canvas/NuChoiceCard.dc.html` `variant` prop.
 enum NuChoiceCardVariant {
   solo,
   combat,
+  createRoom,
+  joinRoom,
+  pickRight,
   easy,
   medium,
   hard,
   extreme,
-  pickRight,
-  createRoom,
-  joinRoom,
 }
+
+/// `design/canvas/NuChoiceCard.dc.html` `layout` prop — `tile` drops the
+/// icon/level-bars and chevron entirely and centers title+desc (used by the
+/// Difficulty screen's landscape 4-across grid).
+enum NuChoiceCardLayout { row, tile }
 
 class _VariantLook {
-  final List<Color> gradient;
+  final Gradient gradient;
   final Color textColor;
-  const _VariantLook(this.gradient, this.textColor);
+  final Color? descColor;
+  final Color iconBg;
+  final Color iconColor;
+  final List<BoxShadow> shadow;
+  final double highlightOpacity;
+  final Border? border;
+
+  /// 0 = show [NuChoiceCard.icon] as a glyph; 1-4 = show that many of 4
+  /// "level bars" instead (the difficulty variants).
+  final int level;
+
+  const _VariantLook({
+    required this.gradient,
+    required this.textColor,
+    this.descColor,
+    required this.iconBg,
+    required this.iconColor,
+    required this.shadow,
+    required this.highlightOpacity,
+    this.border,
+    this.level = 0,
+  });
 }
 
-/// C08 — a big tappable mode/difficulty/combat-lobby card: icon tile, title,
-/// optional description, chevron, optional trailing badge and optional
-/// large faded index number (component-spec §2/§3 C08, used by Select Play
-/// Mode, Difficulty, and Combat Mode).
+// One-off literals transcribed from `design/canvas/nu.css` — colors scoped
+// to exactly one variant each, not reusable `NuTheme` roles.
+const _onTertiary = Color(0xFF2A0212); // --md-sys-color-on-tertiary
+const _onSecondaryContainer = Color(0xFFDDF6F2);
+const _primaryDesc = Color(0xFF0A4436);
+const _primaryIconBg = Color(0xFF1E8A63);
+const _primaryIconFg = Color(0xFFE6FFF5);
+const _tertiaryIconBg = Color(0xFFA8245A);
+const _tertiaryIconFg = Color(0xFFFFE6EF);
+const _outlineTertiaryIconBg = Color(0x33FF4D8D);
+const _outlineTertiaryBorder = Color(0x8CFF4D8D);
+const _outlineTertiaryShadow1 = Color(0xFF1C0910);
+const _outlineTertiaryShadow2 = Color(0x40FF4D8D);
+const _tileShadow = Color(0x59000000);
+const _barOffColor = Color(0x2E000000);
+const _easyText = Color(0xFF10261A);
+const _mediumText = Color(0xFF062C2A);
+const _hardText = Color(0xFF2B1700);
+const _extremeText = Color(0xFF2A0212);
+const _difficultyIconBg = Color(0x52FFFFFF);
+
+/// C08 — a big tappable mode/difficulty/combat-lobby card
+/// (`design/canvas/NuChoiceCard.dc.html`): icon tile or difficulty "level
+/// bars", title (+ optional small info badge), optional description,
+/// trailing chevron, optional faded index number. `row` (default) or
+/// `tile` layout (centered, no icon/chevron — the Difficulty screen's
+/// landscape grid).
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
 /// other themes throw [UnimplementedError] until their C08 row is built,
 /// matching [NuThemeRegistry]'s "not implemented yet" convention.
 class NuChoiceCard extends StatefulWidget {
   final NuChoiceCardVariant variant;
-  final IconData icon;
+  final NuChoiceCardLayout layout;
+
+  /// Required for solo/combat/createRoom/joinRoom/pickRight; ignored for
+  /// the difficulty variants (easy/medium/hard/extreme show level bars
+  /// instead, matching `NuChoiceCard.dc.html`'s own `isLevel`/`hasGlyph`
+  /// split) — kept nullable so a caller never has to invent one for those.
+  final IconData? icon;
   final String title;
   final String? description;
+
+  /// Shown as a large faded number, e.g. `1` → "01" (`row` layout only).
   final int? index;
-  final Widget? badge;
+
+  /// Rendered as a small info-tone [NuChip] beside the title (e.g. "Last
+  /// played").
+  final String? badge;
   final VoidCallback? onPressed;
 
   const NuChoiceCard({
     super.key,
     required this.variant,
-    required this.icon,
+    this.layout = NuChoiceCardLayout.row,
+    this.icon,
     required this.title,
     this.description,
     this.index,
@@ -99,58 +160,118 @@ class _NuChoiceCardState extends State<NuChoiceCard>
     }
   }
 
-  static const _darkText = Color(0xFF04201F);
-  static const _lightText = Colors.white;
-
-  // component-spec §3 Theme A C08 names a single hue per variant (e.g. "easy
-  // green") except combat, which is given an explicit two-tone gradient
-  // (#FF7AA8 -> #C81E5B) — the same light/dark-stop pattern C05 uses for its
-  // named "mint" (#5CFFBA -> #22D18A). The other named hues are extended to
-  // matching light/dark stops here for visual consistency with C05/combat,
-  // since the spec doesn't give second stops for them.
-  //
-  // medium/hard/extreme deviate from the spec text's orange/red/violet: the
-  // design artifact's own live-rendered "Component Board" (more authoritative
-  // than the spec prose — it's a real rendered stylesheet, not an AI image)
-  // shows Medium as cyan, Hard as orange/gold, Extreme as pink/magenta.
-  // Anchored on theme tokens instead of new literals: Medium uses the new
-  // secondary/secondaryContainer MD3 roles; Hard derives from the existing
-  // gold token; Extreme uses tertiary/tertiaryContainer (the same pink as
-  // Combat, consistent with "combat"-flavored intensity at the top of the
-  // difficulty scale).
-  _VariantLook _lookFor(NuChoiceCardVariant v, NuTheme theme) {
-    return switch (v) {
-      NuChoiceCardVariant.solo =>
-        const _VariantLook([Color(0xFF5CFFBA), Color(0xFF22D18A)], _darkText),
-      NuChoiceCardVariant.combat =>
-        const _VariantLook([Color(0xFFFF7AA8), Color(0xFFC81E5B)], _lightText),
-      // Spec names no color for createRoom/joinRoom — the reference (Combat
-      // Mode screen) shows "Create Room" sharing the combat pink.
-      NuChoiceCardVariant.createRoom =>
-        const _VariantLook([Color(0xFFFF7AA8), Color(0xFFC81E5B)], _lightText),
-      NuChoiceCardVariant.easy =>
-        const _VariantLook([Color(0xFFA8F56B), Color(0xFF4CAF50)], _darkText),
-      NuChoiceCardVariant.medium =>
-        _VariantLook([theme.secondary, theme.secondaryContainer], _darkText),
-      NuChoiceCardVariant.hard => _VariantLook(
-          [theme.gold, Color.lerp(theme.gold, Colors.black, 0.25)!], _darkText),
-      NuChoiceCardVariant.extreme =>
-        _VariantLook([theme.tertiary, theme.tertiaryContainer], _lightText),
-      NuChoiceCardVariant.pickRight =>
-        const _VariantLook([Color(0xFF8ED8FF), Color(0xFF2F9BE0)], _darkText),
-      // joinRoom: the reference shows this as the muted "glass" look shared
-      // by NuSecondaryButton/NuPanel, not a solid gradient — it's the
-      // less-prominent of the two Combat Mode actions.
-      NuChoiceCardVariant.joinRoom => _VariantLook([
-          Colors.white.withValues(alpha: 0.06),
-          Colors.white.withValues(alpha: 0.06)
-        ], theme.onSurface),
-    };
+  _VariantLook _lookFor(NuTheme theme) {
+    switch (widget.variant) {
+      case NuChoiceCardVariant.solo:
+        return _VariantLook(
+          gradient: theme.gradPrimary,
+          textColor: theme.onPrimary,
+          descColor: _primaryDesc,
+          iconBg: _primaryIconBg,
+          iconColor: _primaryIconFg,
+          shadow: [
+            BoxShadow(offset: const Offset(0, 6), color: theme.edgePrimary),
+            BoxShadow(
+                color: theme.glowPrimary.withValues(alpha: 0.5),
+                blurRadius: 26),
+          ],
+          highlightOpacity: 0.5,
+        );
+      case NuChoiceCardVariant.combat:
+      case NuChoiceCardVariant.createRoom:
+        return _VariantLook(
+          gradient: theme.gradCombat,
+          textColor: _onTertiary,
+          iconBg: _tertiaryIconBg,
+          iconColor: _tertiaryIconFg,
+          shadow: [
+            BoxShadow(offset: const Offset(0, 6), color: theme.edgeCombat),
+            const BoxShadow(color: Color(0x73FF4D8D), blurRadius: 26),
+          ],
+          highlightOpacity: 0.4,
+        );
+      case NuChoiceCardVariant.joinRoom:
+        return const _VariantLook(
+          gradient: LinearGradient(
+            colors: [Color(0x21FFFFFF), Color(0x0DFFFFFF)],
+          ),
+          textColor: Colors.white,
+          descColor: Colors.white,
+          iconBg: _outlineTertiaryIconBg,
+          iconColor: Color(0xFFFF8FB4), // onTertiaryContainer
+          shadow: [
+            BoxShadow(offset: Offset(0, 6), color: _outlineTertiaryShadow1),
+            BoxShadow(color: _outlineTertiaryShadow2, blurRadius: 18),
+          ],
+          highlightOpacity: 0,
+          border: Border.fromBorderSide(
+              BorderSide(color: _outlineTertiaryBorder, width: 1.5)),
+        );
+      case NuChoiceCardVariant.pickRight:
+        return _VariantLook(
+          gradient: theme.gradSecondary,
+          textColor: theme
+              .onSurface, // onSecondary == onSurface, per NuSecondaryButton
+          descColor: _onSecondaryContainer,
+          iconBg: Colors.white.withValues(alpha: 0.22),
+          iconColor: theme.onSurface,
+          shadow: [
+            BoxShadow(offset: const Offset(0, 4), color: theme.edgeSecondary),
+          ],
+          highlightOpacity: 0.35,
+        );
+      case NuChoiceCardVariant.easy:
+        return _VariantLook(
+          gradient: theme.gradEasy,
+          textColor: _easyText,
+          iconBg: _difficultyIconBg,
+          iconColor: _easyText,
+          shadow: const [BoxShadow(offset: Offset(0, 5), color: _tileShadow)],
+          highlightOpacity: 0.5,
+          level: 1,
+        );
+      case NuChoiceCardVariant.medium:
+        return _VariantLook(
+          gradient: theme.gradMedium,
+          textColor: _mediumText,
+          iconBg: _difficultyIconBg,
+          iconColor: _mediumText,
+          shadow: const [BoxShadow(offset: Offset(0, 5), color: _tileShadow)],
+          highlightOpacity: 0.5,
+          level: 2,
+        );
+      case NuChoiceCardVariant.hard:
+        return _VariantLook(
+          gradient: theme.gradHard,
+          textColor: _hardText,
+          iconBg: _difficultyIconBg,
+          iconColor: _hardText,
+          shadow: const [BoxShadow(offset: Offset(0, 5), color: _tileShadow)],
+          highlightOpacity: 0.5,
+          level: 3,
+        );
+      case NuChoiceCardVariant.extreme:
+        return _VariantLook(
+          gradient: theme.gradExtreme,
+          textColor: _extremeText,
+          iconBg: _difficultyIconBg,
+          iconColor: _extremeText,
+          shadow: const [BoxShadow(offset: Offset(0, 5), color: _tileShadow)],
+          highlightOpacity: 0.5,
+          level: 4,
+        );
+    }
   }
 
   Widget _buildTealGlow(NuTheme theme, NuMotion motion) {
-    final look = _lookFor(widget.variant, theme);
-    final isGlass = widget.variant == NuChoiceCardVariant.joinRoom;
+    final look = _lookFor(theme);
+    final sizes = NuSizes.resolve(context);
+    final tile = widget.layout == NuChoiceCardLayout.tile;
+    final compact = widget.variant != NuChoiceCardVariant.solo &&
+        widget.variant != NuChoiceCardVariant.combat &&
+        widget.variant != NuChoiceCardVariant.createRoom;
+    final minHeight = compact ? sizes.cardCompact : sizes.card;
+    final iconSize = compact ? sizes.cardCompact * 0.62 : sizes.card * 0.54;
 
     return Semantics(
       button: true,
@@ -174,108 +295,52 @@ class _NuChoiceCardState extends State<NuChoiceCard>
               builder: (context, child) {
                 final pressT =
                     motion.pressCurve.transform(_pressController.value);
-                final edgeDepth = lerpDouble(theme.edgeShadowDepth,
-                    theme.edgeShadowDepth * 0.5, pressT)!;
-                final translateY = lerpDouble(0, 6, pressT)!;
+                final translateY = lerpDouble(0, 4, pressT)!;
                 return Transform.translate(
                   offset: Offset(0, translateY),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 96),
+                    constraints: BoxConstraints(minHeight: minHeight),
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: look.gradient,
-                      ),
-                      border: isGlass
-                          ? Border.all(
-                              color: theme.primary.withValues(alpha: 0.2),
-                              width: 1)
-                          : null,
+                      gradient: look.gradient,
+                      border: look.border,
                       borderRadius: BorderRadius.circular(theme.radiusCard),
-                      boxShadow: _disabled
-                          ? const []
-                          : [
-                              BoxShadow(
-                                offset: Offset(0, edgeDepth),
-                                color: isGlass
-                                    ? Colors.black.withValues(alpha: 0.35)
-                                    : Color.lerp(look.gradient.last,
-                                        Colors.black, 0.35)!,
-                              ),
-                            ],
+                      boxShadow: _disabled ? const [] : look.shadow,
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(theme.radiusCard),
                       child: Stack(
                         children: [
-                          if (widget.index != null)
+                          if (look.highlightOpacity > 0)
                             Positioned(
-                              right: 8,
-                              bottom: -10,
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              child: Container(
+                                height: 2,
+                                color: Colors.white
+                                    .withValues(alpha: look.highlightOpacity),
+                              ),
+                            ),
+                          if (widget.index != null && !tile)
+                            Positioned(
+                              right: 44,
+                              top: -6,
                               child: Text(
                                 widget.index!.toString().padLeft(2, '0'),
                                 style: theme.display.copyWith(
-                                  fontSize: 64,
-                                  color: look.textColor.withValues(alpha: 0.18),
+                                  fontSize: sizes.cardCompact * 0.8,
+                                  color: look.textColor.withValues(alpha: 0.14),
                                 ),
                               ),
                             ),
                           Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 56,
-                                  height: 56,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.25),
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: Icon(widget.icon,
-                                      color: look.textColor, size: 28),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              widget.title,
-                                              style: theme.h2.copyWith(
-                                                  color: look.textColor),
-                                            ),
-                                          ),
-                                          if (widget.badge != null)
-                                            widget.badge!,
-                                        ],
-                                      ),
-                                      if (widget.description != null) ...[
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          widget.description!,
-                                          style: theme.body.copyWith(
-                                            color: look.textColor
-                                                .withValues(alpha: 0.75),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Icon(Icons.chevron_right,
-                                    color:
-                                        look.textColor.withValues(alpha: 0.6)),
-                              ],
-                            ),
+                            padding: tile
+                                ? const EdgeInsets.all(8)
+                                : const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                            child: tile
+                                ? _tileContent(theme, look)
+                                : _rowContent(theme, sizes, look, iconSize),
                           ),
                         ],
                       ),
@@ -287,6 +352,117 @@ class _NuChoiceCardState extends State<NuChoiceCard>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _rowContent(
+      NuTheme theme, NuSizes sizes, _VariantLook look, double iconSize) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _iconTile(theme, look, iconSize),
+        const SizedBox(width: 12), // --nu-space-3
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      widget.title,
+                      style: theme.h2.copyWith(color: look.textColor),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (widget.badge != null) ...[
+                    const SizedBox(width: 8),
+                    NuChip(label: widget.badge, tone: NuChipTone.info),
+                  ],
+                ],
+              ),
+              if (widget.description != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  widget.description!,
+                  style: theme.body.copyWith(
+                      color: look.descColor ?? look.textColor, fontSize: 13),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Icon(Icons.chevron_right, color: look.textColor.withValues(alpha: 0.6)),
+      ],
+    );
+  }
+
+  Widget _tileContent(NuTheme theme, _VariantLook look) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          widget.title,
+          textAlign: TextAlign.center,
+          style: theme.h2.copyWith(color: look.textColor),
+        ),
+        if (widget.description != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            widget.description!,
+            textAlign: TextAlign.center,
+            style: theme.body.copyWith(color: look.descColor ?? look.textColor),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _iconTile(NuTheme theme, _VariantLook look, double size) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: look.iconBg,
+        borderRadius: BorderRadius.circular(
+          widget.variant == NuChoiceCardVariant.solo ||
+                  widget.variant == NuChoiceCardVariant.combat ||
+                  widget.variant == NuChoiceCardVariant.createRoom
+              ? 999
+              : 16,
+        ),
+      ),
+      child: look.level > 0
+          ? _levelBars(look)
+          : widget.icon != null
+              ? Icon(widget.icon, color: look.iconColor, size: size * 0.5)
+              : null,
+    );
+  }
+
+  Widget _levelBars(_VariantLook look) {
+    const heights = [8.0, 14.0, 20.0, 26.0];
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < 4; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Container(
+            width: 6,
+            height: heights[i],
+            decoration: BoxDecoration(
+              color: i < look.level ? look.textColor : _barOffColor,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

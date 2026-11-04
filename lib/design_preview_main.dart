@@ -42,7 +42,15 @@ class _NuDesignPreviewAppState extends State<NuDesignPreviewApp> {
   }
 }
 
-enum _PreviewScreen { home, gameplay, catalog }
+enum _PreviewScreen {
+  home,
+  gameplay,
+  gameOver,
+  topScore,
+  selectMode,
+  difficulty,
+  catalog
+}
 
 /// Which `Home.dc.html`/`Gameplay.dc.html` device frame to render the
 /// current screen at (`design/HANDOFF_teal_glow.md` steps 3/4 "Done when":
@@ -73,6 +81,7 @@ class _PreviewShell extends StatefulWidget {
 class _PreviewShellState extends State<_PreviewShell> {
   _PreviewScreen _screen = _PreviewScreen.home;
   _HomeDevice _device = _HomeDevice.phone;
+  bool _newBest = false;
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +115,37 @@ class _PreviewShellState extends State<_PreviewShell> {
                       ringProgress: 0.75,
                     ),
                   ),
+                _PreviewScreen.gameOver => _DeviceFrame(
+                    size: _device.size,
+                    child: NuGameOverScreen(
+                      isNewBest: _newBest,
+                      bestScore: _newBest ? '145' : '185',
+                      playedAt: DateTime(2026, 10, 31, 8, 12),
+                      onPlayAgain: () {},
+                      onDifficultySetting: () {},
+                      onMainMenu: () {},
+                    ),
+                  ),
+                _PreviewScreen.topScore => _DeviceFrame(
+                    size: _device.size,
+                    child: const NuTopScoreScreen(),
+                  ),
+                _PreviewScreen.selectMode => _DeviceFrame(
+                    size: _device.size,
+                    child:
+                        NuSelectPlayModeScreen(onSolo: () {}, onCombat: () {}),
+                  ),
+                _PreviewScreen.difficulty => _DeviceFrame(
+                    size: _device.size,
+                    child: NuDifficultyScreen(
+                      lastPlayed: NuChoiceCardVariant.medium,
+                      onEasy: () {},
+                      onMedium: () {},
+                      onHard: () {},
+                      onExtreme: () {},
+                      onPickRight: () {},
+                    ),
+                  ),
               },
             ),
           ],
@@ -130,13 +170,22 @@ class _PreviewShellState extends State<_PreviewShell> {
                 ButtonSegment(
                     value: _PreviewScreen.gameplay, label: Text('Gameplay')),
                 ButtonSegment(
+                    value: _PreviewScreen.gameOver, label: Text('Game Over')),
+                ButtonSegment(
+                    value: _PreviewScreen.topScore, label: Text('Top Score')),
+                ButtonSegment(
+                    value: _PreviewScreen.selectMode,
+                    label: Text('Select Mode')),
+                ButtonSegment(
+                    value: _PreviewScreen.difficulty,
+                    label: Text('Difficulty')),
+                ButtonSegment(
                     value: _PreviewScreen.catalog, label: Text('Catalog')),
               ],
               selected: {_screen},
               onSelectionChanged: (s) => setState(() => _screen = s.first),
             ),
-            if (_screen == _PreviewScreen.home ||
-                _screen == _PreviewScreen.gameplay) ...[
+            if (_screen != _PreviewScreen.catalog) ...[
               DropdownButton<_HomeDevice>(
                 value: _device,
                 onChanged: (d) => setState(() => _device = d!),
@@ -154,6 +203,12 @@ class _PreviewShellState extends State<_PreviewShell> {
                 ],
               ),
             ],
+            if (_screen == _PreviewScreen.gameOver)
+              FilterChip(
+                label: const Text('New best'),
+                selected: _newBest,
+                onSelected: (v) => setState(() => _newBest = v),
+              ),
           ],
         ),
       ),

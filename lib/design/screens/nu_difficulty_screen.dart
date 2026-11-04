@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/nu_back_button.dart';
+import '../../localization/app_localizations.dart';
+import '../layout/nu_breakpoints.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_chip.dart';
 import '../widgets/nu_choice_card.dart';
-import '../widgets/nu_screen_title.dart';
+import '../widgets/nu_screen_header.dart';
 import '../widgets/nu_text.dart';
 
-/// Difficulty — component-spec §4 screen recipe: C01 · C02 · C03 · C08 x5
-/// (easy, medium, hard, extreme, pickRight) with C10 "LAST PLAYED".
-///
-/// No reference-sheet panel exists for this screen (rule R7's fixed 8-panel
-/// order doesn't include Difficulty) — built from the spec/board cell
-/// (R2C4) only; covered by golden tests, not the VR harness.
+/// Difficulty — `design/HANDOFF_teal_glow.md` step 6 /
+/// `design/canvas/Difficulty.dc.html`: header + subtitle, then Easy/Medium/
+/// Hard/Extreme + Pick Right — numbered rows in one `.nu-content`-capped
+/// column (`portrait`), a 4-tile grid + a "Last played" info chip
+/// (`landWide`/`landCompact`). Purely presentational (no BLoC/
+/// `SharedPreferences` reads) — every action and the last-played state come
+/// in through a constructor param, same convention as every other `Nu*`
+/// screen; the real app wires a separate adapter around this (not in
+/// `lib/design/`).
 class NuDifficultyScreen extends StatelessWidget {
   final VoidCallback? onBack;
   final VoidCallback? onEasy;
@@ -21,9 +25,8 @@ class NuDifficultyScreen extends StatelessWidget {
   final VoidCallback? onExtreme;
   final VoidCallback? onPickRight;
 
-  /// Which difficulty was last played, if any — shows the "LAST PLAYED"
-  /// chip on that card (component-spec §4: "C08 x5 ... with C10 'LAST
-  /// PLAYED'").
+  /// Which difficulty was last played, if any — shows the "Last played"
+  /// badge/chip for that difficulty.
   final NuChoiceCardVariant? lastPlayed;
 
   const NuDifficultyScreen({
@@ -34,66 +37,35 @@ class NuDifficultyScreen extends StatelessWidget {
     this.onHard,
     this.onExtreme,
     this.onPickRight,
-    this.lastPlayed = NuChoiceCardVariant.medium,
+    this.lastPlayed,
   });
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final sizes = NuSizes.resolve(context);
+    final layout = resolveNuLayout(context);
+    final land = layout != NuLayout.portrait;
+
     return NuBackground(
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Padding(
+          padding: EdgeInsets.all(sizes.gutter),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              NuBackButton(onPressed: onBack),
-              const SizedBox(height: 16),
-              const NuScreenTitle('Difficulty Setting'),
-              const SizedBox(height: 2),
-              const NuText(
-                'Choose how fast the numbers get',
+              NuScreenHeader(title: t.difficultySetting, onBack: onBack),
+              const SizedBox(height: 8), // --nu-space-2
+              NuText(
+                t.difficultySub,
                 variant: NuTextVariant.body,
                 muted: true,
+                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 20),
-              _card(
-                variant: NuChoiceCardVariant.easy,
-                icon: Icons.sentiment_satisfied,
-                title: 'Easy',
-                index: 1,
-                onPressed: onEasy,
-              ),
-              const SizedBox(height: 12),
-              _card(
-                variant: NuChoiceCardVariant.medium,
-                icon: Icons.speed,
-                title: 'Medium',
-                index: 2,
-                onPressed: onMedium,
-              ),
-              const SizedBox(height: 12),
-              _card(
-                variant: NuChoiceCardVariant.hard,
-                icon: Icons.local_fire_department,
-                title: 'Hard',
-                index: 3,
-                onPressed: onHard,
-              ),
-              const SizedBox(height: 12),
-              _card(
-                variant: NuChoiceCardVariant.extreme,
-                icon: Icons.whatshot,
-                title: 'Extreme',
-                index: 4,
-                onPressed: onExtreme,
-              ),
-              const SizedBox(height: 20),
-              NuChoiceCard(
-                variant: NuChoiceCardVariant.pickRight,
-                icon: Icons.touch_app,
-                title: 'Pick Right',
-                description: 'Choose the correct answer from a few options',
-                onPressed: onPickRight,
+              Expanded(
+                child: land
+                    ? _buildLandscape(context, t, sizes)
+                    : _buildPortrait(context, t, sizes),
               ),
             ],
           ),
@@ -102,22 +74,136 @@ class NuDifficultyScreen extends StatelessWidget {
     );
   }
 
-  Widget _card({
-    required NuChoiceCardVariant variant,
-    required IconData icon,
-    required String title,
-    required int index,
-    required VoidCallback? onPressed,
-  }) {
-    return NuChoiceCard(
-      variant: variant,
-      icon: icon,
-      title: title,
-      index: index,
-      badge: lastPlayed == variant
-          ? const NuChip(label: 'LAST PLAYED', tone: NuChipTone.gold)
-          : null,
-      onPressed: onPressed,
+  Widget _buildPortrait(
+      BuildContext context, AppLocalizations t, NuSizes sizes) {
+    return Center(
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: nuContentMaxWidth),
+          child: Padding(
+            padding: EdgeInsets.only(top: sizes.difficultyGapTop),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NuChoiceCard(
+                  variant: NuChoiceCardVariant.easy,
+                  title: t.easy,
+                  index: 1,
+                  badge: lastPlayed == NuChoiceCardVariant.easy
+                      ? t.lastPlayedLabel
+                      : null,
+                  onPressed: onEasy,
+                ),
+                const SizedBox(height: 16), // --nu-space-4
+                NuChoiceCard(
+                  variant: NuChoiceCardVariant.medium,
+                  title: t.medium,
+                  index: 2,
+                  badge: lastPlayed == NuChoiceCardVariant.medium
+                      ? t.lastPlayedLabel
+                      : null,
+                  onPressed: onMedium,
+                ),
+                const SizedBox(height: 16), // --nu-space-4
+                NuChoiceCard(
+                  variant: NuChoiceCardVariant.hard,
+                  title: t.hard,
+                  index: 3,
+                  badge: lastPlayed == NuChoiceCardVariant.hard
+                      ? t.lastPlayedLabel
+                      : null,
+                  onPressed: onHard,
+                ),
+                const SizedBox(height: 16), // --nu-space-4
+                NuChoiceCard(
+                  variant: NuChoiceCardVariant.extreme,
+                  title: t.extreme,
+                  index: 4,
+                  badge: lastPlayed == NuChoiceCardVariant.extreme
+                      ? t.lastPlayedLabel
+                      : null,
+                  onPressed: onExtreme,
+                ),
+                const SizedBox(height: 8), // --nu-space-2
+                NuChoiceCard(
+                  variant: NuChoiceCardVariant.pickRight,
+                  icon: Icons.touch_app,
+                  title: t.pickRightTitle,
+                  description: t.pickRightDesc,
+                  onPressed: onPickRight,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLandscape(
+      BuildContext context, AppLocalizations t, NuSizes sizes) {
+    final lastPlayedTitle = switch (lastPlayed) {
+      NuChoiceCardVariant.easy => t.easy,
+      NuChoiceCardVariant.medium => t.medium,
+      NuChoiceCardVariant.hard => t.hard,
+      NuChoiceCardVariant.extreme => t.extreme,
+      _ => null,
+    };
+
+    return Center(
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: sizes.cardCompact * 10),
+          child: Padding(
+            padding: EdgeInsets.only(top: sizes.difficultyGapTop),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (variant, title, onPressed) in [
+                      (NuChoiceCardVariant.easy, t.easy, onEasy),
+                      (NuChoiceCardVariant.medium, t.medium, onMedium),
+                      (NuChoiceCardVariant.hard, t.hard, onHard),
+                      (NuChoiceCardVariant.extreme, t.extreme, onExtreme),
+                    ]) ...[
+                      if (variant != NuChoiceCardVariant.easy)
+                        const SizedBox(width: 16), // --nu-space-4
+                      Expanded(
+                        child: NuChoiceCard(
+                          variant: variant,
+                          layout: NuChoiceCardLayout.tile,
+                          title: title,
+                          onPressed: onPressed,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                if (lastPlayedTitle != null) ...[
+                  const SizedBox(height: 16), // --nu-space-4
+                  Center(
+                    child: NuChip(
+                      label: t.lastPlayedLabel,
+                      value: lastPlayedTitle,
+                      tone: NuChipTone.info,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16), // --nu-space-4
+                NuChoiceCard(
+                  variant: NuChoiceCardVariant.pickRight,
+                  icon: Icons.touch_app,
+                  title: t.pickRightTitle,
+                  description: t.pickRightDesc,
+                  onPressed: onPickRight,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

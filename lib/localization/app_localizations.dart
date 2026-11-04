@@ -198,6 +198,36 @@ abstract class AppLocalizations {
   /// **'Score'**
   String get score;
 
+  /// Game Over screen hero title
+  ///
+  /// In en, this message translates to:
+  /// **'Game Over'**
+  String get gameOver;
+
+  /// Game Over screen: label before the correct answer
+  ///
+  /// In en, this message translates to:
+  /// **'The answer was'**
+  String get answerWas;
+
+  /// Game Over screen: fallback player name when none is set
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get anonymous;
+
+  /// Game Over screen: primary button that restarts the same mode/difficulty
+  ///
+  /// In en, this message translates to:
+  /// **'Play Again'**
+  String get playAgain;
+
+  /// Game Over screen: link button that opens difficulty selection
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty Setting'**
+  String get difficultySetting;
+
   /// Title of the Gameplay screen's pause dialog
   ///
   /// In en, this message translates to:
@@ -233,6 +263,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Main menu'**
   String get mainMenu;
+
+  /// Difficulty screen subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how hard the numbers get'**
+  String get difficultySub;
+
+  /// Difficulty screen: short Easy card title (distinct from difficultyEasyTitle's "Easy Mode")
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get easy;
+
+  /// Difficulty screen: short Medium card title (distinct from difficultyMediumTitle's "Medium Mode")
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get medium;
+
+  /// Difficulty screen: short Hard card title (distinct from difficultyHardTitle's "Hard Mode")
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get hard;
+
+  /// Difficulty screen: short Extreme card title (distinct from difficultyExtremeTitle's "Extreme Mode")
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme'**
+  String get extreme;
+
+  /// Difficulty screen: short description on the Pick Right card
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the correct answer'**
+  String get pickRightDesc;
+
+  /// Top score screen: empty state when there are no recorded turns
+  ///
+  /// In en, this message translates to:
+  /// **'No scores yet'**
+  String get noScoresYet;
 
   /// Badge shown on the difficulty the player used most recently (smart default)
   ///

@@ -141,6 +141,12 @@ const _gradExtreme = LinearGradient(
   colors: [Color(0xFFFF8DB5), Color(0xFFFA5B93), Color(0xFFD93A73)],
   stops: [0, 0.5, 1],
 );
+// `--nu-grad-glass` — handoff step 5, found while matching NuGlassPanel.
+const _gradGlass = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0x21FFFFFF), Color(0x0DFFFFFF)],
+);
 
 final NuTheme tealGlowTheme = NuTheme(
   id: NuThemeId.tealGlow,
@@ -150,6 +156,7 @@ final NuTheme tealGlowTheme = NuTheme(
     radius: 1.2,
     colors: [Color(0xFF0C4A42), Color(0xFF062A2A), Color(0xFF031B1C)],
   ),
+  gradGlass: _gradGlass,
   primary: _mint,
   onPrimary: _onPrimary,
   primaryContainer: _primaryContainer,

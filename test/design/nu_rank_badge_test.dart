@@ -46,6 +46,15 @@ void main() {
     expect(tester.takeException(), isA<UnimplementedError>());
   });
 
+  testWidgets('medal kind renders without a numeral', (tester) async {
+    await tester.pumpWidget(
+        const _Harness(child: NuRankBadge(kind: NuRankBadgeKind.medal)));
+    expect(find.text('1'), findsNothing);
+    expect(find.text('2'), findsNothing);
+    expect(find.text('3'), findsNothing);
+    expect(find.bySemanticsLabel('Medal'), findsOneWidget);
+  });
+
   group('goldens', () {
     for (final size in [
       (name: 'phone', size: Size(390, 500)),
