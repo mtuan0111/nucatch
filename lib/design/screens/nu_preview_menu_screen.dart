@@ -6,8 +6,10 @@ import '../../screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_combat_mode_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_game_over_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_gameplay_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_difficulty_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_host_room_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_join_room_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_select_play_mode_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_you_win_screen_wired.dart';
 import '../nu_design.dart';
 
@@ -21,20 +23,27 @@ import '../nu_design.dart';
 /// `Nu*` buttons/cards/links render visibly dimmed when their `onPressed`
 /// is null, so this keeps every control looking "alive" without touching
 /// any real app/game state. The "(live)" entries are the exceptions —
-/// [NuHomeScreenWired], [NuGameplayScreenWired], [NuGameOverScreenWired],
-/// [NuTopScoreScreenWired], [NuCombatModeScreenWired],
-/// [NuHostRoomScreenWired], [NuJoinRoomScreenWired],
-/// [NuCombatDuelScreenWired] and [NuYouWinScreenWired] read/drive the same
-/// real `MenuBloc`/`TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/
-/// `TurnBloc`/`CombatBloc`/`CombatBleService` state and BLE calls the
-/// production screens do, so their actions behave like the real app
-/// (Instant Start starts a real game, digit taps really play a turn, the
-/// period tabs/mine toggle really filter the leaderboard, Create/Join Room
-/// really advertise/discover over Bluetooth, ...), not a pop-back demo.
-/// "Combat Mode (live)" → Create/Join Room pushes straight into
-/// [NuHostRoomScreenWired]/[NuJoinRoomScreenWired] for a real connected
-/// flow; "Duel (live)"/"You Win (live)" seed their own scoped `CombatBloc`
-/// via `SeedTutorialCombat` instead (no second device needed).
+/// [NuHomeScreenWired], [NuSelectPlayModeScreenWired],
+/// [NuDifficultyScreenWired], [NuGameplayScreenWired],
+/// [NuGameOverScreenWired], [NuTopScoreScreenWired],
+/// [NuCombatModeScreenWired], [NuHostRoomScreenWired],
+/// [NuJoinRoomScreenWired], [NuCombatDuelScreenWired] and
+/// [NuYouWinScreenWired] read/drive the same real `MenuBloc`/
+/// `TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/`TurnBloc`/`CombatBloc`/
+/// `CombatBleService` state and BLE calls the production screens do, so
+/// their actions behave like the real app (Instant Start starts a real
+/// game, digit taps really play a turn, the period tabs/mine toggle really
+/// filter the leaderboard, Create/Join Room really advertise/discover over
+/// Bluetooth, ...), not a pop-back demo. "Select Play Mode (live)" → Solo/
+/// Combat pushes straight into [NuDifficultyScreenWired]/
+/// [NuCombatModeScreenWired]; "Difficulty (live)" → Easy/Medium/Hard/
+/// Extreme pushes into [NuGameplayScreenWired] started from that real
+/// difficulty (Pick Right has no live gameplay screen yet, so it stays
+/// dimmed there); "Combat Mode (live)" → Create/Join Room pushes straight
+/// into [NuHostRoomScreenWired]/[NuJoinRoomScreenWired] for a real
+/// connected flow; "Duel (live)"/"You Win (live)" seed their own scoped
+/// `CombatBloc` via `SeedTutorialCombat` instead (no second device
+/// needed).
 class NuPreviewMenuScreen extends StatelessWidget {
   const NuPreviewMenuScreen({super.key});
 
@@ -57,6 +66,7 @@ class NuPreviewMenuScreen extends StatelessWidget {
         'Select Play Mode',
         () => NuSelectPlayModeScreen(onBack: pop, onSolo: pop, onCombat: pop),
       ),
+      ('Select Play Mode (live)', () => const NuSelectPlayModeScreenWired()),
       (
         'Difficulty',
         () => NuDifficultyScreen(
@@ -69,6 +79,7 @@ class NuPreviewMenuScreen extends StatelessWidget {
               onPickRight: pop,
             ),
       ),
+      ('Difficulty (live)', () => const NuDifficultyScreenWired()),
       ('Gameplay — Memorize', () => const NuGameplayMemorizeScreen()),
       ('Gameplay — Recall', () => const NuGameplayRecallScreen()),
       ('Gameplay (live)', () => const NuGameplayScreenWired()),

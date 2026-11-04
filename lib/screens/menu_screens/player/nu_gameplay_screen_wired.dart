@@ -49,7 +49,15 @@ final Map<int, KeyboardOption> _digitToKey = {
 /// real BLoCs — `lib/design/` stays a parallel system with no real app
 /// state, same boundary `NuHomeScreenWired` already draws.
 class NuGameplayScreenWired extends StatelessWidget {
-  const NuGameplayScreenWired({super.key});
+  /// When set, starts through the real `SetDifficulty` → `Start` event
+  /// sequence — the same one `SetDifficultScreen.onTap` dispatches — which
+  /// persists the choice to `SharedPreferences` like production. Used by
+  /// [NuDifficultyScreenWired]'s explicit difficulty tap; left `null` for
+  /// the preview menu's own "Gameplay (live)" entry so just opening it never
+  /// writes to the player's real saved difficulty.
+  final Difficulty? initialDifficulty;
+
+  const NuGameplayScreenWired({super.key, this.initialDifficulty});
 
   @override
   Widget build(BuildContext context) {
@@ -76,12 +84,26 @@ class NuGameplayScreenWired extends StatelessWidget {
           },
         ),
         BlocProvider<TurnBloc>(
-          create: (context) => TurnBloc(
-            TurnState(
-                difficultyModel: DifficultyModel.getModel(Difficulty.medium)),
-            audioBloc: context.read<AudioBloc>(),
-            vibrationBloc: context.read<VibrationBloc>(),
-          )..add(Start()),
+          create: (context) {
+            final bloc = TurnBloc(
+              initialDifficulty == null
+                  ? TurnState(
+                      difficultyModel:
+                          DifficultyModel.getModel(Difficulty.medium))
+                  : const TurnState(),
+              audioBloc: context.read<AudioBloc>(),
+              vibrationBloc: context.read<VibrationBloc>(),
+            );
+            if (initialDifficulty == null) {
+              bloc.add(Start());
+            } else {
+              bloc.add(SetDifficulty(
+                difficulty: initialDifficulty!,
+                onChanged: () => bloc.add(Start()),
+              ));
+            }
+            return bloc;
+          },
         ),
       ],
       child: const _NuGameplayScreenWiredBody(),
