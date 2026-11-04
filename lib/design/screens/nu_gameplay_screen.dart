@@ -5,8 +5,10 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_dialog.dart';
+import '../widgets/nu_equation_choices.dart';
 import '../widgets/nu_hud.dart';
 import '../widgets/nu_keypad.dart';
+import '../widgets/nu_number_display.dart';
 import '../widgets/nu_number_ring.dart';
 import '../widgets/nu_secondary_button.dart';
 import '../widgets/nu_toggle.dart';
@@ -30,6 +32,16 @@ import '../widgets/nu_toggle.dart';
 /// a [NuDialog] "Paused" instead (`Resume` · sound/vibrate toggles ·
 /// `Restart` · `Main menu`), the same pattern `Duel.dc.html` already uses
 /// for its own menu dialog — so the bottom area stays keypad-only.
+///
+/// [isPickRightMode] reuses this entire layout for Pick Right's interactive
+/// phase instead of a parallel screen: same HUD treatment, one layout
+/// regardless of orientation (no left/right keypad split — mirrors the same
+/// scope cut `NuCombatDuelScreen`'s own `isPickRightMode` already makes),
+/// with only the center/bottom area swapped from [NuNumberRing] + [NuKeypad]
+/// to a [NuNumberDisplay] (its `FittedBox` handles long question
+/// expressions the ring can't) + [NuEquationChoices], and a standalone
+/// shuffle/pause key pair beside the HUD (no keypad to embed them in).
+/// Pause still opens the same [NuDialog] as Regular mode.
 class NuGameplayScreen extends StatefulWidget {
   final String level;
   final String score;
@@ -42,9 +54,12 @@ class NuGameplayScreen extends StatefulWidget {
   /// Lives, 0..3 — omitted entirely when null.
   final int? stars;
 
+  /// Regular mode only — ignored when [isPickRightMode] is true (the
+  /// center area shows [questionExpression] instead).
   final String ringValue;
 
-  /// Turn-timer remaining, 0..1 (1 = full time left).
+  /// Turn-timer remaining, 0..1 (1 = full time left) — feeds both modes'
+  /// center-display countdown.
   final double ringProgress;
   final NuRingFeedback ringFeedback;
 
@@ -66,6 +81,20 @@ class NuGameplayScreen extends StatefulWidget {
   final ValueChanged<bool>? onToggleSound;
   final ValueChanged<bool>? onToggleVibrate;
 
+  /// True for a Pick Right turn — swaps the center ring + bottom keypad for
+  /// [questionExpression] + [NuEquationChoices] (no spec exists for this;
+  /// built from the catalog the same way `NuCombatDuelScreen`'s own
+  /// `isPickRightMode` was, `design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 4).
+  final bool isPickRightMode;
+  final String questionExpression;
+  final List<String> equations;
+  final int? selectedOption;
+  final int? correctIndex;
+  final bool isCorrectAnimating;
+  final bool showCorrectAnswer;
+  final bool isEquationsEnabled;
+  final void Function(int index)? onSelectEquation;
+
   /// Optional tour-spotlight [Key]s for the in-game rule tutorial
   /// (`TourKeys`) — each forwarded onto the specific sub-element it
   /// describes, not the whole screen.
@@ -76,13 +105,17 @@ class NuGameplayScreen extends StatefulWidget {
   final Map<int, Key>? digitKeys;
   final Key? shuffleKey;
 
+  /// [NuEquationChoices]' per-button tour-spotlight [Key]s (always length 3
+  /// when set) — `TourKeys.pickRightButtonKeys`.
+  final List<Key>? optionKeys;
+
   const NuGameplayScreen({
     super.key,
     required this.level,
     required this.score,
     this.hudProgress,
     this.stars,
-    required this.ringValue,
+    this.ringValue = '',
     required this.ringProgress,
     this.ringFeedback = NuRingFeedback.none,
     this.onDigit,
@@ -95,12 +128,22 @@ class NuGameplayScreen extends StatefulWidget {
     this.vibrateOn = true,
     this.onToggleSound,
     this.onToggleVibrate,
+    this.isPickRightMode = false,
+    this.questionExpression = '',
+    this.equations = const [],
+    this.selectedOption,
+    this.correctIndex,
+    this.isCorrectAnimating = false,
+    this.showCorrectAnswer = false,
+    this.isEquationsEnabled = true,
+    this.onSelectEquation,
     this.ringKey,
     this.scoreKey,
     this.starsKey,
     this.timerKey,
     this.digitKeys,
     this.shuffleKey,
+    this.optionKeys,
   });
 
   @override
@@ -132,9 +175,11 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
           children: [
             Padding(
               padding: EdgeInsets.all(sizes.gutter),
-              child: layout == NuLayout.portrait
-                  ? _buildPortrait(context, t, sizes, layout)
-                  : _buildLandscape(context, t, sizes, layout),
+              child: widget.isPickRightMode
+                  ? _buildPickRight(context, t, sizes, layout)
+                  : (layout == NuLayout.portrait
+                      ? _buildPortrait(context, t, sizes, layout)
+                      : _buildLandscape(context, t, sizes, layout)),
             ),
             if (_showPaused) _buildPausedDialog(t),
           ],
@@ -181,6 +226,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
 
   Widget _ringAndCue(BuildContext context, AppLocalizations t, NuSizes sizes) {
     final theme = Theme.of(context).extension<NuTheme>()!;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -212,6 +258,85 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
       onAction: _openPaused,
       digitKeys: widget.digitKeys,
       fnKeyKey: widget.shuffleKey,
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Pick Right (one layout regardless of orientation — same scope cut
+  // `NuCombatDuelScreen`'s own `isPickRightMode` already makes).
+  // ---------------------------------------------------------------------
+  Widget _questionDisplay(BuildContext context, AppLocalizations t) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    final sizes = NuSizes.resolve(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // `NuNumberDisplay` has no layout-aware sizing of its own (fixed
+        // 220/260px regardless of viewport) — unlike `NuNumberRing`'s
+        // `sizes.ringSize`, which shrinks for a short landscape phone
+        // (190px) to leave room for the equation choices below.
+        // `BoxFit.scaleDown` only shrinks when the content is actually
+        // bigger than this box, so this is a no-op everywhere `ringSize`
+        // already exceeds the display's own natural size.
+        SizedBox(
+          width: sizes.ringSize,
+          height: sizes.ringSize,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: NuNumberDisplay(
+              value: widget.questionExpression.isNotEmpty
+                  ? widget.questionExpression
+                  : t.whichOneIsCorrect,
+              progress: widget.ringProgress,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12), // --nu-space-3
+        Text(
+          t.catchIt,
+          textAlign: TextAlign.center,
+          style: theme.h2.copyWith(
+              fontSize: sizes.titleMedium, color: theme.primaryBright),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPickRight(BuildContext context, AppLocalizations t,
+      NuSizes sizes, NuLayout layout) {
+    final padMax = nuIsTablet(context) ? 660.0 : double.infinity;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: _hud(context, t, _hudMaxFor(context, layout))),
+            const SizedBox(width: 8), // --nu-space-2
+            NuKey(kind: NuKeyKind.shuffle, onPressed: widget.onShuffle),
+            const SizedBox(width: 8),
+            NuKey(kind: NuKeyKind.pause, onPressed: _openPaused),
+          ],
+        ),
+        const SizedBox(height: 12), // --nu-space-3
+        Center(child: _questionDisplay(context, t)),
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: padMax),
+              child: NuEquationChoices(
+                equations: widget.equations,
+                selectedOption: widget.selectedOption,
+                correctIndex: widget.correctIndex,
+                isCorrectAnimating: widget.isCorrectAnimating,
+                showCorrectAnswer: widget.showCorrectAnswer,
+                isEnabled: widget.isEquationsEnabled,
+                onSelect: widget.onSelectEquation,
+                optionKeys: widget.optionKeys,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

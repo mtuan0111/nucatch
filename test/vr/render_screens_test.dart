@@ -90,8 +90,10 @@ final _renders = [
     themeId: NuThemeId.tealGlow,
     // `design/HANDOFF_teal_glow.md` step 4 replaced the memorize/recall
     // split with one unified `NuGameplayScreen` (`Gameplay.dc.html`) —
-    // `NuGameplayMemorizeScreen`/`NuGameplayRecallScreen` stay in the
-    // catalog (`NuPreviewMenuScreen`) but no longer own panel 4.
+    // `NuGameplayMemorizeScreen` stays in the catalog
+    // (`NuPreviewMenuScreen`) but no longer owns panel 4. Pick Right's own
+    // recall phase is now `NuGameplayScreen(isPickRightMode: true)`, not a
+    // separate screen.
     build: () => const NuGameplayScreen(
       level: '3-1',
       score: '60',

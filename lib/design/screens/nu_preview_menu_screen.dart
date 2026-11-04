@@ -128,7 +128,18 @@ class NuPreviewMenuScreen extends StatelessWidget {
             ),
       ),
       ('Gameplay — Memorize', () => const NuGameplayMemorizeScreen()),
-      ('Gameplay — Recall', () => const NuGameplayRecallScreen()),
+      (
+        'Gameplay — Recall',
+        () => NuGameplayScreen(
+              level: '3-1',
+              score: '60',
+              ringProgress: 0.7,
+              isPickRightMode: true,
+              questionExpression: '12 + 7 = ?',
+              equations: const ['19', '17', '21'],
+              onMainMenu: pop,
+            ),
+      ),
       (
         'Gameplay (live)',
         () => _providePlayerFlowBlocs(

@@ -10,7 +10,6 @@ export 'screens/nu_combat_mode_screen.dart';
 export 'screens/nu_combat_restart_confirmation_screen.dart';
 export 'screens/nu_difficulty_screen.dart';
 export 'screens/nu_gameplay_memorize_screen.dart';
-export 'screens/nu_gameplay_recall_screen.dart';
 export 'screens/nu_gameplay_screen.dart';
 export 'screens/nu_game_over_screen.dart';
 export 'screens/nu_home_screen.dart';

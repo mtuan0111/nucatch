@@ -3,7 +3,7 @@ import 'package:skeleton_core/skeleton_core.dart';
 
 import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
-    show GameOverState;
+    show Difficulty, GameOverState;
 import 'package:nucatch/blocs/objects/timer_pause.dart';
 import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
 import 'package:nucatch/blocs/objects/turn/turn_event.dart';
@@ -18,14 +18,26 @@ import 'package:nucatch/widgets/countdown_overlay.dart';
 import 'package:nucatch/widgets/game_pause_guard.dart';
 import 'package:nucatch/widgets/tutorial_overlay.dart';
 
-/// Wires the Teal Glow redesign's [NuGameplayMemorizeScreen] (brief "read
-/// the question" flash) and [NuGameplayRecallScreen] (interactive equation
-/// choices) to this app's real `TurnBloc` / `MenuBloc` / `PlayerNavCubit` /
-/// `TutorialCubit` state — the same Pick Right fields and actions the
-/// production `PlayScreen` (`lib/screens/menu_screens/player/
-/// play_screen.dart`) / `PickRightModeControls`
+/// Wires the Teal Glow redesign's [NuGameplayScreen] (`isPickRightMode:
+/// true`) to this app's real `TurnBloc` / `SettingBloc` / `MenuBloc` /
+/// `PlayerNavCubit` / `TutorialCubit` state — the same Pick Right fields and
+/// actions the production `PlayScreen`
+/// (`lib/screens/menu_screens/player/play_screen.dart`) /
+/// `PickRightModeControls`
 /// (`lib/widgets/pick_right_mode_controls.dart`) already read/dispatch,
 /// just rendered through the new design.
+///
+/// One [NuGameplayScreen] call covers both the brief "read the question"
+/// flash and the interactive phase — `TurnBloc` already stores the real
+/// `equations`/`correctIndex` before `turnState.isShowExpect` flips false
+/// (same emitter call that sets up the question), so this screen blanks
+/// `equations` to three empty strings and disables the choices itself
+/// while `isShowExpect` is true, rather than showing the real answer early.
+/// [NuGameplayMemorizeScreen] (a separate screen, used for this flash
+/// before) is no longer used here — unlike Regular mode's own "show
+/// expect" phase, which was always handled inline by [NuGameplayScreen]
+/// itself (its ring just displays a different value), Pick Right's version
+/// needed to do the same rather than detour through its own screen.
 ///
 /// `lib/navs/solo_nav.dart` points real traffic here
 /// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 4) whenever the active turn's
@@ -44,10 +56,11 @@ import 'package:nucatch/widgets/tutorial_overlay.dart';
 /// for the full reasoning. This screen only needs to react to the
 /// Pick-Right-specific lesson keys for tutorial progress, though.
 ///
-/// Unlike Regular mode's keypad "menu" key (which opens a resume-capable
-/// pause dialog built into [NuGameplayScreen]), Pick Right's pause/menu key
-/// has no such dialog yet — it mirrors `PickRightModeControls.onMenuPressed`
-/// exactly: an immediate exit to the main menu, no confirmation.
+/// Pause/resume/restart/sound/vibrate wiring mirrors
+/// [NuGameplayScreenWired]'s exactly — `NuGameplayScreen`'s own pause
+/// dialog is now shared between both modes (this screen's interactive
+/// phase used to exit immediately with no confirmation; now it opens the
+/// same Resume/Sound/Vibrate/Restart/Main-menu dialog Regular mode has).
 ///
 /// Lives under `lib/screens/` rather than `lib/design/` because it reads
 /// real BLoCs — `lib/design/` stays a parallel system with no real app
@@ -144,11 +157,6 @@ class _NuPickRightGameplayScreenWiredState
     }
   }
 
-  void _onPause(TurnBloc turnBloc) {
-    turnBloc.add(End(isCauseGameOver: false));
-    context.read<MenuBloc>().add(ShowMenu());
-  }
-
   @override
   Widget build(BuildContext context) {
     final turnBloc = context.read<TurnBloc>();
@@ -164,56 +172,82 @@ class _NuPickRightGameplayScreenWiredState
         listener: _handleTurnState,
         child: BlocBuilder<TurnBloc, TurnState>(
           builder: (context, turnState) {
-            // Same countdown value as Regular mode's ring+HUD pair
-            // (`nu_gameplay_screen_wired.dart`) — Pick Right has no ring to
-            // sync against, but the HUD bar still reflects it.
-            final countdownProgress = turnState.tapTimerPercent / 100;
+            return BlocBuilder<SettingBloc, SettingState>(
+              builder: (context, settingState) {
+                // Same countdown value as Regular mode's ring+HUD pair
+                // (`nu_gameplay_screen_wired.dart`) — Pick Right has no
+                // ring to sync against, but the HUD bar (and, in the
+                // interactive phase, the question display) still reflects
+                // it.
+                final countdownProgress = turnState.tapTimerPercent / 100;
 
-            final Widget content;
-            if (turnState.isShowExpect) {
-              content = NuGameplayMemorizeScreen(
-                level: turnState.levelAndTimeCorrect,
-                score: '${turnState.point}',
-                number: turnState.questionExpression ?? '',
-                progress: countdownProgress,
-                scoreKey: TourKeys.scoreKey,
-                timerKey: TourKeys.countdownBarKey,
-              );
-            } else {
-              final shuffleEnabled =
-                  turnState.isAbleToReset && turnState.isAbleToTap;
-              content = NuGameplayRecallScreen(
-                level: turnState.levelAndTimeCorrect,
-                score: '${turnState.point}',
-                hudProgress: countdownProgress,
-                questionExpression: turnState.questionExpression ?? '',
-                equations: turnState.equations ?? const [],
-                selectedOption: turnState.selectedOption,
-                correctIndex: turnState.correctIndex,
-                isCorrectAnimating: turnState.pickRightJustCorrect,
-                showCorrectAnswer: turnState.pickRightShowCorrect,
-                isEnabled: turnState.isAbleToTap,
-                onSelect: (index) =>
-                    turnBloc.add(PickRightButtonTap(buttonIndex: index)),
-                onShuffle: shuffleEnabled
-                    ? () => turnBloc.add(ResetNewNumber(
-                        duration: const Duration(milliseconds: 200)))
-                    : null,
-                onPause: () => _onPause(turnBloc),
-                scoreKey: TourKeys.scoreKey,
-                timerKey: TourKeys.countdownBarKey,
-                optionKeys: TourKeys.pickRightButtonKeys,
-              );
-            }
+                // During the brief "read the question" flash, `TurnBloc`
+                // has already generated (and stored) the real equations —
+                // blank them out and disable the choices here rather than
+                // forwarding `turnState.equations` unconditionally, which
+                // would leak the answer early. `isAbleToTap` doesn't check
+                // turn status either (true during this phase too), so it
+                // needs the same explicit `!showExpect` gate.
+                final showExpect = turnState.isShowExpect;
+                final shuffleEnabled =
+                    turnState.isAbleToReset && turnState.isAbleToTap;
+                final content = NuGameplayScreen(
+                  level: turnState.levelAndTimeCorrect,
+                  score: '${turnState.point}',
+                  hudProgress: countdownProgress,
+                  ringProgress: countdownProgress,
+                  isPickRightMode: true,
+                  questionExpression: turnState.questionExpression ?? '',
+                  equations: showExpect
+                      ? const ['', '', '']
+                      : (turnState.equations ?? const []),
+                  selectedOption: turnState.selectedOption,
+                  correctIndex: turnState.correctIndex,
+                  isCorrectAnimating: turnState.pickRightJustCorrect,
+                  showCorrectAnswer: turnState.pickRightShowCorrect,
+                  isEquationsEnabled: !showExpect && turnState.isAbleToTap,
+                  onSelectEquation: (index) =>
+                      turnBloc.add(PickRightButtonTap(buttonIndex: index)),
+                  onShuffle: shuffleEnabled
+                      ? () => turnBloc.add(ResetNewNumber(
+                          duration: const Duration(milliseconds: 200)))
+                      : null,
+                  onPause: () => turnBloc.add(TapTimerPause()),
+                  onResume: () => turnBloc.add(TapTimerResume()),
+                  onRestart: () {
+                    final difficulty = turnState.difficultyModel?.difficulty ??
+                        Difficulty.easy;
+                    turnBloc.add(SetDifficulty(
+                      difficulty: difficulty,
+                      onChanged: () => turnBloc.add(Start()),
+                    ));
+                  },
+                  onMainMenu: () {
+                    turnBloc.add(End(isCauseGameOver: false));
+                    context.read<MenuBloc>().add(ShowMenu());
+                  },
+                  soundOn: !settingState.isMuted,
+                  vibrateOn: settingState.isVibrate,
+                  onToggleSound: (_) =>
+                      context.read<SettingBloc>().add(ToggleMute()),
+                  onToggleVibrate: (v) => context
+                      .read<SettingBloc>()
+                      .add(ChangedIsVibrate(isVibrate: v)),
+                  scoreKey: TourKeys.scoreKey,
+                  timerKey: TourKeys.countdownBarKey,
+                  optionKeys: TourKeys.pickRightButtonKeys,
+                );
 
-            return Stack(
-              children: [
-                content,
-                if (turnState.status == TurnStatus.intro)
-                  CountdownOverlay(seconds: turnState.countDown),
-                if (resumeCountdownOverlay() case final overlay?) overlay,
-                const TutorialOverlay(),
-              ],
+                return Stack(
+                  children: [
+                    content,
+                    if (turnState.status == TurnStatus.intro)
+                      CountdownOverlay(seconds: turnState.countDown),
+                    if (resumeCountdownOverlay() case final overlay?) overlay,
+                    const TutorialOverlay(),
+                  ],
+                );
+              },
             );
           },
         ),

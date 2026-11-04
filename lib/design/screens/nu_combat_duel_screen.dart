@@ -32,12 +32,12 @@ const _progressGlow = Color(0x995FC476); // 0 0 8px rgba(95,196,118,.6)
 /// the answer box between them (`landWide`/`landCompact`). The keypad's
 /// back key opens a Resume/Sound/Main menu dialog. [isPickRightMode] swaps
 /// that bottom area for the question + [NuEquationChoices] instead (one
-/// layout regardless of orientation — same scope cut Solo Pick Right's
-/// `NuGameplayRecallScreen` makes), with a lone pause key opening the same
-/// menu dialog. Purely presentational (no BLoC reads) — every value and
-/// action comes in through a constructor param, same convention as every
-/// other `Nu*` screen; the real app wires a separate adapter around this
-/// (not in `lib/design/`).
+/// layout regardless of orientation — same scope cut Solo Pick Right's own
+/// `NuGameplayScreen.isPickRightMode` makes), with a lone pause key opening
+/// the same menu dialog. Purely presentational (no BLoC reads) — every
+/// value and action comes in through a constructor param, same convention
+/// as every other `Nu*` screen; the real app wires a separate adapter
+/// around this (not in `lib/design/`).
 class NuCombatDuelScreen extends StatelessWidget {
   final String youLevel;
   final String youScore;
@@ -62,8 +62,8 @@ class NuCombatDuelScreen extends StatelessWidget {
 
   /// True for a Pick Right match — swaps the answer box + keypad for
   /// [questionExpression] + [NuEquationChoices] (no spec exists for this;
-  /// built from the catalog the same way Solo Pick Right's
-  /// `NuGameplayRecallScreen` was, `design/TEAL_GLOW_CUTOVER_PLAN.md`
+  /// built from the catalog the same way Solo Pick Right's own
+  /// `NuGameplayScreen.isPickRightMode` was, `design/TEAL_GLOW_CUTOVER_PLAN.md`
   /// Phase 5).
   final bool isPickRightMode;
   final String questionExpression;

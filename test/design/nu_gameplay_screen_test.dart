@@ -60,6 +60,32 @@ NuGameplayScreen _screenWithTaps(_Taps taps) => NuGameplayScreen(
       onMainMenu: () => taps.mainMenu++,
     );
 
+class _PickRightTaps {
+  int? selected;
+  int shuffle = 0;
+  int pause = 0;
+  int resume = 0;
+  int restart = 0;
+  int mainMenu = 0;
+}
+
+NuGameplayScreen _pickRightScreenWithTaps(_PickRightTaps taps) =>
+    NuGameplayScreen(
+      level: '3-1',
+      score: '60',
+      hudProgress: 0.6,
+      ringProgress: 0.75,
+      isPickRightMode: true,
+      questionExpression: '12 + 7 = ?',
+      equations: const ['19', '17', '21'],
+      onSelectEquation: (i) => taps.selected = i,
+      onShuffle: () => taps.shuffle++,
+      onPause: () => taps.pause++,
+      onResume: () => taps.resume++,
+      onRestart: () => taps.restart++,
+      onMainMenu: () => taps.mainMenu++,
+    );
+
 void main() {
   testWidgets('throws for a theme without a Gameplay look yet', (tester) async {
     final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
@@ -208,6 +234,101 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('Bắt lấy!'), findsOneWidget);
+  });
+
+  group('pick right', () {
+    testWidgets('shows equation choices instead of a keypad', (tester) async {
+      await _pumpAtSize(tester, const Size(390, 844),
+          _pickRightScreenWithTaps(_PickRightTaps()));
+      expect(find.byType(NuKeypad), findsNothing);
+      expect(find.byType(NuEquationChoices), findsOneWidget);
+      expect(find.text('19'), findsOneWidget);
+      expect(find.text('17'), findsOneWidget);
+      expect(find.text('21'), findsOneWidget);
+    });
+
+    testWidgets('tapping an option reaches onSelectEquation', (tester) async {
+      final taps = _PickRightTaps();
+      await _pumpAtSize(
+          tester, const Size(390, 844), _pickRightScreenWithTaps(taps));
+      await tester.tap(find.text('17'));
+      await tester.pump();
+      expect(taps.selected, 1);
+    });
+
+    testWidgets('shuffle key reaches onShuffle', (tester) async {
+      final taps = _PickRightTaps();
+      await _pumpAtSize(
+          tester, const Size(390, 844), _pickRightScreenWithTaps(taps));
+      await tester.tap(find.byIcon(Icons.shuffle));
+      await tester.pump();
+      expect(taps.shuffle, 1);
+    });
+
+    testWidgets('pause opens the same dialog as Regular mode', (tester) async {
+      final taps = _PickRightTaps();
+      await _pumpAtSize(
+          tester, const Size(390, 844), _pickRightScreenWithTaps(taps));
+
+      expect(find.text('Paused'), findsNothing);
+      await tester.tap(find.byIcon(Icons.pause));
+      await tester.pump();
+      expect(taps.pause, 1);
+      expect(find.text('Paused'), findsOneWidget);
+      expect(find.text('RESUME'), findsOneWidget);
+      expect(find.text('MAIN MENU'), findsOneWidget);
+      expect(find.text('RESTART'), findsOneWidget);
+
+      await tester.tap(find.text('RESUME'));
+      await tester.pump();
+      expect(taps.resume, 1);
+      expect(find.text('Paused'), findsNothing);
+    });
+
+    testWidgets('Restart and Main menu from the dialog reach their callbacks',
+        (tester) async {
+      final taps = _PickRightTaps();
+      await _pumpAtSize(
+          tester, const Size(390, 844), _pickRightScreenWithTaps(taps));
+
+      await tester.tap(find.byIcon(Icons.pause));
+      await tester.pump();
+      await tester.tap(find.text('RESTART'));
+      await tester.pump();
+      expect(taps.restart, 1);
+      expect(find.text('Paused'), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.pause));
+      await tester.pump();
+      await tester.tap(find.text('MAIN MENU'));
+      await tester.pump();
+      expect(taps.mainMenu, 1);
+      expect(find.text('Paused'), findsNothing);
+    });
+
+    testWidgets('long question expression does not overflow', (tester) async {
+      await _pumpAtSize(
+        tester,
+        const Size(390, 844),
+        const NuGameplayScreen(
+          level: '3-1',
+          score: '60',
+          ringProgress: 0.75,
+          isPickRightMode: true,
+          questionExpression: '123 + 456 = ?',
+          equations: ['579', '581', '577'],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('one layout regardless of orientation (landscape)',
+        (tester) async {
+      await _pumpAtSize(tester, const Size(844, 390),
+          _pickRightScreenWithTaps(_PickRightTaps()));
+      expect(find.byType(NuEquationChoices), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('goldens — paused dialog', () {
