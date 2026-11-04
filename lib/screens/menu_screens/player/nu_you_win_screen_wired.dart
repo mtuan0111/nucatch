@@ -1,105 +1,40 @@
-import 'package:ble_plat_services/ble_plat_services.dart';
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
-import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
-    show Difficulty;
+import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
+import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
 import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
 import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/combat/combat_state.dart';
 import 'package:nucatch/design/nu_design.dart';
-import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/localization/app_localizations.dart';
-import 'package:nucatch/services/combat_ble_service.dart';
+import 'package:nucatch/widgets/tutorial_overlay.dart';
 
-/// Wires the Teal Glow redesign's [NuYouWinScreen] to a real, scoped
-/// `CombatBloc` — reachable only from the `kDebugMode` design preview
-/// ("You Win (live)" entry). `lib/navs/combat_nav.dart` still points
-/// production traffic at the real `CombatGameEndScreen`. Same "wire but
-/// don't switch" boundary as every other `Nu*ScreenWired`.
+/// Wires the Teal Glow redesign's [NuYouWinScreen] to this app's real,
+/// ambient `CombatBloc` — the same state and actions the production
+/// `CombatGameEndScreen`
+/// (`lib/screens/menu_screens/player/combat_game_end_screen.dart`) already
+/// reads/dispatches, just rendered through the new design.
 ///
-/// Seeded via `SeedTutorialCombat` + a local (`sendMessage: false`)
-/// `CombatGameEnded(isWinner: true, ...)` — the same two events the Duel
-/// preview and a real match respectively use to reach an ended state — so
-/// no second device/real match is needed to preview the screen.
+/// `lib/navs/combat_nav.dart` points real traffic here
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 5) — reads the ambient
+/// `CombatBloc` the surrounding `CombatNav` already provides (the one BLE
+/// session shared since Host/Join Room) rather than seeding a scoped one.
 /// "Ready – Play Again" dispatches the real `CombatRestartReady` event;
+/// once both players are ready, `CombatBloc`'s own restart sequence flips
+/// `combatStatus` to `intro` then `choosingDifficulty` — this screen's
+/// `BlocListener` reacts exactly like `combat_game_end_screen.dart`'s own
+/// (`intro` → back to the Duel screen, `choosingDifficulty` → the host
+/// picks a new difficulty, the guest waits on Join Room for it to arrive).
 /// `CombatState`'s own `isRestartRequested` defaults to `true`, which is
 /// exactly the state this screen's single rematch-panel layout expects (it
 /// has no separate "waiting for the other player to request a rematch"
-/// mode, matching the canvas, which only ever shows the ready-avatars
-/// panel).
+/// mode, nor a host-only "change difficulty" action, matching the canvas,
+/// which only ever shows the one ready-avatars panel).
 class NuYouWinScreenWired extends StatelessWidget {
   const NuYouWinScreenWired({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final settingBloc = context.read<SettingBloc>();
-    final settingState = settingBloc.state;
-
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) {
-            final audioBloc = AudioBloc()
-              ..add(SetAudioVolume(
-                  volume: settingState.isMuted ? 0.0 : settingState.vol / 10));
-            settingBloc.audioBloc = audioBloc;
-            return audioBloc;
-          },
-        ),
-        BlocProvider(
-          create: (context) {
-            final vibrationBloc = VibrationBloc()
-              ..add(SetVibrationEnabled(enabled: settingState.isVibrate));
-            settingBloc.vibrationBloc = vibrationBloc;
-            return vibrationBloc;
-          },
-        ),
-        BlocProvider<CombatBloc>(
-          create: (context) {
-            final bleDataSource = BleDataSource(appPrefix: kBleAppPrefix);
-            final bluetoothRepository =
-                BluetoothRepositoryImpl(dataSource: bleDataSource);
-            final combatBleService =
-                CombatBleService(repository: bluetoothRepository);
-            return CombatBloc(
-              roomService: combatBleService,
-              audioBloc: context.read<AudioBloc>(),
-              vibrationBloc: context.read<VibrationBloc>(),
-            )
-              ..add(SeedTutorialCombat(
-                difficulty: Difficulty.medium,
-                requirementString: '58',
-                expect: '58',
-                level: 4,
-                point: 6,
-                lifeRemaining: 0,
-                opponentLives: 1,
-                opponentScore: 4,
-                startTimer: false,
-              ))
-              ..add(CombatGameEnded(
-                isWinner: true,
-                reason: GameEndReason.opponentLivesOut,
-                sendMessage: false,
-              ));
-          },
-        ),
-      ],
-      child: const _NuYouWinScreenWiredBody(),
-    );
-  }
-}
-
-class _NuYouWinScreenWiredBody extends StatefulWidget {
-  const _NuYouWinScreenWiredBody();
-
-  @override
-  State<_NuYouWinScreenWiredBody> createState() =>
-      _NuYouWinScreenWiredBodyState();
-}
-
-class _NuYouWinScreenWiredBodyState extends State<_NuYouWinScreenWiredBody> {
   String _reasonText(AppLocalizations t, GameEndReason? reason) {
     switch (reason) {
       case GameEndReason.opponentLivesOut:
@@ -118,27 +53,58 @@ class _NuYouWinScreenWiredBodyState extends State<_NuYouWinScreenWiredBody> {
     }
   }
 
+  void _returnToMenu(BuildContext context) {
+    context.read<CombatBloc>().add(CombatBlocReset());
+    context.read<CombatNavCubit>().reset();
+    context.read<PlayerNavCubit>().showSelectPlayMode();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final combatBloc = context.read<CombatBloc>();
 
-    return BlocBuilder<CombatBloc, CombatState>(
-      builder: (context, state) {
-        return NuYouWinScreen(
-          onBack: () => Navigator.of(context).maybePop(),
-          title: state.isWinner == false ? null : t.youWin,
-          youScore: '${state.point}',
-          opponentScore: '${state.opponentScore}',
-          answer: state.correctEquationDisplay ?? state.expect ?? '',
-          reasonText: _reasonText(t, state.gameEndReason),
-          youStatus: state.isPlayerReady ? t.readyLabel : t.waitingLabel,
-          opponentStatus: state.isOpponentReady ? t.readyLabel : t.waitingLabel,
-          onReadyPlayAgain: () =>
-              combatBloc.add(CombatRestartReady(isReady: true)),
-          onReturnToMenu: () => Navigator.of(context).maybePop(),
-        );
+    return BlocListener<CombatBloc, CombatState>(
+      listenWhen: (previous, current) =>
+          (previous.combatStatus != current.combatStatus &&
+              current.combatStatus == CombatStatus.intro) ||
+          (previous.combatStatus != current.combatStatus &&
+              current.combatStatus == CombatStatus.choosingDifficulty),
+      listener: (context, state) {
+        if (state.combatStatus == CombatStatus.intro) {
+          context.read<CombatNavCubit>().showPlaying();
+        } else if (state.combatStatus == CombatStatus.choosingDifficulty) {
+          if (combatBloc.isHost) {
+            context.read<CombatNavCubit>().showSetDifficulty();
+          } else {
+            context.read<CombatNavCubit>().showJoinRoom();
+          }
+        }
       },
+      child: BlocBuilder<CombatBloc, CombatState>(
+        builder: (context, state) {
+          return Stack(
+            children: [
+              NuYouWinScreen(
+                onBack: () => _returnToMenu(context),
+                title: state.isWinner == false ? null : t.youWin,
+                youScore: '${state.point}',
+                opponentScore: '${state.opponentScore}',
+                answer: state.correctEquationDisplay ?? state.expect ?? '',
+                reasonText: _reasonText(t, state.gameEndReason),
+                youStatus: state.isPlayerReady ? t.readyLabel : t.waitingLabel,
+                opponentStatus:
+                    state.isOpponentReady ? t.readyLabel : t.waitingLabel,
+                onReadyPlayAgain: () =>
+                    combatBloc.add(CombatRestartReady(isReady: true)),
+                onReturnToMenu: () => _returnToMenu(context),
+                resultKey: TourKeys.combatResultKey,
+              ),
+              const TutorialOverlay(),
+            ],
+          );
+        },
+      ),
     );
   }
 }

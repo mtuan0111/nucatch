@@ -37,6 +37,10 @@ class NuEquationChoices extends StatelessWidget {
   final bool isEnabled;
   final void Function(int index)? onSelect;
 
+  /// Optional tour-spotlight [Key]s, one per button (always length 3 when
+  /// set) — `TourKeys.pickRightButtonKeys`.
+  final List<Key>? optionKeys;
+
   const NuEquationChoices({
     super.key,
     required this.equations,
@@ -46,6 +50,7 @@ class NuEquationChoices extends StatelessWidget {
     this.showCorrectAnswer = false,
     this.isEnabled = true,
     this.onSelect,
+    this.optionKeys,
   });
 
   @override
@@ -71,6 +76,9 @@ class NuEquationChoices extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: _EquationButton(
+                    key: optionKeys != null && i < optionKeys!.length
+                        ? optionKeys![i]
+                        : null,
                     label: equations[i],
                     isCorrect: correctIndex == i,
                     isSelected: selectedOption == i,
@@ -97,6 +105,7 @@ class _EquationButton extends StatefulWidget {
   final VoidCallback? onPressed;
 
   const _EquationButton({
+    super.key,
     required this.label,
     required this.isCorrect,
     required this.isSelected,

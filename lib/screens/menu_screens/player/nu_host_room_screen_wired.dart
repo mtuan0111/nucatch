@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:ble_plat_services/ble_plat_services.dart';
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
+import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
 import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/combat_dialogs.dart';
@@ -12,79 +12,31 @@ import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/services/combat_ble_service.dart';
 
-/// Wires the Teal Glow redesign's [NuHostRoomScreen] to a real, scoped
-/// `CombatBloc`/`CombatBleService` — the exact same BLE advertising/
-/// ready/connection-request lifecycle `host_room_screen.dart` already
-/// drives, just rendered through the new design.
+/// Wires the Teal Glow redesign's [NuHostRoomScreen] to this app's real,
+/// ambient `CombatBloc`/`CombatBleService` — the exact same BLE
+/// advertising/ready/connection-request lifecycle `host_room_screen.dart`
+/// already drives, just rendered through the new design.
 ///
-/// Reachable only from the `kDebugMode` design preview ("Combat Mode
-/// (live)" → Create Room, or "Host Room (live)" directly) —
-/// `lib/navs/combat_nav.dart` still points production traffic at the real
-/// `HostRoomScreen`. Same "wire but don't switch" boundary as every other
-/// `Nu*ScreenWired`. A fresh `CombatBleService` is created per mount
-/// (matching `CombatNav`'s own "fresh CombatBloc each time" convention),
-/// so backing out and re-entering always starts clean.
+/// `lib/navs/combat_nav.dart` points real traffic here
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 5) — reads the ambient
+/// `CombatBloc` the surrounding `CombatNav` already provides (one BLE
+/// session shared across Host → Set Difficulty → Duel), rather than
+/// self-providing a second, disconnected one. Once both players are ready,
+/// starts the real game (`CombatBleService.startGame()`) and advances to
+/// Set Difficulty exactly like `host_room_screen.dart`'s
+/// `_startGameAndNavigate`.
 ///
 /// The connection-request accept/reject dialog stays the plain
 /// `AlertDialog` the real screen already uses — it's a transient system
 /// prompt, not part of the screen's own visual redesign.
-class NuHostRoomScreenWired extends StatelessWidget {
+class NuHostRoomScreenWired extends StatefulWidget {
   const NuHostRoomScreenWired({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final settingBloc = context.read<SettingBloc>();
-    final settingState = settingBloc.state;
-
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) {
-            final audioBloc = AudioBloc()
-              ..add(SetAudioVolume(
-                  volume: settingState.isMuted ? 0.0 : settingState.vol / 10));
-            settingBloc.audioBloc = audioBloc;
-            return audioBloc;
-          },
-        ),
-        BlocProvider(
-          create: (context) {
-            final vibrationBloc = VibrationBloc()
-              ..add(SetVibrationEnabled(enabled: settingState.isVibrate));
-            settingBloc.vibrationBloc = vibrationBloc;
-            return vibrationBloc;
-          },
-        ),
-        BlocProvider<CombatBloc>(
-          create: (context) {
-            final bleDataSource = BleDataSource(appPrefix: kBleAppPrefix);
-            final bluetoothRepository =
-                BluetoothRepositoryImpl(dataSource: bleDataSource);
-            final combatBleService =
-                CombatBleService(repository: bluetoothRepository);
-            return CombatBloc(
-              roomService: combatBleService,
-              audioBloc: context.read<AudioBloc>(),
-              vibrationBloc: context.read<VibrationBloc>(),
-            );
-          },
-        ),
-      ],
-      child: const _NuHostRoomScreenWiredBody(),
-    );
-  }
+  State<NuHostRoomScreenWired> createState() => _NuHostRoomScreenWiredState();
 }
 
-class _NuHostRoomScreenWiredBody extends StatefulWidget {
-  const _NuHostRoomScreenWiredBody();
-
-  @override
-  State<_NuHostRoomScreenWiredBody> createState() =>
-      _NuHostRoomScreenWiredBodyState();
-}
-
-class _NuHostRoomScreenWiredBodyState
-    extends State<_NuHostRoomScreenWiredBody> {
+class _NuHostRoomScreenWiredState extends State<NuHostRoomScreenWired> {
   CombatBleService? _bleService;
 
   String? _myPlayerId;
@@ -122,6 +74,7 @@ class _NuHostRoomScreenWiredBodyState
       setState(() => _roomState = state);
       if (state == RoomState.bothReady) {
         await CombatDialogs.showBothReadyDialog(context);
+        await _startGameAndNavigate();
       } else if (state == RoomState.guestJoined) {
         _showGuestJoinedNotification();
       }
@@ -228,6 +181,17 @@ class _NuHostRoomScreenWiredBodyState
     }
   }
 
+  Future<void> _startGameAndNavigate() async {
+    try {
+      await _bleService!.startGame();
+      if (mounted) {
+        context.read<CombatNavCubit>().showSetDifficulty();
+      }
+    } catch (e) {
+      _showError('Failed to start game: $e');
+    }
+  }
+
   void _showGuestJoinedNotification() {
     if (!mounted) return;
     final t = AppLocalizations.of(context)!;
@@ -258,12 +222,17 @@ class _NuHostRoomScreenWiredBodyState
     }
   }
 
+  Future<void> _onBack() async {
+    await _bleService?.reset();
+    if (mounted) context.read<CombatNavCubit>().showSetup();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final connected = _bleService?.isConnected ?? false;
     return NuHostRoomScreen(
-      onBack: () => Navigator.of(context).maybePop(),
+      onBack: _onBack,
       roomCode: _roomCode,
       statusText: _statusText(t),
       guestJoined: _roomState == RoomState.guestJoined ||

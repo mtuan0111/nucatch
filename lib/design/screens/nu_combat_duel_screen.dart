@@ -5,8 +5,10 @@ import '../layout/nu_breakpoints.dart';
 import '../widgets/nu_answer_input.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_dialog.dart';
+import '../widgets/nu_equation_choices.dart';
 import '../widgets/nu_keypad.dart';
 import '../widgets/nu_player_panel.dart';
+import '../widgets/nu_text.dart';
 import '../widgets/nu_toggle.dart';
 import '../widgets/nu_vs_mark.dart';
 
@@ -28,10 +30,14 @@ const _progressGlow = Color(0x995FC476); // 0 0 8px rgba(95,196,118,.6)
 /// [NuPlayerPanel]s with an overlapping [NuVsMark], then either a stacked
 /// answer box + full keypad (`portrait`) or a split left/right keypad with
 /// the answer box between them (`landWide`/`landCompact`). The keypad's
-/// back key opens a Resume/Sound/Main menu dialog. Purely presentational
-/// (no BLoC reads) — every value and action comes in through a constructor
-/// param, same convention as every other `Nu*` screen; the real app wires a
-/// separate adapter around this (not in `lib/design/`).
+/// back key opens a Resume/Sound/Main menu dialog. [isPickRightMode] swaps
+/// that bottom area for the question + [NuEquationChoices] instead (one
+/// layout regardless of orientation — same scope cut Solo Pick Right's
+/// `NuGameplayRecallScreen` makes), with a lone pause key opening the same
+/// menu dialog. Purely presentational (no BLoC reads) — every value and
+/// action comes in through a constructor param, same convention as every
+/// other `Nu*` screen; the real app wires a separate adapter around this
+/// (not in `lib/design/`).
 class NuCombatDuelScreen extends StatelessWidget {
   final String youLevel;
   final String youScore;
@@ -54,13 +60,42 @@ class NuCombatDuelScreen extends StatelessWidget {
   final void Function(String digit)? onDigit;
   final VoidCallback? onSubmit;
 
-  /// Opened by the keypad's back (`fn: menu`) key.
+  /// True for a Pick Right match — swaps the answer box + keypad for
+  /// [questionExpression] + [NuEquationChoices] (no spec exists for this;
+  /// built from the catalog the same way Solo Pick Right's
+  /// `NuGameplayRecallScreen` was, `design/TEAL_GLOW_CUTOVER_PLAN.md`
+  /// Phase 5).
+  final bool isPickRightMode;
+  final String questionExpression;
+  final List<String> equations;
+  final int? selectedOption;
+  final int? correctIndex;
+  final bool isCorrectAnimating;
+  final bool showCorrectAnswer;
+  final bool isEquationsEnabled;
+  final void Function(int index)? onSelectEquation;
+
+  /// Opened by the keypad's back (`fn: menu`) key, or — in Pick Right,
+  /// which has no keypad — a lone pause key beside the question.
   final bool menuOpen;
   final VoidCallback? onMenuOpen;
   final VoidCallback? onResume;
   final bool soundOn;
   final ValueChanged<bool>? onSoundChanged;
   final VoidCallback? onMainMenu;
+
+  /// Optional tour-spotlight [Key]s for the in-game rule tutorial
+  /// (`TourKeys`) — each forwarded onto the specific sub-element it
+  /// describes, not the whole screen. [turnBadgeKey] goes on the "you"
+  /// panel as a whole (`TourKeys.combatStatusBadgeKey` — its "Your turn"
+  /// chip has no key slot of its own); [opponentPanelKey] goes on the
+  /// opponent panel as a whole (`TourKeys.opponentHeartKey` — covers both
+  /// `opponentPanel`'s and `opponentLifePanel`'s spotlight).
+  final Key? turnBadgeKey;
+  final Key? opponentPanelKey;
+  final Map<int, Key>? digitKeys;
+  final Key? fnKeyKey;
+  final List<Key>? optionKeys;
 
   const NuCombatDuelScreen({
     super.key,
@@ -77,12 +112,26 @@ class NuCombatDuelScreen extends StatelessWidget {
     this.status = NuAnswerStatus.idle,
     this.onDigit,
     this.onSubmit,
+    this.isPickRightMode = false,
+    this.questionExpression = '',
+    this.equations = const [],
+    this.selectedOption,
+    this.correctIndex,
+    this.isCorrectAnimating = false,
+    this.showCorrectAnswer = false,
+    this.isEquationsEnabled = true,
+    this.onSelectEquation,
     this.menuOpen = false,
     this.onMenuOpen,
     this.onResume,
     this.soundOn = true,
     this.onSoundChanged,
     this.onMainMenu,
+    this.turnBadgeKey,
+    this.opponentPanelKey,
+    this.digitKeys,
+    this.fnKeyKey,
+    this.optionKeys,
   });
 
   @override
@@ -109,9 +158,11 @@ class NuCombatDuelScreen extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: land
-                        ? _landscapeKeypad(t, sizes)
-                        : _portraitKeypad(context, t, sizes),
+                    child: isPickRightMode
+                        ? _pickRightArea(t)
+                        : (land
+                            ? _landscapeKeypad(t, sizes)
+                            : _portraitKeypad(context, t, sizes)),
                   ),
                 ],
               ),
@@ -151,6 +202,7 @@ class NuCombatDuelScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: NuPlayerPanel(
+                    key: turnBadgeKey,
                     side: NuPlayerSide.you,
                     label: t.you,
                     level: youLevel,
@@ -166,6 +218,7 @@ class NuCombatDuelScreen extends StatelessWidget {
                 const SizedBox(width: 24), // --nu-space-6
                 Expanded(
                   child: NuPlayerPanel(
+                    key: opponentPanelKey,
                     side: NuPlayerSide.opponent,
                     label: t.opponent,
                     level: opponentLevel,
@@ -184,6 +237,44 @@ class NuCombatDuelScreen extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _pickRightArea(AppLocalizations t) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12), // --nu-space-3
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: NuText(
+                  questionExpression.isNotEmpty
+                      ? questionExpression
+                      : t.whichOneIsCorrect,
+                  variant: NuTextVariant.h2,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(width: 8), // --nu-space-2
+              NuKey(kind: NuKeyKind.pause, onPressed: onMenuOpen),
+            ],
+          ),
+          Expanded(
+            child: NuEquationChoices(
+              equations: equations,
+              selectedOption: selectedOption,
+              correctIndex: correctIndex,
+              isCorrectAnimating: isCorrectAnimating,
+              showCorrectAnswer: showCorrectAnswer,
+              isEnabled: isEquationsEnabled,
+              onSelect: onSelectEquation,
+              optionKeys: optionKeys,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -214,6 +305,8 @@ class NuCombatDuelScreen extends StatelessWidget {
                 onDigit: (d) => onDigit?.call('$d'),
                 onFn: onMenuOpen,
                 onAction: onSubmit,
+                digitKeys: digitKeys,
+                fnKeyKey: fnKeyKey,
               ),
             ),
           ),
@@ -234,6 +327,8 @@ class NuCombatDuelScreen extends StatelessWidget {
             fn: NuKeypadFn.menu,
             onDigit: (d) => onDigit?.call('$d'),
             onFn: onMenuOpen,
+            digitKeys: digitKeys,
+            fnKeyKey: fnKeyKey,
           ),
           Center(child: _answerInput(sizes)),
           NuKeypad(
@@ -241,6 +336,7 @@ class NuCombatDuelScreen extends StatelessWidget {
             action: NuKeypadAction.submit,
             onDigit: (d) => onDigit?.call('$d'),
             onAction: onSubmit,
+            digitKeys: digitKeys,
           ),
         ],
       ),

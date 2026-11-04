@@ -18,11 +18,19 @@ class NuSelectPlayModeScreen extends StatelessWidget {
   final VoidCallback? onSolo;
   final VoidCallback? onCombat;
 
+  /// Optional tour-spotlight [Key]s for the two mode cards
+  /// (`TourKeys.soloModeCardKey`/`combatModeCardKey`) — the menu tour's
+  /// "Two ways to play" step spotlights both together.
+  final Key? soloKey;
+  final Key? combatKey;
+
   const NuSelectPlayModeScreen({
     super.key,
     this.onBack,
     this.onSolo,
     this.onCombat,
+    this.soloKey,
+    this.combatKey,
   });
 
   @override
@@ -34,6 +42,7 @@ class NuSelectPlayModeScreen extends StatelessWidget {
 
     final cards = [
       NuChoiceCard(
+        key: soloKey,
         variant: NuChoiceCardVariant.solo,
         icon: Icons.person,
         title: t.soloMode,
@@ -41,6 +50,7 @@ class NuSelectPlayModeScreen extends StatelessWidget {
         onPressed: onSolo,
       ),
       NuChoiceCard(
+        key: combatKey,
         variant: NuChoiceCardVariant.combat,
         icon: Icons.bolt,
         title: t.combatMode,

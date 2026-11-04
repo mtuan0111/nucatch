@@ -66,6 +66,16 @@ class NuGameplayScreen extends StatefulWidget {
   final ValueChanged<bool>? onToggleSound;
   final ValueChanged<bool>? onToggleVibrate;
 
+  /// Optional tour-spotlight [Key]s for the in-game rule tutorial
+  /// (`TourKeys`) — each forwarded onto the specific sub-element it
+  /// describes, not the whole screen.
+  final Key? ringKey;
+  final Key? scoreKey;
+  final Key? starsKey;
+  final Key? timerKey;
+  final Map<int, Key>? digitKeys;
+  final Key? shuffleKey;
+
   const NuGameplayScreen({
     super.key,
     required this.level,
@@ -85,6 +95,12 @@ class NuGameplayScreen extends StatefulWidget {
     this.vibrateOn = true,
     this.onToggleSound,
     this.onToggleVibrate,
+    this.ringKey,
+    this.scoreKey,
+    this.starsKey,
+    this.timerKey,
+    this.digitKeys,
+    this.shuffleKey,
   });
 
   @override
@@ -150,6 +166,9 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
       scoreLabel: t.score,
       progress: widget.hudProgress,
       stars: widget.stars,
+      scoreKey: widget.scoreKey,
+      starsKey: widget.starsKey,
+      progressBarKey: widget.timerKey,
     );
     if (maxWidth == null) return hud;
     return Center(
@@ -166,6 +185,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         NuNumberRing(
+          key: widget.ringKey,
           value: widget.ringValue,
           progress: widget.ringProgress,
           size: sizes.ringSize,
@@ -190,6 +210,8 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
       onDigit: widget.onDigit,
       onFn: widget.onShuffle,
       onAction: _openPaused,
+      digitKeys: widget.digitKeys,
+      fnKeyKey: widget.shuffleKey,
     );
   }
 

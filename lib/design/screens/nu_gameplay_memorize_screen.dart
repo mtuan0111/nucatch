@@ -22,6 +22,11 @@ class NuGameplayMemorizeScreen extends StatelessWidget {
   final double progress;
   final String? cue;
 
+  /// Optional tour-spotlight [Key]s (`TourKeys.scoreKey`/`countdownBarKey`)
+  /// — forwarded onto [NuHud]'s score stat / progress bar.
+  final Key? scoreKey;
+  final Key? timerKey;
+
   const NuGameplayMemorizeScreen({
     super.key,
     this.level = '3-1',
@@ -29,6 +34,8 @@ class NuGameplayMemorizeScreen extends StatelessWidget {
     this.number = '34',
     this.progress = 0.7,
     this.cue,
+    this.scoreKey,
+    this.timerKey,
   });
 
   @override
@@ -44,7 +51,13 @@ class NuGameplayMemorizeScreen extends StatelessWidget {
               // Same countdown value as the ring below, so the HUD bar and
               // the ring drain in sync rather than tracking two different
               // progress concepts.
-              NuHud(level: level, score: score, progress: progress),
+              NuHud(
+                level: level,
+                score: score,
+                progress: progress,
+                scoreKey: scoreKey,
+                progressBarKey: timerKey,
+              ),
               const Spacer(),
               Center(
                 child: NuNumberDisplay(value: number, progress: progress),

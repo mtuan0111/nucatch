@@ -1,12 +1,18 @@
+import 'package:ble_plat_services/ble_plat_services.dart';
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
+import '../../blocs/navs/combat/combat_nav_cubit.dart';
 import '../../blocs/navs/player/player_nav_cubit.dart';
 import '../../blocs/navs/player/player_nav_state.dart'
     show Difficulty, DifficultyModel;
+import '../../blocs/objects/combat/combat_bloc.dart';
+import '../../blocs/objects/combat/combat_event.dart';
+import '../../blocs/objects/combat/combat_state.dart' show GameEndReason;
 import '../../blocs/objects/turn/turn_bloc.dart';
 import '../../blocs/objects/turn/turn_event.dart';
 import '../../blocs/objects/turn/turn_state.dart';
+import '../../helpers/const.dart' show kBleAppPrefix;
 import '../../models/turn_record_model.dart';
 import '../../screens/menu_screens/nu_about_screen_wired.dart';
 import '../../screens/menu_screens/nu_home_screen_wired.dart';
@@ -14,6 +20,7 @@ import '../../screens/menu_screens/nu_settings_screen_wired.dart';
 import '../../screens/menu_screens/nu_top_score_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_combat_mode_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_combat_restart_confirmation_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_game_over_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_gameplay_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_difficulty_screen_wired.dart';
@@ -22,6 +29,7 @@ import '../../screens/menu_screens/player/nu_join_room_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_pick_right_gameplay_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_select_play_mode_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_you_win_screen_wired.dart';
+import '../../services/combat_ble_service.dart';
 import '../nu_design.dart';
 
 /// Debug-only picker listing every built Teal Glow screen, so the redesign
@@ -40,7 +48,8 @@ import '../nu_design.dart';
 /// [NuGameOverScreenWired],
 /// [NuTopScoreScreenWired], [NuCombatModeScreenWired],
 /// [NuHostRoomScreenWired], [NuJoinRoomScreenWired],
-/// [NuCombatDuelScreenWired] and [NuYouWinScreenWired] read/drive the same
+/// [NuCombatDuelScreenWired], [NuYouWinScreenWired] and
+/// [NuCombatRestartConfirmationScreenWired] read/drive the same
 /// real `MenuBloc`/`TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/
 /// `UserBloc`/`AppVersionBloc`/`TurnBloc`/`CombatBloc`/`CombatBleService`
 /// state and BLE calls the production screens do, so their actions behave
@@ -56,14 +65,16 @@ import '../nu_design.dart';
 /// `PlayerNav`/`SoloNav`, which rebuild to show the next screen as that
 /// state changes — this picker only ever has the one screen on top, so
 /// Solo/Combat or Easy/Medium/Hard/Extreme/Pick Right fire the real
-/// dispatch invisibly rather than visibly advancing; "Gameplay (live)"/
-/// "Pick Right (live)"/"Game Over (live)" instead seed their own scoped
-/// `TurnBloc` (`_providePlayerFlowBlocs`) already past that point, so each
-/// is still a fully playable standalone demo. "Combat Mode (live)" →
-/// Create/Join Room pushes straight into [NuHostRoomScreenWired]/
-/// [NuJoinRoomScreenWired] for a real connected flow; "Duel (live)"/"You
-/// Win (live)" seed their own scoped `CombatBloc` via `SeedTutorialCombat`
-/// instead (no second device needed).
+/// dispatch invisibly rather than visibly advancing; same for "Combat Mode
+/// (live)"'s Create/Join Room. "Gameplay (live)"/"Pick Right (live)"/"Game
+/// Over (live)" instead seed their own scoped `TurnBloc`
+/// (`_providePlayerFlowBlocs`) already past that point, so each is still a
+/// fully playable standalone demo; "Host Room (live)"/"Join Room (live)"
+/// seed their own scoped, real `CombatBloc`/`CombatBleService`
+/// (`_provideCombatFlowBlocs`) for an actual connected flow (a second
+/// device can join a "Host Room (live)" room for real), while "Duel
+/// (live)"/"You Win (live)"/"Combat Restart Confirmation (live)" seed
+/// theirs via `SeedTutorialCombat` instead (no second device needed).
 class NuPreviewMenuScreen extends StatelessWidget {
   const NuPreviewMenuScreen({super.key});
 
@@ -144,7 +155,13 @@ class NuPreviewMenuScreen extends StatelessWidget {
         () =>
             NuCombatModeScreen(onBack: pop, onCreateRoom: pop, onJoinRoom: pop),
       ),
-      ('Combat Mode (live)', () => const NuCombatModeScreenWired()),
+      (
+        'Combat Mode (live)',
+        () => _provideCombatFlowBlocs(
+              context,
+              child: const NuCombatModeScreenWired(),
+            ),
+      ),
       (
         'Host Room',
         () => NuHostRoomScreen(
@@ -156,7 +173,13 @@ class NuPreviewMenuScreen extends StatelessWidget {
               warningText: 'Make sure devices are within 10 meters distance',
             ),
       ),
-      ('Host Room (live)', () => const NuHostRoomScreenWired()),
+      (
+        'Host Room (live)',
+        () => _provideCombatFlowBlocs(
+              context,
+              child: const NuHostRoomScreenWired(),
+            ),
+      ),
       (
         'Join Room',
         () => NuJoinRoomScreen(
@@ -165,9 +188,54 @@ class NuPreviewMenuScreen extends StatelessWidget {
               onHostTap: (_) {},
             ),
       ),
-      ('Join Room (live)', () => const NuJoinRoomScreenWired()),
+      (
+        'Join Room (live)',
+        () => _provideCombatFlowBlocs(
+              context,
+              child: const NuJoinRoomScreenWired(),
+            ),
+      ),
       ('Combat Duel', () => const NuCombatDuelScreen()),
-      ('Duel (live)', () => const NuCombatDuelScreenWired()),
+      (
+        'Duel (live)',
+        () => _provideCombatFlowBlocs(
+              context,
+              seed: (bloc) => bloc.add(SeedTutorialCombat(
+                difficulty: Difficulty.medium,
+                requirementString: '478',
+                expect: '478',
+                level: 3,
+                point: 10,
+                lifeRemaining: 3,
+                opponentLives: 3,
+                opponentScore: 4,
+                startTimer: false,
+              )),
+              child: const NuCombatDuelScreenWired(),
+            ),
+      ),
+      (
+        'Combat Restart Confirmation',
+        () => NuCombatRestartConfirmationScreen(
+              onBack: pop,
+              youReady: false,
+              opponentReady: true,
+              onToggleReady: pop,
+            ),
+      ),
+      (
+        'Combat Restart Confirmation (live)',
+        () => _provideCombatFlowBlocs(
+              context,
+              seed: (bloc) => bloc.add(SeedTutorialCombat(
+                difficulty: Difficulty.medium,
+                requirementString: '478',
+                expect: '478',
+                startTimer: false,
+              )),
+              child: const NuCombatRestartConfirmationScreenWired(),
+            ),
+      ),
       (
         'Game Over',
         () => NuGameOverScreen(
@@ -205,7 +273,30 @@ class NuPreviewMenuScreen extends StatelessWidget {
               onReturnToMenu: pop,
             ),
       ),
-      ('You Win (live)', () => const NuYouWinScreenWired()),
+      (
+        'You Win (live)',
+        () => _provideCombatFlowBlocs(
+              context,
+              seed: (bloc) => bloc
+                ..add(SeedTutorialCombat(
+                  difficulty: Difficulty.medium,
+                  requirementString: '58',
+                  expect: '58',
+                  level: 4,
+                  point: 6,
+                  lifeRemaining: 0,
+                  opponentLives: 1,
+                  opponentScore: 4,
+                  startTimer: false,
+                ))
+                ..add(CombatGameEnded(
+                  isWinner: true,
+                  reason: GameEndReason.opponentLivesOut,
+                  sendMessage: false,
+                )),
+              child: const NuYouWinScreenWired(),
+            ),
+      ),
     ];
 
     return Theme(
@@ -287,6 +378,60 @@ Widget _providePlayerFlowBlocs(
           return bloc;
         },
       ),
+      BlocProvider<PlayerNavCubit>(create: (_) => PlayerNavCubit()),
+    ],
+    child: child,
+  );
+}
+
+/// The scoped `AudioBloc`/`VibrationBloc`/`CombatBloc`/`CombatNavCubit`/
+/// `PlayerNavCubit` the production `CombatNav` tree normally provides above
+/// the whole Combat flow (`lib/navs/combat_nav.dart`) — needed here because
+/// [NuCombatModeScreenWired]/[NuHostRoomScreenWired]/
+/// [NuJoinRoomScreenWired]/[NuCombatDuelScreenWired]/
+/// [NuYouWinScreenWired]/[NuCombatRestartConfirmationScreenWired] now read
+/// those ambiently rather than self-providing them
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 5), so each "(live)" preview
+/// entry supplies its own copy — a fresh `CombatBleService` per entry,
+/// matching `CombatNav`'s own "fresh CombatBloc each time" convention — and
+/// optionally [seed]s it the same way the in-game tutorial scripts a combat
+/// match (`SeedTutorialCombat`), so no second device is needed to preview
+/// Duel/You Win/Restart Confirmation.
+Widget _provideCombatFlowBlocs(
+  BuildContext context, {
+  required Widget child,
+  void Function(CombatBloc bloc)? seed,
+}) {
+  final settingBloc = context.read<SettingBloc>();
+  final settingState = settingBloc.state;
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (context) => AudioBloc()
+          ..add(SetAudioVolume(
+              volume: settingState.isMuted ? 0.0 : settingState.vol / 10)),
+      ),
+      BlocProvider(
+        create: (context) => VibrationBloc()
+          ..add(SetVibrationEnabled(enabled: settingState.isVibrate)),
+      ),
+      BlocProvider<CombatBloc>(
+        create: (context) {
+          final bleDataSource = BleDataSource(appPrefix: kBleAppPrefix);
+          final bluetoothRepository =
+              BluetoothRepositoryImpl(dataSource: bleDataSource);
+          final combatBleService =
+              CombatBleService(repository: bluetoothRepository);
+          final bloc = CombatBloc(
+            roomService: combatBleService,
+            audioBloc: context.read<AudioBloc>(),
+            vibrationBloc: context.read<VibrationBloc>(),
+          );
+          seed?.call(bloc);
+          return bloc;
+        },
+      ),
+      BlocProvider<CombatNavCubit>(create: (_) => CombatNavCubit()),
       BlocProvider<PlayerNavCubit>(create: (_) => PlayerNavCubit()),
     ],
     child: child,

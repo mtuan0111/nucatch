@@ -242,6 +242,15 @@ class NuKeypad extends StatelessWidget {
   final VoidCallback? onAction;
   final bool dimmed;
 
+  /// Optional tour-spotlight [Key]s — `digitKeys[d]` for digit `d`
+  /// (`TourKeys.keypadKeys[KeyboardOption.X]`), [fnKeyKey] for the
+  /// shuffle/menu key (`TourKeys.resetKey`), [actionKeyKey] for the
+  /// pause/submit key. Forwarded onto that specific [NuKey], not the whole
+  /// keypad.
+  final Map<int, Key>? digitKeys;
+  final Key? fnKeyKey;
+  final Key? actionKeyKey;
+
   const NuKeypad({
     super.key,
     this.layout = NuKeypadLayout.grid,
@@ -252,23 +261,29 @@ class NuKeypad extends StatelessWidget {
     this.onFn,
     this.onAction,
     this.dimmed = false,
+    this.digitKeys,
+    this.fnKeyKey,
+    this.actionKeyKey,
   });
 
   @override
   Widget build(BuildContext context) {
     NuKey digitKey(int d) => NuKey(
+          key: digitKeys?[d],
           kind: NuKeyKind.digit,
           label: '$d',
           dimmed: dimmed,
           onPressed: dimmed ? null : () => onDigit?.call(d),
         );
     final fnKey = NuKey(
+      key: fnKeyKey,
       kind: fn == NuKeypadFn.menu ? NuKeyKind.menu : NuKeyKind.shuffle,
       dimmed: dimmed,
       iconSize: iconSize,
       onPressed: dimmed ? null : onFn,
     );
     final actionKey = NuKey(
+      key: actionKeyKey,
       kind:
           action == NuKeypadAction.submit ? NuKeyKind.submit : NuKeyKind.pause,
       dimmed: dimmed,

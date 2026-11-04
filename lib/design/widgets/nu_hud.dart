@@ -39,6 +39,13 @@ class NuHud extends StatelessWidget {
   /// row at all).
   final int? stars;
 
+  /// Optional tour-spotlight [Key]s for the progress bar, score stat and
+  /// stars row (`TourKeys.countdownBarKey`/`scoreKey`/`heartKey`) — each
+  /// forwarded onto that specific sub-element, not the whole [NuHud].
+  final Key? progressBarKey;
+  final Key? scoreKey;
+  final Key? starsKey;
+
   const NuHud({
     super.key,
     required this.level,
@@ -47,6 +54,9 @@ class NuHud extends StatelessWidget {
     this.scoreLabel = 'Score',
     this.progress,
     this.stars,
+    this.progressBarKey,
+    this.scoreKey,
+    this.starsKey,
   });
 
   @override
@@ -68,7 +78,8 @@ class NuHud extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (progress != null) ...[
-          _ProgressBar(progress: progress!, height: sizes.progress),
+          _ProgressBar(
+              key: progressBarKey, progress: progress!, height: sizes.progress),
           const SizedBox(height: 10),
         ],
         Row(
@@ -79,20 +90,23 @@ class NuHud extends StatelessWidget {
                     _stat(Icons.access_time, levelLabel, level, theme, sizes)),
             const SizedBox(width: 12),
             Flexible(
-                child: _stat(Icons.bar_chart, scoreLabel, score, theme, sizes)),
+                child: _stat(Icons.bar_chart, scoreLabel, score, theme, sizes,
+                    key: scoreKey)),
           ],
         ),
         if (stars != null) ...[
           const SizedBox(height: 10),
-          Center(child: NuStars(count: stars!, total: 3)),
+          Center(child: NuStars(key: starsKey, count: stars!, total: 3)),
         ],
       ],
     );
   }
 
   Widget _stat(
-      IconData icon, String label, String value, NuTheme theme, NuSizes sizes) {
+      IconData icon, String label, String value, NuTheme theme, NuSizes sizes,
+      {Key? key}) {
     return FittedBox(
+      key: key,
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
       child: Row(
@@ -120,7 +134,7 @@ class _ProgressBar extends StatelessWidget {
   final double progress;
   final double height;
 
-  const _ProgressBar({required this.progress, required this.height});
+  const _ProgressBar({super.key, required this.progress, required this.height});
 
   @override
   Widget build(BuildContext context) {

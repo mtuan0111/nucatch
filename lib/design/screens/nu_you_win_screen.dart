@@ -51,6 +51,10 @@ class NuYouWinScreen extends StatelessWidget {
   final VoidCallback? onReadyPlayAgain;
   final VoidCallback? onReturnToMenu;
 
+  /// Tour-spotlight [Key] for the in-game rule tutorial's "You Win" result
+  /// beat (`TourKeys.combatResultKey`) — forwarded onto the result block.
+  final Key? resultKey;
+
   const NuYouWinScreen({
     super.key,
     this.onBack,
@@ -63,6 +67,7 @@ class NuYouWinScreen extends StatelessWidget {
     this.opponentStatus,
     this.onReadyPlayAgain,
     this.onReturnToMenu,
+    this.resultKey,
   });
 
   @override
@@ -118,6 +123,7 @@ class NuYouWinScreen extends StatelessWidget {
   Widget _result(
       BuildContext context, AppLocalizations t, NuTheme theme, NuSizes sizes) {
     return Column(
+      key: resultKey,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(

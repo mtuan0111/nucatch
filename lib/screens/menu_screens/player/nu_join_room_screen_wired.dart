@@ -5,82 +5,37 @@ import 'package:ble_plat_services/ble_plat_services.dart';
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
+import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
 import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
+import 'package:nucatch/blocs/objects/combat/combat_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/combat_dialogs.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/services/combat_ble_service.dart';
 
-/// Wires the Teal Glow redesign's [NuJoinRoomScreen] to a real, scoped
-/// `CombatBloc`/`CombatBleService` — the exact same BLE discovery/connect/
-/// ready lifecycle `join_room_screen.dart` already drives, just rendered
-/// through the new design.
+/// Wires the Teal Glow redesign's [NuJoinRoomScreen] to this app's real,
+/// ambient `CombatBloc`/`CombatBleService` — the exact same BLE discovery/
+/// connect/ready lifecycle `join_room_screen.dart` already drives, just
+/// rendered through the new design.
 ///
-/// Reachable only from the `kDebugMode` design preview ("Combat Mode
-/// (live)" → Join Room, or "Join Room (live)" directly) — `lib/navs/
-/// combat_nav.dart` still points production traffic at the real
-/// `JoinRoomScreen`. Same "wire but don't switch" boundary as every other
-/// `Nu*ScreenWired`. A fresh `CombatBleService` is created per mount
-/// (matching `CombatNav`'s own "fresh CombatBloc each time" convention),
-/// so backing out and re-entering always starts clean.
-class NuJoinRoomScreenWired extends StatelessWidget {
+/// `lib/navs/combat_nav.dart` points real traffic here
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 5) — reads the ambient
+/// `CombatBloc` the surrounding `CombatNav` already provides (one BLE
+/// session shared across Join → Set Difficulty wait → Duel), rather than
+/// self-providing a second, disconnected one. Preserves the real screen's
+/// re-entry case (already connected — e.g. returning from a difficulty
+/// re-selection — skips resetting the BLE session) and auto-navigates to
+/// the Duel screen once the host's difficulty pick arrives over BLE,
+/// exactly like `join_room_screen.dart`'s own `BlocListener`.
+class NuJoinRoomScreenWired extends StatefulWidget {
   const NuJoinRoomScreenWired({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final settingBloc = context.read<SettingBloc>();
-    final settingState = settingBloc.state;
-
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) {
-            final audioBloc = AudioBloc()
-              ..add(SetAudioVolume(
-                  volume: settingState.isMuted ? 0.0 : settingState.vol / 10));
-            settingBloc.audioBloc = audioBloc;
-            return audioBloc;
-          },
-        ),
-        BlocProvider(
-          create: (context) {
-            final vibrationBloc = VibrationBloc()
-              ..add(SetVibrationEnabled(enabled: settingState.isVibrate));
-            settingBloc.vibrationBloc = vibrationBloc;
-            return vibrationBloc;
-          },
-        ),
-        BlocProvider<CombatBloc>(
-          create: (context) {
-            final bleDataSource = BleDataSource(appPrefix: kBleAppPrefix);
-            final bluetoothRepository =
-                BluetoothRepositoryImpl(dataSource: bleDataSource);
-            final combatBleService =
-                CombatBleService(repository: bluetoothRepository);
-            return CombatBloc(
-              roomService: combatBleService,
-              audioBloc: context.read<AudioBloc>(),
-              vibrationBloc: context.read<VibrationBloc>(),
-            );
-          },
-        ),
-      ],
-      child: const _NuJoinRoomScreenWiredBody(),
-    );
-  }
+  State<NuJoinRoomScreenWired> createState() => _NuJoinRoomScreenWiredState();
 }
 
-class _NuJoinRoomScreenWiredBody extends StatefulWidget {
-  const _NuJoinRoomScreenWiredBody();
-
-  @override
-  State<_NuJoinRoomScreenWiredBody> createState() =>
-      _NuJoinRoomScreenWiredBodyState();
-}
-
-class _NuJoinRoomScreenWiredBodyState
-    extends State<_NuJoinRoomScreenWiredBody> {
+class _NuJoinRoomScreenWiredState extends State<NuJoinRoomScreenWired> {
   CombatBleService? _bleService;
 
   String? _myPlayerId;
@@ -109,7 +64,14 @@ class _NuJoinRoomScreenWiredBodyState
   void _setupBleService() async {
     final combatBloc = context.read<CombatBloc>();
     _bleService = combatBloc.roomService;
-    await _bleService?.reset();
+
+    final alreadyConnected = _bleService?.isConnected ?? false;
+    if (!alreadyConnected) {
+      await _bleService?.reset();
+    } else {
+      // Re-entry (e.g. difficulty re-selection) — preserve the connection.
+      setState(() => _roomState = RoomState.playing);
+    }
 
     _roomStateSubscription = _bleService!.roomStateStream.listen((state) async {
       if (!mounted) return;
@@ -129,7 +91,11 @@ class _NuJoinRoomScreenWiredBodyState
     _messageSubscription =
         _bleService!.messageStream.listen(_handleIncomingMessage);
 
-    _initializeBle();
+    if (!alreadyConnected) {
+      _initializeBle();
+    } else {
+      setState(() => _isInitialized = true);
+    }
   }
 
   Future<void> _initializeBle() async {
@@ -217,20 +183,36 @@ class _NuJoinRoomScreenWiredBodyState
     }
   }
 
+  Future<void> _onBack() async {
+    await _bleService?.reset();
+    if (mounted) context.read<CombatNavCubit>().showSetup();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return NuJoinRoomScreen(
-      onBack: () => Navigator.of(context).maybePop(),
-      discovering: _isDiscovering,
-      hostNames: _discoveredDevices.map((d) => d.name).toList(),
-      onHostTap: _connectToDevice,
-      connectingTo: _roomState == RoomState.waiting ? _connectingToName : null,
-      joined: _roomState == RoomState.guestJoined ||
-          _roomState == RoomState.bothReady,
-      youReady: _myPlayerReady,
-      hostReady: _hostPlayerReady,
-      onReady: _setReady,
-      warningText: AppLocalizations.of(context)!.distanceWarning,
+    return BlocListener<CombatBloc, CombatState>(
+      listener: (context, combatState) {
+        // Auto-navigate once the host's difficulty pick arrives over BLE.
+        if (combatState.difficultyModel != null &&
+            (combatState.combatStatus == CombatStatus.playing ||
+                combatState.combatStatus == CombatStatus.intro)) {
+          context.read<CombatNavCubit>().showPlaying();
+        }
+      },
+      child: NuJoinRoomScreen(
+        onBack: _onBack,
+        discovering: _isDiscovering,
+        hostNames: _discoveredDevices.map((d) => d.name).toList(),
+        onHostTap: _connectToDevice,
+        connectingTo:
+            _roomState == RoomState.waiting ? _connectingToName : null,
+        joined: _roomState == RoomState.guestJoined ||
+            _roomState == RoomState.bothReady,
+        youReady: _myPlayerReady,
+        hostReady: _hostPlayerReady,
+        onReady: _setReady,
+        warningText: AppLocalizations.of(context)!.distanceWarning,
+      ),
     );
   }
 }

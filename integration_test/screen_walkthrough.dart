@@ -6,18 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show OffsetLayer, RenderParagraph;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeleton_core/skeleton_core.dart'
     show
         MenuOption,
-        CustomSliverAppBar,
         PreferencesKey,
         MenuBloc,
         SelectOption,
-        OptionCard,
         DeviceWrapper,
         AnimatedButton,
         AdMobBanner,
@@ -26,6 +23,14 @@ import 'package:skeleton_core/skeleton_core.dart'
         SeasonalTheme,
         ThemeType;
 
+import 'package:nucatch/design/nu_design.dart'
+    show
+        NuBackButton,
+        NuChoiceCard,
+        NuChoiceCardVariant,
+        NuLinkButton,
+        NuPrimaryButton,
+        NuSecondaryButton;
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/main.dart' as app;
 import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
@@ -45,22 +50,21 @@ import 'package:nucatch/helpers/preferences_key.dart'
     show NucatchPreferencesKey;
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/services/ai_greeting_service.dart';
-import 'package:nucatch/widgets/mode_card.dart';
 import 'package:nucatch/services/combat_ble_service.dart';
 import 'package:nucatch/services/fcm_service.dart';
-import 'package:nucatch/screens/menu_screen.dart';
-import 'package:nucatch/screens/menu_screens/about_screen.dart';
-import 'package:nucatch/screens/menu_screens/setting_screen.dart';
-import 'package:nucatch/screens/menu_screens/top_score_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/select_play_mode_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/set_difficult_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/play_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/gameover_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/combat_mode_setup_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/combat_play_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/combat_game_end_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/host_room_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/join_room_screen.dart';
+import 'package:nucatch/screens/menu_screens/nu_about_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/nu_home_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/nu_settings_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/nu_top_score_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_combat_mode_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_difficulty_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_game_over_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_gameplay_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_host_room_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_join_room_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_select_play_mode_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_you_win_screen_wired.dart';
 import 'package:nucatch/widgets/countdown_overlay.dart';
 
 /// Shared body for `screenshot_test.dart` (portrait) and
@@ -85,11 +89,13 @@ import 'package:nucatch/widgets/countdown_overlay.dart';
 /// hit this on-device.)
 ///
 /// Still out of reach for a single device, and NOT covered here:
-/// - `CombatRestartConfirmationScreen` — dead code today: nothing in the
-///   app actually dispatches `CombatNavCubit.showRestartConfirmation()`.
-/// - `TopScoreDetailScreen` (only reached by tapping a real leaderboard
-///   entry — the dev Firestore project has no seeded data to tap on).
-/// - `LevelSelectScreen` — dead code, not wired into any navigator.
+/// - `NuCombatRestartConfirmationScreenWired` — dead code today: nothing in
+///   the app actually dispatches `CombatNavCubit.showRestartConfirmation()`.
+/// - `NuTopScoreDetailScreenWired` (only reached by tapping a real
+///   leaderboard entry — the dev Firestore project has no seeded data to
+///   tap on).
+/// - There is no Nu equivalent of the old `LevelSelectScreen` — it was dead
+///   code (not wired into any navigator) and wasn't ported.
 Future<void> runScreenWalkthrough(
   WidgetTester tester,
   IntegrationTestWidgetsFlutterBinding binding, {
@@ -156,16 +162,22 @@ Future<void> runScreenWalkthrough(
   final locale = Locale(localeCode);
   final coreL10n = await CoreLocalizations.delegate.load(locale);
   final appL10n = await AppLocalizations.delegate.load(locale);
-  // Menu buttons render their label uppercased (menu_screen.dart) and `tapText`
-  // matches `AnimatedButton.text` exactly, so uppercase these to match.
-  final menuStartLabel = coreL10n.start.toUpperCase();
-  final menuTopScoreLabel = coreL10n.topScore.toUpperCase();
-  final menuSettingLabel = coreL10n.setting.toUpperCase();
-  final menuAboutLabel = coreL10n.about.toUpperCase();
+  // Nu buttons render `label` as given (no implicit case transform at the
+  // `tapText` matching layer below — any uppercasing a button applies for
+  // display is purely visual) and read it from this app's own
+  // `AppLocalizations`, not skeleton_core's `CoreLocalizations` the old
+  // screens used — these must come from `appL10n` to match exactly.
+  final menuStartLabel = appL10n.start;
+  final menuTopScoreLabel = appL10n.topScore;
+  final menuSettingLabel = appL10n.settings;
+  final menuAboutLabel = appL10n.about;
   final skipTourLabel = appL10n.tourSkip;
+  // The tour-skip/update-dialog overlays aren't part of the Nu redesign —
+  // still skeleton_core's own `CustomElevatedButton` chrome, so still
+  // `coreL10n`.
   final updateLaterLabel = coreL10n.later;
-  final mainMenuLabel = coreL10n.mainMenu;
-  final returnToMenuLabel = coreL10n.returnToMenu;
+  final mainMenuLabel = appL10n.mainMenu;
+  final returnToMenuLabel = appL10n.returnToMenu;
 
   Future<void> doWait(int seconds) async {
     for (int i = 0; i < seconds * 2; i++) {
@@ -407,31 +419,22 @@ Future<void> runScreenWalkthrough(
             '(${size.width}x${size.height})');
   }
 
-  /// iPad-only: confirms two option cards (found by their icon)
-  /// share the same vertical position, i.e. `ResponsiveGrid` genuinely laid
-  /// them out side-by-side in a row rather than stacked.
-  void assertGridSideBySide(String label, FaIconData iconA, FaIconData iconB) {
+  /// iPad-only: confirms two [NuChoiceCard]s (found by their [variant])
+  /// share the same vertical position, i.e. the layout genuinely put them
+  /// side-by-side in a row rather than stacked.
+  void assertGridSideBySide(String label, NuChoiceCardVariant variantA,
+      NuChoiceCardVariant variantB) {
     if (!isIpadRun) return;
-    final findA =
-        find.byWidgetPredicate((w) => w is FaIcon && w.icon == iconA.data);
-    final findB =
-        find.byWidgetPredicate((w) => w is FaIcon && w.icon == iconB.data);
+    final findA = find
+        .byWidgetPredicate((w) => w is NuChoiceCard && w.variant == variantA);
+    final findB = find
+        .byWidgetPredicate((w) => w is NuChoiceCard && w.variant == variantB);
     if (findA.evaluate().isEmpty || findB.evaluate().isEmpty) return;
-    // Compare the cards' tops, not the icons': a ModeCard centres its icon
-    // vertically, so a longer description in one card would shift it.
-    double topOf(Finder icon) {
-      final card =
-          find.ancestor(of: icon.first, matching: find.byType(ModeCard));
-      return tester
-          .getTopLeft(card.evaluate().isNotEmpty ? card.first : icon.first)
-          .dy;
-    }
-
-    final dyA = topOf(findA);
-    final dyB = topOf(findB);
+    final dyA = tester.getTopLeft(findA.first).dy;
+    final dyB = tester.getTopLeft(findB.first).dy;
     expect(dyA, closeTo(dyB, 1.0),
-        reason: '$label: expected ResponsiveGrid to lay cards out '
-            'side-by-side (dyA=$dyA, dyB=$dyB)');
+        reason: '$label: expected the cards to lay out side-by-side '
+            '(dyA=$dyA, dyB=$dyB)');
   }
 
   /// Dismisses the app-wide tour's "Welcome" overlay if it's showing right
@@ -501,11 +504,15 @@ Future<void> runScreenWalkthrough(
   }
 
   /// Taps a widget by its visible text, preferring to invoke a matching
-  /// `AnimatedButton`/`CustomElevatedButton`'s `onPressed` callback
-  /// directly rather than a real synthetic tap — the same reliability fix
-  /// applied to `tapBack`/`tapOptionCard` above, for the same class of
-  /// confirmed on-device flakiness (a real tap "succeeds" with no thrown
-  /// error, yet the app never reacts).
+  /// button's `onPressed` callback directly rather than a real synthetic
+  /// tap — the same reliability fix applied to `tapBack`/`tapChoiceCard`
+  /// above, for the same class of confirmed on-device flakiness (a real
+  /// tap "succeeds" with no thrown error, yet the app never reacts). Checks
+  /// skeleton_core's `AnimatedButton`/`CustomElevatedButton` first (still
+  /// used by the tour-skip/update-dialog overlays, which aren't part of the
+  /// Nu redesign), then the Nu button types, matching on their own `label`
+  /// field rather than rendered text — sidesteps whether a given button
+  /// happens to uppercase its label for display.
   Future<void> tapText(String text) async {
     final animatedButtonFinder =
         find.byWidgetPredicate((w) => w is AnimatedButton && w.text == text);
@@ -527,16 +534,36 @@ Future<void> runScreenWalkthrough(
         return;
       }
     }
-    // Fallback for text that isn't an AnimatedButton/CustomElevatedButton
-    // label (e.g. "Skip Tour").
+    final primaryFinder =
+        find.byWidgetPredicate((w) => w is NuPrimaryButton && w.label == text);
+    if (primaryFinder.evaluate().isNotEmpty) {
+      tester.widget<NuPrimaryButton>(primaryFinder.first).onPressed?.call();
+      await doWait(1);
+      return;
+    }
+    final secondaryFinder = find
+        .byWidgetPredicate((w) => w is NuSecondaryButton && w.label == text);
+    if (secondaryFinder.evaluate().isNotEmpty) {
+      tester.widget<NuSecondaryButton>(secondaryFinder.first).onPressed?.call();
+      await doWait(1);
+      return;
+    }
+    final linkFinder =
+        find.byWidgetPredicate((w) => w is NuLinkButton && w.label == text);
+    if (linkFinder.evaluate().isNotEmpty) {
+      tester.widget<NuLinkButton>(linkFinder.first).onPressed?.call();
+      await doWait(1);
+      return;
+    }
+    // Fallback for text that isn't a known button's label (e.g. "Skip Tour").
     await tapFinder(find.text(text), text);
   }
 
-  /// Taps a top-level menu option by its visible (uppercase) label — the
-  /// menu buttons are built dynamically from `menuArray()` with no
-  /// per-button keys, so text is the only stable way to find them.
-  Future<void> tapMenuOption(MenuOption option, String upperCaseLabel) async {
-    await tapText(upperCaseLabel);
+  /// Taps a top-level menu option by its visible label — the menu buttons
+  /// are built dynamically from `menuArray()` with no per-button keys, so
+  /// text is the only stable way to find them.
+  Future<void> tapMenuOption(MenuOption option, String label) async {
+    await tapText(label);
   }
 
   /// Taps a top-level menu option and confirms [screenFinder] appears,
@@ -549,12 +576,12 @@ Future<void> runScreenWalkthrough(
   /// comment) that a single attempt doesn't always survive.
   Future<void> tapMenuOptionAndWait(
     MenuOption option,
-    String upperCaseLabel,
+    String label,
     Finder screenFinder,
   ) async {
     for (int attempt = 0; attempt < 3; attempt++) {
-      step('tapping $upperCaseLabel (attempt $attempt)');
-      await tapMenuOption(option, upperCaseLabel);
+      step('tapping $label (attempt $attempt)');
+      await tapMenuOption(option, label);
       if (await waitFor(screenFinder, maxSeconds: 10)) return;
       await dismissStrayTourOverlay();
     }
@@ -562,73 +589,52 @@ Future<void> runScreenWalkthrough(
       debugPrint('TEST_DEBUG dispatching SelectOption($option) directly, '
           'bypassing the tap entirely');
       tester
-          .element(find.byType(MenuScreen))
+          .element(find.byType(NuHomeScreenWired))
           .read<MenuBloc>()
           .add(SelectOption(option: option));
       await waitFor(screenFinder, maxSeconds: 10);
     }
   }
 
-  /// Taps an `OptionCard`, identified by its trailing icon. A real
-  /// synthetic tap here — whether on the title text, the card as a whole,
-  /// or even the icon's own `AnimatedButton` — has proven unreliable
-  /// on-device across this walkthrough (confirmed on both a physical
+  /// Taps a [NuChoiceCard], identified by its [variant]. A real synthetic
+  /// tap here — whether on the title text or the card as a whole — has
+  /// proven unreliable on-device across this walkthrough for the old
+  /// `OptionCard`/`ModeCard` this replaces (confirmed on both a physical
   /// iPhone and the iPad Simulator: the tap "succeeds", no thrown error,
-  /// yet the app never reacts). `OptionCard.onTap` is a plain
-  /// `VoidCallback` with no gesture/hit-testing involved — both the card's
-  /// `GestureDetector` and the icon's `AnimatedButton` invoke the exact
-  /// same callback, so fetching the `OptionCard` widget instance and
-  /// calling it directly is exactly equivalent to a real tap landing
-  /// anywhere on the card, and sidesteps the flakiness entirely.
-  Future<void> tapOptionCard(FaIconData iconData, String debugLabel) async {
-    final iconFinder =
-        find.byWidgetPredicate((w) => w is FaIcon && w.icon == iconData.data);
-    await waitFor(iconFinder);
-    final cardFinder =
-        find.ancestor(of: iconFinder.first, matching: find.byType(OptionCard));
+  /// yet the app never reacts). `NuChoiceCard.onPressed` is a plain
+  /// `VoidCallback` with no gesture/hit-testing involved, so fetching the
+  /// widget instance and calling it directly is exactly equivalent to a
+  /// real tap landing anywhere on the card, and sidesteps the flakiness
+  /// entirely.
+  Future<void> tapChoiceCard(
+      NuChoiceCardVariant variant, String debugLabel) async {
+    final cardFinder = find
+        .byWidgetPredicate((w) => w is NuChoiceCard && w.variant == variant);
+    await waitFor(cardFinder);
     if (cardFinder.evaluate().isNotEmpty) {
-      final card = tester.widget<OptionCard>(cardFinder.first);
-      card.onTap();
+      tester.widget<NuChoiceCard>(cardFinder.first).onPressed?.call();
       await doWait(1);
       return;
     }
-    // The play-mode screens use the app's own ModeCard (same reasoning).
-    final modeCardFinder =
-        find.ancestor(of: iconFinder.first, matching: find.byType(ModeCard));
-    if (modeCardFinder.evaluate().isNotEmpty) {
-      tester.widget<ModeCard>(modeCardFinder.first).onTap();
-      await doWait(1);
-      return;
-    }
-    // Fallback for the unlikely case an OptionCard ancestor isn't found.
-    await tapFinder(iconFinder, debugLabel);
+    // Fallback for the unlikely case no matching card is found.
+    await tapFinder(cardFinder, debugLabel);
   }
 
-  /// Taps the app's real back button. Every screen here uses
-  /// `CustomSliverAppBar(onBackPressed: ...)`, which renders as a
-  /// `FontAwesomeIcons.chevronLeft` `FaIcon` inside a `CustomElevatedButton`
-  /// — never Flutter's stock `BackButton` widget, so `find.byType(BackButton)`
+  /// Taps the app's real back button. Every Nu screen uses
+  /// `NuScreenHeader`, which renders its back action as a [NuBackButton] —
+  /// never Flutter's stock `BackButton` widget, so `find.byType(BackButton)`
   /// would silently find nothing.
   Future<void> tapBack() async {
-    final appBarFinder = find.byType(CustomSliverAppBar);
-    expect(appBarFinder, findsWidgets,
-        reason: 'expected a CustomSliverAppBar to be visible');
-    final backIcon = find.descendant(
-      of: appBarFinder.first,
-      matching: find.byWidgetPredicate(
-        (w) => w is FaIcon && w.icon == FontAwesomeIcons.chevronLeft.data,
-      ),
-    );
-    expect(backIcon, findsWidgets,
-        reason: 'expected the in-app back button to be visible');
+    final backFinder = find.byType(NuBackButton);
+    expect(backFinder, findsWidgets,
+        reason: 'expected a NuBackButton to be visible');
     // A real synthetic tap here has proven unreliable on-device (confirmed
     // on both a physical iPhone and the iPad Simulator: the tap "succeeds"
-    // — no thrown error — yet the app never navigates). `onBackPressed` is
-    // a plain `VoidCallback` with no gesture/hit-testing involved, so
+    // — no thrown error — yet the app never navigates). `onPressed` is a
+    // plain `VoidCallback` with no gesture/hit-testing involved, so
     // invoking it directly is both more reliable and exactly equivalent to
     // what a real tap would have triggered.
-    final appBar = tester.widget<CustomSliverAppBar>(appBarFinder.first);
-    appBar.onBackPressed?.call();
+    tester.widget<NuBackButton>(backFinder.first).onPressed?.call();
     await doWait(2);
   }
 
@@ -742,9 +748,9 @@ Future<void> runScreenWalkthrough(
 
   step('waiting for home screen');
   // Wait for the home screen (splash/init can take a moment). Gated on the
-  // MenuScreen widget type rather than a menu label so it stays correct in
-  // every locale.
-  await waitFor(find.byType(MenuScreen), maxSeconds: 30);
+  // NuHomeScreenWired widget type rather than a menu label so it stays
+  // correct in every locale.
+  await waitFor(find.byType(NuHomeScreenWired), maxSeconds: 30);
 
   // Android renders Flutter to a `SurfaceView` by default, which the
   // platform screenshot channel can't read pixels from — `takeScreenshot()`
@@ -788,43 +794,43 @@ Future<void> runScreenWalkthrough(
   }
 
   // ── Home ──────────────────────────────────────────────────
-  step('asserting MenuScreen (home)');
-  expect(find.byType(MenuScreen), findsOneWidget);
+  step('asserting NuHomeScreenWired (home)');
+  expect(find.byType(NuHomeScreenWired), findsOneWidget);
   await shot('${prefix}01_home');
   assertNoOverflow('01_home');
   assertDeviceWrapperWidth('01_home', 800);
 
   // ── About ─────────────────────────────────────────────────
   await tapMenuOptionAndWait(
-      MenuOption.about, menuAboutLabel, find.byType(AboutScreen));
-  step('asserting AboutScreen');
-  expect(find.byType(AboutScreen), findsOneWidget,
+      MenuOption.about, menuAboutLabel, find.byType(NuAboutScreenWired));
+  step('asserting NuAboutScreenWired');
+  expect(find.byType(NuAboutScreenWired), findsOneWidget,
       reason: 'About should still be reachable from the menu');
   await shot('${prefix}02_about');
   assertNoOverflow('02_about');
   step('tapping back from About');
   await tapBack();
-  expect(find.byType(MenuScreen), findsOneWidget,
+  expect(find.byType(NuHomeScreenWired), findsOneWidget,
       reason: 'back from About should return to the menu');
 
   // ── Settings ──────────────────────────────────────────────
   await tapMenuOptionAndWait(
-      MenuOption.setting, menuSettingLabel, find.byType(SettingScreen));
-  step('asserting SettingScreen');
-  expect(find.byType(SettingScreen), findsOneWidget,
+      MenuOption.setting, menuSettingLabel, find.byType(NuSettingsScreenWired));
+  step('asserting NuSettingsScreenWired');
+  expect(find.byType(NuSettingsScreenWired), findsOneWidget,
       reason: 'Settings should still be reachable from the menu');
   await shot('${prefix}03_settings');
   assertNoOverflow('03_settings');
   step('tapping back from Settings');
   await tapBack();
-  expect(find.byType(MenuScreen), findsOneWidget,
+  expect(find.byType(NuHomeScreenWired), findsOneWidget,
       reason: 'back from Settings should return to the menu');
 
   // ── Leaderboard ───────────────────────────────────────────
-  await tapMenuOptionAndWait(
-      MenuOption.topScore, menuTopScoreLabel, find.byType(TopScoreScreen));
-  step('asserting TopScoreScreen');
-  expect(find.byType(TopScoreScreen), findsOneWidget,
+  await tapMenuOptionAndWait(MenuOption.topScore, menuTopScoreLabel,
+      find.byType(NuTopScoreScreenWired));
+  step('asserting NuTopScoreScreenWired');
+  expect(find.byType(NuTopScoreScreenWired), findsOneWidget,
       reason: 'Leaderboard should still be reachable from the menu');
   // Redact real players' usernames from the public store frame by swapping in a
   // curated demo leaderboard. Dispatched AFTER the screen has mounted (it kicks
@@ -833,7 +839,7 @@ Future<void> runScreenWalkthrough(
   if (seedDemoData) {
     step('seeding demo leaderboard');
     tester
-        .element(find.byType(TopScoreScreen))
+        .element(find.byType(NuTopScoreScreenWired))
         .read<TurnRecordedListBloc>()
         .add(SeedDemoLeaderboard());
     await doWait(2);
@@ -843,26 +849,26 @@ Future<void> runScreenWalkthrough(
   assertDeviceWrapperWidth('04_leaderboard', 1200);
   step('tapping back from Leaderboard');
   await tapBack();
-  expect(find.byType(MenuScreen), findsOneWidget,
+  expect(find.byType(NuHomeScreenWired), findsOneWidget,
       reason: 'back from the leaderboard should return to the menu');
 
   // ── Select play mode ──────────────────────────────────────
-  await tapMenuOptionAndWait(
-      MenuOption.start, menuStartLabel, find.byType(SelectPlayModeScreen));
-  step('asserting SelectPlayModeScreen');
-  expect(find.byType(SelectPlayModeScreen), findsOneWidget,
+  await tapMenuOptionAndWait(MenuOption.start, menuStartLabel,
+      find.byType(NuSelectPlayModeScreenWired));
+  step('asserting NuSelectPlayModeScreenWired');
+  expect(find.byType(NuSelectPlayModeScreenWired), findsOneWidget,
       reason: 'Start should reach the play-mode picker');
   await shot('${prefix}05_select_play_mode');
   assertNoOverflow('05_select_play_mode');
-  assertGridSideBySide('05_select_play_mode', FontAwesomeIcons.solidUser,
-      FontAwesomeIcons.userGroup);
+  assertGridSideBySide('05_select_play_mode', NuChoiceCardVariant.solo,
+      NuChoiceCardVariant.combat);
 
   // ── Solo: difficulty picker ───────────────────────────────
   step('tapping Solo Mode');
-  await tapOptionCard(FontAwesomeIcons.solidUser, 'Solo Mode');
-  step('asserting SetDifficultScreen');
-  await waitFor(find.byType(SetDifficultScreen), maxSeconds: 10);
-  expect(find.byType(SetDifficultScreen), findsOneWidget,
+  await tapChoiceCard(NuChoiceCardVariant.solo, 'Solo Mode');
+  step('asserting NuDifficultyScreenWired');
+  await waitFor(find.byType(NuDifficultyScreenWired), maxSeconds: 10);
+  expect(find.byType(NuDifficultyScreenWired), findsOneWidget,
       reason: 'Solo Mode should reach the difficulty picker');
   await shot('${prefix}06_set_difficulty');
   assertNoOverflow('06_set_difficulty');
@@ -871,22 +877,22 @@ Future<void> runScreenWalkthrough(
   // Tapping a difficulty card both sets the difficulty AND starts the game
   // in one action — there's no separate "start" button in this flow.
   step('tapping Easy Mode');
-  await tapOptionCard(FontAwesomeIcons.faceSmileBeam, 'Easy Mode');
+  await tapChoiceCard(NuChoiceCardVariant.easy, 'Easy Mode');
 
-  step('waiting for PlayScreen to mount');
-  // The page transition into PlayScreen (SoloNav pushing it after
-  // TurnBloc's SetDifficulty -> Start chain resolves) hasn't necessarily
-  // happened yet the instant the tap above returns — wait for the screen
-  // itself before touching anything that only exists inside it.
-  await waitFor(find.byType(PlayScreen), maxSeconds: 10);
+  step('waiting for NuGameplayScreenWired to mount');
+  // The page transition into NuGameplayScreenWired (SoloNav pushing it
+  // after TurnBloc's SetDifficulty -> Start chain resolves) hasn't
+  // necessarily happened yet the instant the tap above returns — wait for
+  // the screen itself before touching anything that only exists inside it.
+  await waitFor(find.byType(NuGameplayScreenWired), maxSeconds: 10);
   step('waiting for intro countdown to clear');
   final countdownOverlay = find.byType(CountdownOverlay);
   for (int i = 0; i < 20; i++) {
     if (countdownOverlay.evaluate().isEmpty) break;
     await tester.pump(const Duration(milliseconds: 500));
   }
-  step('asserting PlayScreen');
-  expect(find.byType(PlayScreen), findsOneWidget,
+  step('asserting NuGameplayScreenWired');
+  expect(find.byType(NuGameplayScreenWired), findsOneWidget,
       reason: 'Starting a game should reach the play screen');
   // Store runs freeze an attractive, deterministic gameplay state before the
   // shot. A real game leaves a running countdown timer — the frame never
@@ -897,7 +903,7 @@ Future<void> runScreenWalkthrough(
   // Gated on [seedDemoData] so the smoke suites keep exercising real gameplay.
   if (seedDemoData) {
     step('seeding a frozen play state for the store shot');
-    tester.element(find.byType(PlayScreen)).read<TurnBloc>().add(
+    tester.element(find.byType(NuGameplayScreenWired)).read<TurnBloc>().add(
           SeedTutorialTurn(
             difficulty: Difficulty.medium,
             requirementString: '347',
@@ -912,7 +918,7 @@ Future<void> runScreenWalkthrough(
     // shows a round in progress ("3 4 _") — empty slots alone don't show a
     // store visitor what the game is.
     final playTurnBloc =
-        tester.element(find.byType(PlayScreen)).read<TurnBloc>();
+        tester.element(find.byType(NuGameplayScreenWired)).read<TurnBloc>();
     playTurnBloc.add(Tap(keyValue: KeyboardOption.three));
     await doWait(1);
     playTurnBloc.add(Tap(keyValue: KeyboardOption.four));
@@ -933,7 +939,8 @@ Future<void> runScreenWalkthrough(
   // then the real `End(isCauseGameOver: true)` event — the same one a real
   // timeout/life-loss dispatches — takes it the rest of the way for real.
   step('seeding an attractive game-over state');
-  final turnBloc = tester.element(find.byType(PlayScreen)).read<TurnBloc>();
+  final turnBloc =
+      tester.element(find.byType(NuGameplayScreenWired)).read<TurnBloc>();
   turnBloc.add(SeedTutorialTurn(
     difficulty: Difficulty.medium,
     requirementString: '478',
@@ -943,58 +950,58 @@ Future<void> runScreenWalkthrough(
   ));
   await doWait(1);
   turnBloc.add(End(isCauseGameOver: true));
-  step('waiting for GameOverScreen');
-  await waitFor(find.byType(GameOverScreen), maxSeconds: 10);
-  expect(find.byType(GameOverScreen), findsOneWidget,
+  step('waiting for NuGameOverScreenWired');
+  await waitFor(find.byType(NuGameOverScreenWired), maxSeconds: 10);
+  expect(find.byType(NuGameOverScreenWired), findsOneWidget,
       reason: 'seeding an ended game should reach the game over screen');
   await shot('${prefix}08_game_over');
   assertNoOverflow('08_game_over');
   step('tapping Main Menu from Game Over');
   await tapText(mainMenuLabel);
-  step('asserting back at MenuScreen after Game Over');
-  await waitFor(find.byType(MenuScreen), maxSeconds: 10);
-  expect(find.byType(MenuScreen), findsOneWidget,
+  step('asserting back at NuHomeScreenWired after Game Over');
+  await waitFor(find.byType(NuHomeScreenWired), maxSeconds: 10);
+  expect(find.byType(NuHomeScreenWired), findsOneWidget,
       reason: 'Main Menu from Game Over should return to the menu');
 
   // ── Combat: setup ─────────────────────────────────────────
-  await tapMenuOptionAndWait(
-      MenuOption.start, menuStartLabel, find.byType(SelectPlayModeScreen));
-  expect(find.byType(SelectPlayModeScreen), findsOneWidget);
+  await tapMenuOptionAndWait(MenuOption.start, menuStartLabel,
+      find.byType(NuSelectPlayModeScreenWired));
+  expect(find.byType(NuSelectPlayModeScreenWired), findsOneWidget);
   step('tapping Combat Mode');
-  await tapOptionCard(FontAwesomeIcons.userGroup, 'Combat Mode');
-  step('asserting CombatModeSetupScreen');
-  await waitFor(find.byType(CombatModeSetupScreen), maxSeconds: 10);
-  expect(find.byType(CombatModeSetupScreen), findsOneWidget,
+  await tapChoiceCard(NuChoiceCardVariant.combat, 'Combat Mode');
+  step('asserting NuCombatModeScreenWired');
+  await waitFor(find.byType(NuCombatModeScreenWired), maxSeconds: 10);
+  expect(find.byType(NuCombatModeScreenWired), findsOneWidget,
       reason: 'Combat Mode should reach the combat setup screen');
   await shot('${prefix}09_combat_setup');
   assertNoOverflow('09_combat_setup');
 
   // ── Combat: host room (no peer — just confirms it renders) ─
   step('tapping Create Room');
-  await tapOptionCard(FontAwesomeIcons.userPlus, 'Create Room');
-  step('asserting HostRoomScreen');
-  await waitFor(find.byType(HostRoomScreen), maxSeconds: 10);
-  expect(find.byType(HostRoomScreen), findsOneWidget,
+  await tapChoiceCard(NuChoiceCardVariant.createRoom, 'Create Room');
+  step('asserting NuHostRoomScreenWired');
+  await waitFor(find.byType(NuHostRoomScreenWired), maxSeconds: 10);
+  expect(find.byType(NuHostRoomScreenWired), findsOneWidget,
       reason: 'Create Room should reach the host room screen');
   await shot('${prefix}10_combat_host_room');
   assertNoOverflow('10_combat_host_room');
   step('tapping back from host room');
   await tapBack();
-  expect(find.byType(CombatModeSetupScreen), findsOneWidget,
+  expect(find.byType(NuCombatModeScreenWired), findsOneWidget,
       reason: 'back from hosting should return to combat setup');
 
   // ── Combat: join room (no peer — just confirms it renders) ─
   step('tapping Join Room');
-  await tapOptionCard(FontAwesomeIcons.rightToBracket, 'Join Room');
-  step('asserting JoinRoomScreen');
-  await waitFor(find.byType(JoinRoomScreen), maxSeconds: 10);
-  expect(find.byType(JoinRoomScreen), findsOneWidget,
+  await tapChoiceCard(NuChoiceCardVariant.joinRoom, 'Join Room');
+  step('asserting NuJoinRoomScreenWired');
+  await waitFor(find.byType(NuJoinRoomScreenWired), maxSeconds: 10);
+  expect(find.byType(NuJoinRoomScreenWired), findsOneWidget,
       reason: 'Join Room should reach the join room screen');
   await shot('${prefix}11_combat_join_room');
   assertNoOverflow('11_combat_join_room');
   step('tapping back from join room');
   await tapBack();
-  expect(find.byType(CombatModeSetupScreen), findsOneWidget,
+  expect(find.byType(NuCombatModeScreenWired), findsOneWidget,
       reason: 'back from joining should return to combat setup');
 
   // ── Combat: play screen ────────────────────────────────────
@@ -1003,10 +1010,11 @@ Future<void> runScreenWalkthrough(
   // attractive, reproducible mid-match state directly on the real
   // `CombatBloc` — no peer device needed.
   step('seeding an attractive combat-playing state');
-  final combatNavCubit =
-      tester.element(find.byType(CombatModeSetupScreen)).read<CombatNavCubit>();
+  final combatNavCubit = tester
+      .element(find.byType(NuCombatModeScreenWired))
+      .read<CombatNavCubit>();
   final combatBloc =
-      tester.element(find.byType(CombatModeSetupScreen)).read<CombatBloc>();
+      tester.element(find.byType(NuCombatModeScreenWired)).read<CombatBloc>();
   combatNavCubit.showPlaying();
   await doWait(1);
   combatBloc.add(SeedTutorialCombat(
@@ -1019,9 +1027,9 @@ Future<void> runScreenWalkthrough(
     opponentLives: 1,
     opponentScore: 4,
   ));
-  step('waiting for CombatPlayScreen');
-  await waitFor(find.byType(CombatPlayScreen), maxSeconds: 10);
-  expect(find.byType(CombatPlayScreen), findsOneWidget,
+  step('waiting for NuCombatDuelScreenWired');
+  await waitFor(find.byType(NuCombatDuelScreenWired), maxSeconds: 10);
+  expect(find.byType(NuCombatDuelScreenWired), findsOneWidget,
       reason: 'seeding a combat match should reach the combat play screen');
   if (seedDemoData) {
     // Same as the solo shot: one digit typed for real, then the timer held,
@@ -1046,9 +1054,9 @@ Future<void> runScreenWalkthrough(
     reason: GameEndReason.opponentLivesOut,
     sendMessage: false,
   ));
-  step('waiting for CombatGameEndScreen');
-  await waitFor(find.byType(CombatGameEndScreen), maxSeconds: 10);
-  expect(find.byType(CombatGameEndScreen), findsOneWidget,
+  step('waiting for NuYouWinScreenWired');
+  await waitFor(find.byType(NuYouWinScreenWired), maxSeconds: 10);
+  expect(find.byType(NuYouWinScreenWired), findsOneWidget,
       reason: 'a real win should reach the combat game end screen');
   await shot('${prefix}13_combat_game_end');
   assertNoOverflow('13_combat_game_end');
@@ -1056,14 +1064,14 @@ Future<void> runScreenWalkthrough(
   // ── Back out to the main menu ─────────────────────────────
   step('tapping Return to Menu from Combat Game End');
   await tapText(returnToMenuLabel);
-  step('asserting SelectPlayModeScreen after Combat Game End');
-  await waitFor(find.byType(SelectPlayModeScreen), maxSeconds: 10);
-  expect(find.byType(SelectPlayModeScreen), findsOneWidget,
+  step('asserting NuSelectPlayModeScreenWired after Combat Game End');
+  await waitFor(find.byType(NuSelectPlayModeScreenWired), maxSeconds: 10);
+  expect(find.byType(NuSelectPlayModeScreenWired), findsOneWidget,
       reason: 'Return to Menu from Combat Game End should land on the '
           'play-mode picker');
   step('tapping back from select play mode');
   await tapBack(); // select play mode -> menu
-  expect(find.byType(MenuScreen), findsOneWidget,
+  expect(find.byType(NuHomeScreenWired), findsOneWidget,
       reason: 'should be able to navigate all the way back to the menu');
   step('done');
   if (collectOverflows) {

@@ -80,6 +80,56 @@ void main() {
     });
   });
 
+  group('Pick Right mode', () {
+    testWidgets('tapping an equation reports its index', (tester) async {
+      int? tapped;
+      await _pumpAtSize(
+        tester,
+        const Size(390, 844),
+        NuCombatDuelScreen(
+          isPickRightMode: true,
+          questionExpression: '12 + 7 = ?',
+          equations: const ['19', '17', '21'],
+          onSelectEquation: (i) => tapped = i,
+        ),
+      );
+      expect(find.text('12 + 7 = ?'), findsOneWidget);
+      await tester.tap(find.text('17'));
+      await tester.pump();
+      expect(tapped, 1);
+    });
+
+    testWidgets('pause key opens the menu dialog (no keypad to host it)',
+        (tester) async {
+      var opened = false;
+      await _pumpAtSize(
+        tester,
+        const Size(390, 844),
+        NuCombatDuelScreen(
+          isPickRightMode: true,
+          equations: const ['19', '17', '21'],
+          onMenuOpen: () => opened = true,
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.pause));
+      await tester.pump();
+      expect(opened, true);
+    });
+
+    testWidgets('no overflow in landscape', (tester) async {
+      await _pumpAtSize(
+        tester,
+        const Size(844, 390),
+        const NuCombatDuelScreen(
+          isPickRightMode: true,
+          questionExpression: '12 + 7 = ?',
+          equations: ['19', '17', '21'],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('landscape', () {
     testWidgets('renders a split keypad with the answer box between',
         (tester) async {

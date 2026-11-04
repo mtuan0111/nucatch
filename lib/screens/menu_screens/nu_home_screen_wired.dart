@@ -10,6 +10,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/preferences_key.dart';
+import 'package:nucatch/helpers/tour_keys.dart';
 
 /// Wires the Teal Glow redesign's [NuHomeScreen] to this app's real
 /// `MenuBloc` / `TurnRecordedListBloc` / `TourBloc` / `SettingBloc` state —
@@ -107,6 +108,11 @@ class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
           onExit: () => _select(MenuOption.exit),
           onRestartTour: () => context.read<TourBloc>().add(TourStarted()),
           onLanguage: _pickLanguage,
+          instantStartKey: TourKeys.menuOptionKeys[MenuOption.instantStart],
+          startKey: TourKeys.menuOptionKeys[MenuOption.start],
+          topScoreKey: TourKeys.menuOptionKeys[MenuOption.topScore],
+          settingsKey: TourKeys.menuOptionKeys[MenuOption.setting],
+          aboutKey: TourKeys.menuOptionKeys[MenuOption.about],
         );
       },
     );

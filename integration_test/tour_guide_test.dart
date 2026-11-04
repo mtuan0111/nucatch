@@ -29,9 +29,10 @@ import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/services/ai_greeting_service.dart';
 import 'package:nucatch/services/combat_ble_service.dart';
 import 'package:nucatch/services/fcm_service.dart';
-import 'package:nucatch/screens/menu_screens/player/select_play_mode_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/play_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/combat_play_screen.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_gameplay_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_pick_right_gameplay_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_select_play_mode_screen_wired.dart';
 import 'package:nucatch/widgets/global_tour_wrapper.dart';
 import 'package:nucatch/widgets/tour_card.dart';
 
@@ -286,7 +287,11 @@ void main() {
       final label = 'lesson ${lesson.key}';
       if (lesson.turnSeed case final seed?) {
         final ok = await waitUntil(() {
-          final screen = find.byType(PlayScreen);
+          // Regular and Pick Right lessons share `TurnBloc`/`turnSeed`, but
+          // host on whichever of the two wired gameplay screens is mounted.
+          final screen = find.byWidgetPredicate((w) =>
+              w is NuGameplayScreenWired ||
+              w is NuPickRightGameplayScreenWired);
           if (screen.evaluate().isEmpty) return false;
           final s =
               BlocProvider.of<TurnBloc>(tester.element(screen.first)).state;
@@ -300,7 +305,7 @@ void main() {
       }
       if (lesson.combatSeed case final seed?) {
         final ok = await waitUntil(() {
-          final screen = find.byType(CombatPlayScreen);
+          final screen = find.byType(NuCombatDuelScreenWired);
           if (screen.evaluate().isEmpty) return false;
           final s =
               BlocProvider.of<CombatBloc>(tester.element(screen.first)).state;
@@ -496,8 +501,10 @@ void main() {
     }
 
     // ── Parts 2-4: practice, every lesson forwards and back ─
-    expect(await waitFor(find.byType(PlayScreen), maxSeconds: 20), isTrue,
-        reason: 'entering the practice should land on PlayScreen');
+    // The practice always opens on lesson 0 (Regular arc).
+    expect(await waitFor(find.byType(NuGameplayScreenWired), maxSeconds: 20),
+        isTrue,
+        reason: 'entering the practice should land on NuGameplayScreenWired');
 
     for (int i = 0; i < TutorialScript.length; i++) {
       final lesson = TutorialScript.lessons[i];
@@ -548,10 +555,11 @@ void main() {
     }
 
     // ── Teardown ───────────────────────────────────────────
-    step('asserting a clean return to SelectPlayModeScreen');
+    step('asserting a clean return to NuSelectPlayModeScreenWired');
     expect(await waitUntil(() => !tutorial().isActive), isTrue,
         reason: 'Finish should end the practice');
-    expect(await waitFor(find.byType(SelectPlayModeScreen), maxSeconds: 15),
+    expect(
+        await waitFor(find.byType(NuSelectPlayModeScreenWired), maxSeconds: 15),
         isTrue,
         reason: 'Finish should return to the play-mode picker');
     expect(await waitUntil(() => !tour().isTourActive), isTrue,

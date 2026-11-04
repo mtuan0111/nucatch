@@ -7,6 +7,7 @@ export 'layout/nu_breakpoints.dart';
 export 'screens/nu_about_screen.dart';
 export 'screens/nu_combat_duel_screen.dart';
 export 'screens/nu_combat_mode_screen.dart';
+export 'screens/nu_combat_restart_confirmation_screen.dart';
 export 'screens/nu_difficulty_screen.dart';
 export 'screens/nu_gameplay_memorize_screen.dart';
 export 'screens/nu_gameplay_recall_screen.dart';

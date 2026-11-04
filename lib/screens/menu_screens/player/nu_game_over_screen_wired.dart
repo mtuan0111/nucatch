@@ -11,7 +11,9 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/localization/app_localizations.dart';
+import 'package:nucatch/widgets/tutorial_overlay.dart';
 
 /// Wires the Teal Glow redesign's [NuGameOverScreen] to this app's real
 /// `TurnBloc` / `TurnRecordedListBloc` / `UserBloc` / `PlayerNavCubit` /
@@ -85,22 +87,29 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) goToMainMenu();
           },
-          child: NuGameOverScreen(
-            score: '${turnState.point}',
-            bestScore: best != null ? '$best' : null,
-            isNewBest: isNewBest,
-            answer: answer,
-            playerName:
-                (username?.isNotEmpty ?? false) ? username! : t.anonymous,
-            mode: Helper.getTitleFromDifficulty(context, difficulty),
-            playedAt: turnState.recordedItem?.recordedTime ?? DateTime.now(),
-            onPlayAgain: () {
-              playerNavCubit.showPlay();
-              turnBloc.add(Start());
-            },
-            onDifficultySetting: () =>
-                playerNavCubit.selectPlayMode(PlayMode.solo),
-            onMainMenu: goToMainMenu,
+          child: Stack(
+            children: [
+              NuGameOverScreen(
+                score: '${turnState.point}',
+                bestScore: best != null ? '$best' : null,
+                isNewBest: isNewBest,
+                answer: answer,
+                playerName:
+                    (username?.isNotEmpty ?? false) ? username! : t.anonymous,
+                mode: Helper.getTitleFromDifficulty(context, difficulty),
+                playedAt:
+                    turnState.recordedItem?.recordedTime ?? DateTime.now(),
+                onPlayAgain: () {
+                  playerNavCubit.showPlay();
+                  turnBloc.add(Start());
+                },
+                onDifficultySetting: () =>
+                    playerNavCubit.selectPlayMode(PlayMode.solo),
+                onMainMenu: goToMainMenu,
+                summaryKey: TourKeys.gameOverSummaryKey,
+              ),
+              const TutorialOverlay(),
+            ],
           ),
         );
       },

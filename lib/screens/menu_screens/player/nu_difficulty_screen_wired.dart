@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
+import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
-    show Difficulty, SetDifficultyState;
+    show Difficulty, PlayMode, SetDifficultyState;
+import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
+import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
 import 'package:nucatch/blocs/objects/turn/turn_event.dart';
 import 'package:nucatch/design/nu_design.dart';
@@ -27,10 +30,13 @@ import 'package:nucatch/helpers/preferences_key.dart';
 /// `_play` path — `TurnBloc` branches on the difficulty itself, so no
 /// separate call is needed.
 ///
-/// Combat's difficulty pick (`set_difficult_screen.dart`'s other branch)
-/// reuses this same screen starting Phase 5 — not handled yet, since
-/// `CombatBloc`/`CombatNavCubit` aren't ambient while this is still only
-/// reached through [SoloNav].
+/// Combat's difficulty pick (`set_difficult_screen.dart`'s other branch,
+/// `design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 5) reuses this same screen too
+/// — `lib/navs/combat_nav.dart` also points its `CombatSetDifficultyState`
+/// page here. `_play` reads `PlayerNavCubit.currentPlayMode` to branch:
+/// combat dispatches `CombatGameStarted`/`DifficultySelected` on the
+/// ambient `CombatBloc` (synced to the guest over the same BLE session)
+/// instead of `TurnBloc`.
 ///
 /// Lives under `lib/screens/` rather than `lib/design/` because it reads
 /// real BLoCs — `lib/design/` stays a parallel system with no real app
@@ -102,9 +108,19 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
   }
 
   void _play(Difficulty difficulty) {
-    final turnBloc = _turnBloc;
     final playerNavCubit = _playerNavCubit;
     final playMode = playerNavCubit.currentPlayMode;
+
+    if (playMode == PlayMode.combat) {
+      final combatBloc = context.read<CombatBloc>();
+      combatBloc.add(
+          CombatGameStarted(difficulty: difficulty, isHost: combatBloc.isHost));
+      combatBloc.add(DifficultySelected(difficulty: difficulty));
+      context.read<CombatNavCubit>().showPlaying();
+      return;
+    }
+
+    final turnBloc = _turnBloc;
     turnBloc.add(SetDifficulty(
       difficulty: difficulty,
       onChanged: () {

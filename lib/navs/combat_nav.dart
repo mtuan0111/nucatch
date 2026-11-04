@@ -10,13 +10,13 @@ import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
-import 'package:nucatch/screens/menu_screens/player/combat_game_end_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/combat_mode_setup_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/combat_play_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/combat_restart_confirmation_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/host_room_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/join_room_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/set_difficult_screen.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_combat_mode_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_combat_restart_confirmation_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_difficulty_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_host_room_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_join_room_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_you_win_screen_wired.dart';
 import 'package:nucatch/services/combat_ble_service.dart';
 import 'package:ble_plat_services/ble_plat_services.dart';
 
@@ -126,31 +126,32 @@ class _CombatNavState extends State<CombatNav> {
             return Navigator(
               pages: [
                 // Setup screen is always the base
-                const MaterialPage(child: CombatModeSetupScreen()),
+                const MaterialPage(child: NuCombatModeScreenWired()),
 
                 // Host room screen
                 if (state is HostRoomState)
-                  const MaterialPage(child: HostRoomScreen()),
+                  const MaterialPage(child: NuHostRoomScreenWired()),
 
                 // Join room screen
                 if (state is JoinRoomState)
-                  const MaterialPage(child: JoinRoomScreen()),
+                  const MaterialPage(child: NuJoinRoomScreenWired()),
 
                 // Set difficulty screen (host only)
                 if (state is CombatSetDifficultyState)
-                  const MaterialPage(child: SetDifficultScreen()),
+                  const MaterialPage(child: NuDifficultyScreenWired()),
 
                 // Playing screen
                 if (state is CombatPlayingState)
-                  const MaterialPage(child: CombatPlayScreen()),
+                  const MaterialPage(child: NuCombatDuelScreenWired()),
 
                 // End game screen
                 if (state is CombatEndGameState)
-                  const MaterialPage(child: CombatGameEndScreen()),
+                  const MaterialPage(child: NuYouWinScreenWired()),
 
                 // Restart confirmation screen
                 if (state is CombatRestartConfirmationState)
-                  const MaterialPage(child: CombatRestartConfirmationScreen()),
+                  const MaterialPage(
+                      child: NuCombatRestartConfirmationScreenWired()),
               ],
               onPopPage: (route, result) {
                 if (!route.didPop(result)) {

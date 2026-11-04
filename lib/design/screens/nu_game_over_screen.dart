@@ -49,6 +49,11 @@ class NuGameOverScreen extends StatefulWidget {
   final VoidCallback? onDifficultySetting;
   final VoidCallback? onMainMenu;
 
+  /// Tour-spotlight [Key] for the in-game rule tutorial's "Game Over"
+  /// result beat (`TourKeys.gameOverSummaryKey`) — forwarded onto the score
+  /// panel.
+  final Key? summaryKey;
+
   const NuGameOverScreen({
     super.key,
     this.score = '145',
@@ -61,6 +66,7 @@ class NuGameOverScreen extends StatefulWidget {
     this.onPlayAgain,
     this.onDifficultySetting,
     this.onMainMenu,
+    this.summaryKey,
   });
 
   @override
@@ -164,6 +170,7 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
       label: semanticsLabel,
       child: ExcludeSemantics(
         child: NuGlassPanel(
+          key: widget.summaryKey,
           padding: EdgeInsets.fromLTRB(16, 16, 16, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,

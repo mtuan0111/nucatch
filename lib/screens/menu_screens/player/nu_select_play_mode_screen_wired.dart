@@ -4,6 +4,7 @@ import 'package:skeleton_core/skeleton_core.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart' show PlayMode;
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/tour_keys.dart';
 
 /// Wires the Teal Glow redesign's [NuSelectPlayModeScreen] to this app's
 /// real `PlayerNavCubit` / `MenuBloc` — the same cubit transitions the
@@ -31,6 +32,8 @@ class NuSelectPlayModeScreenWired extends StatelessWidget {
           context.read<PlayerNavCubit>().selectPlayMode(PlayMode.solo),
       onCombat: () =>
           context.read<PlayerNavCubit>().selectPlayMode(PlayMode.combat),
+      soloKey: TourKeys.soloModeCardKey,
+      combatKey: TourKeys.combatModeCardKey,
     );
   }
 }
