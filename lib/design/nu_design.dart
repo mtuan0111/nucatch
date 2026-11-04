@@ -35,6 +35,7 @@ export 'widgets/nu_choice_card.dart';
 export 'widgets/nu_dialog.dart';
 export 'widgets/nu_divider.dart';
 export 'widgets/nu_dropdown.dart';
+export 'widgets/nu_equation_choices.dart';
 export 'widgets/nu_glass_panel.dart';
 export 'widgets/nu_hud.dart';
 export 'widgets/nu_icon_button.dart';

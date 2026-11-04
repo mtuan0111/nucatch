@@ -79,17 +79,28 @@ class NuNumberDisplay extends StatelessWidget {
                     painter: _CountdownRingPainter(
                         progress: progress, color: theme.primary),
                   ),
-                  Text(
-                    value,
-                    style: theme.display.copyWith(
-                      fontSize: 72,
-                      shadows: [
-                        Shadow(
-                            color: theme.primary.withValues(alpha: 0.6),
-                            blurRadius: 24),
-                        const Shadow(
-                            color: Color(0xFF0B5E43), offset: Offset(0, 6)),
-                      ],
+                  // Pick Right's `questionExpression` (e.g. "123 + 456 = ?")
+                  // can run far longer than a short memorized number —
+                  // `FittedBox` shrinks it to fit the ring's inner diameter
+                  // instead of overflowing; short numeric values render at
+                  // the same fixed 72px as before (never scaled up past it).
+                  SizedBox(
+                    width: ringSize * 0.78,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        value,
+                        style: theme.display.copyWith(
+                          fontSize: 72,
+                          shadows: [
+                            Shadow(
+                                color: theme.primary.withValues(alpha: 0.6),
+                                blurRadius: 24),
+                            const Shadow(
+                                color: Color(0xFF0B5E43), offset: Offset(0, 6)),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ],

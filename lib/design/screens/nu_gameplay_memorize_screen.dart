@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_hud.dart';
 import '../widgets/nu_keypad.dart';
@@ -7,12 +8,19 @@ import '../widgets/nu_number_display.dart';
 import '../widgets/nu_text.dart';
 
 /// Gameplay — memorize phase — component-spec §4 screen recipe: C01 · C19 ·
-/// C17 · C04 h2 cue ("Catch it!") · C16 keypad dimmed.
+/// C17 · C04 h2 cue · C16 keypad dimmed.
+///
+/// Also reused as Pick Right's brief "read the question" beat
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 4) — the real adapter passes
+/// [number] a question expression (e.g. "123 + 456 = ?") instead of a
+/// memorized number and [cue] a Pick Right-appropriate phrase; everything
+/// else (HUD, ring, dimmed keypad) stays the same.
 class NuGameplayMemorizeScreen extends StatelessWidget {
   final String level;
   final String score;
   final String number;
   final double progress;
+  final String? cue;
 
   const NuGameplayMemorizeScreen({
     super.key,
@@ -20,10 +28,12 @@ class NuGameplayMemorizeScreen extends StatelessWidget {
     this.score = '60',
     this.number = '34',
     this.progress = 0.7,
+    this.cue,
   });
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return NuBackground(
       child: SafeArea(
         child: Padding(
@@ -31,14 +41,17 @@ class NuGameplayMemorizeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              NuHud(level: level, score: score),
+              // Same countdown value as the ring below, so the HUD bar and
+              // the ring drain in sync rather than tracking two different
+              // progress concepts.
+              NuHud(level: level, score: score, progress: progress),
               const Spacer(),
               Center(
                 child: NuNumberDisplay(value: number, progress: progress),
               ),
               const SizedBox(height: 12),
-              const NuText(
-                'Catch it!',
+              NuText(
+                cue ?? t.catchIt,
                 variant: NuTextVariant.h2,
                 textAlign: TextAlign.center,
               ),

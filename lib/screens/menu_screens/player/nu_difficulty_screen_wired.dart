@@ -23,16 +23,14 @@ import 'package:nucatch/helpers/preferences_key.dart';
 /// start an actual turn and persist the choice to the same
 /// `SharedPreferences` key the old screen does. The instant-start
 /// auto-select path (`SetDifficultyState.isInstantStart`, from the menu's
-/// "Instant Start") is kept.
+/// "Instant Start") is kept. Pick Right (Phase 4) reuses the exact same
+/// `_play` path — `TurnBloc` branches on the difficulty itself, so no
+/// separate call is needed.
 ///
 /// Combat's difficulty pick (`set_difficult_screen.dart`'s other branch)
 /// reuses this same screen starting Phase 5 — not handled yet, since
 /// `CombatBloc`/`CombatNavCubit` aren't ambient while this is still only
 /// reached through [SoloNav].
-///
-/// Pick Right has no live gameplay screen to push to yet (same boundary
-/// `NuGameplayScreenWired` already documents), so it renders dimmed here
-/// rather than faking a destination.
 ///
 /// Lives under `lib/screens/` rather than `lib/design/` because it reads
 /// real BLoCs — `lib/design/` stays a parallel system with no real app
@@ -133,6 +131,7 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
       onMedium: () => _play(Difficulty.medium),
       onHard: () => _play(Difficulty.hard),
       onExtreme: () => _play(Difficulty.extreme),
+      onPickRight: () => _play(Difficulty.pickRight),
     );
   }
 }

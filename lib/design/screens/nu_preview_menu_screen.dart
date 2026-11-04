@@ -19,6 +19,7 @@ import '../../screens/menu_screens/player/nu_gameplay_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_difficulty_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_host_room_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_join_room_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_pick_right_gameplay_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_select_play_mode_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_you_win_screen_wired.dart';
 import '../nu_design.dart';
@@ -35,7 +36,8 @@ import '../nu_design.dart';
 /// any real app/game state. The "(live)" entries are the exceptions —
 /// [NuHomeScreenWired], [NuSettingsScreenWired], [NuAboutScreenWired],
 /// [NuSelectPlayModeScreenWired], [NuDifficultyScreenWired],
-/// [NuGameplayScreenWired], [NuGameOverScreenWired],
+/// [NuGameplayScreenWired], [NuPickRightGameplayScreenWired],
+/// [NuGameOverScreenWired],
 /// [NuTopScoreScreenWired], [NuCombatModeScreenWired],
 /// [NuHostRoomScreenWired], [NuJoinRoomScreenWired],
 /// [NuCombatDuelScreenWired] and [NuYouWinScreenWired] read/drive the same
@@ -48,16 +50,20 @@ import '../nu_design.dart';
 /// pop-back demo. [NuHomeScreenWired], [NuSettingsScreenWired] and
 /// [NuAboutScreenWired] are reachable through real navigation too (Home,
 /// Settings, About are no longer debug-only), so these three entries exist
-/// here only for isolated device testing. "Select Play Mode (live)" → Solo/
-/// Combat pushes straight into [NuDifficultyScreenWired]/
-/// [NuCombatModeScreenWired]; "Difficulty (live)" → Easy/Medium/Hard/
-/// Extreme pushes into [NuGameplayScreenWired] started from that real
-/// difficulty (Pick Right has no live gameplay screen yet, so it stays
-/// dimmed there); "Combat Mode (live)" → Create/Join Room pushes straight
-/// into [NuHostRoomScreenWired]/[NuJoinRoomScreenWired] for a real
-/// connected flow; "Duel (live)"/"You Win (live)" seed their own scoped
-/// `CombatBloc` via `SeedTutorialCombat` instead (no second device
-/// needed).
+/// here only for isolated device testing. "Select Play Mode (live)"/
+/// "Difficulty (live)" drive the real `PlayerNavCubit`/`TurnBloc` the same
+/// way the production screens do, but — unlike those screens' real home,
+/// `PlayerNav`/`SoloNav`, which rebuild to show the next screen as that
+/// state changes — this picker only ever has the one screen on top, so
+/// Solo/Combat or Easy/Medium/Hard/Extreme/Pick Right fire the real
+/// dispatch invisibly rather than visibly advancing; "Gameplay (live)"/
+/// "Pick Right (live)"/"Game Over (live)" instead seed their own scoped
+/// `TurnBloc` (`_providePlayerFlowBlocs`) already past that point, so each
+/// is still a fully playable standalone demo. "Combat Mode (live)" →
+/// Create/Join Room pushes straight into [NuHostRoomScreenWired]/
+/// [NuJoinRoomScreenWired] for a real connected flow; "Duel (live)"/"You
+/// Win (live)" seed their own scoped `CombatBloc` via `SeedTutorialCombat`
+/// instead (no second device needed).
 class NuPreviewMenuScreen extends StatelessWidget {
   const NuPreviewMenuScreen({super.key});
 
@@ -120,6 +126,17 @@ class NuPreviewMenuScreen extends StatelessWidget {
                   difficultyModel: DifficultyModel.getModel(Difficulty.medium)),
               startTurn: true,
               child: const NuGameplayScreenWired(),
+            ),
+      ),
+      (
+        'Pick Right (live)',
+        () => _providePlayerFlowBlocs(
+              context,
+              turnState: TurnState(
+                  difficultyModel:
+                      DifficultyModel.getModel(Difficulty.pickRight)),
+              startTurn: true,
+              child: const NuPickRightGameplayScreenWired(),
             ),
       ),
       (

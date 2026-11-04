@@ -1,0 +1,222 @@
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../theme/nu_motion.dart';
+import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
+
+/// Three equation-choice pills for Pick Right mode — the player reads
+/// [equations] and taps the one that answers the question. No
+/// `design/canvas/*.dc.html` reference exists for this component (Pick
+/// Right was never given a Teal Glow mock); built from the catalog's
+/// existing key/button conventions ([NuTheme.gradKey]'s idle/pressed look,
+/// [NuTheme.gradSuccess]'s reveal highlight) instead of a pixel spec.
+///
+/// Purely presentational — mirrors `lib/widgets/pick_right_buttons.dart`'s
+/// state machine exactly (the real adapter owns timing; this widget only
+/// renders it): [isCorrectAnimating] scales the whole group up and fades it
+/// out (the correct pick, right before the next question replaces it);
+/// [showCorrectAnswer] highlights [correctIndex] and fades the other two to
+/// near-invisible (a wrong pick, while the player reads the right answer).
+///
+/// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
+/// other themes throw [UnimplementedError] until their own row is built,
+/// matching [NuThemeRegistry]'s "not implemented yet" convention.
+class NuEquationChoices extends StatelessWidget {
+  final List<String> equations;
+  final int? selectedOption;
+  final int? correctIndex;
+
+  /// Scale-up + fade-out exit on a correct pick.
+  final bool isCorrectAnimating;
+
+  /// Highlights [correctIndex] and fades the rest after a wrong pick.
+  final bool showCorrectAnswer;
+  final bool isEnabled;
+  final void Function(int index)? onSelect;
+
+  const NuEquationChoices({
+    super.key,
+    required this.equations,
+    this.selectedOption,
+    this.correctIndex,
+    this.isCorrectAnimating = false,
+    this.showCorrectAnswer = false,
+    this.isEnabled = true,
+    this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    if (theme.id != NuThemeId.tealGlow) {
+      throw UnimplementedError(
+          'NuEquationChoices for ${theme.id} is not implemented yet.');
+    }
+    return AnimatedScale(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutQuart,
+      scale: isCorrectAnimating ? 1.3 : 1.0,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOutQuart,
+        opacity: isCorrectAnimating ? 0.0 : 1.0,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            for (var i = 0; i < equations.length; i++)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: _EquationButton(
+                    label: equations[i],
+                    isCorrect: correctIndex == i,
+                    isSelected: selectedOption == i,
+                    revealCorrect: showCorrectAnswer,
+                    onPressed:
+                        (isEnabled && !showCorrectAnswer && onSelect != null)
+                            ? () => onSelect!(i)
+                            : null,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EquationButton extends StatefulWidget {
+  final String label;
+  final bool isCorrect;
+  final bool isSelected;
+  final bool revealCorrect;
+  final VoidCallback? onPressed;
+
+  const _EquationButton({
+    required this.label,
+    required this.isCorrect,
+    required this.isSelected,
+    required this.revealCorrect,
+    this.onPressed,
+  });
+
+  @override
+  State<_EquationButton> createState() => _EquationButtonState();
+}
+
+class _EquationButtonState extends State<_EquationButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pressController;
+  bool get _disabled => widget.onPressed == null;
+
+  @override
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    _pressController
+      ..duration = motion.press
+      ..reverseDuration = motion.release;
+  }
+
+  @override
+  void dispose() {
+    _pressController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    // Same `pick_right_buttons.dart` reveal (fade the wrong options, keep
+    // the correct one lit) via opacity instead of its custom transition.
+    final fadeOut = widget.revealCorrect && !widget.isCorrect;
+    final highlight = widget.revealCorrect && widget.isCorrect;
+
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 300),
+      opacity: fadeOut ? 0.12 : 1.0,
+      child: Semantics(
+        button: true,
+        enabled: !_disabled,
+        label: widget.label,
+        child: GestureDetector(
+          onTapDown: _disabled
+              ? null
+              : (_) {
+                  HapticFeedback.lightImpact();
+                  _pressController.forward();
+                },
+          onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+          onTapCancel: _disabled ? null : () => _pressController.reverse(),
+          onTap: _disabled ? null : widget.onPressed,
+          child: Opacity(
+            opacity: _disabled && !widget.revealCorrect ? 0.5 : 1,
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _pressController,
+                builder: (context, child) {
+                  final pressT =
+                      motion.pressCurve.transform(_pressController.value);
+                  final idleGradient =
+                      highlight ? theme.gradSuccess : theme.gradKey;
+                  final idleEdge =
+                      highlight ? theme.edgeSuccess : theme.edgeKey;
+                  final gradient =
+                      Gradient.lerp(idleGradient, theme.gradKeyPressed, pressT);
+                  final edgeColor =
+                      Color.lerp(idleEdge, theme.edgeKey, pressT)!;
+                  final edgeDepth = lerpDouble(5.0, 1.0, pressT)!;
+                  final translateY = lerpDouble(0, 4, pressT)!;
+                  final scale = lerpDouble(1, 0.98, pressT)!;
+                  return Transform.translate(
+                    offset: Offset(0, translateY),
+                    child: Transform.scale(
+                      scale: scale,
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: gradient,
+                          borderRadius: BorderRadius.circular(theme.radiusCard),
+                          border: widget.isSelected && !widget.revealCorrect
+                              ? Border.all(color: theme.primary, width: 2)
+                              : null,
+                          boxShadow: [
+                            BoxShadow(
+                                offset: Offset(0, edgeDepth), color: edgeColor),
+                          ],
+                        ),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              widget.label,
+                              textAlign: TextAlign.center,
+                              style: theme.h2.copyWith(color: theme.onSurface),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -72,6 +72,14 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
         // `design/HANDOFF_teal_glow.md` step 5: "Android back → Main Menu" —
         // matches the production screen's own "Main menu" button rather
         // than letting the system back gesture just pop this route.
+        // Pick Right's `expect` holds the correct button index ("1"), not
+        // a readable answer — show the real equation instead, mirroring
+        // `lib/widgets/game_over_pick_right.dart`'s own `trueEquation`.
+        final isPickRight = turnState.difficultyModel?.isPickRightMode ?? false;
+        final answer = isPickRight
+            ? (turnState.trueEquation ?? turnState.expect ?? '')
+            : (turnState.expect ?? '');
+
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, result) {
@@ -81,7 +89,7 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
             score: '${turnState.point}',
             bestScore: best != null ? '$best' : null,
             isNewBest: isNewBest,
-            answer: turnState.expect ?? '',
+            answer: answer,
             playerName:
                 (username?.isNotEmpty ?? false) ? username! : t.anonymous,
             mode: Helper.getTitleFromDifficulty(context, difficulty),

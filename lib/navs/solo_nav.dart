@@ -10,10 +10,23 @@ import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_difficulty_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_game_over_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_gameplay_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_pick_right_gameplay_screen_wired.dart';
 
 /// Navigator for Solo Mode screens
 class SoloNav extends StatelessWidget {
   const SoloNav({super.key});
+
+  /// `play_screen.dart` picks Regular vs Pick Right controls from
+  /// `difficultyModel.isPickRightMode` on a single screen; the Nu redesign
+  /// has two separate wired screens instead, so the nav layer picks here.
+  Widget _gameplayScreen(BuildContext context) {
+    final isPickRight =
+        context.read<TurnBloc>().state.difficultyModel?.isPickRightMode ??
+            false;
+    return isPickRight
+        ? const NuPickRightGameplayScreenWired()
+        : const NuGameplayScreenWired();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,19 +61,19 @@ class SoloNav extends StatelessWidget {
 
               // Playing screen
               if (state is PlayingState && state.playMode == PlayMode.solo)
-                const MaterialPage(
+                MaterialPage(
                   child: PopScope(
                     canPop: true,
-                    child: NuGameplayScreenWired(),
+                    child: _gameplayScreen(context),
                   ),
                 ),
 
               // Game Over screen
               if (state is GameOverState) ...[
-                const MaterialPage(
+                MaterialPage(
                   child: PopScope(
                     canPop: true,
-                    child: NuGameplayScreenWired(),
+                    child: _gameplayScreen(context),
                   ),
                 ),
                 const MaterialPage(
