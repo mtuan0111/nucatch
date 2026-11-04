@@ -498,6 +498,32 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đảm bảo các thiết bị cách nhau trong vòng 10 mét';
 
   @override
+  String get soundOn => 'Bật âm thanh';
+
+  @override
+  String get menuTitle => 'Menu';
+
+  @override
+  String get returnToMenu => 'Về menu';
+
+  @override
+  String get readyPlayAgain => 'Sẵn sàng - Chơi lại';
+
+  @override
+  String get readyLabel => 'Sẵn sàng';
+
+  @override
+  String get waitingLabel => 'Đang chờ';
+
+  @override
+  String get connectedViaBluetooth => 'Đã kết nối qua Bluetooth';
+
+  @override
+  String connectingTo(String name) {
+    return 'Đang kết nối tới $name...';
+  }
+
+  @override
   String get tourButtonLabel => 'Bắt đầu Hướng dẫn';
 
   @override

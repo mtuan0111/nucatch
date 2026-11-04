@@ -501,6 +501,32 @@ class AppLocalizationsDe extends AppLocalizations {
       'Stelle sicher, dass die Geräte weniger als 10 Meter entfernt sind';
 
   @override
+  String get soundOn => 'Sound on';
+
+  @override
+  String get menuTitle => 'Menu';
+
+  @override
+  String get returnToMenu => 'Return to Menu';
+
+  @override
+  String get readyPlayAgain => 'Ready – Play Again';
+
+  @override
+  String get readyLabel => 'Ready';
+
+  @override
+  String get waitingLabel => 'Waiting';
+
+  @override
+  String get connectedViaBluetooth => 'Connected via Bluetooth';
+
+  @override
+  String connectingTo(String name) {
+    return 'Connecting to $name...';
+  }
+
+  @override
   String get tourButtonLabel => 'Tour Starten';
 
   @override

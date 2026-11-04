@@ -49,6 +49,9 @@ enum _PreviewScreen {
   topScore,
   selectMode,
   difficulty,
+  combatMode,
+  duel,
+  youWin,
   catalog
 }
 
@@ -82,6 +85,7 @@ class _PreviewShellState extends State<_PreviewShell> {
   _PreviewScreen _screen = _PreviewScreen.home;
   _HomeDevice _device = _HomeDevice.phone;
   bool _newBest = false;
+  bool _duelMenuOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +150,33 @@ class _PreviewShellState extends State<_PreviewShell> {
                       onPickRight: () {},
                     ),
                   ),
+                _PreviewScreen.combatMode => _DeviceFrame(
+                    size: _device.size,
+                    child: NuCombatModeScreen(
+                      onCreateRoom: () {},
+                      onJoinRoom: () {},
+                    ),
+                  ),
+                _PreviewScreen.duel => _DeviceFrame(
+                    size: _device.size,
+                    // Interactive, static demo data — tap the keypad's
+                    // back key to preview the Resume/Sound/Main menu
+                    // dialog.
+                    child: NuCombatDuelScreen(
+                      menuOpen: _duelMenuOpen,
+                      onMenuOpen: () => setState(() => _duelMenuOpen = true),
+                      onResume: () => setState(() => _duelMenuOpen = false),
+                      onSoundChanged: (_) {},
+                      onMainMenu: () => setState(() => _duelMenuOpen = false),
+                    ),
+                  ),
+                _PreviewScreen.youWin => _DeviceFrame(
+                    size: _device.size,
+                    child: NuYouWinScreen(
+                      onReadyPlayAgain: () {},
+                      onReturnToMenu: () {},
+                    ),
+                  ),
               },
             ),
           ],
@@ -179,6 +210,12 @@ class _PreviewShellState extends State<_PreviewShell> {
                 ButtonSegment(
                     value: _PreviewScreen.difficulty,
                     label: Text('Difficulty')),
+                ButtonSegment(
+                    value: _PreviewScreen.combatMode,
+                    label: Text('Combat Mode')),
+                ButtonSegment(value: _PreviewScreen.duel, label: Text('Duel')),
+                ButtonSegment(
+                    value: _PreviewScreen.youWin, label: Text('You Win')),
                 ButtonSegment(
                     value: _PreviewScreen.catalog, label: Text('Catalog')),
               ],

@@ -686,6 +686,44 @@
   "@distanceWarning": {
     "description": "Warning about device proximity for Nearby Connections"
   },
+  "soundOn": "Sound on",
+  "@soundOn": {
+    "description": "Duel menu dialog: sound toggle label"
+  },
+  "menuTitle": "Menu",
+  "@menuTitle": {
+    "description": "Duel menu dialog title"
+  },
+  "returnToMenu": "Return to Menu",
+  "@returnToMenu": {
+    "description": "You Win screen: link button back to the main menu"
+  },
+  "readyPlayAgain": "Ready – Play Again",
+  "@readyPlayAgain": {
+    "description": "You Win screen: rematch button, combined \"ready\" + \"play again\""
+  },
+  "readyLabel": "Ready",
+  "@readyLabel": {
+    "description": "Standalone ready-state label (ready-indicator circles, rematch avatars)"
+  },
+  "waitingLabel": "Waiting",
+  "@waitingLabel": {
+    "description": "Standalone waiting-state label (ready-indicator circles, rematch avatars)"
+  },
+  "connectedViaBluetooth": "Connected via Bluetooth",
+  "@connectedViaBluetooth": {
+    "description": "Host Room screen: connection status once a guest is connected"
+  },
+  "connectingTo": "Connecting to {name}...",
+  "@connectingTo": {
+    "description": "Join Room screen: status while connecting to a selected host",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Player-1234"
+      }
+    }
+  },
   "tourButtonLabel": "Start Tour",
   "@tourButtonLabel": {
     "description": "Label for the tour button"

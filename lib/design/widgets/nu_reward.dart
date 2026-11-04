@@ -5,24 +5,39 @@ import 'package:flutter/material.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
-/// `design/nucatch-component-spec.md` §2 C25: "hero visual (trophy / stars)
-/// + confetti layer; kind: levelUp, win".
+/// `design/canvas/NuReward.dc.html` `kind` prop.
 enum NuRewardKind { win, levelUp }
 
-/// C25 — the win/level-up hero visual: trophy badge, rotating rays, and a
-/// confetti layer (component-spec §2/§3 C25: "200-260").
+const _rayColor = Color(0x80FFD25A); // rgba(255,210,90,.5)
+const _glowInner = Color(0x8CFFDC78); // rgba(255,220,120,.55)
+const _glowOuter = Color(0x00FFC83D); // rgba(255,200,61,0)
+const _trophyShadow = Color(0x8CFF4D8D); // 0 0 14px rgba(255,77,141,.55)
+const _wingTop = Color(0xFFFFC2D8);
+const _wingBottom = Color(0xFFF0559A);
+const _cupTop = Color(0xFFFF7FAA);
+const _cupBottom = Color(0xFFC2185B);
+const _cupStroke = Color(0xFFFFD3E2);
+const _stemColor = Color(0xFFC2185B);
+const _baseStroke = Color(0xFFB8740A);
+
+/// C25 — the win/level-up hero visual (`design/canvas/NuReward.dc.html`):
+/// a rotating repeating-ray ring (radially masked), a soft glow, 6 fixed
+/// confetti marks, and — `kind: win` — a winged-trophy SVG port.
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
-/// other themes throw [UnimplementedError] until their C25 row is built,
+/// other themes throw [UnimplementedError] until their row is built,
 /// matching [NuThemeRegistry]'s "not implemented yet" convention.
 ///
 /// Only [NuRewardKind.win] is built (the only kind the in-scope screens
-/// need) — `levelUp` (3 gold stars, middle larger) is a documented gap for
-/// whenever the Level-up overlay screen is built.
+/// need) — `levelUp` (3 gold stars, points number, combo chip) is a
+/// documented gap for whenever a Level-up overlay screen is built.
 class NuReward extends StatefulWidget {
   final NuRewardKind kind;
 
-  const NuReward({super.key, this.kind = NuRewardKind.win});
+  /// Canvas base is 220 (120-500 range); every other size derives from it.
+  final double width;
+
+  const NuReward({super.key, this.kind = NuRewardKind.win, this.width = 220});
 
   @override
   State<NuReward> createState() => _NuRewardState();
@@ -68,156 +83,300 @@ class _NuRewardState extends State<NuReward>
     }
   }
 
-  static const _size = 220.0;
-
   Widget _buildTealGlow(NuTheme theme) {
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final t = _controller.value;
-          return SizedBox(
-            width: _size,
-            height: _size,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CustomPaint(
-                  size: const Size(_size, _size),
-                  painter: _ConfettiPainter(t: t),
-                ),
-                Transform.rotate(
-                  angle: t * 2 * math.pi,
-                  child: CustomPaint(
-                    size: const Size(_size, _size),
-                    painter: _RaysPainter(color: theme.gold),
+    final w = widget.width;
+    final h = w * 0.72;
+    final rays = w * 0.9;
+    final glow = w * 0.55;
+    final trophyW = w * 0.86;
+    final trophyH = w * 0.57;
+    final centerY = h * 0.46;
+
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          height: h,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                left: w / 2 - rays / 2,
+                top: centerY - rays / 2,
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) => Transform.rotate(
+                    angle: _controller.value * 2 * math.pi,
+                    child: child,
+                  ),
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (bounds) => const RadialGradient(
+                      colors: [Colors.black, Colors.black, Colors.transparent],
+                      stops: [0, 0.15, 0.68],
+                    ).createShader(bounds),
+                    child: Container(
+                      width: rays,
+                      height: rays,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: SweepGradient(
+                          colors: [
+                            _rayColor,
+                            _rayColor,
+                            Colors.transparent,
+                            Colors.transparent,
+                          ],
+                          stops: [0, 7 / 22, 7 / 22, 1],
+                          tileMode: TileMode.repeated,
+                          transform: GradientRotation(0),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                _TrophyBadge(theme: theme),
-              ],
-            ),
-          );
-        },
+              ),
+              Positioned(
+                left: w / 2 - glow / 2,
+                top: centerY - glow / 2,
+                child: Container(
+                  width: glow,
+                  height: glow,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [_glowInner, _glowOuter],
+                      stops: [0, 0.7],
+                    ),
+                  ),
+                ),
+              ),
+              for (final mark in _confettiMarks)
+                Positioned(
+                  left: w * mark.left,
+                  top: h * mark.top,
+                  child: Transform.rotate(
+                    angle: mark.angleDeg * math.pi / 180,
+                    child: Container(
+                      width: w * mark.width,
+                      height: h * mark.height,
+                      decoration: BoxDecoration(
+                        color: mark.color(theme),
+                        shape:
+                            mark.circle ? BoxShape.circle : BoxShape.rectangle,
+                        borderRadius:
+                            mark.circle ? null : BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ),
+              if (widget.kind == NuRewardKind.win)
+                CustomPaint(
+                  size: Size(trophyW, trophyH),
+                  painter: _TrophyPainter(),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Pink winged trophy badge (rules §3 Theme A signature motif 8: "pink
-/// winged trophy with gold rays"). The "wings" are a simplified placeholder
-/// (two small chevron icons) — a dedicated wing illustration is a
-/// visual-match-pass polish item, not a functional gap.
-class _TrophyBadge extends StatelessWidget {
-  final NuTheme theme;
-  const _TrophyBadge({required this.theme});
+class _ConfettiMark {
+  final double left;
+  final double top;
+  final double width;
+  final double height;
+  final double angleDeg;
+  final bool circle;
+  final Color Function(NuTheme) color;
 
+  const _ConfettiMark({
+    required this.left,
+    required this.top,
+    required this.width,
+    required this.height,
+    this.angleDeg = 0,
+    this.circle = false,
+    required this.color,
+  });
+}
+
+const _confettiMarks = [
+  _ConfettiMark(
+      left: 0.08,
+      top: 0.18,
+      width: 0.03,
+      height: 0.06,
+      angleDeg: 30,
+      color: _gold),
+  _ConfettiMark(
+      left: 0.88,
+      top: 0.22,
+      width: 0.03,
+      height: 0.06,
+      angleDeg: -30,
+      color: _primary),
+  _ConfettiMark(
+      left: 0.12,
+      top: 0.70,
+      width: 0.03,
+      height: 0.06,
+      angleDeg: 60,
+      color: _tertiary),
+  _ConfettiMark(
+      left: 0.84,
+      top: 0.72,
+      width: 0.03,
+      height: 0.06,
+      angleDeg: -50,
+      color: _gold),
+  _ConfettiMark(
+      left: 0.24,
+      top: 0.08,
+      width: 0.03,
+      height: 0.03,
+      circle: true,
+      color: _energy),
+  _ConfettiMark(
+      left: 0.74,
+      top: 0.10,
+      width: 0.03,
+      height: 0.03,
+      circle: true,
+      color: _onTertiaryContainer),
+];
+
+Color _gold(NuTheme t) => t.gold;
+Color _primary(NuTheme t) => t.primary;
+Color _tertiary(NuTheme t) => t.tertiary;
+Color _energy(NuTheme t) => t.energy;
+Color _onTertiaryContainer(NuTheme t) => t.onTertiaryContainer;
+
+/// The winged-trophy SVG (`design/canvas/NuReward.dc.html`'s `isWin` svg),
+/// viewBox 150×100, scaled to the painter's actual size — same raw-SVG-
+/// coordinates technique as `NuRankBadge`'s shield painter. Two passes: a
+/// blurred shadow pass (`filter: drop-shadow(0 0 14px rgba(255,77,141,.55))`
+/// has no direct Flutter equivalent for an irregular path, so it's painted
+/// as a soft blurred silhouette behind the real shapes), then the real
+/// gradient-filled shapes.
+class _TrophyPainter extends CustomPainter {
   @override
-  Widget build(BuildContext context) {
-    const pink = [Color(0xFFFF7AA8), Color(0xFFC81E5B)];
-    return Stack(
-      alignment: Alignment.center,
-      clipBehavior: Clip.none,
-      children: [
-        Positioned(
-          left: -6,
-          child: Transform.rotate(
-            angle: -0.5,
-            child: Icon(Icons.flare,
-                size: 28, color: theme.gold.withValues(alpha: 0.7)),
-          ),
-        ),
-        Positioned(
-          right: -6,
-          child: Transform.rotate(
-            angle: 0.5,
-            child: Icon(Icons.flare,
-                size: 28, color: theme.gold.withValues(alpha: 0.7)),
-          ),
-        ),
-        Container(
-          width: 120,
-          height: 120,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: pink,
-            ),
-            border: Border.all(color: theme.gold, width: 3),
-            boxShadow: const [
-              BoxShadow(color: Color(0x80FF7AA8), blurRadius: 24)
-            ],
-          ),
-          alignment: Alignment.center,
-          child: const Icon(Icons.emoji_events, color: Colors.white, size: 56),
-        ),
-      ],
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 150;
+    canvas.save();
+    canvas.scale(s, s);
+
+    final leftWing = _leftWingPath();
+    final rightWing = _rightWingPath();
+    final cup = _cupPath();
+    final star = _starPath();
+    final stem = Path()..addRect(const Rect.fromLTWH(70, 50, 10, 16));
+    final base = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+          const Rect.fromLTWH(58, 66, 34, 12), const Radius.circular(3)));
+
+    final shadowPaint = Paint()
+      ..color = _trophyShadow
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
+    for (final p in [leftWing, rightWing, cup, star, stem, base]) {
+      canvas.drawPath(p, shadowPaint);
+    }
+
+    final wingGrad = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [_wingTop, _wingBottom],
+      ).createShader(const Rect.fromLTWH(4, 10, 92, 44));
+    canvas.drawPath(leftWing, wingGrad);
+    canvas.drawPath(rightWing, wingGrad);
+
+    final cupGrad = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [_cupTop, _cupBottom],
+      ).createShader(const Rect.fromLTWH(54, 14, 42, 36));
+    canvas.drawPath(cup, cupGrad);
+    canvas.drawPath(
+      cup,
+      Paint()
+        ..color = _cupStroke
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
     );
-  }
-}
 
-class _RaysPainter extends CustomPainter {
-  final Color color;
-  _RaysPainter({required this.color});
+    canvas.drawPath(star, Paint()..color = const Color(0xFFFFC83D));
+    canvas.drawPath(stem, Paint()..color = _stemColor);
+    canvas.drawPath(base, Paint()..color = const Color(0xFFFFC83D));
+    canvas.drawPath(
+      base,
+      Paint()
+        ..color = _baseStroke
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final paint = Paint()
-      ..color = color.withValues(alpha: 0.3)
-      ..strokeWidth = 3;
-    const rayCount = 12;
-    final inner = size.width * 0.32;
-    final outer = size.width * 0.5;
-    for (var i = 0; i < rayCount; i++) {
-      final angle = 2 * math.pi * i / rayCount;
-      final direction = Offset(math.cos(angle), math.sin(angle));
-      canvas.drawLine(
-          center + direction * inner, center + direction * outer, paint);
-    }
+    canvas.restore();
   }
 
-  @override
-  bool shouldRepaint(covariant _RaysPainter oldDelegate) =>
-      oldDelegate.color != color;
-}
+  // `M54 38C38 22 20 22 4 10c2 18 14 30 30 34-10 3-18 3-24 1 8 12 24 14 36
+  // 6-6 4-14 6-20 5 10 8 24 6 32-2z`
+  static Path _leftWingPath() {
+    return Path()
+      ..moveTo(54, 38)
+      ..cubicTo(38, 22, 20, 22, 4, 10)
+      ..relativeCubicTo(2, 18, 14, 30, 30, 34)
+      ..relativeCubicTo(-10, 3, -18, 3, -24, 1)
+      ..relativeCubicTo(8, 12, 24, 14, 36, 6)
+      ..relativeCubicTo(-6, 4, -14, 6, -20, 5)
+      ..relativeCubicTo(10, 8, 24, 6, 32, -2)
+      ..close();
+  }
 
-/// Falling confetti (rules §3 Theme A signature motif 8: "confetti
-/// mint/gold/pink/sky"), particles seeded deterministically for goldens.
-class _ConfettiPainter extends CustomPainter {
-  final double t;
-  _ConfettiPainter({required this.t});
+  // `M96 38c16-16 34-16 50-28-2 18-14 30-30 34 10 3 18 3 24 1-8 12-24 14-36
+  // 6 6 4 14 6 20 5-10 8-24 6-32-2z`
+  static Path _rightWingPath() {
+    return Path()
+      ..moveTo(96, 38)
+      ..relativeCubicTo(16, -16, 34, -16, 50, -28)
+      ..relativeCubicTo(-2, 18, -14, 30, -30, 34)
+      ..relativeCubicTo(10, 3, 18, 3, 24, 1)
+      ..relativeCubicTo(-8, 12, -24, 14, -36, 6)
+      ..relativeCubicTo(6, 4, 14, 6, 20, 5)
+      ..relativeCubicTo(-10, 8, -24, 6, -32, -2)
+      ..close();
+  }
 
-  static const _colors = [
-    Color(0xFF3DF5A8),
-    Color(0xFFFFC83D),
-    Color(0xFFFF4D8D),
-    Color(0xFF2F9BE0),
-  ];
+  // `M54 14h42v16a21 21 0 0 1-42 0z`
+  static Path _cupPath() {
+    return Path()
+      ..moveTo(54, 14)
+      ..relativeLineTo(42, 0)
+      ..relativeLineTo(0, 16)
+      ..arcToPoint(const Offset(54, 30),
+          radius: const Radius.circular(21), clockwise: true)
+      ..close();
+  }
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rnd = math.Random(5);
-    for (var i = 0; i < 24; i++) {
-      final seedX = rnd.nextDouble();
-      final seedPhase = rnd.nextDouble();
-      final color = _colors[rnd.nextInt(_colors.length)];
-      final w = 4.0 + rnd.nextDouble() * 4;
-      final phase = (seedPhase + t) % 1.0;
-      final dx = seedX * size.width;
-      final dy = phase * size.height;
-      final paint = Paint()..color = color.withValues(alpha: (1 - phase) * 0.8);
-      canvas.save();
-      canvas.translate(dx, dy);
-      canvas.rotate(phase * 2 * math.pi);
-      canvas.drawRect(
-          Rect.fromCenter(center: Offset.zero, width: w, height: w), paint);
-      canvas.restore();
-    }
+  // `M75 18l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1
+  // 5.8-.8z`
+  static Path _starPath() {
+    return Path()
+      ..moveTo(75, 18)
+      ..lineTo(77.6, 23.3)
+      ..lineTo(83.4, 24.1)
+      ..lineTo(79.2, 28.2)
+      ..lineTo(80.2, 34.0)
+      ..lineTo(75.0, 31.3)
+      ..lineTo(69.8, 34.0)
+      ..lineTo(70.8, 28.2)
+      ..lineTo(66.6, 24.1)
+      ..close();
   }
 
   @override
-  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) =>
-      oldDelegate.t != t;
+  bool shouldRepaint(covariant _TrophyPainter oldDelegate) => false;
 }

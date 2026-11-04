@@ -38,11 +38,50 @@ void main() {
         data: data,
         child: const Directionality(
           textDirection: TextDirection.ltr,
-          child: NuPlayerPanel(side: NuPlayerSide.you, name: 'You'),
+          child: NuPlayerPanel(side: NuPlayerSide.you, label: 'You'),
         ),
       ),
     );
     expect(tester.takeException(), isA<UnimplementedError>());
+  });
+
+  testWidgets('empty level hides the level row', (tester) async {
+    await tester.pumpWidget(const _Harness(
+      child: NuPlayerPanel(
+        side: NuPlayerSide.opponent,
+        label: 'Opponent',
+        score: '4',
+      ),
+    ));
+    expect(find.textContaining('Level'), findsNothing);
+  });
+
+  testWidgets('you + active shows the turn chip, not an avatar',
+      (tester) async {
+    await tester.pumpWidget(const _Harness(
+      child: NuPlayerPanel(
+        side: NuPlayerSide.you,
+        label: 'You',
+        active: true,
+        turnLabel: 'Your turn',
+      ),
+    ));
+    expect(find.text('Your turn'), findsOneWidget);
+    expect(find.byIcon(Icons.person), findsNothing);
+  });
+
+  testWidgets('opponent + active still shows an avatar, not a turn chip',
+      (tester) async {
+    await tester.pumpWidget(const _Harness(
+      child: NuPlayerPanel(
+        side: NuPlayerSide.opponent,
+        label: 'Opponent',
+        active: true,
+        turnLabel: 'Your turn',
+      ),
+    ));
+    expect(find.text('Your turn'), findsNothing);
+    expect(find.byIcon(Icons.person), findsOneWidget);
   });
 
   group('goldens', () {
@@ -50,7 +89,7 @@ void main() {
       (name: 'phone', size: Size(390, 500)),
       (name: 'tablet', size: Size(1280, 500)),
     ]) {
-      testWidgets('${size.name} — you / opponent / active / mini',
+      testWidgets('${size.name} — you / opponent / active / compact height',
           (tester) async {
         tester.view.physicalSize = size.size;
         tester.view.devicePixelRatio = 1.0;
@@ -67,10 +106,10 @@ void main() {
                   Expanded(
                     child: NuPlayerPanel(
                       side: NuPlayerSide.you,
-                      name: 'You',
+                      label: 'You',
                       level: '3-1',
                       score: '60',
-                      starsOf3: 2,
+                      stars: 2,
                       active: true,
                     ),
                   ),
@@ -78,9 +117,9 @@ void main() {
                   Expanded(
                     child: NuPlayerPanel(
                       side: NuPlayerSide.opponent,
-                      name: 'Opponent',
-                      level: '2-4',
+                      label: 'Opponent',
                       score: '48',
+                      stars: 1,
                     ),
                   ),
                 ],
@@ -90,14 +129,20 @@ void main() {
                 children: [
                   Expanded(
                     child: NuPlayerPanel(
-                        side: NuPlayerSide.you, name: 'You', mini: true),
+                      side: NuPlayerSide.you,
+                      label: 'You',
+                      score: '8',
+                      height: 104,
+                    ),
                   ),
                   SizedBox(width: 12),
                   Expanded(
                     child: NuPlayerPanel(
-                        side: NuPlayerSide.opponent,
-                        name: 'Chế độ đối kháng',
-                        mini: true),
+                      side: NuPlayerSide.opponent,
+                      label: 'Chế độ đối kháng',
+                      score: '2',
+                      height: 104,
+                    ),
                   ),
                 ],
               ),
@@ -106,6 +151,7 @@ void main() {
         ));
         await tester.pump();
 
+        expect(tester.takeException(), isNull);
         await expectLater(
           find.byType(_Harness),
           matchesGoldenFile('goldens/nu_player_panel_teal_${size.name}.png'),

@@ -1,107 +1,305 @@
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
+import '../layout/nu_breakpoints.dart';
 import '../widgets/nu_answer_input.dart';
 import '../widgets/nu_background.dart';
+import '../widgets/nu_dialog.dart';
 import '../widgets/nu_keypad.dart';
-import '../widgets/nu_number_display.dart';
 import '../widgets/nu_player_panel.dart';
+import '../widgets/nu_toggle.dart';
 import '../widgets/nu_vs_mark.dart';
 
-/// Combat duel — component-spec §4 screen recipe: C01 · C21 you · C22 ·
-/// C21 opponent · C19 progress · C18 · C16 keypad.
-///
-/// Deviation: each [NuPlayerPanel] already shows its own level/score pill
-/// (component-spec §3 Theme A C21), so rather than a second, separate C19
-/// progress bar duplicating that, the shared round number is shown via
-/// [NuNumberDisplay] between the panels and the input — matching what the
-/// reference screen actually shows (two player panels + a shared number +
-/// the answer box), not an additional bar.
+const _trackColor = Color(0xFF123537); // --nu-color-track
+const _gradProgress = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0xFF7DF2A6), Color(0xFF45C47B)],
+);
+const _gradProgressOpponent = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0xFFFF8FB4), Color(0xFFE23A74)],
+);
+const _progressGlow = Color(0x995FC476); // 0 0 8px rgba(95,196,118,.6)
+
+/// Combat duel — `design/HANDOFF_teal_glow.md` step 7 /
+/// `design/canvas/Duel.dc.html`: a split turn-timer bar, two
+/// [NuPlayerPanel]s with an overlapping [NuVsMark], then either a stacked
+/// answer box + full keypad (`portrait`) or a split left/right keypad with
+/// the answer box between them (`landWide`/`landCompact`). The keypad's
+/// back key opens a Resume/Sound/Main menu dialog. Purely presentational
+/// (no BLoC reads) — every value and action comes in through a constructor
+/// param, same convention as every other `Nu*` screen; the real app wires a
+/// separate adapter around this (not in `lib/design/`).
 class NuCombatDuelScreen extends StatelessWidget {
   final String youLevel;
   final String youScore;
+  final int youStars;
+
+  /// Empty hides the level row entirely (matches the canvas's own
+  /// opponent-panel default).
   final String opponentLevel;
   final String opponentScore;
+  final int opponentStars;
   final bool yourTurn;
-  final String number;
+
+  /// The turn-timer bar's two segments — independent 0..1 fractions of the
+  /// shared track (canvas demo: 0.55 / 0.45).
+  final double youTimerFraction;
+  final double opponentTimerFraction;
+
   final String typed;
   final NuAnswerStatus status;
   final void Function(String digit)? onDigit;
-  final VoidCallback? onDelete;
   final VoidCallback? onSubmit;
+
+  /// Opened by the keypad's back (`fn: menu`) key.
+  final bool menuOpen;
+  final VoidCallback? onMenuOpen;
+  final VoidCallback? onResume;
+  final bool soundOn;
+  final ValueChanged<bool>? onSoundChanged;
+  final VoidCallback? onMainMenu;
 
   const NuCombatDuelScreen({
     super.key,
-    this.youLevel = '3-1',
-    this.youScore = '10',
-    this.opponentLevel = '2-4',
+    this.youLevel = '4 · 1/3',
+    this.youScore = '6',
+    this.youStars = 2,
+    this.opponentLevel = '',
     this.opponentScore = '4',
+    this.opponentStars = 1,
     this.yourTurn = true,
-    this.number = '5',
+    this.youTimerFraction = 0.55,
+    this.opponentTimerFraction = 0.45,
     this.typed = '',
     this.status = NuAnswerStatus.idle,
     this.onDigit,
-    this.onDelete,
     this.onSubmit,
+    this.menuOpen = false,
+    this.onMenuOpen,
+    this.onResume,
+    this.soundOn = true,
+    this.onSoundChanged,
+    this.onMainMenu,
   });
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final sizes = NuSizes.resolve(context);
+    final layout = resolveNuLayout(context);
+    final land = layout != NuLayout.portrait;
+
     return NuBackground(
       child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Padding(
+          padding: EdgeInsets.all(sizes.gutter),
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints:
+                          BoxConstraints(maxWidth: sizes.duelTopMaxWidth),
+                      child: _panelsBlock(t, sizes),
+                    ),
+                  ),
+                  Expanded(
+                    child: land
+                        ? _landscapeKeypad(t, sizes)
+                        : _portraitKeypad(context, t, sizes),
+                  ),
+                ],
+              ),
+              if (menuOpen)
+                NuDialog(
+                  title: t.menuTitle,
+                  primaryLabel: t.resume,
+                  onPrimary: onResume,
+                  secondaryLabel: t.mainMenu,
+                  onSecondary: onMainMenu,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: NuPlayerPanel(
-                            side: NuPlayerSide.you,
-                            name: 'You',
-                            level: youLevel,
-                            score: youScore,
-                            active: yourTurn,
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4),
-                          child: NuVsMark(),
-                        ),
-                        Expanded(
-                          child: NuPlayerPanel(
-                            side: NuPlayerSide.opponent,
-                            name: 'Opponent',
-                            level: opponentLevel,
-                            score: opponentScore,
-                            active: !yourTurn,
-                          ),
-                        ),
-                      ],
+                    NuToggle(
+                      label: t.soundOn,
+                      value: soundOn,
+                      onChanged: onSoundChanged,
                     ),
-                    const SizedBox(height: 16),
-                    Center(child: NuNumberDisplay(value: number)),
-                    const SizedBox(height: 12),
-                    NuAnswerInput(value: typed, status: status),
-                    const SizedBox(height: 16),
-                    Center(
-                      child: NuKeypad(
-                        action: NuKeypadAction.submit,
-                        onDigit: (d) => onDigit?.call('$d'),
-                        onAction: onSubmit,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
                   ],
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _panelsBlock(AppLocalizations t, NuSizes sizes) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _TimerBar(you: youTimerFraction, opponent: opponentTimerFraction),
+        const SizedBox(height: 16), // --nu-space-4
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: NuPlayerPanel(
+                    side: NuPlayerSide.you,
+                    label: t.you,
+                    level: youLevel,
+                    score: youScore,
+                    stars: youStars,
+                    active: yourTurn,
+                    height: sizes.duelPanelHeight,
+                    levelLabel: t.level,
+                    scoreLabel: t.score,
+                    turnLabel: t.yourTurn,
+                  ),
+                ),
+                const SizedBox(width: 24), // --nu-space-6
+                Expanded(
+                  child: NuPlayerPanel(
+                    side: NuPlayerSide.opponent,
+                    label: t.opponent,
+                    level: opponentLevel,
+                    score: opponentScore,
+                    stars: opponentStars,
+                    active: !yourTurn,
+                    height: sizes.duelPanelHeight,
+                    levelLabel: t.level,
+                    scoreLabel: t.score,
+                    turnLabel: t.yourTurn,
+                  ),
+                ),
+              ],
+            ),
+            NuVsMark(size: 84 * sizes.duelVsScale),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _answerInput(NuSizes sizes) {
+    return SizedBox(
+      width: sizes.duelAnswerWidth,
+      height: sizes.duelAnswerHeight,
+      child: NuAnswerInput(value: typed, status: status),
+    );
+  }
+
+  Widget _portraitKeypad(
+      BuildContext context, AppLocalizations t, NuSizes sizes) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 24), // --nu-space-6
+        Center(child: _answerInput(sizes)),
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxWidth: nuIsTablet(context) ? 660 : double.infinity),
+              child: NuKeypad(
+                action: NuKeypadAction.submit,
+                fn: NuKeypadFn.menu,
+                onDigit: (d) => onDigit?.call('$d'),
+                onFn: onMenuOpen,
+                onAction: onSubmit,
               ),
-            );
-          },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _landscapeKeypad(AppLocalizations t, NuSizes sizes) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4), // --nu-space-1
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          NuKeypad(
+            layout: NuKeypadLayout.left,
+            fn: NuKeypadFn.menu,
+            onDigit: (d) => onDigit?.call('$d'),
+            onFn: onMenuOpen,
+          ),
+          Center(child: _answerInput(sizes)),
+          NuKeypad(
+            layout: NuKeypadLayout.right,
+            action: NuKeypadAction.submit,
+            onDigit: (d) => onDigit?.call('$d'),
+            onAction: onSubmit,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `.nu-progress` — a two-tone turn-timer bar: `you`'s remaining-time
+/// fraction (green, left) and `opponent`'s (pink, right) as independent
+/// segments of one shared track.
+class _TimerBar extends StatelessWidget {
+  final double you;
+  final double opponent;
+
+  const _TimerBar({required this.you, required this.opponent});
+
+  @override
+  Widget build(BuildContext context) {
+    final sizes = NuSizes.resolve(context);
+    return Semantics(
+      label: 'Turn timer',
+      child: Container(
+        height: sizes.progress,
+        decoration: BoxDecoration(
+          color: _trackColor,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          children: [
+            if (you > 0)
+              Expanded(
+                flex: (you.clamp(0.0, 1.0) * 1000).round().clamp(1, 1000),
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: _gradProgress,
+                    boxShadow: [BoxShadow(color: _progressGlow, blurRadius: 8)],
+                  ),
+                ),
+              ),
+            if (opponent > 0)
+              Expanded(
+                flex: (opponent.clamp(0.0, 1.0) * 1000).round().clamp(1, 1000),
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: _gradProgressOpponent,
+                    boxShadow: [BoxShadow(color: _progressGlow, blurRadius: 8)],
+                  ),
+                ),
+              ),
+            if (you + opponent < 1)
+              Expanded(
+                flex: (((1 - you - opponent).clamp(0.0, 1.0)) * 1000)
+                    .round()
+                    .clamp(1, 1000),
+                child: const SizedBox(),
+              ),
+          ],
         ),
       ),
     );

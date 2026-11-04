@@ -1,38 +1,80 @@
 import 'package:flutter/material.dart';
 
+import 'nu_chip.dart';
+import 'nu_stars.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
-/// `design/nucatch-component-spec.md` §2 C21: "side: you / opponent".
+/// `design/canvas/NuPlayerPanel.dc.html` `side` prop.
 enum NuPlayerSide { you, opponent }
 
-/// C21 — a half-width Duel player panel: name, level, score, optional
-/// stars, and an "active turn" indicator (component-spec §2/§3 C21).
+// One-off literals transcribed from `design/canvas/nu.css`'s `.nu-player*`/
+// `.nu-avatar*` rules — scoped to this one widget, same convention as
+// `NuChoiceCard`'s `_onTertiary`/`NuRadar`'s `_combatGlow`.
+const _youBg = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0x4D3DF5A8), Color(0x1A3DF5A8)],
+);
+const _opponentBg = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0x4DFF4D8D), Color(0x1AFF4D8D)],
+);
+const _youBorder = Color(0x803DF5A8);
+const _opponentBorder = Color(0x80FF4D8D);
+const _youActiveBorder = Color(0xFF9FFFD6);
+const _opponentActiveBorder = Color(0xFFFFC2D6);
+const _glowTertiary = Color(0x73FF4D8D); // --nu-glow-tertiary
+const _avatarYou = RadialGradient(
+  center: Alignment(-0.2, -0.4),
+  colors: [Color(0xFF9ED8C2), Color(0xFF4E8E7C)],
+);
+const _avatarOpponent = RadialGradient(
+  center: Alignment(-0.2, -0.4),
+  colors: [Color(0xFFFFC2D6), Color(0xFFE0688F)],
+);
+
+/// C21 — a Duel player panel (`design/canvas/NuPlayerPanel.dc.html`): name,
+/// optional level row, score row, a 3-star row, and a bottom slot that's
+/// either a "Your turn" chip (`you` side, active) or an avatar circle
+/// (every other state) — the two are exact complements, never both/neither.
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
-/// other themes throw [UnimplementedError] until their C21 row is built,
+/// other themes throw [UnimplementedError] until their row is built,
 /// matching [NuThemeRegistry]'s "not implemented yet" convention.
 class NuPlayerPanel extends StatelessWidget {
   final NuPlayerSide side;
-  final String name;
+  final String label;
+
+  /// Empty hides the level row entirely (`hasLevel` in the canvas).
   final String level;
   final String score;
-  final int? starsOf3;
+  final int stars;
   final bool active;
 
-  /// Compact form used by You Win's ready card (component-spec §4: "C21
-  /// mini x2").
-  final bool mini;
+  /// Matches the canvas's own `height` prop (default 156, the canvas's own
+  /// default). The bottom slot (turn chip / avatar) is pushed to the
+  /// bottom via the container's bounded height — same `margin-top:auto`
+  /// trick the canvas uses, which only works with a definite height.
+  final double height;
+
+  final String levelLabel;
+  final String scoreLabel;
+  final String turnLabel;
 
   const NuPlayerPanel({
     super.key,
     required this.side,
-    required this.name,
+    required this.label,
     this.level = '',
     this.score = '',
-    this.starsOf3,
+    this.stars = 0,
     this.active = false,
-    this.mini = false,
+    this.height = 156,
+    this.levelLabel = 'Level',
+    this.scoreLabel = 'Score',
+    this.turnLabel = 'Your turn',
   });
 
   @override
@@ -49,88 +91,115 @@ class NuPlayerPanel extends StatelessWidget {
 
   Widget _buildTealGlow(NuTheme theme) {
     final isYou = side == NuPlayerSide.you;
-    final tint = isYou ? theme.primary : theme.tertiary;
+    final hasLevel = level.isNotEmpty;
+    final showTurn = isYou && active;
 
-    // Deviation from the subtle 10%-alpha tint this shipped with originally:
-    // the design artifact's own live-rendered Component Board shows these
-    // panels as solid, highly saturated fills, not a faint glass tint —
-    // built to match the board (more authoritative, a real rendered
-    // stylesheet rather than AI-image interpretation).
+    final border = active
+        ? (isYou ? _youActiveBorder : _opponentActiveBorder)
+        : (isYou ? _youBorder : _opponentBorder);
+    final glow = active ? (isYou ? theme.glowPrimary : _glowTertiary) : null;
+
     return Container(
-      padding: EdgeInsets.all(mini ? 10 : 14),
+      height: height,
+      padding: const EdgeInsets.all(12), // --nu-space-3
       decoration: BoxDecoration(
-        color: tint.withValues(alpha: 0.3),
-        border: Border.all(
-          color: tint.withValues(alpha: active ? 0.9 : 0.3),
-          width: active ? 2 : 1,
-        ),
+        gradient: isYou ? _youBg : _opponentBg,
+        border: Border.all(color: border, width: active ? 2 : 1),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: active
-            ? [BoxShadow(color: tint.withValues(alpha: 0.4), blurRadius: 12)]
-            : null,
+        boxShadow:
+            glow != null ? [BoxShadow(color: glow, blurRadius: 22)] : null,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment:
+            isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         children: [
-          Text(
-            name,
-            style:
-                (mini ? theme.body : theme.h2).copyWith(color: theme.onSurface),
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (!mini) ...[
-            const SizedBox(height: 4),
-            Text(
-              'Level $level',
-              style: theme.caption,
-            ),
-            Text(
-              'Score $score',
-              style: theme.label.copyWith(
-                color: tint,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-          if (starsOf3 != null) ...[
-            const SizedBox(height: 4),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 3; i++)
-                  Icon(
-                    Icons.star,
-                    size: 14,
-                    color: i < starsOf3!
-                        ? theme.gold
-                        : Colors.white.withValues(alpha: 0.18),
-                  ),
-              ],
-            ),
-          ],
-          if (active) ...[
-            const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: theme.energy.withValues(alpha: 0.2),
-                border: Border.all(color: theme.energy.withValues(alpha: 0.5)),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Row(
+          // The canvas's fixed 5px gaps / 14px icons / 20px stars only fit
+          // within its own smallest `height` (104, phone-land) because CSS
+          // flexbox just silently clips overflow on a fixed-height flex
+          // item — Flutter's RenderFlex hard-errors on real overflow
+          // instead, so the whole label/level/score/stars block scales
+          // down to fit whatever room the panel's height actually leaves
+          // above the pinned bottom slot (turn chip / avatar), rather than
+          // guessing a pixel budget that only happens to work at some
+          // sizes.
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
                 children: [
-                  Icon(Icons.bolt, size: 12, color: theme.energy),
-                  const SizedBox(width: 4),
-                  Text('Your turn',
-                      style: theme.caption.copyWith(color: theme.energy)),
+                  Text(
+                    label,
+                    style: theme.h2.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: theme.onSurface),
+                  ),
+                  const SizedBox(height: 5),
+                  if (hasLevel) ...[
+                    _metaRow(theme, Icons.access_time, '$levelLabel: $level'),
+                    const SizedBox(height: 5),
+                  ],
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.bar_chart,
+                          size: 14, color: theme.onSurfaceVariant),
+                      const SizedBox(width: 5),
+                      Text('$scoreLabel: ', style: _metaStyle(theme)),
+                      Text(score,
+                          style: _metaStyle(theme).copyWith(
+                              color: theme.onSurface,
+                              fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  NuStars(count: stars, size: 20),
                 ],
               ),
             ),
-          ],
+          ),
+          if (showTurn)
+            NuChip(
+              label: turnLabel,
+              tone: NuChipTone.success,
+              icon: Icons.bolt,
+              iconColor: Colors.white,
+            )
+          else
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: isYou ? _avatarYou : _avatarOpponent,
+              ),
+              child: Icon(Icons.person,
+                  size: 20,
+                  color: isYou
+                      ? const Color(0xFFE6FFF5)
+                      : const Color(0xFFFFF0F5)),
+            ),
         ],
       ),
     );
   }
+
+  Widget _metaRow(NuTheme theme, IconData icon, String text) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: theme.onSurfaceVariant),
+        const SizedBox(width: 5),
+        Text(text, style: _metaStyle(theme)),
+      ],
+    );
+  }
+
+  TextStyle _metaStyle(NuTheme theme) =>
+      theme.caption.copyWith(fontSize: 13, color: theme.onSurfaceVariant);
 }

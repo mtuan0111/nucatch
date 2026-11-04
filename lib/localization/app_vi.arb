@@ -683,6 +683,44 @@
   "@distanceWarning": {
     "description": "Cảnh báo về khoảng cách thiết bị cho Nearby Connections"
   },
+  "soundOn": "Bật âm thanh",
+  "@soundOn": {
+    "description": "Duel menu dialog: sound toggle label"
+  },
+  "menuTitle": "Menu",
+  "@menuTitle": {
+    "description": "Duel menu dialog title"
+  },
+  "returnToMenu": "Về menu",
+  "@returnToMenu": {
+    "description": "You Win screen: link button back to the main menu"
+  },
+  "readyPlayAgain": "Sẵn sàng - Chơi lại",
+  "@readyPlayAgain": {
+    "description": "You Win screen: rematch button, combined \"ready\" + \"play again\""
+  },
+  "readyLabel": "Sẵn sàng",
+  "@readyLabel": {
+    "description": "Standalone ready-state label (ready-indicator circles, rematch avatars)"
+  },
+  "waitingLabel": "Đang chờ",
+  "@waitingLabel": {
+    "description": "Standalone waiting-state label (ready-indicator circles, rematch avatars)"
+  },
+  "connectedViaBluetooth": "Đã kết nối qua Bluetooth",
+  "@connectedViaBluetooth": {
+    "description": "Host Room screen: connection status once a guest is connected"
+  },
+  "connectingTo": "Đang kết nối tới {name}...",
+  "@connectingTo": {
+    "description": "Join Room screen: status while connecting to a selected host",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Player-1234"
+      }
+    }
+  },
   "tourButtonLabel": "Bắt đầu Hướng dẫn",
   "tourWelcomeTitle": "Chào mừng đến với NuCatch!",
   "tourWelcomeDesc": "Một chuyến tham quan nhanh: trước hết là **menu**, sau đó là một **ván chơi thử** ngắn.\nBạn có thể bỏ qua bất cứ lúc nào.",

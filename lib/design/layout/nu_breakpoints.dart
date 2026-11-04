@@ -95,6 +95,29 @@ class NuSizes {
   final double selectModeGapTop;
   final double difficultyGapTop;
 
+  /// Combat Mode screen only (`design/canvas/CombatMode.dc.html`
+  /// `renderVals()`'s `D` table, columns 3/6: the background `NuRadar`'s
+  /// size, and the top margin above its description paragraph).
+  final double combatModeRadarSize;
+  final double combatModeDescTop;
+
+  /// Duel screen only (`design/canvas/Duel.dc.html` `renderVals()`'s `D`
+  /// table, columns 2-6): the player-panel row's max-width cap (a large
+  /// sentinel stands in for the phone classes' uncapped `100%`), each
+  /// `NuPlayerPanel`'s height, `NuVsMark`'s scale factor off its 84px
+  /// base, and `NuAnswerInput`'s wrapping box size.
+  final double duelTopMaxWidth;
+  final double duelPanelHeight;
+  final double duelVsScale;
+  final double duelAnswerWidth;
+  final double duelAnswerHeight;
+
+  /// You Win screen only (`design/canvas/YouWin.dc.html` `renderVals()`'s
+  /// `D` table, columns 3/4: `NuReward`'s width, and the rematch glass
+  /// panel's width).
+  final double youWinRewardWidth;
+  final double youWinCardWidth;
+
   const NuSizes({
     required this.gutter,
     required this.touch,
@@ -135,6 +158,15 @@ class NuSizes {
     required this.topScoreBadgeWidth,
     required this.selectModeGapTop,
     required this.difficultyGapTop,
+    required this.combatModeRadarSize,
+    required this.combatModeDescTop,
+    required this.duelTopMaxWidth,
+    required this.duelPanelHeight,
+    required this.duelVsScale,
+    required this.duelAnswerWidth,
+    required this.duelAnswerHeight,
+    required this.youWinRewardWidth,
+    required this.youWinCardWidth,
   });
 
   /// `:root` values — also the `.nu-screen--phone` class, which overrides
@@ -179,6 +211,15 @@ class NuSizes {
     topScoreBadgeWidth: 76,
     selectModeGapTop: 96,
     difficultyGapTop: 24,
+    combatModeRadarSize: 440,
+    combatModeDescTop: 40,
+    duelTopMaxWidth: 10000,
+    duelPanelHeight: 156,
+    duelVsScale: 1.0,
+    duelAnswerWidth: 230,
+    duelAnswerHeight: 74,
+    youWinRewardWidth: 250,
+    youWinCardWidth: 310,
   );
 
   /// `.nu-screen--iphone69` — only partially overrides the root; unset
@@ -225,6 +266,15 @@ class NuSizes {
     topScoreBadgeWidth: 80,
     selectModeGapTop: 110,
     difficultyGapTop: 40,
+    combatModeRadarSize: 480,
+    combatModeDescTop: 48,
+    duelTopMaxWidth: 10000,
+    duelPanelHeight: 170,
+    duelVsScale: 1.05,
+    duelAnswerWidth: 250,
+    duelAnswerHeight: 80,
+    youWinRewardWidth: 290,
+    youWinCardWidth: 350,
   );
 
   /// `.nu-screen--ipad` (1032×1376 portrait, "content max 600" branch —
@@ -269,6 +319,15 @@ class NuSizes {
     topScoreBadgeWidth: 92,
     selectModeGapTop: 260,
     difficultyGapTop: 96,
+    combatModeRadarSize: 760,
+    combatModeDescTop: 120,
+    duelTopMaxWidth: 600,
+    duelPanelHeight: 210,
+    duelVsScale: 1.3,
+    duelAnswerWidth: 320,
+    duelAnswerHeight: 100,
+    youWinRewardWidth: 400,
+    youWinCardWidth: 480,
   );
 
   /// `.nu-screen--tablet-land` (Android 10" landscape, 1280×800).
@@ -312,6 +371,15 @@ class NuSizes {
     topScoreBadgeWidth: 80,
     selectModeGapTop: 64,
     difficultyGapTop: 64,
+    combatModeRadarSize: 520,
+    combatModeDescTop: 24,
+    duelTopMaxWidth: 520,
+    duelPanelHeight: 150,
+    duelVsScale: 1.0,
+    duelAnswerWidth: 260,
+    duelAnswerHeight: 96,
+    youWinRewardWidth: 300,
+    youWinCardWidth: 420,
   );
 
   /// `.nu-screen--ipad-land` (iPad 13" landscape, 1376×1032).
@@ -355,6 +423,15 @@ class NuSizes {
     topScoreBadgeWidth: 92,
     selectModeGapTop: 120,
     difficultyGapTop: 120,
+    combatModeRadarSize: 640,
+    combatModeDescTop: 48,
+    duelTopMaxWidth: 600,
+    duelPanelHeight: 190,
+    duelVsScale: 1.2,
+    duelAnswerWidth: 300,
+    duelAnswerHeight: 110,
+    youWinRewardWidth: 380,
+    youWinCardWidth: 480,
   );
 
   /// `.nu-screen--phone-land` (compact phone landscape, 844×390).
@@ -398,6 +475,15 @@ class NuSizes {
     topScoreBadgeWidth: 54,
     selectModeGapTop: 40,
     difficultyGapTop: 16,
+    combatModeRadarSize: 300,
+    combatModeDescTop: 4,
+    duelTopMaxWidth: 420,
+    duelPanelHeight: 104,
+    duelVsScale: 0.75,
+    duelAnswerWidth: 170,
+    duelAnswerHeight: 64,
+    youWinRewardWidth: 170,
+    youWinCardWidth: 320,
   );
 
   /// Resolves the [NuSizes] for the current window, following the handoff's
@@ -462,6 +548,15 @@ class NuSizes {
       topScoreBadgeWidth: f(a.topScoreBadgeWidth, b.topScoreBadgeWidth),
       selectModeGapTop: f(a.selectModeGapTop, b.selectModeGapTop),
       difficultyGapTop: f(a.difficultyGapTop, b.difficultyGapTop),
+      combatModeRadarSize: f(a.combatModeRadarSize, b.combatModeRadarSize),
+      combatModeDescTop: f(a.combatModeDescTop, b.combatModeDescTop),
+      duelTopMaxWidth: f(a.duelTopMaxWidth, b.duelTopMaxWidth),
+      duelPanelHeight: f(a.duelPanelHeight, b.duelPanelHeight),
+      duelVsScale: f(a.duelVsScale, b.duelVsScale),
+      duelAnswerWidth: f(a.duelAnswerWidth, b.duelAnswerWidth),
+      duelAnswerHeight: f(a.duelAnswerHeight, b.duelAnswerHeight),
+      youWinRewardWidth: f(a.youWinRewardWidth, b.youWinRewardWidth),
+      youWinCardWidth: f(a.youWinCardWidth, b.youWinCardWidth),
     );
   }
 }

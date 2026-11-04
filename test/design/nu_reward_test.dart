@@ -81,5 +81,25 @@ void main() {
         );
       });
     }
+
+    testWidgets('narrower width (You Win landscape sizing)', (tester) async {
+      tester.view.physicalSize = const Size(390, 220);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: _Harness(child: NuReward(width: 170)),
+        ),
+      );
+      await tester.pump();
+
+      await expectLater(
+        find.byType(_Harness),
+        matchesGoldenFile('goldens/nu_reward_teal_narrow.png'),
+      );
+    });
   });
 }

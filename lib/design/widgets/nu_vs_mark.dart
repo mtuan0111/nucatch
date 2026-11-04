@@ -3,70 +3,175 @@ import 'package:flutter/material.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
+/// `--nu-grad-vs` — scoped to this one widget, no other consumer.
+const _gradVs = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0xFFFFF0B0), Color(0xFFFFB13D), Color(0xFFF0601E)],
+  stops: [0, 0.45, 1],
+);
+const _textShadow = Color(0xE6FF8C28); // 0 0 6px rgba(255,140,40,.9)
+const _boltColor = Color(0xD9FFD27A); // #FFD27A @ 0.85 opacity
+const _glowInner = Color(0xBFFFAA3C); // rgba(255,170,60,.75)
+const _glowOuter = Color(0x00FF7828); // rgba(255,120,40,0)
+
+/// `--nu-motion-flicker` has no CSS var (nuFlicker's duration is a literal
+/// `1.2s` in `.nu-anim-flicker`) — kept as a local constant, same scoping
+/// as `NuRadar`'s `_sweepDuration`.
+const _flickerDuration = Duration(milliseconds: 1200);
+
 /// C22 — the "VS" mark between the two Duel player panels
-/// (component-spec §2/§3 C22: "56").
+/// (`design/canvas/NuVs.dc.html`): a radial glow circle, a lightning bolt
+/// behind the text, and "VS" gradient-filled text with a drop-shadow, all
+/// pulsing via the `nuFlicker` opacity keyframes.
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
 /// other themes throw [UnimplementedError] until their C22 row is built,
 /// matching [NuThemeRegistry]'s "not implemented yet" convention.
-class NuVsMark extends StatelessWidget {
-  const NuVsMark({super.key});
+class NuVsMark extends StatefulWidget {
+  /// Canvas base is 84px; callers scale it per device (`vsScale` in
+  /// `Duel.dc.html`'s own D-table) by passing a different [size] rather
+  /// than wrapping in `Transform.scale` — equivalent to the canvas's own
+  /// CSS `scale()` on a fixed-size element.
+  final double size;
+
+  const NuVsMark({super.key, this.size = 84});
+
+  @override
+  State<NuVsMark> createState() => _NuVsMarkState();
+}
+
+class _NuVsMarkState extends State<NuVsMark>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: _flickerDuration);
+  }
+
+  void _syncFlicker(bool reduceMotion) {
+    if (!reduceMotion && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (reduceMotion && _controller.isAnimating) {
+      _controller
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  // `@keyframes nuFlicker { 0%,100% { opacity:1 } 45% { opacity:.75 } 50%
+  // { opacity:1 } 70% { opacity:.85 } }` — linear interpolation between
+  // these stops.
+  static double _flickerOpacity(double t) {
+    const stops = [0.0, 0.45, 0.5, 0.7, 1.0];
+    const values = [1.0, 0.75, 1.0, 0.85, 1.0];
+    for (var i = 0; i < stops.length - 1; i++) {
+      if (t >= stops[i] && t <= stops[i + 1]) {
+        final segT = (t - stops[i]) / (stops[i + 1] - stops[i]);
+        return values[i] + (values[i + 1] - values[i]) * segT;
+      }
+    }
+    return 1;
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _syncFlicker(reduceMotion);
     switch (theme.id) {
       case NuThemeId.tealGlow:
-        return _buildTealGlow(theme);
+        return _buildTealGlow();
       default:
         throw UnimplementedError(
             'NuVsMark for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow(NuTheme theme) {
-    return RepaintBoundary(
-      child: SizedBox(
-        width: 56,
-        height: 56,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            CustomPaint(
-              size: const Size(56, 56),
-              painter: _BoltPainter(color: theme.gold),
+  Widget _buildTealGlow() {
+    final size = widget.size;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            return Opacity(
+              opacity: _flickerOpacity(_controller.value),
+              child: child,
+            );
+          },
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [_glowInner, _glowOuter],
+                    ),
+                  ),
+                ),
+                CustomPaint(
+                  size: Size(size, size),
+                  painter: _BoltPainter(),
+                ),
+                ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (bounds) => _gradVs.createShader(bounds),
+                  child: Text(
+                    'VS',
+                    style: TextStyle(
+                      fontFamily: 'Baloo 2',
+                      fontWeight: FontWeight.w700,
+                      fontStyle: FontStyle.italic,
+                      fontSize: size * 40 / 84,
+                      height: 1,
+                      color: Colors.white,
+                      shadows: const [
+                        Shadow(color: _textShadow, blurRadius: 6),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-            Text('VS',
-                style: theme.h1.copyWith(fontSize: 22, color: theme.tertiary)),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// A jagged lightning bolt behind "VS" (rules §3 Theme A signature: "gold
-/// rays" family motif, component-spec §3 C22 "jagged lightning bolt in
-/// gold/pink").
+/// `M52 6L34 40h12L36 84l24-46H48z` in a 90×90 viewBox, scaled to the
+/// painter's actual size — same raw-SVG-coordinates + `canvas.scale(s,s)`
+/// technique as `NuRankBadge`'s shield painter.
 class _BoltPainter extends CustomPainter {
-  final Color color;
-
-  _BoltPainter({required this.color});
-
   @override
   void paint(Canvas canvas, Size size) {
+    final s = size.width / 90;
+    canvas.scale(s, s);
     final path = Path()
-      ..moveTo(size.width * 0.55, 0)
-      ..lineTo(size.width * 0.2, size.height * 0.55)
-      ..lineTo(size.width * 0.45, size.height * 0.55)
-      ..lineTo(size.width * 0.35, size.height)
-      ..lineTo(size.width * 0.85, size.height * 0.4)
-      ..lineTo(size.width * 0.55, size.height * 0.4)
+      ..moveTo(52, 6)
+      ..lineTo(34, 40)
+      ..relativeLineTo(12, 0) // h12 -> (46, 40)
+      ..lineTo(36, 84)
+      ..relativeLineTo(24, -46) // l24-46 -> (60, 38)
+      ..lineTo(48, 38) // H48, same y
       ..close();
-    canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.5));
+    canvas.drawPath(path, Paint()..color = _boltColor);
   }
 
   @override
-  bool shouldRepaint(covariant _BoltPainter oldDelegate) =>
-      oldDelegate.color != color;
+  bool shouldRepaint(covariant _BoltPainter oldDelegate) => false;
 }

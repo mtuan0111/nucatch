@@ -980,6 +980,54 @@ abstract class AppLocalizations {
   /// **'Make sure devices are within 10 meters distance'**
   String get distanceWarning;
 
+  /// Duel menu dialog: sound toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Sound on'**
+  String get soundOn;
+
+  /// Duel menu dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menuTitle;
+
+  /// You Win screen: link button back to the main menu
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Menu'**
+  String get returnToMenu;
+
+  /// You Win screen: rematch button, combined "ready" + "play again"
+  ///
+  /// In en, this message translates to:
+  /// **'Ready – Play Again'**
+  String get readyPlayAgain;
+
+  /// Standalone ready-state label (ready-indicator circles, rematch avatars)
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get readyLabel;
+
+  /// Standalone waiting-state label (ready-indicator circles, rematch avatars)
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get waitingLabel;
+
+  /// Host Room screen: connection status once a guest is connected
+  ///
+  /// In en, this message translates to:
+  /// **'Connected via Bluetooth'**
+  String get connectedViaBluetooth;
+
+  /// Join Room screen: status while connecting to a selected host
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {name}...'**
+  String connectingTo(String name);
+
   /// Label for the tour button
   ///
   /// In en, this message translates to:

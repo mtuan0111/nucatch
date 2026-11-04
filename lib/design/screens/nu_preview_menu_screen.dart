@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../screens/menu_screens/nu_home_screen_wired.dart';
 import '../../screens/menu_screens/nu_top_score_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_combat_mode_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_game_over_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_gameplay_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_host_room_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_join_room_screen_wired.dart';
+import '../../screens/menu_screens/player/nu_you_win_screen_wired.dart';
 import '../nu_design.dart';
 
 /// Debug-only picker listing every built Teal Glow screen, so the redesign
@@ -15,15 +20,21 @@ import '../nu_design.dart';
 /// Every screen's optional callbacks are wired to pop back to this list:
 /// `Nu*` buttons/cards/links render visibly dimmed when their `onPressed`
 /// is null, so this keeps every control looking "alive" without touching
-/// any real app/game state. "Home (live)", "Gameplay (live)", "Game
-/// Over (live)" and "Top Score (live)" are the exceptions —
-/// [NuHomeScreenWired], [NuGameplayScreenWired], [NuGameOverScreenWired] and
-/// [NuTopScoreScreenWired] read the same real `MenuBloc`/
-/// `TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/`TurnBloc` state the
-/// production `MenuScreen`/`PlayScreen`/`GameOverScreen`/`TopScoreScreen` do,
-/// so their actions behave like the real app (Instant Start starts a real
-/// game, digit taps really play a turn, the period tabs/mine toggle really
-/// filter the leaderboard, ...), not a pop-back demo.
+/// any real app/game state. The "(live)" entries are the exceptions —
+/// [NuHomeScreenWired], [NuGameplayScreenWired], [NuGameOverScreenWired],
+/// [NuTopScoreScreenWired], [NuCombatModeScreenWired],
+/// [NuHostRoomScreenWired], [NuJoinRoomScreenWired],
+/// [NuCombatDuelScreenWired] and [NuYouWinScreenWired] read/drive the same
+/// real `MenuBloc`/`TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/
+/// `TurnBloc`/`CombatBloc`/`CombatBleService` state and BLE calls the
+/// production screens do, so their actions behave like the real app
+/// (Instant Start starts a real game, digit taps really play a turn, the
+/// period tabs/mine toggle really filter the leaderboard, Create/Join Room
+/// really advertise/discover over Bluetooth, ...), not a pop-back demo.
+/// "Combat Mode (live)" → Create/Join Room pushes straight into
+/// [NuHostRoomScreenWired]/[NuJoinRoomScreenWired] for a real connected
+/// flow; "Duel (live)"/"You Win (live)" seed their own scoped `CombatBloc`
+/// via `SeedTutorialCombat` instead (no second device needed).
 class NuPreviewMenuScreen extends StatelessWidget {
   const NuPreviewMenuScreen({super.key});
 
@@ -66,7 +77,30 @@ class NuPreviewMenuScreen extends StatelessWidget {
         () =>
             NuCombatModeScreen(onBack: pop, onCreateRoom: pop, onJoinRoom: pop),
       ),
+      ('Combat Mode (live)', () => const NuCombatModeScreenWired()),
+      (
+        'Host Room',
+        () => NuHostRoomScreen(
+              onBack: pop,
+              roomCode: '4729',
+              statusText: 'Advertising room...\n'
+                  'Waiting for opponent to discover and connect.',
+              connectionStatusText: 'Advertising...',
+              warningText: 'Make sure devices are within 10 meters distance',
+            ),
+      ),
+      ('Host Room (live)', () => const NuHostRoomScreenWired()),
+      (
+        'Join Room',
+        () => NuJoinRoomScreen(
+              onBack: pop,
+              hostNames: const ['Player-1234', 'Player-5678'],
+              onHostTap: (_) {},
+            ),
+      ),
+      ('Join Room (live)', () => const NuJoinRoomScreenWired()),
       ('Combat Duel', () => const NuCombatDuelScreen()),
+      ('Duel (live)', () => const NuCombatDuelScreenWired()),
       (
         'Game Over',
         () => NuGameOverScreen(
@@ -82,8 +116,13 @@ class NuPreviewMenuScreen extends StatelessWidget {
       ),
       (
         'You Win',
-        () => NuYouWinScreen(onReadyPlayAgain: pop, onReturnToMenu: pop),
+        () => NuYouWinScreen(
+              onBack: pop,
+              onReadyPlayAgain: pop,
+              onReturnToMenu: pop,
+            ),
       ),
+      ('You Win (live)', () => const NuYouWinScreenWired()),
     ];
 
     return Theme(

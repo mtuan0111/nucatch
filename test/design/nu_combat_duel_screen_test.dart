@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/localization/app_localizations.dart';
+
+Widget _wrap(Widget child, {Locale locale = const Locale('en')}) {
+  final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
+  return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: bundle.toThemeData(),
+    builder: (context, c) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      child: c!,
+    ),
+    home: child,
+  );
+}
+
+Future<void> _pumpAtSize(WidgetTester tester, Size size, Widget child,
+    {Locale locale = const Locale('en')}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(_wrap(child, locale: locale));
+  await tester.pump();
+  await tester.pump();
+}
+
+void main() {
+  group('portrait (phone)', () {
+    testWidgets('digit taps report the typed character', (tester) async {
+      final taps = <String>[];
+      await _pumpAtSize(
+        tester,
+        const Size(390, 844),
+        NuCombatDuelScreen(onDigit: taps.add),
+      );
+      await tester.tap(find.text('5'));
+      await tester.pump();
+      expect(taps, ['5']);
+    });
+
+    testWidgets('keypad back key opens the menu dialog', (tester) async {
+      var opened = false;
+      await _pumpAtSize(
+        tester,
+        const Size(390, 844),
+        NuCombatDuelScreen(onMenuOpen: () => opened = true),
+      );
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pump();
+      expect(opened, true);
+    });
+
+    testWidgets('menu dialog shows Resume / Sound / Main menu', (tester) async {
+      var resumed = false;
+      var mainMenu = false;
+      await _pumpAtSize(
+        tester,
+        const Size(390, 844),
+        NuCombatDuelScreen(
+          menuOpen: true,
+          onResume: () => resumed = true,
+          onMainMenu: () => mainMenu = true,
+        ),
+      );
+      expect(find.text('Menu'), findsOneWidget);
+      expect(find.text('Sound on'), findsOneWidget);
+      // NuPrimaryButton caps its label by default.
+      await tester.tap(find.text('RESUME'));
+      await tester.pump();
+      expect(resumed, true);
+      await tester.tap(find.text('MAIN MENU'));
+      await tester.pump();
+      expect(mainMenu, true);
+    });
+  });
+
+  group('landscape', () {
+    testWidgets('renders a split keypad with the answer box between',
+        (tester) async {
+      await _pumpAtSize(
+          tester, const Size(844, 390), const NuCombatDuelScreen());
+      final leftKey = tester.getCenter(find.text('1'));
+      final rightKey = tester.getCenter(find.text('9'));
+      expect(leftKey.dx, lessThan(rightKey.dx));
+    });
+
+    testWidgets('no overflow at 844x390 with VI locale', (tester) async {
+      await _pumpAtSize(
+        tester,
+        const Size(844, 390),
+        const NuCombatDuelScreen(),
+        locale: const Locale('vi'),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('no overflow at phone-land panel height (smallest panel)',
+        (tester) async {
+      // phoneLand's duelPanelHeight (104) is the tightest fit for
+      // NuPlayerPanel's content — regression check for the FittedBox fix.
+      await _pumpAtSize(
+          tester, const Size(844, 390), const NuCombatDuelScreen());
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('no overflow at 1280x800 (tablet landscape)', (tester) async {
+      await _pumpAtSize(
+          tester, const Size(1280, 800), const NuCombatDuelScreen());
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('Vietnamese locale renders the VI strings (portrait)',
+      (tester) async {
+    await _pumpAtSize(
+      tester,
+      const Size(390, 844),
+      const NuCombatDuelScreen(),
+      locale: const Locale('vi'),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Bạn'), findsOneWidget);
+    expect(find.text('Đối thủ'), findsOneWidget);
+  });
+}
