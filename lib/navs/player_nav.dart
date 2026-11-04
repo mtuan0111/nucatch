@@ -8,7 +8,7 @@ import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/navs/combat_nav.dart';
 import 'package:nucatch/navs/solo_nav.dart';
-import 'package:nucatch/screens/menu_screens/player/select_play_mode_screen.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_select_play_mode_screen_wired.dart';
 
 class PlayerNav extends StatefulWidget {
   const PlayerNav({super.key});
@@ -89,7 +89,7 @@ class _PlayerNavState extends State<PlayerNav> {
               pages: [
                 // Select play mode is always the base
                 const MaterialPage(
-                  child: SelectPlayModeScreen(),
+                  child: NuSelectPlayModeScreenWired(),
                 ),
 
                 // Combat mode navigation

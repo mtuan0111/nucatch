@@ -17,12 +17,10 @@ import 'package:nucatch/helpers/preferences_key.dart';
 /// (`lib/screens/menu_screen.dart`) already reads/dispatches, just rendered
 /// through the new design.
 ///
-/// Reachable only from the `kDebugMode` design preview
-/// (`NuPreviewMenuScreen`'s "Home" entry) — `lib/navs/menu_nav.dart` still
-/// points production traffic at the real `MenuScreen`. Switching that route
-/// is a deliberate later step: Select Play Mode / Top Score / Settings /
-/// About aren't redesigned yet, so cutting Home over today would send
-/// players from a new Teal Glow screen straight into old-style ones.
+/// `lib/navs/menu_nav.dart`'s `menuScreenBuilder` points real production
+/// traffic here (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 1) — also
+/// reachable from the `kDebugMode` design preview (`NuPreviewMenuScreen`'s
+/// "Home (live)" entry) for isolated device testing.
 ///
 /// Lives under `lib/screens/` rather than `lib/design/` because it reads
 /// real BLoCs — `lib/design/` stays a parallel system with no real app

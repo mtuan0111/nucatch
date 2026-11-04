@@ -934,5 +934,23 @@
     "description": "Combat end reason: this player stayed paused too long"
   },
   "tourChapterRegular": "Cổ điển",
-  "tourRuleRegularTypeBackResult": "Chính xác — bạn được **điểm**!"
+  "tourRuleRegularTypeBackResult": "Chính xác — bạn được **điểm**!",
+  "name": "Tên người chơi",
+  "fontSize": "Kích thước phông chữ",
+  "volume": "Âm lượng",
+  "language": "Ngôn ngữ",
+  "thankYou": "Cảm ơn bạn!",
+  "authorName": "Tác giả",
+  "appUpdates": "Cập nhật ứng dụng",
+  "checkForUpdates": "Kiểm tra cập nhật",
+  "tapToCheckUpdates": "Nhấn vào nút bên dưới để kiểm tra cập nhật ứng dụng.",
+  "checkingForUpdates": "Đang kiểm tra cập nhật...",
+  "usingLatestVersion": "Bạn đang sử dụng phiên bản mới nhất!",
+  "newVersionAvailable": "Phiên bản mới {version} đã có! {forceMessage}",
+  "thisUpdateRequired": "Bản cập nhật này là bắt buộc.",
+  "unableToCheckUpdates": "Không thể kiểm tra cập nhật. {error}",
+  "tryAgainLater": "Vui lòng thử lại sau.",
+  "updatePostponed": "Có bản cập nhật nhưng đã hoãn lại.",
+  "connectWithUs": "Kết nối với chúng tôi",
+  "share": "Chia sẻ"
 }

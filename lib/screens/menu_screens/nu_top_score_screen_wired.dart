@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:skeleton_core/skeleton_core.dart';
+import 'package:skeleton_core/skeleton_core.dart'
+    hide
+        TopScoreNavCubit,
+        TopScoreNavState,
+        TopScoreRootState,
+        TopScoreDetailState;
 
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
@@ -7,6 +12,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/extension.dart';
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/top_score_nav_types.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 
@@ -16,17 +22,10 @@ import 'package:nucatch/models/turn_record_model.dart';
 /// (`lib/screens/menu_screens/top_score_screen.dart`) already dispatches,
 /// just rendered through the new design.
 ///
-/// Reachable only from the `kDebugMode` design preview
-/// (`NuPreviewMenuScreen`'s "Top Score (live)" entry) — `lib/navs/
-/// menu_nav.dart` still points production traffic at the real
-/// `TopScoreScreen`. Same "wire but don't switch" boundary as
-/// `NuHomeScreenWired`/`NuGameOverScreenWired`.
-///
-/// Row tap has no real destination here: the production detail screen is
-/// only reachable through the real, scoped `TopScoreNavCubit`
-/// (`lib/navs/menu_nav.dart`), not ambient app-wide — so rows render
-/// read-only, same "no destination, leave unwired" call as Game Over's
-/// "Difficulty Setting" button.
+/// `lib/navs/top_score_nav.dart` points real `rootScreenBuilder` traffic
+/// here (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 2) — row tap drives the
+/// real, scoped `TopScoreNavCubit` to push the detail state, same call old
+/// `TopScoreScreen` makes.
 ///
 /// Lives under `lib/screens/` rather than `lib/design/` because it reads
 /// real BLoCs — `lib/design/` stays a parallel system with no real app
@@ -92,6 +91,15 @@ class _NuTopScoreScreenWiredState extends State<NuTopScoreScreenWired> {
                 _reload(onlyMine: value);
               },
               isLoading: recordedState.isLoading,
+              onRowTap: (models == null || models.isEmpty)
+                  ? null
+                  : (index) =>
+                      context.read<TopScoreNavCubit>().showTopScoreDetail(
+                            models[index],
+                            index + 1,
+                            _periods[_periodIndex],
+                            settingState.onlyShowMyRecorded,
+                          ),
               entries: [
                 for (final model in models ?? const <TurnRecordedModel>[])
                   NuTopScoreEntry(

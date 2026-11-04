@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:skeleton_core/skeleton_core.dart';
 
+import '../../blocs/navs/player/player_nav_cubit.dart';
+import '../../blocs/navs/player/player_nav_state.dart'
+    show Difficulty, DifficultyModel;
+import '../../blocs/objects/turn/turn_bloc.dart';
+import '../../blocs/objects/turn/turn_event.dart';
+import '../../blocs/objects/turn/turn_state.dart';
+import '../../models/turn_record_model.dart';
+import '../../screens/menu_screens/nu_about_screen_wired.dart';
 import '../../screens/menu_screens/nu_home_screen_wired.dart';
+import '../../screens/menu_screens/nu_settings_screen_wired.dart';
 import '../../screens/menu_screens/nu_top_score_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_combat_mode_screen_wired.dart';
@@ -14,27 +24,31 @@ import '../../screens/menu_screens/player/nu_you_win_screen_wired.dart';
 import '../nu_design.dart';
 
 /// Debug-only picker listing every built Teal Glow screen, so the redesign
-/// can be browsed live on a device/simulator without wiring it into the
-/// real app's navigation or game state. Reached only from a
-/// `kDebugMode`-gated row in the real Settings screen
-/// (`lib/screens/menu_screens/setting_screen.dart`) — never shipped.
+/// can be browsed live on a device/simulator in isolation. Reached only
+/// from a `kDebugMode`-gated row inside [NuSettingsScreenWired] (itself now
+/// the real production Settings screen, `design/TEAL_GLOW_CUTOVER_PLAN.md`
+/// Phase 1) — never shipped.
 ///
 /// Every screen's optional callbacks are wired to pop back to this list:
 /// `Nu*` buttons/cards/links render visibly dimmed when their `onPressed`
 /// is null, so this keeps every control looking "alive" without touching
 /// any real app/game state. The "(live)" entries are the exceptions —
-/// [NuHomeScreenWired], [NuSelectPlayModeScreenWired],
-/// [NuDifficultyScreenWired], [NuGameplayScreenWired],
-/// [NuGameOverScreenWired], [NuTopScoreScreenWired],
-/// [NuCombatModeScreenWired], [NuHostRoomScreenWired],
-/// [NuJoinRoomScreenWired], [NuCombatDuelScreenWired] and
-/// [NuYouWinScreenWired] read/drive the same real `MenuBloc`/
-/// `TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/`TurnBloc`/`CombatBloc`/
-/// `CombatBleService` state and BLE calls the production screens do, so
-/// their actions behave like the real app (Instant Start starts a real
-/// game, digit taps really play a turn, the period tabs/mine toggle really
-/// filter the leaderboard, Create/Join Room really advertise/discover over
-/// Bluetooth, ...), not a pop-back demo. "Select Play Mode (live)" → Solo/
+/// [NuHomeScreenWired], [NuSettingsScreenWired], [NuAboutScreenWired],
+/// [NuSelectPlayModeScreenWired], [NuDifficultyScreenWired],
+/// [NuGameplayScreenWired], [NuGameOverScreenWired],
+/// [NuTopScoreScreenWired], [NuCombatModeScreenWired],
+/// [NuHostRoomScreenWired], [NuJoinRoomScreenWired],
+/// [NuCombatDuelScreenWired] and [NuYouWinScreenWired] read/drive the same
+/// real `MenuBloc`/`TurnRecordedListBloc`/`TourBloc`/`SettingBloc`/
+/// `UserBloc`/`AppVersionBloc`/`TurnBloc`/`CombatBloc`/`CombatBleService`
+/// state and BLE calls the production screens do, so their actions behave
+/// like the real app (Instant Start starts a real game, digit taps really
+/// play a turn, the period tabs/mine toggle really filter the leaderboard,
+/// Create/Join Room really advertise/discover over Bluetooth, ...), not a
+/// pop-back demo. [NuHomeScreenWired], [NuSettingsScreenWired] and
+/// [NuAboutScreenWired] are reachable through real navigation too (Home,
+/// Settings, About are no longer debug-only), so these three entries exist
+/// here only for isolated device testing. "Select Play Mode (live)" → Solo/
 /// Combat pushes straight into [NuDifficultyScreenWired]/
 /// [NuCombatModeScreenWired]; "Difficulty (live)" → Easy/Medium/Hard/
 /// Extreme pushes into [NuGameplayScreenWired] started from that real
@@ -53,6 +67,10 @@ class NuPreviewMenuScreen extends StatelessWidget {
 
     final entries = <(String, Widget Function())>[
       ('Home (live)', () => const NuHomeScreenWired()),
+      ('Settings', () => const NuSettingsScreen()),
+      ('Settings (live)', () => const NuSettingsScreenWired()),
+      ('About', () => const NuAboutScreen()),
+      ('About (live)', () => const NuAboutScreenWired()),
       (
         'Top Score',
         () => NuTopScoreScreen(
@@ -66,7 +84,13 @@ class NuPreviewMenuScreen extends StatelessWidget {
         'Select Play Mode',
         () => NuSelectPlayModeScreen(onBack: pop, onSolo: pop, onCombat: pop),
       ),
-      ('Select Play Mode (live)', () => const NuSelectPlayModeScreenWired()),
+      (
+        'Select Play Mode (live)',
+        () => BlocProvider<PlayerNavCubit>(
+              create: (_) => PlayerNavCubit(),
+              child: const NuSelectPlayModeScreenWired(),
+            ),
+      ),
       (
         'Difficulty',
         () => NuDifficultyScreen(
@@ -79,10 +103,25 @@ class NuPreviewMenuScreen extends StatelessWidget {
               onPickRight: pop,
             ),
       ),
-      ('Difficulty (live)', () => const NuDifficultyScreenWired()),
+      (
+        'Difficulty (live)',
+        () => _providePlayerFlowBlocs(
+              context,
+              child: const NuDifficultyScreenWired(),
+            ),
+      ),
       ('Gameplay — Memorize', () => const NuGameplayMemorizeScreen()),
       ('Gameplay — Recall', () => const NuGameplayRecallScreen()),
-      ('Gameplay (live)', () => const NuGameplayScreenWired()),
+      (
+        'Gameplay (live)',
+        () => _providePlayerFlowBlocs(
+              context,
+              turnState: TurnState(
+                  difficultyModel: DifficultyModel.getModel(Difficulty.medium)),
+              startTurn: true,
+              child: const NuGameplayScreenWired(),
+            ),
+      ),
       (
         'Combat Mode',
         () =>
@@ -123,7 +162,23 @@ class NuPreviewMenuScreen extends StatelessWidget {
       ),
       (
         'Game Over (live)',
-        () => NuGameOverScreenWired(onDifficultySetting: pop)
+        () => _providePlayerFlowBlocs(
+              context,
+              turnState: TurnState(
+                status: TurnStatus.gameOver,
+                point: 145,
+                expect: '478',
+                requirementString: '478',
+                difficultyModel: DifficultyModel.getModel(Difficulty.medium),
+                recordedItem: TurnRecordedModel(
+                  turnId: 'preview',
+                  point: 145,
+                  recordedTime: DateTime.now(),
+                  difficulty: Difficulty.medium,
+                ),
+              ),
+              child: const NuGameOverScreenWired(),
+            ),
       ),
       (
         'You Win',
@@ -174,6 +229,51 @@ class NuPreviewMenuScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The scoped `AudioBloc`/`VibrationBloc`/`TurnBloc`/`PlayerNavCubit` the
+/// production `PlayerNav` tree normally provides above the whole Solo flow
+/// (`lib/navs/menu_nav.dart`'s `playScreenBuilder`) — needed here because
+/// [NuDifficultyScreenWired]/[NuGameplayScreenWired]/[NuGameOverScreenWired]
+/// now read those ambiently rather than self-providing them
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 3), so each "(live)" preview
+/// entry supplies its own copy, seeded with [turnState] (defaults to a
+/// fresh, unplayed turn) and optionally auto-[startTurn]ed — exactly the
+/// seed data those adapters used to carry themselves.
+Widget _providePlayerFlowBlocs(
+  BuildContext context, {
+  required Widget child,
+  TurnState? turnState,
+  bool startTurn = false,
+}) {
+  final settingBloc = context.read<SettingBloc>();
+  final settingState = settingBloc.state;
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (context) => AudioBloc()
+          ..add(SetAudioVolume(
+              volume: settingState.isMuted ? 0.0 : settingState.vol / 10)),
+      ),
+      BlocProvider(
+        create: (context) => VibrationBloc()
+          ..add(SetVibrationEnabled(enabled: settingState.isVibrate)),
+      ),
+      BlocProvider<TurnBloc>(
+        create: (context) {
+          final bloc = TurnBloc(
+            turnState ?? const TurnState(),
+            audioBloc: context.read<AudioBloc>(),
+            vibrationBloc: context.read<VibrationBloc>(),
+          );
+          if (startTurn) bloc.add(Start());
+          return bloc;
+        },
+      ),
+      BlocProvider<PlayerNavCubit>(create: (_) => PlayerNavCubit()),
+    ],
+    child: child,
+  );
 }
 
 void _openPreview(BuildContext context, Widget screen) {

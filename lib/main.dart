@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:nucatch/helpers/app_text_theme.dart';
+import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/display_scale.dart';
 import 'package:nucatch/helpers/admob_config.dart';
 import 'package:skeleton_core/skeleton_core.dart'
@@ -86,33 +86,32 @@ Future<void> main() async {
     supportedLocales: AppLocalizations.supportedLocales,
 
     // ----- Theme -----
+    // The Teal Glow redesign (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 0) is
+    // the app's default theme. `NuThemeRegistry.toThemeData()` carries the
+    // `NuTheme`/`NuMotion` extensions every `Nu*` widget force-unwraps via
+    // `Theme.of(context).extension<NuTheme>()!` — without them any Nu widget
+    // throws, so this must be the one `ThemeData` for the whole app. Reading
+    // `NuThemeCubit` here (instead of hard-coding `NuThemeId.tealGlow`) means
+    // a future in-app theme switcher is a one-line `setTheme` call away, even
+    // though only Teal Glow ships today.
     themeBuilder: (context, state) {
+      final themeId = context.watch<NuThemeCubit>().state;
+      final base = NuThemeRegistry.of(themeId).toThemeData();
       // On a tablet-sized window all text is a step larger (see
       // display_scale.dart); the in-app font-size setting still applies on
       // top. Reading the window size here rebuilds the theme on resize.
       final tabletScale =
           textScaleForWindow(MediaQuery.maybeSizeOf(context) ?? Size.zero);
-      return ThemeData(
-        // One cohesive family (see SkeletonConfig above). Fallback is limited to
-        // Roboto Mono for the few numeric/monospace readouts; the old six-font
-        // fallback chain was the "excessive font variation" we're removing.
-        fontFamily: kAppFontFamily,
-        fontFamilyFallback: kAppFontFamilyFallback,
-        textTheme: appTextTheme(
-          Theme.of(context).textTheme,
-          fontSizeFactor: (0.5 + (state.fontSize / 20)) * tabletScale,
-          fontSizeDelta: (1 + (state.fontSize / 10)) * tabletScale,
-        ),
-        colorScheme: SeasonalTheme.config.getColorScheme(),
-        useMaterial3: true,
-        primaryColor: SeasonalTheme.config.primaryColor,
-        secondaryHeaderColor: SeasonalTheme.config.secondaryColor,
-        cardColor: SeasonalTheme.config.cardColor ??
-            SeasonalTheme.config.tertiaryColor,
-        // Subtle separator instead of the old harsh pure-gold rule (#FFD700):
-        // dividers should whisper structure, not slice the layout into blocks.
-        dividerColor: Colors.white.withValues(alpha: 0.16),
-        scaffoldBackgroundColor: Colors.white,
+      return base.copyWith(
+        // `base.textTheme` (unset in `NuThemeBundle.toThemeData()`) isn't
+        // fully populated with a `fontSize` on every role, which trips
+        // `TextStyle.apply`'s assertion. `Theme.of(context).textTheme` is
+        // the ambient ThemeData's fallback and always is — the same source
+        // the previous `appTextTheme` helper applied this scaling to.
+        textTheme: Theme.of(context).textTheme.apply(
+              fontSizeFactor: (0.5 + (state.fontSize / 20)) * tabletScale,
+              fontSizeDelta: (1 + (state.fontSize / 10)) * tabletScale,
+            ),
       );
     },
 
@@ -127,6 +126,7 @@ Future<void> main() async {
         ),
       ),
       BlocProvider(create: (context) => TutorialCubit()),
+      BlocProvider(create: (context) => NuThemeCubit()),
     ],
 
     // ----- Wrappers -----

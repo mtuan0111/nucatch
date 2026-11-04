@@ -1,33 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:skeleton_core/skeleton_core.dart';
 
+import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
-    show Difficulty;
+    show Difficulty, SetDifficultyState;
+import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
+import 'package:nucatch/blocs/objects/turn/turn_event.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/preferences_key.dart';
-import 'package:nucatch/screens/menu_screens/player/nu_gameplay_screen_wired.dart';
 
-/// Wires the Teal Glow redesign's [NuDifficultyScreen] into a real,
-/// playable difficulty pick — reachable only from the `kDebugMode` design
-/// preview (`NuPreviewMenuScreen`'s "Difficulty (live)" entry, and from
-/// [NuSelectPlayModeScreenWired]'s "Solo" card). `lib/navs/player_nav.dart`
-/// still points production traffic at the real `SetDifficultScreen`. Same
-/// "wire but don't switch" boundary as `NuHomeScreenWired`/
-/// `NuGameOverScreenWired`.
+/// Wires the Teal Glow redesign's [NuDifficultyScreen] to this app's real
+/// `TurnBloc` / `PlayerNavCubit` state — the same `SetDifficulty` → `Start`
+/// sequence and cubit transition the production `SetDifficultScreen`
+/// (`lib/screens/menu_screens/player/set_difficult_screen.dart`)'s solo
+/// branch already dispatches, just rendered through the new design.
 ///
-/// The "Last played" badge reads the same `SharedPreferences` key the real
-/// screen does (`NucatchPreferencesKey.LAST_USED_DIFFICULTY`); Easy/Medium/
-/// Hard/Extreme push into [NuGameplayScreenWired] started from that real
-/// difficulty, so tapping one plays an actual turn and updates that same
-/// key — exactly like `SetDifficultScreen.onTap`'s solo branch.
+/// `lib/navs/solo_nav.dart` points real traffic here
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 3) as the base page of the
+/// real Solo flow — reads the ambient `TurnBloc`/`PlayerNavCubit` the
+/// surrounding `PlayerNav` already provides, so Easy/Medium/Hard/Extreme
+/// start an actual turn and persist the choice to the same
+/// `SharedPreferences` key the old screen does. The instant-start
+/// auto-select path (`SetDifficultyState.isInstantStart`, from the menu's
+/// "Instant Start") is kept.
+///
+/// Combat's difficulty pick (`set_difficult_screen.dart`'s other branch)
+/// reuses this same screen starting Phase 5 — not handled yet, since
+/// `CombatBloc`/`CombatNavCubit` aren't ambient while this is still only
+/// reached through [SoloNav].
 ///
 /// Pick Right has no live gameplay screen to push to yet (same boundary
 /// `NuGameplayScreenWired` already documents), so it renders dimmed here
 /// rather than faking a destination.
 ///
 /// Lives under `lib/screens/` rather than `lib/design/` because it reads
-/// real `SharedPreferences` state — `lib/design/` stays a parallel system
-/// with no real app state, same boundary `NuHomeScreenWired` already draws.
+/// real BLoCs — `lib/design/` stays a parallel system with no real app
+/// state, same boundary `NuHomeScreenWired` already draws.
 class NuDifficultyScreenWired extends StatefulWidget {
   const NuDifficultyScreenWired({super.key});
 
@@ -46,10 +55,15 @@ const _variantByDifficulty = {
 class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
   NuChoiceCardVariant? _lastPlayed;
 
+  TurnBloc get _turnBloc => context.read<TurnBloc>();
+  PlayerNavCubit get _playerNavCubit => context.read<PlayerNavCubit>();
+
   @override
   void initState() {
     super.initState();
     _loadLastPlayed();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _maybeAutoStartInstant());
   }
 
   Future<void> _loadLastPlayed() async {
@@ -64,23 +78,61 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
     if (variant != null && mounted) setState(() => _lastPlayed = variant);
   }
 
-  void _play(BuildContext context, Difficulty difficulty) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => NuGameplayScreenWired(initialDifficulty: difficulty),
-      ),
-    );
+  /// Mirrors `SetDifficultScreen.initState`'s auto-start path — only when
+  /// the menu's Instant Start put `PlayerNavCubit` in
+  /// `SetDifficultyState(isInstantStart: true)`.
+  Future<void> _maybeAutoStartInstant() async {
+    if (!mounted) return;
+    final playerNavState = _playerNavCubit.state;
+    if (playerNavState is! SetDifficultyState ||
+        !playerNavState.isInstantStart) {
+      return;
+    }
+
+    var difficulty = playerNavState.difficulty;
+    if (difficulty == null) {
+      final prefs = await SharedPreferences.getInstance();
+      final savedName =
+          prefs.getString(NucatchPreferencesKey.LAST_USED_DIFFICULTY);
+      difficulty = savedName == null
+          ? Difficulty.easy
+          : Difficulty.values.where((d) => d.name == savedName).firstOrNull ??
+              Difficulty.easy;
+    }
+    if (!mounted) return;
+    _play(difficulty);
+  }
+
+  void _play(Difficulty difficulty) {
+    final turnBloc = _turnBloc;
+    final playerNavCubit = _playerNavCubit;
+    final playMode = playerNavCubit.currentPlayMode;
+    turnBloc.add(SetDifficulty(
+      difficulty: difficulty,
+      onChanged: () {
+        turnBloc.add(Start());
+        playerNavCubit.showPlay(playMode: playMode);
+      },
+    ));
+  }
+
+  void _onBack() {
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      context.read<MenuBloc>().add(ShowMenu());
+    } else {
+      _playerNavCubit.showSelectPlayMode();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return NuDifficultyScreen(
-      onBack: () => Navigator.of(context).maybePop(),
+      onBack: _onBack,
       lastPlayed: _lastPlayed,
-      onEasy: () => _play(context, Difficulty.easy),
-      onMedium: () => _play(context, Difficulty.medium),
-      onHard: () => _play(context, Difficulty.hard),
-      onExtreme: () => _play(context, Difficulty.extreme),
+      onEasy: () => _play(Difficulty.easy),
+      onMedium: () => _play(Difficulty.medium),
+      onHard: () => _play(Difficulty.hard),
+      onExtreme: () => _play(Difficulty.extreme),
     );
   }
 }

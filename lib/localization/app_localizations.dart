@@ -1735,6 +1735,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Correct — that\'s a **point**!'**
   String get tourRuleRegularTypeBackResult;
+
+  /// Settings screen: username field label
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// Settings screen: font size slider label
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get fontSize;
+
+  /// Settings screen: volume slider label
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
+
+  /// Settings screen: language dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// About screen: thank-you section title
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for playing'**
+  String get thankYou;
+
+  /// About screen: author section title and label
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get authorName;
+
+  /// About screen: updates section title
+  ///
+  /// In en, this message translates to:
+  /// **'App Updates'**
+  String get appUpdates;
+
+  /// About screen: button that checks for a new app version
+  ///
+  /// In en, this message translates to:
+  /// **'Check for Updates'**
+  String get checkForUpdates;
+
+  /// About screen: update status text before any check has run
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button below to check for app updates.'**
+  String get tapToCheckUpdates;
+
+  /// About screen: update status text while a check is in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get checkingForUpdates;
+
+  /// About screen: update status text when no update is available
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using the latest version!'**
+  String get usingLatestVersion;
+
+  /// About screen: update status text when an update is available
+  ///
+  /// In en, this message translates to:
+  /// **'New version {version} is available! {forceMessage}'**
+  String newVersionAvailable(String version, String forceMessage);
+
+  /// About screen: appended to newVersionAvailable when the update is forced
+  ///
+  /// In en, this message translates to:
+  /// **'This update is required.'**
+  String get thisUpdateRequired;
+
+  /// About screen: update status text when the check fails
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to check for updates. {error}'**
+  String unableToCheckUpdates(String error);
+
+  /// About screen: default error message fallback
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again later.'**
+  String get tryAgainLater;
+
+  /// About screen: update status text when the player dismissed an update
+  ///
+  /// In en, this message translates to:
+  /// **'Update available but postponed.'**
+  String get updatePostponed;
+
+  /// About screen: social/share section title
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with us'**
+  String get connectWithUs;
+
+  /// About screen: share button label
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@
 library;
 
 export 'layout/nu_breakpoints.dart';
+export 'screens/nu_about_screen.dart';
 export 'screens/nu_combat_duel_screen.dart';
 export 'screens/nu_combat_mode_screen.dart';
 export 'screens/nu_difficulty_screen.dart';
@@ -16,6 +17,8 @@ export 'screens/nu_host_room_screen.dart';
 export 'screens/nu_join_room_screen.dart';
 export 'screens/nu_preview_menu_screen.dart';
 export 'screens/nu_select_play_mode_screen.dart';
+export 'screens/nu_settings_screen.dart';
+export 'screens/nu_top_score_detail_screen.dart';
 export 'screens/nu_top_score_screen.dart';
 export 'screens/nu_you_win_screen.dart';
 export 'theme/nu_motion.dart';

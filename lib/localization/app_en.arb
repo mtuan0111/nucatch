@@ -1200,5 +1200,93 @@
   "tourRuleRegularTypeBackResult": "Correct — that's a **point**!",
   "@tourRuleRegularTypeBackResult": {
     "description": "Result beat after the player taps the digit correctly"
+  },
+  "name": "Name",
+  "@name": {
+    "description": "Settings screen: username field label"
+  },
+  "fontSize": "Font size",
+  "@fontSize": {
+    "description": "Settings screen: font size slider label"
+  },
+  "volume": "Volume",
+  "@volume": {
+    "description": "Settings screen: volume slider label"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Settings screen: language dropdown label"
+  },
+  "thankYou": "Thank you for playing",
+  "@thankYou": {
+    "description": "About screen: thank-you section title"
+  },
+  "authorName": "Author",
+  "@authorName": {
+    "description": "About screen: author section title and label"
+  },
+  "appUpdates": "App Updates",
+  "@appUpdates": {
+    "description": "About screen: updates section title"
+  },
+  "checkForUpdates": "Check for Updates",
+  "@checkForUpdates": {
+    "description": "About screen: button that checks for a new app version"
+  },
+  "tapToCheckUpdates": "Tap the button below to check for app updates.",
+  "@tapToCheckUpdates": {
+    "description": "About screen: update status text before any check has run"
+  },
+  "checkingForUpdates": "Checking for updates...",
+  "@checkingForUpdates": {
+    "description": "About screen: update status text while a check is in progress"
+  },
+  "usingLatestVersion": "You're using the latest version!",
+  "@usingLatestVersion": {
+    "description": "About screen: update status text when no update is available"
+  },
+  "newVersionAvailable": "New version {version} is available! {forceMessage}",
+  "@newVersionAvailable": {
+    "description": "About screen: update status text when an update is available",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2.8.13"
+      },
+      "forceMessage": {
+        "type": "String",
+        "example": "This update is required."
+      }
+    }
+  },
+  "thisUpdateRequired": "This update is required.",
+  "@thisUpdateRequired": {
+    "description": "About screen: appended to newVersionAvailable when the update is forced"
+  },
+  "unableToCheckUpdates": "Unable to check for updates. {error}",
+  "@unableToCheckUpdates": {
+    "description": "About screen: update status text when the check fails",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Please try again later."
+      }
+    }
+  },
+  "tryAgainLater": "Please try again later.",
+  "@tryAgainLater": {
+    "description": "About screen: default error message fallback"
+  },
+  "updatePostponed": "Update available but postponed.",
+  "@updatePostponed": {
+    "description": "About screen: update status text when the player dismissed an update"
+  },
+  "connectWithUs": "Connect with us",
+  "@connectWithUs": {
+    "description": "About screen: social/share section title"
+  },
+  "share": "Share",
+  "@share": {
+    "description": "About screen: share button label"
   }
 }

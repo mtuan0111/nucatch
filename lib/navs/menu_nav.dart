@@ -23,9 +23,9 @@ import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/navs/player_nav.dart';
 import 'package:nucatch/navs/top_score_nav.dart';
-import 'package:nucatch/screens/menu_screens/about_screen.dart';
-import 'package:nucatch/screens/menu_screen.dart';
-import 'package:nucatch/screens/menu_screens/setting_screen.dart';
+import 'package:nucatch/screens/menu_screens/nu_about_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/nu_home_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/nu_settings_screen_wired.dart';
 import 'package:nucatch/helpers/const.dart';
 
 /// Nucatch-specific MenuNav that delegates to skeleton_core's
@@ -38,7 +38,7 @@ class MenuNav extends StatelessWidget {
     final settingBloc = context.read<SettingBloc>();
 
     return core_nav.MenuNav(
-      menuScreenBuilder: (_) => const MenuScreen(),
+      menuScreenBuilder: (_) => const NuHomeScreenWired(),
       menuArrayBuilder: (ctx) => menuArray(ctx),
       playScreenBuilder: (ctx, navState) {
         final settingState = settingBloc.state;
@@ -104,8 +104,8 @@ class MenuNav extends StatelessWidget {
           child: const TopScoreNav(),
         );
       },
-      settingScreenBuilder: (ctx, title) => SettingScreen(title: title),
-      aboutScreenBuilder: (ctx, title) => AboutScreen(title: title),
+      settingScreenBuilder: (ctx, title) => const NuSettingsScreenWired(),
+      aboutScreenBuilder: (ctx, title) => const NuAboutScreenWired(),
     );
   }
 }

@@ -7,9 +7,9 @@ import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/helpers/const.dart';
-import 'package:nucatch/screens/menu_screens/player/gameover_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/play_screen.dart';
-import 'package:nucatch/screens/menu_screens/player/set_difficult_screen.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_difficulty_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_game_over_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_gameplay_screen_wired.dart';
 
 /// Navigator for Solo Mode screens
 class SoloNav extends StatelessWidget {
@@ -44,34 +44,27 @@ class SoloNav extends StatelessWidget {
           return Navigator(
             pages: [
               // Set difficulty is always the base for solo mode
-              const MaterialPage(child: SetDifficultScreen()),
+              const MaterialPage(child: NuDifficultyScreenWired()),
 
               // Playing screen
               if (state is PlayingState && state.playMode == PlayMode.solo)
-                MaterialPage(
+                const MaterialPage(
                   child: PopScope(
                     canPop: true,
-                    child: PopScope(
-                      canPop: true,
-                      child: PlayScreen(
-                        title: menuArray(context)[MenuOption.start]!['text']!,
-                      ),
-                    ),
+                    child: NuGameplayScreenWired(),
                   ),
                 ),
 
               // Game Over screen
               if (state is GameOverState) ...[
-                MaterialPage(
+                const MaterialPage(
                   child: PopScope(
                     canPop: true,
-                    child: PlayScreen(
-                      title: menuArray(context)[MenuOption.start]!['text']!,
-                    ),
+                    child: NuGameplayScreenWired(),
                   ),
                 ),
                 const MaterialPage(
-                  child: GameOverScreen(),
+                  child: NuGameOverScreenWired(),
                 ),
               ],
             ],

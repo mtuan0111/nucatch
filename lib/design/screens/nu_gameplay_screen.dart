@@ -34,7 +34,9 @@ class NuGameplayScreen extends StatefulWidget {
   final String level;
   final String score;
 
-  /// Level-progress fill for [NuHud], 0..1 — omitted entirely when null.
+  /// Progress fill for [NuHud], 0..1 — the real adapter feeds it the same
+  /// per-turn countdown value as [ringProgress], so the HUD bar and the
+  /// ring drain in sync; omitted entirely (no bar at all) when null.
   final double? hudProgress;
 
   /// Lives, 0..3 — omitted entirely when null.

@@ -934,4 +934,63 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tourRuleRegularTypeBackResult => 'Chính xác — bạn được **điểm**!';
+
+  @override
+  String get name => 'Tên người chơi';
+
+  @override
+  String get fontSize => 'Kích thước phông chữ';
+
+  @override
+  String get volume => 'Âm lượng';
+
+  @override
+  String get language => 'Ngôn ngữ';
+
+  @override
+  String get thankYou => 'Cảm ơn bạn!';
+
+  @override
+  String get authorName => 'Tác giả';
+
+  @override
+  String get appUpdates => 'Cập nhật ứng dụng';
+
+  @override
+  String get checkForUpdates => 'Kiểm tra cập nhật';
+
+  @override
+  String get tapToCheckUpdates =>
+      'Nhấn vào nút bên dưới để kiểm tra cập nhật ứng dụng.';
+
+  @override
+  String get checkingForUpdates => 'Đang kiểm tra cập nhật...';
+
+  @override
+  String get usingLatestVersion => 'Bạn đang sử dụng phiên bản mới nhất!';
+
+  @override
+  String newVersionAvailable(String version, String forceMessage) {
+    return 'Phiên bản mới $version đã có! $forceMessage';
+  }
+
+  @override
+  String get thisUpdateRequired => 'Bản cập nhật này là bắt buộc.';
+
+  @override
+  String unableToCheckUpdates(String error) {
+    return 'Không thể kiểm tra cập nhật. $error';
+  }
+
+  @override
+  String get tryAgainLater => 'Vui lòng thử lại sau.';
+
+  @override
+  String get updatePostponed => 'Có bản cập nhật nhưng đã hoãn lại.';
+
+  @override
+  String get connectWithUs => 'Kết nối với chúng tôi';
+
+  @override
+  String get share => 'Chia sẻ';
 }

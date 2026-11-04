@@ -1,33 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:skeleton_core/skeleton_core.dart';
 
+import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
+import 'package:nucatch/blocs/navs/player/player_nav_state.dart' show PlayMode;
 import 'package:nucatch/design/nu_design.dart';
-import 'package:nucatch/screens/menu_screens/player/nu_combat_mode_screen_wired.dart';
-import 'package:nucatch/screens/menu_screens/player/nu_difficulty_screen_wired.dart';
 
-/// Wires the Teal Glow redesign's [NuSelectPlayModeScreen] into a real,
-/// connected Solo / Combat flow — reachable only from the `kDebugMode`
-/// design preview (`NuPreviewMenuScreen`'s "Select Play Mode (live)"
-/// entry). `lib/navs/player_nav.dart` still points production traffic at
-/// the real `SelectPlayModeScreen`. Same "wire but don't switch" boundary
-/// as `NuHomeScreenWired`/`NuCombatModeScreenWired`.
+/// Wires the Teal Glow redesign's [NuSelectPlayModeScreen] to this app's
+/// real `PlayerNavCubit` / `MenuBloc` — the same cubit transitions the
+/// production `SelectPlayModeScreen`
+/// (`lib/screens/menu_screens/player/select_play_mode_screen.dart`) already
+/// dispatches, just rendered through the new design.
 ///
-/// This screen itself needs no real BLoC state — Solo / Combat just push
-/// to [NuDifficultyScreenWired] / [NuCombatModeScreenWired], same "push to
-/// the next already-wired screen" convention [NuCombatModeScreenWired]
-/// uses for Create Room / Join Room.
+/// `lib/navs/player_nav.dart` points real traffic here
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 3) — Solo/Combat drive the
+/// ambient `PlayerNavCubit`, which is what actually swaps in
+/// [SoloNav]/[CombatNav] underneath; this screen itself never navigates
+/// imperatively.
+///
+/// Lives under `lib/screens/` rather than `lib/design/` because it reads
+/// real BLoCs — `lib/design/` stays a parallel system with no real app
+/// state, same boundary `NuHomeScreenWired` already draws.
 class NuSelectPlayModeScreenWired extends StatelessWidget {
   const NuSelectPlayModeScreenWired({super.key});
 
   @override
   Widget build(BuildContext context) {
     return NuSelectPlayModeScreen(
-      onBack: () => Navigator.of(context).maybePop(),
-      onSolo: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const NuDifficultyScreenWired()),
-      ),
-      onCombat: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const NuCombatModeScreenWired()),
-      ),
+      onBack: () => context.read<MenuBloc>().add(ShowMenu()),
+      onSolo: () =>
+          context.read<PlayerNavCubit>().selectPlayMode(PlayMode.solo),
+      onCombat: () =>
+          context.read<PlayerNavCubit>().selectPlayMode(PlayMode.combat),
     );
   }
 }
