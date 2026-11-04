@@ -19,7 +19,7 @@ import 'package:nucatch/design/nu_design.dart';
 ///
 /// Used consistently across Solo mode and Combat mode.
 /// Should be placed inside a [Stack] as a [Positioned.fill] overlay.
-class CountdownOverlay extends StatelessWidget {
+class CountdownOverlay extends StatefulWidget {
   /// Number of seconds for the countdown.
   final int seconds;
 
@@ -36,6 +36,11 @@ class CountdownOverlay extends StatelessWidget {
     this.bottomChildren,
   });
 
+  @override
+  State<CountdownOverlay> createState() => _CountdownOverlayState();
+}
+
+class _CountdownOverlayState extends State<CountdownOverlay> {
   @override
   Widget build(BuildContext context) {
     final readyText = "${coreLang(context).ready}!!";
@@ -60,7 +65,7 @@ class CountdownOverlay extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Countdown(
-                      seconds: seconds,
+                      seconds: widget.seconds,
                       interval: const Duration(milliseconds: 200),
                       build: (BuildContext context, double time) {
                         // Sawtooth 1→0 within each second (not the overall
@@ -75,49 +80,38 @@ class CountdownOverlay extends StatelessWidget {
 
                         final showNumber = time >= 1;
 
-                        return NuNumberRing(
-                              value:
-                                  showNumber ? time.truncate().toString() : '',
-                              progress: secondProgress,
-                              size: sizes.ringSize,
-                            ) ??
-                            AnimatedScale(
-                              duration: const Duration(
-                                  milliseconds: kAnimationDurationSlow),
-                              scale: time > 0.5 ? 1.0 : 5,
-                              curve: Curves.easeOutQuart,
-                              child: AnimatedOpacity(
-                                duration: const Duration(
-                                    milliseconds: kAnimationDurationSlow),
-                                opacity: time > 0.5 ? 1.0 : 0.0,
-                                curve: Curves.easeOutQuart,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    NuNumberRing(
-                                      value: showNumber
-                                          ? time.truncate().toString()
-                                          : '',
-                                      progress: secondProgress,
-                                      size: sizes.ringSize,
-                                    ),
-                                    const SizedBox(height: 12), // --nu-space-3
-                                    Text(
-                                      showNumber ? readyText : goText,
-                                      textAlign: TextAlign.center,
-                                      style: theme.h2.copyWith(
-                                          fontSize: sizes.titleMedium,
-                                          color: theme.primaryBright),
-                                    ),
-                                  ],
+                        return AnimatedScale(
+                          duration: const Duration(
+                              milliseconds: kAnimationDurationSlow),
+                          scale: time > 0.5 ? 1.0 : 5,
+                          curve: Curves.easeOutQuart,
+                          child: AnimatedOpacity(
+                            duration: const Duration(
+                                milliseconds: kAnimationDurationSlow),
+                            opacity: time > 0.5 ? 1.0 : 0.0,
+                            curve: Curves.easeOutQuart,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                NuNumberRing(
+                                  value: showNumber
+                                      ? time.truncate().toString()
+                                      : showNumber
+                                          ? readyText
+                                          : goText,
+                                  progress: time / widget.seconds,
+                                  size: sizes.ringSize,
                                 ),
-                              ),
-                            );
+                              ],
+                            ),
+                          ),
+                        );
                       },
-                      onFinished: onFinished ?? () {},
+                      onFinished: widget.onFinished ?? () {},
                     ),
                     // Optional bottom children (e.g. combat status badges)
-                    if (bottomChildren != null) ...bottomChildren!,
+                    if (widget.bottomChildren != null)
+                      ...widget.bottomChildren!,
                   ],
                 ),
               ),
