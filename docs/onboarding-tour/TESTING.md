@@ -14,10 +14,10 @@ flutter test test/layout/keypad_spacing_test.dart    # keys never touch
 | `test/blocs/tutorial_cubit_test.dart` | start / next / previous / finish / `backToMenuTour`, re-seeding, Previous always landing on a lesson that sets the game up |
 | `test/helpers/tour_progress_test.dart` | 5 menu steps, Next/Previous order, old saved steps, per-part lesson counts |
 | `test/helpers/combat_tutorial_script_test.dart` | scripted opponent timings |
-| `test/layout/game_layout_test.dart` | `GameLayout.resolve` for every window profile |
-| `test/layout/game_layout_body_test.dart` | header + keypad placement, nothing across a hinge |
-| `test/layout/game_pause_guard_test.dart` | pause / 3-2-1 resume on lifecycle and layout changes |
-| `test/layout/keypad_spacing_test.dart` | real keypad on phone, tablet, Fold tabletop pane, Flip cover — full grid and both gamepad clusters: ≥ 2 pt between keys, all keys inside their area |
+| `test/layout/game_layout_test.dart` | `GameLayout.resolve` for every window profile — resolver logic only, not what the shipped Nu screens render (see `docs/FOLDABLE_SUPPORT_PLAN.md` §5c) |
+| `test/layout/game_layout_body_test.dart` | header + keypad placement via `GameLayoutBody`, nothing across a hinge — `GameLayoutBody` has no production caller since the Teal Glow cutover; this only tests it in isolation |
+| `test/layout/game_pause_guard_test.dart` | pause / 3-2-1 resume on lifecycle and layout changes — still live, `GamePauseGuard` is used by the real Nu gameplay/combat screens |
+| `test/layout/keypad_spacing_test.dart` | real keypad on phone, tablet, Fold tabletop pane, Flip cover — full grid and both gamepad clusters: ≥ 2 pt between keys, all keys inside their area (covers the old `RegularModeControls`/`CombatPlayScreen` keypads, not the current `NuKeypad`) |
 
 Window profiles (phones, Fold cover / inner / book / tabletop, Flip, tablets)
 are in `test/helpers/foldable_devices.dart`.
@@ -142,15 +142,16 @@ done
   Flag sizes under 12 pt, and English text in a non-English run.
 - `COLLECT_OVERFLOWS` records every overflow (`OVERFLOW_FOUND`) instead of
   stopping at the first.
-- Known blind spot: the header's shrink-to-fit title (`CustomSliverAppBar`)
-  isn't reflected in the logged size — check titles in the screenshots.
 
 Fixes from the 2026-10-09 pass (all 10 languages, 13 screens, no overflow,
-no text under 12 pt): leaderboard period tabs wrap to two lines and the
-"only show mine" label wraps; Game Over buttons use `ButtonSize.small` in a
-`Wrap`; the combat turn badge stays on one line (scaling down only if
-needed); `CustomElevatedButton` labels never wrap (Hindi / CJK fall back to
-system fonts whose measured width runs short); `menuGreeting` translated.
+no text under 12 pt) — against the pre-Teal-Glow screens, kept here as
+history: leaderboard period tabs wrap to two lines and the "only show mine"
+label wraps; Game Over buttons use `ButtonSize.small` in a `Wrap`; the
+combat turn badge stays on one line (scaling down only if needed);
+`CustomElevatedButton` labels never wrap (Hindi / CJK fall back to system
+fonts whose measured width runs short); `menuGreeting` translated. The Nu
+screens that replaced them (`NuScreenHeader`, `Nu*Button`) haven't had this
+same per-locale/overflow audit run yet.
 
 ## Troubleshooting
 

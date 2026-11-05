@@ -378,9 +378,23 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _keypad(layout: NuKeypadLayout.left),
+              // Each cluster is 4 rows tall (grid-order split, see
+              // `NuKeypad`) — on a landscape phone with a side safe-area
+              // inset (e.g. a Dynamic-Island phone rotated), the Row's own
+              // cross-axis (height) budget can come in shorter than that,
+              // so scale the cluster down to fit rather than overflow —
+              // same `BoxFit.scaleDown` escape hatch
+              // `NuCombatDuelScreen._landscapeKeypad` already relies on for
+              // its own matching clusters.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _keypad(layout: NuKeypadLayout.left),
+              ),
               Expanded(child: Center(child: _ringAndCue(context, t, sizes))),
-              _keypad(layout: NuKeypadLayout.right),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _keypad(layout: NuKeypadLayout.right),
+              ),
             ],
           ),
         ),

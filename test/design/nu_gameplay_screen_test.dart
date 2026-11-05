@@ -26,11 +26,14 @@ Widget _wrap(Widget child, {Locale locale = const Locale('en')}) {
   );
 }
 
-Future<void> _pumpAtSize(WidgetTester tester, Size size, Widget child) async {
+Future<void> _pumpAtSize(WidgetTester tester, Size size, Widget child,
+    {FakeViewPadding padding = FakeViewPadding.zero}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
+  tester.view.padding = padding;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPadding);
   await tester.pumpWidget(_wrap(child));
   await tester.pump();
   await tester.pump();
@@ -220,6 +223,24 @@ void main() {
 
     testWidgets('no overflow at 844x390', (tester) async {
       await _pumpAtSize(tester, const Size(844, 390), _screenWithTaps(_Taps()));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'no overflow with a side safe-area inset (notched phone rotated)',
+        (tester) async {
+      // A bare physicalSize never simulates a real device's safe area —
+      // on a Dynamic-Island phone rotated to landscape, the island becomes
+      // a left/right inset instead of top/bottom, eating into the split
+      // keypad clusters' own cross-axis (height) budget inside their Row.
+      // Regression check for the `FittedBox(scaleDown)` wrap each cluster
+      // needs for exactly this case.
+      await _pumpAtSize(
+        tester,
+        const Size(852, 393),
+        _screenWithTaps(_Taps()),
+        padding: const FakeViewPadding(left: 59, right: 59, bottom: 21),
+      );
       expect(tester.takeException(), isNull);
     });
   });

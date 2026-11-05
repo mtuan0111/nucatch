@@ -227,8 +227,11 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
 
 /// C16 — the numeric keypad built from [NuKey]s
 /// (`design/canvas/NuKeypad.dc.html`): a 3×4 grid (1–9, fn, 0, action) or a
-/// 2-column landscape cluster split into `left` (1–5, fn) / `right` (6–9, 0,
-/// action).
+/// 2-column landscape cluster split into `left` (grid columns 1–2: 1/2,
+/// 4/5, 7/8, fn/0) and `right` (grid columns 2–3: 2/3, 5/6, 8/9, 0/action).
+/// Each row keeps the grid's left-to-right digit order, so the shared
+/// middle column (2, 5, 8, 0) is duplicated across both halves instead of
+/// being reassigned to just one side.
 ///
 /// Theme-agnostic itself (pure composition/layout) — [NuKey] is what throws
 /// for an unimplemented theme.
@@ -268,8 +271,12 @@ class NuKeypad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    NuKey digitKey(int d) => NuKey(
-          key: digitKeys?[d],
+    // [applyKey] is false for a digit's duplicate appearance on the other
+    // half (2/5/8/0 render on both `left` and `right`) — `digitKeys` is the
+    // same map passed to both [NuKeypad] instances, and a `GlobalKey` can
+    // only back one mounted widget at a time.
+    NuKey digitKey(int d, {bool applyKey = true}) => NuKey(
+          key: applyKey ? (digitKeys?[d]) : null,
           kind: NuKeyKind.digit,
           label: '$d',
           dimmed: dimmed,
@@ -299,21 +306,25 @@ class NuKeypad extends StatelessWidget {
         keys = [
           digitKey(1),
           digitKey(2),
-          digitKey(3),
           digitKey(4),
           digitKey(5),
+          digitKey(7),
+          digitKey(8),
           fnKey,
+          digitKey(0),
         ];
         columns = 2;
         ariaLabel = 'Keypad left';
         break;
       case NuKeypadLayout.right:
         keys = [
+          digitKey(2, applyKey: false),
+          digitKey(3),
+          digitKey(5, applyKey: false),
           digitKey(6),
-          digitKey(7),
-          digitKey(8),
+          digitKey(8, applyKey: false),
           digitKey(9),
-          digitKey(0),
+          digitKey(0, applyKey: false),
           actionKey,
         ];
         columns = 2;

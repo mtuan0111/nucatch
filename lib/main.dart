@@ -162,6 +162,10 @@ Future<void> main() async {
           ),
         ),
       ),
+      // Makes every AlertTemplate in the project (update notices, combat
+      // ready dialogs, sign-in conflict, …) render in the Teal Glow look
+      // without editing each call site individually.
+      dialogBuilder: nuAlertTemplateBuilder,
     ),
 
     // ----- Navigation -----

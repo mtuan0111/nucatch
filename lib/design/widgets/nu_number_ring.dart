@@ -171,19 +171,32 @@ class _NuNumberRingState extends State<NuNumberRing>
                     ),
                     child: Center(
                       child: ExcludeSemantics(
-                        child: Text(
-                          widget.value,
-                          style: theme.display.copyWith(
-                            // NuNumberRing.dc.html: `fontSize: round(size *
-                            // 0.365)`.
-                            fontSize: widget.size * 0.365,
-                            decoration: TextDecoration.none,
-                            shadows: [
-                              Shadow(
-                                color: theme.glowPrimary.withValues(alpha: 0.7),
-                                blurRadius: 22,
+                        // Capped to the ring's own inscribe ratio so longer
+                        // values `NuNumberDisplay` reuses this core for
+                        // (Pick Right's question expressions, localized
+                        // "READY!!"/"GO" countdown text) shrink to fit
+                        // instead of overflowing the disc — a no-op for
+                        // every short digit value already within this width.
+                        child: SizedBox(
+                          width: widget.size * 0.78,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              widget.value,
+                              style: theme.display.copyWith(
+                                // NuNumberRing.dc.html: `fontSize:
+                                // round(size * 0.365)`.
+                                fontSize: widget.size * 0.365,
+                                decoration: TextDecoration.none,
+                                shadows: [
+                                  Shadow(
+                                    color: theme.glowPrimary
+                                        .withValues(alpha: 0.7),
+                                    blurRadius: 22,
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),

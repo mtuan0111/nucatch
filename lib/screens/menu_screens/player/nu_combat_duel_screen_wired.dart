@@ -106,6 +106,36 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
 
   bool _menuOpen = false;
 
+  int? _prevPoint;
+  int? _prevLife;
+  NuRingFeedback _feedback = NuRingFeedback.none;
+
+  /// [NuNumberRing] only replays its pulse/shake on a `none` → non-`none`
+  /// transition, so this resets back to `none` once the one-shot animation
+  /// has had time to play — mirrors `NuGameplayScreenWired`'s own
+  /// `_triggerFeedback` exactly.
+  void _triggerFeedback(NuRingFeedback feedback) {
+    setState(() => _feedback = feedback);
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (mounted) setState(() => _feedback = NuRingFeedback.none);
+    });
+  }
+
+  /// `point`/`lifeRemaining` only ever change from this device's own tap
+  /// handling (`CombatTap`/`CombatPickRightButtonTap`/tap-timer timeout all
+  /// gate on `isMyTurn`/`isAbleToTap`; the opponent's BLE updates land on
+  /// the separate `opponentScore`/`opponentLives` fields instead), so this
+  /// diff can't misfire off the opponent's moves.
+  void _handleCombatFeedback(CombatState state) {
+    if (_prevPoint != null && state.point > _prevPoint!) {
+      _triggerFeedback(NuRingFeedback.correct);
+    } else if (_prevLife != null && state.lifeRemaining < _prevLife!) {
+      _triggerFeedback(NuRingFeedback.wrong);
+    }
+    _prevPoint = state.point;
+    _prevLife = state.lifeRemaining;
+  }
+
   CombatTutorialDriver? _tutorialDriver;
   String? _lastPlayedOpponentScriptToken;
   CombatState? _prevCombatStateForTutorial;
@@ -199,6 +229,9 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
             ),
           ),
           BlocListener<CombatBloc, CombatState>(
+            listener: (context, state) => _handleCombatFeedback(state),
+          ),
+          BlocListener<CombatBloc, CombatState>(
             listenWhen: (previous, current) =>
                 _matchJustEnded(previous, current),
             listener: (context, state) =>
@@ -217,6 +250,13 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                 // (there's only ever one shared timer, not two independent
                 // ones).
                 final countdownProgress = state.tapTimerPercent / 100;
+                // Same `isShowExpect ? requirementString : typing` branch
+                // Solo's own `NuGameplayScreenWired` feeds its ring — shows
+                // the target during the memorize flash, then the player's
+                // own typed digits once typing starts.
+                final ringValue = state.isShowExpect
+                    ? (state.requirementString ?? '')
+                    : state.typing;
 
                 return Stack(
                   children: [
@@ -231,10 +271,9 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                       youTimerFraction: state.isMyTurn ? countdownProgress : 0,
                       opponentTimerFraction:
                           state.isMyTurn ? 0 : countdownProgress,
-                      typed: state.typing,
-                      status: state.isFinishTarget
-                          ? NuAnswerStatus.correct
-                          : NuAnswerStatus.idle,
+                      ringValue: ringValue,
+                      ringProgress: countdownProgress,
+                      ringFeedback: _feedback,
                       onDigit: (d) {
                         final option = _digitToOption[int.parse(d)];
                         if (option != null) {

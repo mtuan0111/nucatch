@@ -4,6 +4,13 @@ Goal: Nucatch plays well and keeps game state on every foldable form factor:
 Galaxy Z Fold (cover + inner screen), Galaxy Z Flip (inner + Flex Window cover
 screen), dual-screen Android (Surface Duo), and a future foldable iPhone.
 
+> **⚠️ Status after the Teal Glow redesign — see §5c.** Everything through
+> §5b below shipped against `PlayScreen`/`CombatPlayScreen`, which the Teal
+> Glow cutover deleted. Part of this plan's work ported for free; the
+> gameplay screens' own hinge-splitting and fold-aware keypad clamping did
+> not and are currently missing on the Nu (`NuGameplayScreen`/
+> `NuCombatDuelScreen`) screens that replaced them.
+
 ---
 
 ## 1. Target devices & the screen shapes they produce
@@ -459,6 +466,71 @@ Not yet done:
 - **skeleton_core:** the `padding` parameter and the `CustomElevatedButton`
   fix (no `FittedBox` around a caller's `child`) are local only — push them to
   `deployment_production` before a release build.
+
+## 5c. Status after the Teal Glow redesign (2026-11-04)
+
+The Teal Glow cutover (see `CLAUDE.md`'s "Teal Glow redesign" section,
+`design/TEAL_GLOW_CUTOVER_PLAN.md`) replaced every production screen with a
+parallel `Nu*` design system and deleted the old ones, including
+`play_screen.dart` and `combat_play_screen.dart` — the two screens this
+plan's Phase 2/4 work was built directly into. The new gameplay screens are
+`lib/screens/menu_screens/player/nu_gameplay_screen_wired.dart` (wraps
+`lib/design/screens/nu_gameplay_screen.dart`, also used for Pick Right via
+`isPickRightMode`) and `nu_combat_duel_screen_wired.dart` (wraps
+`nu_combat_duel_screen.dart`).
+
+**Survived the cutover, still working** (none of these live in the deleted
+screens, so nothing had to be ported):
+- Auto-pause on fold/unfold and on app-backgrounding — `GamePauseGuard`
+  (`lib/widgets/game_pause_guard.dart`) computes `GameLayoutMode` straight
+  from `MediaQuery` in `didChangeDependencies`, with no dependency on
+  `GameLayoutBody` or any particular screen actually being mounted. Both new
+  wired screens still mix in `GamePauseGuard`, so a fold/unfold or a
+  backgrounded app still pauses the timer and resumes through a 3-2-1.
+- The Combat BLE pause-sync protocol (`pause_update {paused, seq}`,
+  `OpponentPausedOverlay`, the 60 s claim-win) — lives in `CombatBloc`, not
+  in any screen's layout code.
+- The tour/tutorial's hinge-aware spotlight (`TourSpotlightLayer`,
+  `TourCardPlacement` in `widgets/tour_card.dart`) — untouched by the
+  redesign; re-measures and keeps the card in one pane exactly as §4.5/§5b
+  describe, now spotlighting the Nu screens' `TourKeys` targets instead of
+  the old ones.
+
+**Did not survive — missing today, not just undocumented:**
+- **No hinge-splitting in the gameplay screens.** `NuGameplayScreen` and
+  `NuCombatDuelScreen` branch on `NuLayout` (`portrait` / `landWide` /
+  `landCompact`, from `lib/design/layout/nu_breakpoints.dart`) — a
+  width/height breakpoint system with **zero `MediaQuery.displayFeatures`
+  awareness**. `GameLayoutMode.tabletop`/`twoPane` (header in one pane,
+  controls in the other, nothing drawn under the hinge) no longer renders;
+  `GameLayoutBody`/`HingeSplit` have no caller left in production. On a Z
+  Fold in tabletop posture or a spanned Surface Duo today, the gameplay
+  screen just renders whichever `NuLayout` the raw window size/aspect ratio
+  resolves to, with no hinge avoidance.
+- **No fold-aware keypad clamping.** `NuKeypad`
+  (`lib/design/widgets/nu_keypad.dart`) has no equivalent of
+  `kKeypadMaxCellAspect`, `clampedKeypadSpacing`, or the tabletop-pane-tuned
+  clamp rules from §5b's "Keypad" entry — it has its own independent sizing
+  logic with no `GameLayout`/fold-posture input at all.
+- **Dead code left behind**: `lib/widgets/game_layout_body.dart`,
+  `lib/widgets/regular_mode_controls.dart`,
+  `lib/widgets/pick_right_mode_controls.dart` (+ `pick_right_buttons.dart`),
+  `lib/widgets/countdown_bar.dart` have no remaining callers anywhere in
+  `lib/`. Their own unit tests (`test/layout/game_layout_test.dart`,
+  `test/layout/game_layout_body_test.dart`, `test/layout/
+  keypad_spacing_test.dart`'s `RegularModeControls`/`CombatPlayScreen`
+  coverage) still pass — they're exercising `GameLayout.resolve`/
+  `GameLayoutBody` directly, which still work correctly in isolation — but
+  they no longer say anything about what the shipped app actually renders.
+- **Phase 3 (menus/result/room two-pane screens)** was already "not yet
+  done" before the redesign (§5a), so there's no new regression there, just
+  the same pre-existing gap, now against different (Nu) screens.
+
+This was never a deliberate decision — the Teal Glow cutover was a visual
+swap and nobody carried the fold-splitting/keypad-clamp work over to the new
+screens. Re-implementing it against `NuGameplayScreen`/`NuCombatDuelScreen`
+(reusing `GameLayout.resolve`/`HingeSplit`'s logic, just wired into the new
+widget tree) is follow-up work, not covered by this plan's existing phases.
 
 ## 6. Decisions (resolved 2026-10-02)
 1. **Combat pause semantics:** when either player's device pauses (folded,

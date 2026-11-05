@@ -75,9 +75,13 @@ void main() {
         String.fromEnvironment('NUCATCH_LOCALE', defaultValue: 'en');
     final appL10n = await AppLocalizations.delegate.load(Locale(localeCode));
     final coreL10n = await CoreLocalizations.delegate.load(Locale(localeCode));
-    final nextText = appL10n.tourNext;
-    final previousText = appL10n.tourPrevious;
-    final finishText = appL10n.tourFinish;
+    // NuPrimaryButton/NuSecondaryButton render their label UPPERCASE by
+    // default (Teal Glow's `labelUppercase` rule) — matches every other
+    // Nu button assertion in the test suite (e.g. nu_gameplay_screen_test's
+    // 'RESUME'/'MAIN MENU').
+    final nextText = appL10n.tourNext.toUpperCase();
+    final previousText = appL10n.tourPrevious.toUpperCase();
+    final finishText = appL10n.tourFinish.toUpperCase();
 
     // --dart-define=SHOT_DIR=<absolute host path>: save a PNG of every card
     // this test checks (iOS simulators can write host paths directly).
@@ -213,7 +217,11 @@ void main() {
             reason: '$label: Previous button not tappable');
       }
       if (cardWidget.onNext != null) {
-        expect(inCard(cardWidget.nextLabel ?? nextText), findsOneWidget,
+        // nextLabel is the raw (non-uppercased) string passed to the
+        // widget; NuPrimaryButton renders it UPPERCASE.
+        expect(
+            inCard(cardWidget.nextLabel?.toUpperCase() ?? nextText),
+            findsOneWidget,
             reason: '$label: Next button not tappable');
       }
 

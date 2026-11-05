@@ -131,8 +131,7 @@ void main() {
   });
 
   group('landscape', () {
-    testWidgets('renders a split keypad with the answer box between',
-        (tester) async {
+    testWidgets('renders a split keypad with the ring between', (tester) async {
       await _pumpAtSize(
           tester, const Size(844, 390), const NuCombatDuelScreen());
       final leftKey = tester.getCenter(find.text('1'));
@@ -164,6 +163,16 @@ void main() {
           tester, const Size(1280, 800), const NuCombatDuelScreen());
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('no overflow on a short portrait phone (iPhone SE)',
+      (tester) async {
+    // 375×667 is shorter than the 390×844 every other portrait test uses —
+    // regression check for the ring swap: the ring reserves a guaranteed
+    // (non-flex) chunk of height above the keypad, unlike the old 74px-tall
+    // answer box, so this is the size most likely to starve the keypad.
+    await _pumpAtSize(tester, const Size(375, 667), const NuCombatDuelScreen());
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Vietnamese locale renders the VI strings (portrait)',

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:skeleton_core/skeleton_core.dart';
+import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/widgets/tour_spotlight.dart';
 
@@ -144,7 +144,7 @@ class TourCardPlacement extends StatelessWidget {
 
   static const double _maxCardWidth = 380;
   static const double _minCardWidth = 260;
-  static const double _gap = kSpaceM;
+  static const double _gap = 10;
 
   /// Below this much height above/below the spotlight (a tall keypad
   /// highlight) a portrait card goes beside the spotlight instead.
@@ -184,10 +184,10 @@ class TourCardPlacement extends StatelessWidget {
         ).toList(),
       );
       final safe = Rect.fromLTRB(
-        math.max(pane.left, padding.left) + kPaddingL,
-        math.max(pane.top, padding.top) + kSpaceM,
-        math.min(pane.right, size.width - padding.right) - kPaddingL,
-        math.min(pane.bottom, size.height - padding.bottom) - kSpaceM,
+        math.max(pane.left, padding.left) + 16,
+        math.max(pane.top, padding.top) + 10,
+        math.min(pane.right, size.width - padding.right) - 16,
+        math.min(pane.bottom, size.height - padding.bottom) - 10,
       );
       final fullWidth = safe.width.clamp(0.0, _maxCardWidth);
 
@@ -264,10 +264,10 @@ class TourCardPlacement extends StatelessWidget {
   }
 }
 
-/// A tour step's card, built from the same pieces as the app's dialogs
-/// (`AlertTemplate`): a gradient title bar, a body panel with the
-/// description, progress and "Skip Tour", and the red-Previous /
-/// green-Next [CustomElevatedButton] pair. A null [onPrevious] or [onNext]
+/// A tour step's card, built from the same `Nu*` pieces as the app's Teal
+/// Glow dialogs ([NuPanel] + [NuPrimaryButton]/[NuSecondaryButton]): a panel
+/// with the title, description, progress and "Skip Tour", and a
+/// secondary-Previous / primary-Next pair. A null [onPrevious] or [onNext]
 /// hides that button.
 class TourCard extends StatelessWidget {
   const TourCard({
@@ -298,128 +298,81 @@ class TourCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final buttonTheme = CustomButtonTheme.of(context);
+    final theme = Theme.of(context).extension<NuTheme>()!;
 
-    // Same resolution as AlertTemplate's title and body.
-    final titleBackgroundColor = buttonTheme?.dialogTitleBackgroundColor;
-    final bodyBackgroundColor =
-        buttonTheme?.dialogBackgroundColor ?? theme.scaffoldBackgroundColor;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CustomElevatedButton(
-          text: title,
-          buttonSize: ButtonSize.small,
-          shapeAt:
-              buttonTheme?.dialogTitleShapeAt ?? RoundedWithShapeAt.topLeft,
-          color: titleBackgroundColor?.getSmartColor(context) ??
-              theme.colorScheme.onPrimary,
-          backgroundColor: titleBackgroundColor,
-          gradient: titleBackgroundColor == null
-              ? LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [theme.primaryColor, theme.secondaryHeaderColor],
-                )
-              : null,
-        ),
-        Flexible(
-          // At the largest font sizes, or in the little height phone
-          // landscape leaves, only the description scrolls — the title and
-          // the Previous/Next buttons always stay on screen.
-          child: SingleChildScrollView(
-            child: CustomElevatedButton(
-              backgroundColor: bodyBackgroundColor,
-              color: bodyBackgroundColor.getSmartColor(context),
-              shapeAt: RoundedWithShapeAt.topRight,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    kPaddingL, kSpaceM, kPaddingL, kSpaceXS),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // One paragraph per line of [description], spaced
-                    // apart so separate points read as separate points.
-                    for (final (i, paragraph)
-                        in description.split('\n').indexed) ...[
-                      if (i > 0) const SizedBox(height: kSpaceS),
-                      Text.rich(
-                        TextSpan(
-                          style: AppTextStyles.withColor(
-                              AppTextStyles.bodyLargeBold(context),
-                              theme.colorScheme.primary.getDarker()),
-                          children: tourBoldSpans(paragraph.trim()),
-                        ),
+    return NuPanel(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          NuText(title, variant: NuTextVariant.h2),
+          const SizedBox(height: 5),
+          Flexible(
+            // At the largest font sizes, or in the little height phone
+            // landscape leaves, only the description scrolls — the title and
+            // the Previous/Next buttons always stay on screen.
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // One paragraph per line of [description], spaced
+                  // apart so separate points read as separate points.
+                  for (final (i, paragraph)
+                      in description.split('\n').indexed) ...[
+                    if (i > 0) const SizedBox(height: 5),
+                    Text.rich(
+                      TextSpan(
+                        style: theme.body,
+                        children: tourBoldSpans(paragraph.trim()),
                       ),
-                    ],
-                    const SizedBox(height: kSpaceS),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            progress,
-                            style: AppTextStyles.withColor(
-                                AppTextStyles.bodySmall(context),
-                                theme.colorScheme.secondary.getDarker()),
-                          ),
-                        ),
-                        Flexible(
-                          child: TextButton(
-                            onPressed: onSkip,
-                            child: Text(
-                              lang(context).tourSkip,
-                              textAlign: TextAlign.end,
-                              style: AppTextStyles.withColor(
-                                  AppTextStyles.bodyMediumBold(context),
-                                  theme.colorScheme.secondary),
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
-                ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: NuText(
+                          progress,
+                          variant: NuTextVariant.caption,
+                          muted: true,
+                        ),
+                      ),
+                      NuLinkButton(
+                        label: lang(context).tourSkip,
+                        onPressed: onSkip,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
-        ),
-        if (onPrevious != null || onNext != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            child: Row(
+          if (onPrevious != null || onNext != null) ...[
+            const SizedBox(height: 10),
+            Row(
               children: [
                 if (onPrevious != null)
                   Expanded(
-                    child: CustomElevatedButton(
-                      text: lang(context).tourPrevious,
+                    child: NuSecondaryButton(
+                      label: lang(context).tourPrevious,
                       onPressed: onPrevious,
-                      color: theme.colorScheme.onError,
-                      backgroundColor: theme.colorScheme.error,
-                      buttonSize: ButtonSize.small,
-                      shapeAt: RoundedWithShapeAt.topRight,
                     ),
                   ),
                 if (onPrevious != null && onNext != null)
-                  const SizedBox(width: kSpaceM),
+                  const SizedBox(width: 10),
                 if (onNext != null)
                   Expanded(
-                    child: CustomElevatedButton(
-                      text: nextLabel ?? lang(context).tourNext,
+                    child: NuPrimaryButton(
+                      label: nextLabel ?? lang(context).tourNext,
                       onPressed: onNext,
-                      color: theme.colorScheme.onPrimary,
-                      backgroundColor: theme.primaryColor,
-                      buttonSize: ButtonSize.small,
-                      shapeAt: RoundedWithShapeAt.topLeft,
                     ),
                   ),
               ],
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }

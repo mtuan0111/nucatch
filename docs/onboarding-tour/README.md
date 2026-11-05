@@ -8,9 +8,9 @@ it, so the player always knows where to look and which part they're in.
 | Part | Steps | Driven by | Rendered by |
 |---|---|---|---|
 | Main Menu | 5 | skeleton_core `TourBloc` | `GlobalTourWrapper` (an `OverlayEntry`) |
-| Regular | 8 | `TutorialCubit` + `TutorialScript` | `TutorialOverlay` on PlayScreen / GameOverScreen |
-| Pick Right | 5 | 〃 | 〃 |
-| Combat | 5 | 〃 | `TutorialOverlay` on CombatPlayScreen / CombatGameEndScreen |
+| Regular | 8 | `TutorialCubit` + `TutorialScript` | `TutorialOverlay` on `NuGameplayScreenWired` / `NuGameOverScreenWired` |
+| Pick Right | 5 | 〃 | `TutorialOverlay` on `NuPickRightGameplayScreenWired` / `NuGameOverScreenWired` |
+| Combat | 5 | 〃 | `TutorialOverlay` on `NuCombatDuelScreenWired` / `NuYouWinScreenWired` |
 
 The card footer shows the part and the position within it:
 `Main Menu · 2 / 5`, `Regular · 3 / 8` (`lib/helpers/tour_progress.dart`).
@@ -133,9 +133,10 @@ Old, unused tour code: `widgets/tour_overlay.dart`,
   seed unless it must continue the previous lesson), add its
   `tourRule<Key>Title/Desc` (+ `Result`) strings to all ARB files and cases in
   `tutorial_localization.dart`, and teach the host screen to call
-  `onActionResolved()` for it (`play_screen.dart` / `combat_play_screen.dart`
-  switch on the lesson key). Progress labels and the integration test adapt
-  automatically.
+  `onActionResolved()` for it (`nu_gameplay_screen_wired.dart` /
+  `nu_pick_right_gameplay_screen_wired.dart` / `nu_combat_duel_screen_wired.dart`
+  switch on the lesson key, each in its own `_handleTutorialProgress`).
+  Progress labels and the integration test adapt automatically.
 - **New highlight target**: key in `TourKeys` (and `reset()`), the key on the
   widget, a `TutorialSpotlight` value, a case in
   `TutorialOverlay._targetRect`.

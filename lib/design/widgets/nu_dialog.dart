@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:skeleton_core/skeleton_core.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -49,55 +50,128 @@ class NuDialog extends StatelessWidget {
   }
 
   Widget _buildTealGlow(NuTheme theme) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // Scrim — literal black 60%, matches spec text verbatim, no theme
-        // token needed for a one-off full-screen overlay.
-        Positioned.fill(
-          child: Container(color: Colors.black.withValues(alpha: 0.6)),
-        ),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: NuPanel(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+    // Scrim — literal black 60%, matches spec text verbatim, no theme token
+    // needed for a one-off full-screen overlay. Applied via AlertTemplate's
+    // scrimColor since NuDialog is hosted inline (no showDialog barrier).
+    return AlertTemplate(
+      title: title,
+      showBlur: false,
+      scrimColor: Colors.black.withValues(alpha: 0.6),
+      themedChild: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: NuPanel(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: theme.h1.copyWith(fontSize: 24),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (message != null) ...[
+                    const SizedBox(height: 8),
                     Text(
-                      title,
-                      style: theme.h1.copyWith(fontSize: 24),
+                      message!,
+                      style: theme.body.copyWith(color: theme.muted),
                       textAlign: TextAlign.center,
                     ),
-                    if (message != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        message!,
-                        style: theme.body.copyWith(color: theme.muted),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                    const SizedBox(height: 20),
-                    NuPrimaryButton(label: primaryLabel, onPressed: onPrimary),
-                    if (children != null)
-                      for (final child in children!) ...[
-                        const SizedBox(height: 10),
-                        child,
-                      ],
-                    if (secondaryLabel != null) ...[
-                      const SizedBox(height: 10),
-                      NuSecondaryButton(
-                          label: secondaryLabel!, onPressed: onSecondary),
-                    ],
                   ],
-                ),
+                  const SizedBox(height: 20),
+                  NuPrimaryButton(label: primaryLabel, onPressed: onPrimary),
+                  if (children != null)
+                    for (final child in children!) ...[
+                      const SizedBox(height: 10),
+                      child,
+                    ],
+                  if (secondaryLabel != null) ...[
+                    const SizedBox(height: 10),
+                    NuSecondaryButton(
+                        label: secondaryLabel!, onPressed: onSecondary),
+                  ],
+                ],
               ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
+}
+
+/// Renders any [AlertTemplate] in the Teal Glow look, for the global
+/// [CustomButtonThemeData.dialogBuilder] hook wired up in `main.dart` — the
+/// one place that makes every AlertTemplate call site in the project (update
+/// notices, combat ready dialogs, sign-in conflict, …) look like [NuDialog]
+/// without editing each call site.
+Widget nuAlertTemplateBuilder(BuildContext context, AlertTemplate template) {
+  final theme = Theme.of(context).extension<NuTheme>()!;
+  final contentChildren = <Widget>[
+    if (template.headerContent != null) template.headerContent!,
+    if (template.bodyContent != null) template.bodyContent!,
+    if (template.message != null)
+      Text(
+        template.message!,
+        style: theme.body.copyWith(color: theme.muted),
+        textAlign: TextAlign.center,
+      ),
+    if (template.footerContent != null) template.footerContent!,
+  ];
+
+  return Center(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: 420,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: NuPanel(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                template.title,
+                style: theme.h1.copyWith(fontSize: 24),
+                textAlign: TextAlign.center,
+              ),
+              if (contentChildren.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < contentChildren.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 8),
+                          contentChildren[i],
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              if (template.possitiveButtonLabel != null)
+                NuPrimaryButton(
+                  label: template.possitiveButtonLabel!,
+                  onPressed: template.onPossitiveButtonPressed ??
+                      () => Navigator.of(context).pop(),
+                ),
+              if (template.negativeButtonLabel != null) ...[
+                const SizedBox(height: 10),
+                NuSecondaryButton(
+                  label: template.negativeButtonLabel!,
+                  onPressed: template.onNegativeButtonPressed ??
+                      () => Navigator.of(context).pop(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

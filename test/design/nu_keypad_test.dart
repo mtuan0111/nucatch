@@ -78,20 +78,27 @@ void main() {
     expect(find.byIcon(Icons.pause), findsNothing);
   });
 
-  testWidgets('left layout is 1-5 + fn, right layout is 6-9,0 + action',
+  testWidgets(
+      'left/right split keeps grid row order, duplicating the shared middle column',
       (tester) async {
     await tester.pumpWidget(_Harness(
-      child: Column(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: const [
           NuKeypad(layout: NuKeypadLayout.left),
+          SizedBox(width: 24),
           NuKeypad(layout: NuKeypadLayout.right),
         ],
       ),
     ));
-    for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) {
+    // 1/4/7 (left only) and 3/6/9 (right only) appear once each.
+    for (final d in ['1', '4', '7', '3', '6', '9']) {
       expect(find.text(d), findsOneWidget);
     }
-    expect(find.text('0'), findsOneWidget);
+    // 2/5/8/0 sit in the shared middle column, so both halves render one.
+    for (final d in ['2', '5', '8', '0']) {
+      expect(find.text(d), findsNWidgets(2));
+    }
     expect(find.byIcon(Icons.shuffle), findsOneWidget); // left's fn
     expect(find.byIcon(Icons.pause), findsOneWidget); // right's action
   });
