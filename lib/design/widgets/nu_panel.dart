@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -30,39 +31,54 @@ class NuPanel extends StatelessWidget {
   }
 
   Widget _buildTealGlow(NuTheme theme) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        border: Border.all(
-          color: theme.primary.withValues(alpha: 0.18),
-          width: 1,
-        ),
-        borderRadius: BorderRadius.circular(theme.radiusCard),
+    return LiquidGlassLens(
+      // style: const LiquidGlassStyle(liteGlass: true),
+      // shape: const LiquidGlassShape(cornerRadius: 22),
+      // specular: const LiquidGlassLight.specular(thickness: 8),
+      // glow: const LiquidGlassLight.glow(intensity: 0.8),
+      // blur: 3,
+      // color: const Color(0x33FFFFFF),
+      opacity: 1,
+      style: LiquidGlassStyle(
+        color: Colors.black38,
+        blur: 1,
+        magnification: 1.2,
       ),
-      // Shrink-wraps to content when the ambient height is unbounded (every
-      // existing caller) and falls back to scrolling instead of overflowing
-      // when a caller gives it a bounded height too tight for its content
-      // (e.g. `TourCard` in the little height phone landscape leaves).
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (label != null) ...[
-              Row(
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 18, color: theme.primary),
-                    const SizedBox(width: 8),
+
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          border: Border.all(
+            color: theme.primary.withValues(alpha: 0.18),
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(theme.radiusCard),
+        ),
+        // Shrink-wraps to content when the ambient height is unbounded (every
+        // existing caller) and falls back to scrolling instead of overflowing
+        // when a caller gives it a bounded height too tight for its content
+        // (e.g. `TourCard` in the little height phone landscape leaves).
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (label != null) ...[
+                Row(
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 18, color: theme.primary),
+                      const SizedBox(width: 8),
+                    ],
+                    Text(label!, style: theme.label),
                   ],
-                  Text(label!, style: theme.label),
-                ],
-              ),
-              const SizedBox(height: 12),
+                ),
+                const SizedBox(height: 12),
+              ],
+              child,
             ],
-            child,
-          ],
+          ),
         ),
       ),
     );

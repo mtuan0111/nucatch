@@ -62,12 +62,12 @@ class NuGameplayMemorizeScreen extends StatelessWidget {
               Center(
                 child: NuNumberDisplay(value: number, progress: progress),
               ),
-              const SizedBox(height: 12),
-              NuText(
-                cue ?? t.catchIt,
-                variant: NuTextVariant.h2,
-                textAlign: TextAlign.center,
-              ),
+              // const SizedBox(height: 12),
+              // NuText(
+              //   cue ?? t.catchIt,
+              //   variant: NuTextVariant.h2,
+              //   textAlign: TextAlign.center,
+              // ),
               const Spacer(),
               Center(child: NuKeypad(dimmed: true)),
               const SizedBox(height: 8),

@@ -167,7 +167,6 @@ class NuPlayerPanel extends StatelessWidget {
               label: turnLabel,
               tone: NuChipTone.success,
               icon: Icons.bolt,
-              iconColor: Colors.white,
             )
           else
             Container(

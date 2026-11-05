@@ -5,6 +5,19 @@ import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import 'nu_stars.dart';
 
+/// nu.css `--nu-grad-progress` — a one-off 2-stop vertical gradient with no
+/// other consumer yet (Duel's own split timer bar is a separate, already-
+/// built widget), not worth a dedicated [NuTheme] field for this alone.
+const _gradProgress = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0xFF7DF2A6), Color(0xFF45C47B)],
+);
+
+/// nu.css `.nu-progress__fill`'s `box-shadow: 0 0 8px rgba(95,196,118,.6)` —
+/// a literal close to but distinct from [_gradProgress]'s own stops.
+const _progressGlow = Color(0xFF5FC476);
+
 /// C19 — the top bar during Gameplay/Duel: an optional level-progress bar,
 /// level + score, and an optional stars/hearts row
 /// (`design/canvas/NuHud.dc.html` / `design/canvas/Gameplay.dc.html`).
@@ -64,11 +77,11 @@ class NuHud extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (progress != null) ...[
-          _ProgressBar(
-              key: progressBarKey, progress: progress!, height: sizes.progress),
-          const SizedBox(height: 10),
-        ],
+        // if (progress != null ) ...[
+        //   _ProgressBar(
+        //       key: progressBarKey, progress: progress!, height: sizes.progress),
+        //   const SizedBox(height: 10),
+        // ],
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -139,15 +152,11 @@ class _ProgressBar extends StatelessWidget {
           alignment: Alignment.centerLeft,
           widthFactor: progress.clamp(0.0, 1.0),
           child: DecoratedBox(
-            // Same primary gradient + glow token [NuNumberRing]'s countdown
-            // arc uses (`theme.gradPrimary`/`theme.glowPrimary`), so the two
-            // progress indicators read as the same color language.
             decoration: BoxDecoration(
-              gradient: theme.gradPrimary,
+              gradient: _gradProgress,
               boxShadow: [
                 BoxShadow(
-                    color: theme.glowPrimary.withValues(alpha: 0.7),
-                    blurRadius: 8),
+                    color: _progressGlow.withValues(alpha: 0.6), blurRadius: 8),
               ],
             ),
           ),

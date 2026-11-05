@@ -158,7 +158,11 @@ class NuChip extends StatelessWidget {
       case NuChipTone.success:
         return _NuChipStyle(
           gradient: theme.gradSuccess,
-          textColor: theme.onSurface,
+          // Dark text for a vivid gradient fill, same pairing
+          // `NuPrimaryButton`/`NuChoiceCard`'s solo variant use for
+          // `theme.gradPrimary` — `theme.onSurface` (white) read poorly
+          // against this green.
+          textColor: theme.onPrimary,
           valueColor: theme.primary,
           glow: BoxShadow(
             color: theme.success.withValues(alpha: 0.45),

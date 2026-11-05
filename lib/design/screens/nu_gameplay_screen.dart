@@ -225,8 +225,6 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
   }
 
   Widget _ringAndCue(BuildContext context, AppLocalizations t, NuSizes sizes) {
-    final theme = Theme.of(context).extension<NuTheme>()!;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -237,13 +235,13 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
           size: sizes.ringSize,
           feedback: widget.ringFeedback,
         ),
-        const SizedBox(height: 12), // --nu-space-3
-        Text(
-          t.catchIt,
-          textAlign: TextAlign.center,
-          style: theme.h2.copyWith(
-              fontSize: sizes.titleMedium, color: theme.primaryBright),
-        ),
+        // const SizedBox(height: 12), // --nu-space-3
+        // Text(
+        //   t.catchIt,
+        //   textAlign: TextAlign.center,
+        //   style: theme.h2.copyWith(
+        //       fontSize: sizes.titleMedium, color: theme.primaryBright),
+        // ),
       ],
     );
   }
@@ -291,13 +289,13 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 12), // --nu-space-3
-        Text(
-          t.catchIt,
-          textAlign: TextAlign.center,
-          style: theme.h2.copyWith(
-              fontSize: sizes.titleMedium, color: theme.primaryBright),
-        ),
+        // const SizedBox(height: 12), // --nu-space-3
+        // Text(
+        //   t.catchIt,
+        //   textAlign: TextAlign.center,
+        //   style: theme.h2.copyWith(
+        //       fontSize: sizes.titleMedium, color: theme.primaryBright),
+        // ),
       ],
     );
   }
