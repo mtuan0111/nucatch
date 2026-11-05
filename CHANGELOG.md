@@ -2304,3 +2304,55 @@ _ Ảnh chụp màn hình mới trên cửa hàng, thể hiện giao diện mớ
 `(cd ios && bundle exec fastlane deploy_production build_name:2.8.13 build_number:95 submit:true update_screenshots:true)`
 
 ---
+## Released on: 05/11/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 97           | 2.8.14  |
+| iOS      | 96           | 2.8.14  |
+
+### Release note:
+- Improve the UI UX for the application
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.14 - 97 / 2.8.14 - 96 _ Improve the UI UX for the application`
+
+#### Brief for Store's new update:
+
+_ Smoother layouts and a more polished look across every screen.
+_ Small interface refinements for a better overall experience.
+_ Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.
+_ Những cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.14.0 --build-number=97 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.14 --build-number=96.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.14 --build-number=97 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.14 --build-number=96 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.14.0 build_number:97)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.14 build_number:96.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.14 build_number:97 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.14 build_number:96 submit:true update_screenshots:false)`
+
+---

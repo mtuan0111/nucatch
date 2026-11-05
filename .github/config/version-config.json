@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.13.0",
-            "versionCode": 96,
+            "versionName": "2.8.14.0",
+            "versionCode": 97,
             "releaseNotes": {
-                "en-US": "Fresh store screenshots that show the new look: clearer game screens, side-by-side Combat panels and the improved tablet layout.",
-                "vi-VN": "Ảnh chụp màn hình mới trên cửa hàng, thể hiện giao diện mới: màn hình chơi rõ ràng hơn, bảng Đối kháng hiển thị cạnh nhau và bố cục máy tính bảng được cải thiện."
+                "en-US": "Smoother layouts and a more polished look across every screen.\nSmall interface refinements for a better overall experience.",
+                "vi-VN": "Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.\nNhững cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.13",
-            "versionCode": 96,
+            "versionName": "2.8.14",
+            "versionCode": 97,
             "releaseNotes": {
-                "en-US": "Fresh store screenshots that show the new look: clearer game screens, side-by-side Combat panels and the improved tablet layout.",
-                "vi-VN": "Ảnh chụp màn hình mới trên cửa hàng, thể hiện giao diện mới: màn hình chơi rõ ràng hơn, bảng Đối kháng hiển thị cạnh nhau và bố cục máy tính bảng được cải thiện."
+                "en-US": "Smoother layouts and a more polished look across every screen.\nSmall interface refinements for a better overall experience.",
+                "vi-VN": "Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.\nNhững cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.13",
-            "buildNumber": "95.0",
+            "versionName": "2.8.14",
+            "buildNumber": "96.0",
             "releaseNotes": {
-                "en-US": "Fresh store screenshots that show the new look: clearer game screens, side-by-side Combat panels and the improved tablet layout.",
-                "vi-VN": "Ảnh chụp màn hình mới trên cửa hàng, thể hiện giao diện mới: màn hình chơi rõ ràng hơn, bảng Đối kháng hiển thị cạnh nhau và bố cục máy tính bảng được cải thiện."
+                "en-US": "Smoother layouts and a more polished look across every screen.\nSmall interface refinements for a better overall experience.",
+                "vi-VN": "Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.\nNhững cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.13",
-            "buildNumber": "95",
+            "versionName": "2.8.14",
+            "buildNumber": "96",
             "releaseNotes": {
-                "en-US": "Fresh store screenshots that show the new look: clearer game screens, side-by-side Combat panels and the improved tablet layout.",
-                "vi-VN": "Ảnh chụp màn hình mới trên cửa hàng, thể hiện giao diện mới: màn hình chơi rõ ràng hơn, bảng Đối kháng hiển thị cạnh nhau và bố cục máy tính bảng được cải thiện."
+                "en-US": "Smoother layouts and a more polished look across every screen.\nSmall interface refinements for a better overall experience.",
+                "vi-VN": "Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.\nNhững cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-10-14T00:00:00+07:00",
+        "lastUpdated": "2026-11-05T00:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

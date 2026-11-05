@@ -249,8 +249,13 @@ class _RingPainter extends CustomPainter {
     final strokeWidth = size.width * (15 / 230);
     final rect = Rect.fromCircle(center: center, radius: radius);
 
-    canvas.drawCircle(center, radius, Paint()..color = discColor);
-    _paintOrbitTicks(canvas, size, center);
+    canvas.drawCircle(
+      center,
+      radius,
+      // transparent
+      Paint()..color = Color(0x00000000),
+    );
+    _paintOrbitTicks(canvas, size * 1.1, center);
 
     canvas.drawArc(
       rect,
@@ -297,8 +302,8 @@ class _RingPainter extends CustomPainter {
   /// the main ring) as a rotating dashed stroke — not a pixel-exact port of
   /// the CSS mask geometry, just the same "slow rotating tick ring" motif.
   void _paintOrbitTicks(Canvas canvas, Size size, Offset center) {
-    final innerR = size.width * 0.30;
-    final outerR = size.width * 0.40;
+    final innerR = size.width * 1.2 * 0.30;
+    final outerR = size.width * 1.2 * 0.40;
     final midR = (innerR + outerR) / 2;
     final paint = Paint()
       ..style = PaintingStyle.stroke

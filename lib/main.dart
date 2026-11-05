@@ -87,8 +87,11 @@ Future<void> main() async {
 
     // ----- Theme -----
     // The Teal Glow redesign (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 0) is
-    // the app's default theme. `NuThemeRegistry.toThemeData()` carries the
-    // `NuTheme`/`NuMotion` extensions every `Nu*` widget force-unwraps via
+    // the app's default theme, passed via `SkeletonApp.themeBuilder` —
+    // omitting it would fall back to `SkeletonApp`'s own bare, unstyled
+    // `ThemeData()`, which no `Nu*` widget can render (see below).
+    // `NuThemeRegistry.toThemeData()` carries the `NuTheme`/`NuMotion`
+    // extensions every `Nu*` widget force-unwraps via
     // `Theme.of(context).extension<NuTheme>()!` — without them any Nu widget
     // throws, so this must be the one `ThemeData` for the whole app. Reading
     // `NuThemeCubit` here (instead of hard-coding `NuThemeId.tealGlow`) means

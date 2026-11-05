@@ -31,7 +31,7 @@ class _NuBackgroundState extends State<NuBackground>
   void initState() {
     super.initState();
     _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 1));
+        AnimationController(vsync: this, duration: const Duration(seconds: 3));
   }
 
   @override
@@ -264,7 +264,9 @@ class _TealGlowBackgroundPainter extends CustomPainter {
       final phaseSeed = rnd.nextDouble();
       final digit = rnd.nextInt(10);
       final fontSize = 14.0 + rnd.nextDouble() * 20;
-      final speed = 0.6 + rnd.nextDouble() * 0.8;
+      // Whole number of drift cycles per ambient loop: keeps phase(t=0) ==
+      // phase(t=1) exactly, so the loop reset has no visible jump.
+      final speed = (1 + rnd.nextInt(2)).toDouble();
       final rotation = (rnd.nextDouble() - 0.5) * 0.5;
       final phase = (phaseSeed + t * speed) % 1.0;
       final dy = size.height * (1 - phase);
