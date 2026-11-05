@@ -307,46 +307,34 @@ class TourCard extends StatelessWidget {
         children: [
           NuText(title, variant: NuTextVariant.h2),
           const SizedBox(height: 5),
-          Flexible(
-            // At the largest font sizes, or in the little height phone
-            // landscape leaves, only the description scrolls — the title and
-            // the Previous/Next buttons always stay on screen.
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // One paragraph per line of [description], spaced
-                  // apart so separate points read as separate points.
-                  for (final (i, paragraph)
-                      in description.split('\n').indexed) ...[
-                    if (i > 0) const SizedBox(height: 5),
-                    Text.rich(
-                      TextSpan(
-                        style: theme.body,
-                        children: tourBoldSpans(paragraph.trim()),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: NuText(
-                          progress,
-                          variant: NuTextVariant.caption,
-                          muted: true,
-                        ),
-                      ),
-                      NuLinkButton(
-                        label: lang(context).tourSkip,
-                        onPressed: onSkip,
-                      ),
-                    ],
-                  ),
-                ],
+          // One paragraph per line of [description], spaced apart so
+          // separate points read as separate points. `NuPanel` scrolls the
+          // whole card (title, description, buttons together) on the rare
+          // layout too tight to fit it all — see its own doc comment.
+          for (final (i, paragraph) in description.split('\n').indexed) ...[
+            if (i > 0) const SizedBox(height: 5),
+            Text.rich(
+              TextSpan(
+                style: theme.body,
+                children: tourBoldSpans(paragraph.trim()),
               ),
             ),
+          ],
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              Expanded(
+                child: NuText(
+                  progress,
+                  variant: NuTextVariant.caption,
+                  muted: true,
+                ),
+              ),
+              NuLinkButton(
+                label: lang(context).tourSkip,
+                onPressed: onSkip,
+              ),
+            ],
           ),
           if (onPrevious != null || onNext != null) ...[
             const SizedBox(height: 10),

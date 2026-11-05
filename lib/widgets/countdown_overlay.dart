@@ -74,9 +74,6 @@ class _CountdownOverlayState extends State<CountdownOverlay> {
                         // directly, and its built-in tween smooths the
                         // per-second reset into a "tick" rather than a
                         // jarring snap.
-                        final secondProgress = time - time.floor();
-                        print('secondProgress: $secondProgress');
-                        print('time: $time');
 
                         final showNumber = time >= 1;
 

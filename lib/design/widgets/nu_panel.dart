@@ -40,24 +40,30 @@ class NuPanel extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(theme.radiusCard),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (label != null) ...[
-            Row(
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 18, color: theme.primary),
-                  const SizedBox(width: 8),
+      // Shrink-wraps to content when the ambient height is unbounded (every
+      // existing caller) and falls back to scrolling instead of overflowing
+      // when a caller gives it a bounded height too tight for its content
+      // (e.g. `TourCard` in the little height phone landscape leaves).
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (label != null) ...[
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: theme.primary),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(label!, style: theme.label),
                 ],
-                Text(label!, style: theme.label),
-              ],
-            ),
-            const SizedBox(height: 12),
+              ),
+              const SizedBox(height: 12),
+            ],
+            child,
           ],
-          child,
-        ],
+        ),
       ),
     );
   }

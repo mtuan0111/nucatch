@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -28,6 +29,9 @@ import 'package:nucatch/design/nu_design.dart'
         NuBackButton,
         NuChoiceCard,
         NuChoiceCardVariant,
+        NuDialog,
+        NuKey,
+        NuKeyKind,
         NuLinkButton,
         NuPrimaryButton,
         NuSecondaryButton;
@@ -48,10 +52,12 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
 import 'package:nucatch/helpers/const.dart' show KeyboardOption;
 import 'package:nucatch/helpers/preferences_key.dart'
     show NucatchPreferencesKey;
+import 'package:nucatch/helpers/combat_dialogs.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/services/ai_greeting_service.dart';
 import 'package:nucatch/services/combat_ble_service.dart';
 import 'package:nucatch/services/fcm_service.dart';
+import 'package:nucatch/screens/dialogs/sign_in_sheet.dart';
 import 'package:nucatch/screens/menu_screens/nu_about_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/nu_home_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/nu_settings_screen_wired.dart';
@@ -147,6 +153,40 @@ Future<void> runScreenWalkthrough(
   // iPad-only layout assertions on it rather than re-deriving device class
   // from physicalSize, so their intent stays explicit at each call site.
   final isIpadRun = devicePrefix.isNotEmpty;
+
+  // Write every `debugPrint` call from here on — TEST_STEP, TEST_DEBUG,
+  // OVERFLOW_FOUND/OVERFLOW_SUMMARY, TEXTAUDIT, screenshot notices,
+  // everything — to a log file as well as stdout, by wrapping the global
+  // `debugPrint` hook rather than threading a logger through every call
+  // site. Defaults under `Directory.systemTemp` — a relative path is
+  // meaningless here (confirmed on-device: it resolved to `/`, the
+  // filesystem root, not the repo root a host shell would expect, because
+  // this code's `Directory.current` is the simulator app process's own,
+  // not the shell that invoked `flutter test`). `systemTemp` resolves to a
+  // real, writable, absolute path in every context this runs in —
+  // including on an iOS *simulator* (unlike a real device, its "sandbox"
+  // is just a host Mac directory, same reasoning `SHOT_DIR` above already
+  // relies on). Override with `--dart-define=LOG_FILE=<path>` for a
+  // specific location.
+  const logFileOverride = String.fromEnvironment('LOG_FILE', defaultValue: '');
+  final logFile = File(logFileOverride.isNotEmpty
+      ? logFileOverride
+      : '${Directory.systemTemp.path}/${prefix}walkthrough.log');
+  logFile.parent.createSync(recursive: true);
+  final logSink = logFile.openWrite()
+    ..writeln('=== walkthrough started ${DateTime.now().toIso8601String()} '
+        '(prefix=$prefix) ===');
+  final originalDebugPrint = debugPrint;
+  debugPrint = (String? message, {int? wrapWidth}) {
+    originalDebugPrint(message, wrapWidth: wrapWidth);
+    logSink.writeln('${DateTime.now().toIso8601String()} $message');
+  };
+  addTearDown(() async {
+    debugPrint = originalDebugPrint;
+    await logSink.flush();
+    await logSink.close();
+  });
+  debugPrint('TEST_STEP: logging to ${logFile.absolute.path}');
 
   // Which localization to render/capture, set per run by
   // tool/screenshots/capture.sh via `--dart-define=NUCATCH_LOCALE=<code>`
@@ -419,12 +459,17 @@ Future<void> runScreenWalkthrough(
             '(${size.width}x${size.height})');
   }
 
-  /// iPad-only: confirms two [NuChoiceCard]s (found by their [variant])
-  /// share the same vertical position, i.e. the layout genuinely put them
-  /// side-by-side in a row rather than stacked.
+  /// iPad landscape-only: confirms two [NuChoiceCard]s (found by their
+  /// [variant]) share the same vertical position, i.e. the layout
+  /// genuinely put them side-by-side in a row rather than stacked.
+  /// `NuSelectPlayModeScreen`'s own doc comment is explicit that this is
+  /// landscape-only behavior ("stacked ... (portrait), side by side ...
+  /// (landWide/landCompact)") — gating on [isIpadRun] alone (not also
+  /// [landscape]) made this fail every iPad *portrait* run, asserting a
+  /// layout the screen was never meant to produce there.
   void assertGridSideBySide(String label, NuChoiceCardVariant variantA,
       NuChoiceCardVariant variantB) {
-    if (!isIpadRun) return;
+    if (!isIpadRun || !landscape) return;
     final findA = find
         .byWidgetPredicate((w) => w is NuChoiceCard && w.variant == variantA);
     final findB = find
@@ -451,6 +496,22 @@ Future<void> runScreenWalkthrough(
     }
   }
 
+  /// Dismisses the real update-available dialog (`AppVersionBloc` /
+  /// `UpdateNoticeDialog`) if it's showing right now — same reasoning as
+  /// [dismissStrayTourOverlay]: its own async Firestore check can resolve
+  /// well after the one-time startup check-loop gives up (that loop only
+  /// waits ~3s; a real network round-trip on a cold run has taken longer),
+  /// landing a modal dialog mid-walkthrough that silently eats the next
+  /// tap underneath it — confirmed on-device: `tapText("Sign in")` failed
+  /// here with the update dialog's own text/buttons as the only hit-test
+  /// candidates at that offset.
+  Future<void> dismissStrayUpdateDialog() async {
+    if (find.text(updateLaterLabel).evaluate().isNotEmpty) {
+      await tester.tap(find.text(updateLaterLabel).first, warnIfMissed: false);
+      await doWait(2);
+    }
+  }
+
   /// Taps [finder], tolerating on-device flakiness: a present-and-visible
   /// match has intermittently failed to register a tap here — confirmed via
   /// a full tree dump where the target existed, fully built, correctly
@@ -462,9 +523,11 @@ Future<void> runScreenWalkthrough(
     Object? lastError;
     for (int attempt = 0; attempt < 4; attempt++) {
       // Re-checked on every attempt, not just once up front: TourBloc's
-      // auto-start decision is async and can land a tour overlay in
-      // between retries, silently swallowing the tap underneath it.
+      // auto-start decision (and the update-check's) is async and can land
+      // an overlay in between retries, silently swallowing the tap
+      // underneath it.
       await dismissStrayTourOverlay();
+      await dismissStrayUpdateDialog();
       bool found = await waitFor(finder);
       if (!found) {
         // In landscape the much shorter viewport means later menu items
@@ -584,6 +647,7 @@ Future<void> runScreenWalkthrough(
       await tapMenuOption(option, label);
       if (await waitFor(screenFinder, maxSeconds: 10)) return;
       await dismissStrayTourOverlay();
+      await dismissStrayUpdateDialog();
     }
     if (screenFinder.evaluate().isEmpty) {
       debugPrint('TEST_DEBUG dispatching SelectOption($option) directly, '
@@ -636,6 +700,22 @@ Future<void> runScreenWalkthrough(
     // what a real tap would have triggered.
     tester.widget<NuBackButton>(backFinder.first).onPressed?.call();
     await doWait(2);
+  }
+
+  /// Finds the standalone [NuKey] of the given [kind] — the pause/menu icon
+  /// key embedded in [NuKeypad] (there is always exactly one of each kind
+  /// on screen at a time: the fn/action split between a landscape keypad's
+  /// two halves never duplicates either one, see `NuKeypad`'s own layout
+  /// doc comment) — and invokes its `onPressed` directly. Same reliability
+  /// reasoning as `tapChoiceCard`/`tapBack` above: a real synthetic tap on
+  /// these small icon keys has the same on-device flakiness history.
+  Future<void> tapNuKey(NuKeyKind kind, String debugLabel) async {
+    final finder = find.byWidgetPredicate((w) => w is NuKey && w.kind == kind);
+    await waitFor(finder);
+    expect(finder, findsWidgets,
+        reason: 'expected a NuKey($kind) for $debugLabel');
+    tester.widget<NuKey>(finder.first).onPressed?.call();
+    await doWait(1);
   }
 
   FcmService.disablePermissionRequestForTest = true;
@@ -792,6 +872,7 @@ Future<void> runScreenWalkthrough(
     }
     await tester.pump(const Duration(milliseconds: 500));
   }
+  assertNoOverflow('00_update_dialog');
 
   // ── Home ──────────────────────────────────────────────────
   step('asserting NuHomeScreenWired (home)');
@@ -821,6 +902,41 @@ Future<void> runScreenWalkthrough(
       reason: 'Settings should still be reachable from the menu');
   await shot('${prefix}03_settings');
   assertNoOverflow('03_settings');
+
+  // ── Settings: sign-in sheet dialog ───────────────────────
+  // Only reachable from the guest ("Sign in") state of `AccountSettingRow`
+  // — a real signed-in session already persisted on this device/simulator
+  // (e.g. carried over from a previous run's local auth state, which
+  // `prefs.clear()` above can't touch — that's SharedPreferences, not
+  // Firebase Auth's own keychain-backed persistence) renders "Signed in
+  // as …"/"Sign out" instead, with no "Sign in" button to tap at all.
+  // Best-effort rather than a hard assertion: skip and log rather than
+  // fail the whole walkthrough over account state this suite doesn't
+  // control.
+  step('checking for the guest sign-in row in Settings');
+  if (find.text(appL10n.signInAction).evaluate().isNotEmpty) {
+    step('opening the sign-in sheet from Settings');
+    await tapText(appL10n.signInAction);
+    step('asserting SignInSheet');
+    await waitFor(find.byType(SignInSheet));
+    expect(find.byType(SignInSheet), findsOneWidget,
+        reason: 'Sign in from Settings should open the sign-in sheet');
+    await shot('${prefix}03b_sign_in_sheet');
+    assertNoOverflow('03b_sign_in_sheet');
+    step('dismissing the sign-in sheet');
+    // Tap the scrim above the sheet (default-dismissible modal bottom
+    // sheet) rather than one of its own Google/Apple provider buttons —
+    // those dispatch a real Firebase sign-in attempt, well outside what
+    // this layout smoke test should ever trigger.
+    await tester.tapAt(const Offset(20, 20));
+    await doWait(1);
+    await waitFor(find.byType(NuSettingsScreenWired));
+    expect(find.byType(SignInSheet), findsNothing,
+        reason: 'tapping the scrim should dismiss the sign-in sheet');
+  } else {
+    step('skipping sign-in sheet: account is not in the guest state here');
+  }
+
   step('tapping back from Settings');
   await tapBack();
   expect(find.byType(NuHomeScreenWired), findsOneWidget,
@@ -932,6 +1048,19 @@ Future<void> runScreenWalkthrough(
   assertDeviceWrapperWidth('07_play_screen', landscape ? 1200 : 800);
   assertKeypadButtonAspectRatio('07_play_screen');
 
+  // ── Solo: pause dialog ────────────────────────────────────
+  step('opening the pause dialog');
+  await tapNuKey(NuKeyKind.pause, 'pause (solo)');
+  step('asserting the pause NuDialog');
+  expect(find.byType(NuDialog), findsOneWidget,
+      reason: 'the pause key should open the paused dialog');
+  await shot('${prefix}07b_play_screen_paused');
+  assertNoOverflow('07b_play_screen_paused');
+  step('resuming from the pause dialog');
+  await tapText(appL10n.resume);
+  expect(find.byType(NuDialog), findsNothing,
+      reason: 'Resume should close the pause dialog');
+
   // ── Solo: game over screen ────────────────────────────────
   // Seeded rather than played out for real: `SeedTutorialTurn` (built for
   // the in-game rule tutorial, see `tour_guide_test.dart`) lets this land
@@ -985,6 +1114,48 @@ Future<void> runScreenWalkthrough(
       reason: 'Create Room should reach the host room screen');
   await shot('${prefix}10_combat_host_room');
   assertNoOverflow('10_combat_host_room');
+
+  // ── Combat: host room — ready dialogs ─────────────────────
+  // No real peer ever connects in this walkthrough (`CombatBleService` is
+  // disabled above), so the two `CombatDialogs` ready-state dialogs never
+  // fire on their own — call them directly with the screen's own
+  // BuildContext, the same direct-invocation pattern this file already
+  // uses for seeding bloc states deterministically.
+  step('forcing the opponent-ready dialog');
+  final hostRoomContext = tester.element(find.byType(NuHostRoomScreenWired));
+  CombatDialogs.showOpponentReadyDialog(
+    hostRoomContext,
+    title: appL10n.opponentReady,
+    message: appL10n.yourOpponentIsReady,
+  );
+  await doWait(1);
+  expect(find.text(appL10n.opponentReady), findsOneWidget,
+      reason: 'showOpponentReadyDialog should render its title');
+  await shot('${prefix}10b_combat_opponent_ready_dialog');
+  assertNoOverflow('10b_combat_opponent_ready_dialog');
+  step('dismissing the opponent-ready dialog');
+  await tapText(coreL10n.ok);
+  await doWait(1);
+  // Matched on this dialog's own title text, not `find.byType(AlertTemplate)`
+  // — too broad a check (a delayed update-check dialog, also an
+  // `AlertTemplate`, can legitimately land around the same time, see
+  // `dismissStrayUpdateDialog`'s doc comment) and would false-fail here.
+  expect(find.text(appL10n.opponentReady), findsNothing,
+      reason: 'OK should dismiss the opponent-ready dialog');
+
+  step('forcing the both-players-ready dialog');
+  // Auto-dismisses itself after 2s (see `CombatDialogs.showBothReadyDialog`)
+  // — deliberately not awaited so the assertions below run while it's
+  // still showing.
+  unawaited(CombatDialogs.showBothReadyDialog(hostRoomContext));
+  await doWait(1);
+  expect(find.text(appL10n.bothPlayersReady), findsOneWidget,
+      reason: 'showBothReadyDialog should be showing');
+  await shot('${prefix}10c_combat_both_ready_dialog');
+  assertNoOverflow('10c_combat_both_ready_dialog');
+  step('waiting for the both-players-ready dialog to auto-dismiss');
+  await doWait(2);
+
   step('tapping back from host room');
   await tapBack();
   expect(find.byType(NuCombatModeScreenWired), findsOneWidget,
@@ -1044,6 +1215,19 @@ Future<void> runScreenWalkthrough(
   assertNoOverflow('12_combat_play');
   assertDeviceWrapperWidth('12_combat_play', landscape ? 1200 : 800);
   assertKeypadButtonAspectRatio('12_combat_play');
+
+  // ── Combat: menu dialog ───────────────────────────────────
+  step('opening the combat menu dialog');
+  await tapNuKey(NuKeyKind.menu, 'menu (combat)');
+  step('asserting the combat menu NuDialog');
+  expect(find.byType(NuDialog), findsOneWidget,
+      reason: 'the back/menu key should open the menu dialog');
+  await shot('${prefix}12b_combat_play_menu');
+  assertNoOverflow('12b_combat_play_menu');
+  step('resuming from the combat menu dialog');
+  await tapText(appL10n.resume);
+  expect(find.byType(NuDialog), findsNothing,
+      reason: 'Resume should close the combat menu dialog');
 
   // ── Combat: game end screen ────────────────────────────────
   // The real `CombatGameEnded` event — same one a real win dispatches —

@@ -390,7 +390,22 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
                 fit: BoxFit.scaleDown,
                 child: _keypad(layout: NuKeypadLayout.left),
               ),
-              Expanded(child: Center(child: _ringAndCue(context, t, sizes))),
+              // Same reasoning as the keypad clusters above — the ring+cue
+              // column is a fixed-size, non-flex `Column` of its own
+              // (`_ringAndCue`), unprotected on its own. Confirmed
+              // on-device (iPhone 16, landscape): when the real safe-area
+              // padding lands as top/bottom insets rather than the
+              // left/right a rotated Dynamic-Island phone should report,
+              // this Row's available height shrinks enough that the ring
+              // alone (`sizes.ringSize` + the cue text) no longer fits.
+              Expanded(
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _ringAndCue(context, t, sizes),
+                  ),
+                ),
+              ),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: _keypad(layout: NuKeypadLayout.right),

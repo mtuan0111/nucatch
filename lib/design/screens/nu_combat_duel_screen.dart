@@ -384,7 +384,15 @@ class NuCombatDuelScreen extends StatelessWidget {
               fnKeyKey: fnKeyKey,
             ),
           ),
-          Center(child: _numberRing(sizes)),
+          // Same escape hatch as the two clusters either side of it — a
+          // fixed-size, non-flex ring, otherwise unprotected if the Row's
+          // available height comes in shorter than expected (confirmed on
+          // the equivalent Solo screen: a real device's safe-area padding
+          // landing as top/bottom insets rather than the left/right a
+          // rotated phone should report shrinks this enough to matter).
+          Center(
+            child: FittedBox(fit: BoxFit.scaleDown, child: _numberRing(sizes)),
+          ),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: NuKeypad(
