@@ -1,3 +1,55 @@
+## Released on: 07/11/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 98           | 2.8.15  |
+| iOS      | 97           | 2.8.15  |
+
+### Release note:
+- Improve trophy visual quality and animation performance
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.15 - 98 / 2.8.15 - 97 _ Improve trophy visual quality and animation performance`
+
+#### Brief for Store's new update:
+
+_ Enhanced visual quality of the trophy on the win screen.
+_ Improved performance and animation smoothness.
+_ Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.
+_ Cải thiện hiệu năng và độ mượt của hoạt ảnh.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.15.0 --build-number=98 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.15 --build-number=97.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.15 --build-number=98 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.15 --build-number=97 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.15.0 build_number:98)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.15 build_number:97.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.15 build_number:98 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.15 build_number:97 submit:true update_screenshots:false)`
+
+---
 ## Released on: 17/04/2025
 ### App core:
 Version: 1.0.15

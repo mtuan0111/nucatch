@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.14.0",
-            "versionCode": 97,
+            "versionName": "2.8.15.0",
+            "versionCode": 98,
             "releaseNotes": {
-                "en-US": "Smoother layouts and a more polished look across every screen.\nSmall interface refinements for a better overall experience.",
-                "vi-VN": "Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.\nNhững cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn."
+                "en-US": "Enhanced visual quality of the trophy on the win screen.\nImproved performance and animation smoothness.",
+                "vi-VN": "Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.\nCải thiện hiệu năng và độ mượt của hoạt ảnh."
             }
         },
         "prod": {
-            "versionName": "2.8.14",
-            "versionCode": 97,
+            "versionName": "2.8.15",
+            "versionCode": 98,
             "releaseNotes": {
-                "en-US": "Smoother layouts and a more polished look across every screen.\nSmall interface refinements for a better overall experience.",
-                "vi-VN": "Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.\nNhững cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn."
+                "en-US": "Enhanced visual quality of the trophy on the win screen.\nImproved performance and animation smoothness.",
+                "vi-VN": "Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.\nCải thiện hiệu năng và độ mượt của hoạt ảnh."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.14",
-            "buildNumber": "96.0",
+            "versionName": "2.8.15",
+            "buildNumber": "97.0",
             "releaseNotes": {
-                "en-US": "Smoother layouts and a more polished look across every screen.\nSmall interface refinements for a better overall experience.",
-                "vi-VN": "Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.\nNhững cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn."
+                "en-US": "Enhanced visual quality of the trophy on the win screen.\nImproved performance and animation smoothness.",
+                "vi-VN": "Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.\nCải thiện hiệu năng và độ mượt của hoạt ảnh."
             }
         },
         "prod": {
-            "versionName": "2.8.14",
-            "buildNumber": "96",
+            "versionName": "2.8.15",
+            "buildNumber": "97",
             "releaseNotes": {
-                "en-US": "Smoother layouts and a more polished look across every screen.\nSmall interface refinements for a better overall experience.",
-                "vi-VN": "Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.\nNhững cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn."
+                "en-US": "Enhanced visual quality of the trophy on the win screen.\nImproved performance and animation smoothness.",
+                "vi-VN": "Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.\nCải thiện hiệu năng và độ mượt của hoạt ảnh."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-11-05T00:00:00+07:00",
+        "lastUpdated": "2026-11-07T00:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }
