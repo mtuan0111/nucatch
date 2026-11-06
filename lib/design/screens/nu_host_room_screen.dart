@@ -61,56 +61,52 @@ class NuHostRoomScreen extends StatelessWidget {
     final status = _statusBlock(context, t, theme);
 
     return NuBackground(
-      child: Stack(
-        children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: -sizes.combatModeRadarSize / 2,
-            child: Center(
-              child: Opacity(
-                opacity: 0.9,
-                child: NuRadar(
-                  tone: NuRadarTone.tertiary,
-                  size: sizes.combatModeRadarSize,
-                  center: true,
+      fullBleed: Positioned(
+        left: 0,
+        right: 0,
+        bottom: -sizes.combatModeRadarSize / 2,
+        child: Center(
+          child: Opacity(
+            opacity: 0.9,
+            child: NuRadar(
+              tone: NuRadarTone.tertiary,
+              size: sizes.combatModeRadarSize,
+              center: true,
+            ),
+          ),
+        ),
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(sizes.gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NuScreenHeader(title: t.hostRoom, onBack: onBack),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: land
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: identity),
+                            const SizedBox(width: 24), // --nu-space-6
+                            Expanded(child: status),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            identity,
+                            const SizedBox(height: 24), // --nu-space-6
+                            status,
+                          ],
+                        ),
                 ),
               ),
-            ),
+            ],
           ),
-          SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(sizes.gutter),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  NuScreenHeader(title: t.hostRoom, onBack: onBack),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: land
-                          ? Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(child: identity),
-                                const SizedBox(width: 24), // --nu-space-6
-                                Expanded(child: status),
-                              ],
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                identity,
-                                const SizedBox(height: 24), // --nu-space-6
-                                status,
-                              ],
-                            ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

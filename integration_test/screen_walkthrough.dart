@@ -141,9 +141,8 @@ Future<void> runScreenWalkthrough(
 }) async {
   void step(String name) => debugPrint('TEST_STEP: $name');
   // Layout-only matrix runs pass --dart-define=SKIP_SHOTS=true: the pure
-  // overflow/geometry assertions are the whole point there, and the screenshot
-  // machinery (convertFlutterSurfaceToImage + the per-shot settle loops) is
-  // both the slow part and, on the iOS simulator, an intermittent hang.
+  // overflow/geometry assertions are the whole point there, and the
+  // screenshot machinery (the per-shot settle loops below) is the slow part.
   // Skipping it keeps every assertNoOverflow / assertDeviceWrapperWidth check
   // but drops the image capture. Defaults false, so the store/CI entry points
   // that don't pass it behave exactly as before.
@@ -304,15 +303,29 @@ Future<void> runScreenWalkthrough(
     debugPrint('📸 Captured screenshot: ${file.path}');
   }
 
-  // Android: render frames in Dart instead of `binding.takeScreenshot`. The
-  // plugin's native capture (PixelCopy) can hit "Window doesn't have a
-  // backing surface!" — a fatal native crash Dart can't catch — while the
-  // play screen is grabbed over and over (its animated background never
-  // settles). Rendering the layer tree at the device's pixel ratio gives the
-  // same full-resolution frame of the app.
-  final renderInDart = Platform.isAndroid;
+  // Render every frame in Dart instead of `binding.takeScreenshot` — on every
+  // platform, not just Android. Two independent reasons:
+  //  • Android: the plugin's native capture (PixelCopy) can hit "Window
+  //    doesn't have a backing surface!" — a fatal native crash Dart can't
+  //    catch — while the play screen is grabbed over and over (its animated
+  //    background never settles).
+  //  • iOS: `takeScreenshot()`'s native channel return value gets appended to
+  //    `IntegrationTestWidgetsFlutterBinding.reportData['screenshots']` on
+  //    EVERY call, unconditionally (see the Flutter SDK's
+  //    `integration_test.dart`) — including every retry inside `shot()`'s
+  //    settle loop below, not just the accepted frame. That whole list gets
+  //    JSON-encoded as ONE blob at the end of the test (binary bytes become
+  //    comma-separated decimal text, ~4x bigger) and decoded in one shot by
+  //    the host `flutter drive` process. For `nativeViewport`'s full
+  //    iPad-resolution captures, with an animated background (e.g. the
+  //    liquid-glass panel shimmer) that never settles — so the retry loop
+  //    burns its whole budget on every shot — that blob reached multiple GB
+  //    and OOM'd the host Dart VM ("Exhausted heap space").
+  // Rendering the layer tree at the device's pixel ratio gives the same
+  // full-resolution frame either way, and `reportShot` below only commits the
+  // FINAL settled frame once per shot, not every retry, which is what
+  // actually avoids the accumulation.
   Future<List<int>> grab(String name) async {
-    if (!renderInDart) return binding.takeScreenshot(name);
     await tester.pump();
     final renderView = tester.binding.renderViews.first;
     // paintBounds is already in physical pixels (the root layer carries the
@@ -328,7 +341,6 @@ Future<void> runScreenWalkthrough(
   /// Hands a Dart-rendered frame to the `flutter drive` driver the same way
   /// `takeScreenshot` does (`reportData['screenshots']`), once per shot.
   void reportShot(String name, List<int> bytes) {
-    if (!renderInDart) return; // takeScreenshot already reported it
     binding.reportData ??= <String, dynamic>{};
     (binding.reportData!['screenshots'] ??= <dynamic>[]) as List<dynamic>;
     (binding.reportData!['screenshots'] as List<dynamic>)
@@ -831,19 +843,6 @@ Future<void> runScreenWalkthrough(
   // NuHomeScreenWired widget type rather than a menu label so it stays
   // correct in every locale.
   await waitFor(find.byType(NuHomeScreenWired), maxSeconds: 30);
-
-  // Android renders Flutter to a `SurfaceView` by default, which the
-  // platform screenshot channel can't read pixels from — `takeScreenshot()`
-  // throws "Bad state: Call convertFlutterSurfaceToImage()..." for every
-  // single call until this runs once, switching to a screenshot-able
-  // texture-backed view. A no-op on iOS/other platforms.
-  // Not needed when frames are rendered in Dart (Android, see `grab`), and
-  // the surface swap is one more moving part around the native capture.
-  if (!skipShots && !Platform.isAndroid) {
-    step('switching to a screenshot-able Flutter surface');
-    await binding.convertFlutterSurfaceToImage();
-    await doWait(1);
-  }
 
   step('checking for stray tour overlay');
   for (int i = 0; i < 10; i++) {

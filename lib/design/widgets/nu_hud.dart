@@ -77,11 +77,11 @@ class NuHud extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // if (progress != null ) ...[
-        //   _ProgressBar(
-        //       key: progressBarKey, progress: progress!, height: sizes.progress),
-        //   const SizedBox(height: 10),
-        // ],
+        if (progress != null && theme.id != NuThemeId.tealGlow) ...[
+          _ProgressBar(
+              key: progressBarKey, progress: progress!, height: sizes.progress),
+          const SizedBox(height: 10),
+        ],
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

@@ -64,8 +64,9 @@ AND_META_ROOT="$REPO_ROOT/android/fastlane/metadata/android" # <locale>/images/.
 #                        satisfy that requirement.)
 #   iPad Pro 13-inch  -> 13"  iPad slot,   2064 x 2752
 IOS_DEVICES=(
-  "iphone_6_9|iPhone 16 Pro Max"
+  # Choose the lower memory of ipad_13|iPad Pro 13-inch (M4)
   "ipad_13|iPad Pro 13-inch (M4)"
+  "iphone_6_9|iPhone 16 Pro Max"
 )
 
 # Android device matrix — one phone (phoneScreenshots) + one 10" tablet

@@ -56,6 +56,14 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('renders NuReward with useSvg: true and NuTrophySvg without errors', (tester) async {
+    await tester.pumpWidget(
+      const _Harness(child: NuReward(useSvg: true)),
+    );
+    expect(find.byType(NuTrophySvg), findsOneWidget);
+    await tester.pump();
+  });
+
   group('goldens', () {
     for (final size in [
       (name: 'phone', size: Size(390, 300)),

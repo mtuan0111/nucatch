@@ -214,7 +214,7 @@ class _NeonArcadeLogoContent extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           'CATCH THE NUMBERS',
-          style: theme.caption.copyWith(fontSize: 13, letterSpacing: 3),
+          style: theme.caption.copyWith(letterSpacing: 3),
         ),
       ],
     );

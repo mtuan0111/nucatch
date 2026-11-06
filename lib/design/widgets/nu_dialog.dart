@@ -16,6 +16,13 @@ import 'nu_secondary_button.dart';
 class NuDialog extends StatelessWidget {
   final String title;
   final String? message;
+
+  /// Richer content between [message] and the primary action — e.g. the
+  /// update dialog's version rows / release notes / force-update banner
+  /// (`title → message → content → primary → children → secondary`).
+  /// Unlike [message] this isn't centered/muted-styled; the caller controls
+  /// its own layout and text styles.
+  final Widget? content;
   final String primaryLabel;
   final VoidCallback? onPrimary;
 
@@ -30,6 +37,7 @@ class NuDialog extends StatelessWidget {
     super.key,
     required this.title,
     this.message,
+    this.content,
     required this.primaryLabel,
     this.onPrimary,
     this.children,
@@ -68,16 +76,22 @@ class NuDialog extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: theme.h1.copyWith(fontSize: 24),
+                    style: theme.h1.copyWith(
+                        fontSize: 24, decoration: TextDecoration.none),
                     textAlign: TextAlign.center,
                   ),
                   if (message != null) ...[
                     const SizedBox(height: 8),
                     Text(
                       message!,
-                      style: theme.body.copyWith(color: theme.muted),
+                      style: theme.body.copyWith(
+                          color: theme.muted, decoration: TextDecoration.none),
                       textAlign: TextAlign.center,
                     ),
+                  ],
+                  if (content != null) ...[
+                    const SizedBox(height: 16),
+                    content!,
                   ],
                   const SizedBox(height: 20),
                   NuPrimaryButton(label: primaryLabel, onPressed: onPrimary),
@@ -114,7 +128,8 @@ Widget nuAlertTemplateBuilder(BuildContext context, AlertTemplate template) {
     if (template.message != null)
       Text(
         template.message!,
-        style: theme.body.copyWith(color: theme.muted),
+        style: theme.body
+            .copyWith(color: theme.muted, decoration: TextDecoration.none),
         textAlign: TextAlign.center,
       ),
     if (template.footerContent != null) template.footerContent!,
@@ -134,7 +149,8 @@ Widget nuAlertTemplateBuilder(BuildContext context, AlertTemplate template) {
             children: [
               Text(
                 template.title,
-                style: theme.h1.copyWith(fontSize: 24),
+                style: theme.h1
+                    .copyWith(fontSize: 24, decoration: TextDecoration.none),
                 textAlign: TextAlign.center,
               ),
               if (contentChildren.isNotEmpty) ...[

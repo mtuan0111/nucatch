@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
@@ -72,18 +73,29 @@ class NuLeaderRow extends StatelessWidget {
 
     return Semantics(
       label: semanticsLabel,
-      child: ExcludeSemantics(
-        child: isYou
-            ? Container(
-                decoration: BoxDecoration(
-                  borderRadius:
-                      BorderRadius.circular(rank <= 3 ? theme.radiusCard : 999),
-                  border: Border.all(
-                      color: theme.primary.withValues(alpha: 0.6), width: 2),
-                ),
-                child: content,
-              )
-            : content,
+      child: LiquidGlassLens(
+        opacity: 1,
+        style: LiquidGlassStyle(
+          color: Colors.black38,
+          blur: 1,
+          magnification: 1.2,
+          shape: LiquidGlassShape(
+            cornerRadius: rank <= 3 ? theme.radiusCard : 999,
+          ),
+        ),
+        child: ExcludeSemantics(
+          child: isYou
+              ? Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(
+                        rank <= 3 ? theme.radiusCard : 999),
+                    border: Border.all(
+                        color: theme.primary.withValues(alpha: 0.6), width: 2),
+                  ),
+                  child: content,
+                )
+              : content,
+        ),
       ),
     );
   }

@@ -248,8 +248,8 @@ final NuTheme tealGlowTheme = NuTheme(
   ),
   caption: const TextStyle(
     fontFamily: 'Nunito',
-    fontSize: 12,
-    height: 16 / 12,
+    fontSize: 14,
+    height: 18 / 14,
     fontWeight: FontWeight.w700,
     color: _textMuted,
   ),

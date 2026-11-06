@@ -17,7 +17,13 @@ import '../theme/nu_theme_id.dart';
 class NuBackground extends StatefulWidget {
   final Widget child;
 
-  const NuBackground({super.key, required this.child});
+  /// Full-bleed decorative content (e.g. [NuRadar]) that renders as an
+  /// unconstrained `Stack` sibling of [child], ignoring [nuScreenMaxWidth]
+  /// — for screens whose background decoration bleeds past the content
+  /// column. Renders behind [child], in front of the ambient particle layer.
+  final Widget? fullBleed;
+
+  const NuBackground({super.key, required this.child, this.fullBleed});
 
   @override
   State<NuBackground> createState() => _NuBackgroundState();
@@ -31,7 +37,7 @@ class _NuBackgroundState extends State<NuBackground>
   void initState() {
     super.initState();
     _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 3));
+        AnimationController(vsync: this, duration: const Duration(seconds: 20));
   }
 
   @override
@@ -92,7 +98,13 @@ class _NuBackgroundState extends State<NuBackground>
                 ),
               ),
             ),
-            widget.child,
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
           ],
         ),
       ),
@@ -128,7 +140,13 @@ class _NuBackgroundState extends State<NuBackground>
                 ),
               ),
             ),
-            widget.child,
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
           ],
         ),
       ),

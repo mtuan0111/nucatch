@@ -28,6 +28,13 @@ bool nuIsTablet(BuildContext context) =>
 /// portrait class (component-spec "(content max 600)").
 const double nuContentMaxWidth = 600;
 
+/// Outer screen-width cap for tablets/iPad — stops a whole screen (header,
+/// full-width rows, etc.) from stretching edge-to-edge on very wide
+/// viewports. Independent of [nuContentMaxWidth]: on viewports ≥ 960 both
+/// are active and nest correctly since 600 < 960; on phones (< 960) this is
+/// always a no-op. Applied once, in [NuBackground].
+const double nuScreenMaxWidth = 960;
+
 /// Per-device size/type tokens (`design/HANDOFF_teal_glow.md` step 1 §4,
 /// values transcribed from the six `.nu-screen--*` blocks in
 /// `design/canvas/nu.css`). Device classes change **sizes only, never

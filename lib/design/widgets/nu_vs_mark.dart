@@ -89,14 +89,14 @@ class _NuVsMarkState extends State<NuVsMark>
     _syncFlicker(reduceMotion);
     switch (theme.id) {
       case NuThemeId.tealGlow:
-        return _buildTealGlow();
+        return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuVsMark for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow() {
+  Widget _buildTealGlow(NuTheme theme) {
     final size = widget.size;
     return ExcludeSemantics(
       child: RepaintBoundary(
@@ -137,7 +137,7 @@ class _NuVsMarkState extends State<NuVsMark>
                       fontStyle: FontStyle.italic,
                       fontSize: size * 40 / 84,
                       height: 1,
-                      color: Colors.white,
+                      color: theme.onSurface,
                       shadows: const [
                         Shadow(color: _textShadow, blurRadius: 6),
                       ],

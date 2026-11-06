@@ -176,8 +176,8 @@ final NuTheme neonArcadeTheme = NuTheme(
   ),
   caption: const TextStyle(
     fontFamily: 'Exo 2',
-    fontSize: 12,
-    height: 16 / 12,
+    fontSize: 14,
+    height: 18 / 14,
     fontWeight: FontWeight.w600,
     color: _textMuted,
   ),

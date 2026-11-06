@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:nucatch/design/nu_design.dart';
-import 'package:nucatch/helpers/display_scale.dart';
 import 'package:nucatch/helpers/admob_config.dart';
 import 'package:skeleton_core/skeleton_core.dart'
     hide UpdateCheckerWrapper, MenuNav, TopScoreNav;
@@ -99,24 +98,18 @@ Future<void> main() async {
     // though only Teal Glow ships today.
     themeBuilder: (context, state) {
       final themeId = context.watch<NuThemeCubit>().state;
-      final base = NuThemeRegistry.of(themeId).toThemeData();
-      // On a tablet-sized window all text is a step larger (see
-      // display_scale.dart); the in-app font-size setting still applies on
-      // top. Reading the window size here rebuilds the theme on resize.
-      final tabletScale =
-          textScaleForWindow(MediaQuery.maybeSizeOf(context) ?? Size.zero);
-      return base.copyWith(
-        // `base.textTheme` (unset in `NuThemeBundle.toThemeData()`) isn't
-        // fully populated with a `fontSize` on every role, which trips
-        // `TextStyle.apply`'s assertion. `Theme.of(context).textTheme` is
-        // the ambient ThemeData's fallback and always is — the same source
-        // the previous `appTextTheme` helper applied this scaling to.
-        textTheme: Theme.of(context).textTheme.apply(
-              fontSizeFactor: (0.5 + (state.fontSize / 20)) * tabletScale,
-              fontSizeDelta: (1 + (state.fontSize / 10)) * tabletScale,
-            ),
-      );
+      return NuThemeRegistry.of(themeId).toThemeData();
     },
+
+    // ----- Font-size setting -----
+    // `Nu*` widgets read fixed per-theme TextStyles (`NuTheme.h1/body/...`),
+    // not `ThemeData.textTheme` — a `textTheme`-based scale (the old
+    // approach here) never reached any rendered text. `textScaleBuilder`
+    // instead installs a `MediaQuery.textScaler` above the whole app (every
+    // route and dialog), which every plain `Text` widget already honors by
+    // default. Range picked to be a clearly noticeable but not
+    // layout-breaking adjustment across the slider's 0-10 span; tune freely.
+    textScaleBuilder: (context, state) => 0.85 + (state.fontSize / 10) * 0.45,
 
     // ----- App-specific blocs -----
     appBlocProviders: [

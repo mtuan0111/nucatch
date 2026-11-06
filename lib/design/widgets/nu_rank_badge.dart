@@ -78,14 +78,14 @@ class NuRankBadge extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.tealGlow:
-        return _buildTealGlow();
+        return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuRankBadge for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow() {
+  Widget _buildTealGlow(NuTheme theme) {
     final viewBoxHeight = kind == NuRankBadgeKind.one ? 92.0 : 84.0;
     final label = switch (kind) {
       NuRankBadgeKind.one => 'Rank 1',
@@ -100,7 +100,9 @@ class NuRankBadge extends StatelessWidget {
         child: SizedBox(
           width: width,
           height: width * (viewBoxHeight / 100),
-          child: CustomPaint(painter: _RankBadgePainter(kind: kind)),
+          child: CustomPaint(
+              painter:
+                  _RankBadgePainter(kind: kind, onSurface: theme.onSurface)),
         ),
       ),
     );
@@ -109,7 +111,8 @@ class NuRankBadge extends StatelessWidget {
 
 class _RankBadgePainter extends CustomPainter {
   final NuRankBadgeKind kind;
-  _RankBadgePainter({required this.kind});
+  final Color onSurface;
+  _RankBadgePainter({required this.kind, required this.onSurface});
 
   _RankPalette get _palette => switch (kind) {
         NuRankBadgeKind.one => _rank1Palette,
@@ -192,7 +195,7 @@ class _RankBadgePainter extends CustomPainter {
             fontFamily: 'Baloo 2',
             fontWeight: FontWeight.w800,
             fontSize: fontSize,
-            color: Colors.white,
+            color: onSurface,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -284,7 +287,20 @@ class _RankBadgePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RankBadgePainter oldDelegate) =>
-      oldDelegate.kind != kind;
+      oldDelegate.kind != kind || oldDelegate.onSurface != onSurface;
+}
+
+class _RankBadgePainterSvg extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    // TODO: implement paint
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
+    // TODO: implement shouldRepaint
+    throw UnimplementedError();
+  }
 }
 
 /// C20 — one leaderboard row: rank badge, avatar initial, name, mode/date
@@ -326,7 +342,7 @@ class NuRankRow extends StatelessWidget {
     }
   }
 
-  Widget _buildBadge() {
+  Widget _buildBadge(NuTheme theme) {
     final kind = switch (rank) {
       1 => NuRankBadgeKind.one,
       2 => NuRankBadgeKind.two,
@@ -343,8 +359,10 @@ class NuRankRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text('$rank',
-          style: const TextStyle(
-              fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white)),
+          style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 14,
+              color: theme.onSurface)),
     );
   }
 
@@ -364,7 +382,7 @@ class NuRankRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _buildBadge(),
+          _buildBadge(theme),
           const SizedBox(width: 10),
           CircleAvatar(
             radius: 16,

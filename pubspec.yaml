@@ -58,6 +58,7 @@ dependencies:
   firebase_messaging: ^16.1.2
   cloud_firestore: ^6.6.0
   liquid_glass_easy: ^5.2.0
+  flutter_svg: ^2.3.2
   # flutter_bloc: ^9.1.1
   # font_awesome_flutter: ^11.0.0
 
@@ -93,6 +94,7 @@ flutter:
   assets:
     - assets/images/
     - assets/sounds/
+    - design/lottieFiles/
     - .env
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg

@@ -40,6 +40,10 @@ class UpdateCheckerWrapper extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible: !state.isForceUpdate,
+      // UpdateNoticeDialog is built on NuDialog, which already paints its
+      // own full-screen scrim (same look as the in-game pause dialogs) —
+      // showDialog's own default barrier would otherwise double-dim it.
+      barrierColor: Colors.transparent,
       builder: (dialogContext) => UpdateNoticeDialog(
         versionInfo: state.availableVersion!,
         currentVersion: state.currentVersion!,

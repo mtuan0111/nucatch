@@ -135,7 +135,7 @@ class NuYouWinScreen extends StatelessWidget {
             fontStyle: FontStyle.italic,
             fontSize: sizes.headlineLarge,
             height: 1.1,
-            color: const Color(0xFFFF6FA2),
+            color: theme.tertiary,
             shadows: [
               const Shadow(color: _winTextShadow1, blurRadius: 14),
               Shadow(color: theme.edgeCombat, offset: const Offset(0, 3)),
@@ -247,7 +247,7 @@ class NuYouWinScreen extends StatelessWidget {
         const SizedBox(height: 4), // --nu-space-1
         Text(label,
             style: theme.label
-                .copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
+                .copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
         Text(status, style: theme.caption),
       ],
     );

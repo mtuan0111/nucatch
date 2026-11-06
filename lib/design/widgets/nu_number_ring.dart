@@ -59,6 +59,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   late Animation<double> _progressAnimation;
   late final AnimationController _orbitController;
   late final AnimationController _feedbackController;
+  late final AnimationController _explodeController;
 
   @override
   void initState() {
@@ -76,6 +77,12 @@ class _NuNumberRingState extends State<NuNumberRing>
     _feedbackController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 450),
+    );
+    // Matches Teal Glow's NuMotion.reward (600ms) — a win/reward-reveal-style
+    // flourish, longer than the plain correct/wrong feedback window.
+    _explodeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
     );
   }
 
@@ -106,10 +113,23 @@ class _NuNumberRingState extends State<NuNumberRing>
         _progressController.forward(from: 0);
       }
     }
+    // A newly-arrived value (the next number) always starts fully visible at
+    // normal scale, regardless of where the previous number's explode/fade
+    // left off — keyed off `value` rather than `feedback` so it doesn't
+    // depend on the caller resetting `feedback` back to `none` at any
+    // particular time.
+    if (oldWidget.value != widget.value) {
+      _explodeController.value = 0;
+    }
     if (oldWidget.feedback == NuRingFeedback.none &&
-        widget.feedback != NuRingFeedback.none &&
+        widget.feedback == NuRingFeedback.wrong &&
         !reduceMotion) {
       _feedbackController.forward(from: 0);
+    }
+    if (oldWidget.feedback == NuRingFeedback.none &&
+        widget.feedback == NuRingFeedback.correct &&
+        !reduceMotion) {
+      _explodeController.forward(from: 0);
     }
   }
 
@@ -118,6 +138,7 @@ class _NuNumberRingState extends State<NuNumberRing>
     _progressController.dispose();
     _orbitController.dispose();
     _feedbackController.dispose();
+    _explodeController.dispose();
     super.dispose();
   }
 
@@ -142,59 +163,69 @@ class _NuNumberRingState extends State<NuNumberRing>
           width: widget.size,
           height: widget.size,
           child: AnimatedBuilder(
-            animation: Listenable.merge(
-                [_progressController, _orbitController, _feedbackController]),
+            animation: Listenable.merge([
+              _progressController,
+              _orbitController,
+              _feedbackController,
+              _explodeController,
+            ]),
             builder: (context, _) {
               final feedbackT = _feedbackController.value;
               final isWrong = widget.feedback == NuRingFeedback.wrong &&
                   _feedbackController.isAnimating;
-              final isCorrect = widget.feedback == NuRingFeedback.correct &&
-                  _feedbackController.isAnimating;
               final shakeX = isWrong ? _shakeOffset(feedbackT) : 0.0;
-              final pulseScale =
-                  isCorrect ? 1 + (0.08 * _pulseEnvelope(feedbackT)) : 1.0;
+              // Driven by the controller's own value rather than
+              // `feedback`/`isAnimating` — once a correct match plays out,
+              // the number should stay faded until `value` itself changes
+              // (the next number arrives), not snap back to visible just
+              // because the feedback flag or the controller settles first.
+              final explodeT = _explodeController.value;
+              final explodeScale = _explodeScale(explodeT);
+              final explodeOpacity = _explodeOpacity(explodeT);
               return Transform.translate(
                 offset: Offset(shakeX, 0),
-                child: Transform.scale(
-                  scale: pulseScale,
-                  child: CustomPaint(
-                    painter: _RingPainter(
-                      progress: _progressAnimation.value,
-                      orbitT: _orbitController.value,
-                      wrongTint:
-                          isWrong ? (1 - feedbackT).clamp(0.0, 1.0) : 0.0,
-                      trackColor: _trackColor,
-                      discColor: theme.surface,
-                      arcColor: theme.primary,
-                      glowColor: theme.glowPrimary,
-                      errorColor: theme.error,
-                    ),
-                    child: Center(
-                      child: ExcludeSemantics(
-                        // Capped to the ring's own inscribe ratio so longer
-                        // values `NuNumberDisplay` reuses this core for
-                        // (Pick Right's question expressions, localized
-                        // "READY!!"/"GO" countdown text) shrink to fit
-                        // instead of overflowing the disc — a no-op for
-                        // every short digit value already within this width.
-                        child: SizedBox(
-                          width: widget.size * 0.78,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              widget.value,
-                              style: theme.display.copyWith(
-                                // NuNumberRing.dc.html: `fontSize:
-                                // round(size * 0.365)`.
-                                fontSize: widget.size * 0.365,
-                                decoration: TextDecoration.none,
-                                shadows: [
-                                  Shadow(
-                                    color: theme.glowPrimary
-                                        .withValues(alpha: 0.7),
-                                    blurRadius: 22,
-                                  ),
-                                ],
+                child: CustomPaint(
+                  painter: _RingPainter(
+                    progress: _progressAnimation.value,
+                    orbitT: _orbitController.value,
+                    wrongTint: isWrong ? (1 - feedbackT).clamp(0.0, 1.0) : 0.0,
+                    trackColor: _trackColor,
+                    discColor: theme.surface,
+                    arcColor: theme.primary,
+                    glowColor: theme.glowPrimary,
+                    errorColor: theme.error,
+                  ),
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: Opacity(
+                        opacity: explodeOpacity,
+                        child: Transform.scale(
+                          scale: explodeScale,
+                          // Capped to the ring's own inscribe ratio so longer
+                          // values `NuNumberDisplay` reuses this core for
+                          // (Pick Right's question expressions, localized
+                          // "READY!!"/"GO" countdown text) shrink to fit
+                          // instead of overflowing the disc — a no-op for
+                          // every short digit value already within this width.
+                          child: SizedBox(
+                            width: widget.size * 0.78,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                widget.value,
+                                style: theme.display.copyWith(
+                                  // NuNumberRing.dc.html: `fontSize:
+                                  // round(size * 0.365)`.
+                                  fontSize: widget.size * 0.365,
+                                  decoration: TextDecoration.none,
+                                  shadows: [
+                                    Shadow(
+                                      color: theme.glowPrimary
+                                          .withValues(alpha: 0.7),
+                                      blurRadius: 22,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -215,8 +246,13 @@ class _NuNumberRingState extends State<NuNumberRing>
   double _shakeOffset(double t) =>
       math.sin(t * math.pi * 6) * 8 * (1 - t).clamp(0.0, 1.0);
 
-  /// Rises then falls within the feedback window (0 → 1 → 0).
-  double _pulseEnvelope(double t) => math.sin(t.clamp(0.0, 1.0) * math.pi);
+  /// Ease-out growth from 1.0 toward ~1.6x over the explode window.
+  double _explodeScale(double t) =>
+      1.0 + 0.6 * Curves.easeOut.transform(t.clamp(0.0, 1.0));
+
+  /// Stays near-opaque early, fades to fully transparent by the end.
+  double _explodeOpacity(double t) =>
+      (1.0 - Curves.easeIn.transform(t.clamp(0.0, 1.0))).clamp(0.0, 1.0);
 }
 
 class _RingPainter extends CustomPainter {

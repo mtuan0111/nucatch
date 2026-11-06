@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -37,7 +38,21 @@ class NuReward extends StatefulWidget {
   /// Canvas base is 220 (120-500 range); every other size derives from it.
   final double width;
 
-  const NuReward({super.key, this.kind = NuRewardKind.win, this.width = 220});
+  /// Whether to render the vectorized SVG trophy ([NuTrophySvg]) or the
+  /// procedural custom painter ([_TrophyPainter]). Defaults to false so
+  /// golden tests pass by default, but can be set to true to use the SVG asset.
+  final bool useSvg;
+
+  /// Asset path to the SVG file when [useSvg] is true.
+  final String svgAsset;
+
+  const NuReward({
+    super.key,
+    this.kind = NuRewardKind.win,
+    this.width = 220,
+    this.useSvg = false,
+    this.svgAsset = 'design/lottieFiles/vectorized-vectorized-clear.svg',
+  });
 
   @override
   State<NuReward> createState() => _NuRewardState();
@@ -171,10 +186,16 @@ class _NuRewardState extends State<NuReward>
                   ),
                 ),
               if (widget.kind == NuRewardKind.win)
-                CustomPaint(
-                  size: Size(trophyW, trophyH),
-                  painter: _TrophyPainter(),
-                ),
+                widget.useSvg
+                    ? NuTrophySvg(
+                        width: trophyW,
+                        height: trophyH,
+                        assetPath: widget.svgAsset,
+                      )
+                    : CustomPaint(
+                        size: Size(trophyW, trophyH),
+                        painter: _TrophyPainter(),
+                      ),
             ],
           ),
         ),
@@ -379,4 +400,55 @@ class _TrophyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrophyPainter oldDelegate) => false;
+}
+
+/// Renders the vectorized SVG trophy (`design/lottieFiles/vectorized-vectorized-clear.svg`).
+///
+/// Wraps [SvgPicture.asset] with a soft blurred drop-shadow neon glow
+/// (`_trophyShadow`, matching the HTML canvas's `0 0 14px rgba(255,77,141,.55)`).
+class NuTrophySvg extends StatelessWidget {
+  final double width;
+  final double height;
+  final String assetPath;
+
+  const NuTrophySvg({
+    super.key,
+    required this.width,
+    required this.height,
+    this.assetPath = 'design/lottieFiles/vectorized-vectorized-clear.svg',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Soft blurred neon-pink drop-shadow glow behind the SVG silhouette
+          Container(
+            width: width * 0.72,
+            height: height * 0.65,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: _trophyShadow,
+                  blurRadius: 18,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+          ),
+          SvgPicture.asset(
+            assetPath,
+            width: width,
+            height: height,
+            fit: BoxFit.contain,
+          ),
+        ],
+      ),
+    );
+  }
 }

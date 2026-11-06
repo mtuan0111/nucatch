@@ -37,14 +37,14 @@ class NuRoomCodeTile extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.tealGlow:
-        return _buildTealGlow(context);
+        return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuRoomCodeTile for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow(BuildContext context) {
+  Widget _buildTealGlow(BuildContext context, NuTheme theme) {
     final key = NuSizes.resolve(context).key;
     return Container(
       width: key * 0.82,
@@ -76,7 +76,7 @@ class NuRoomCodeTile extends StatelessWidget {
                 fontFamily: 'Baloo 2',
                 fontWeight: FontWeight.w900,
                 fontSize: key * 0.55,
-                color: Colors.white,
+                color: theme.onSurface,
               ),
             ),
           ],

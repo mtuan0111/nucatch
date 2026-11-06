@@ -2,9 +2,14 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:nucatch/design/nu_design.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Same [NuDialog] the in-game pause/menu dialogs use
+/// (`nu_gameplay_screen.dart`/`nu_combat_duel_screen.dart`) — version rows,
+/// release notes and the force-update warning all go through its [content]
+/// slot, instead of a raw skeleton_core [AlertTemplate]/[CustomElevatedButton].
 class UpdateNoticeDialog extends StatelessWidget {
   final AppVersionModel versionInfo;
   final String currentVersion;
@@ -42,87 +47,67 @@ class UpdateNoticeDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Get the current locale
+    final theme = Theme.of(context).extension<NuTheme>()!;
     final locale = Localizations.localeOf(context).toString();
     final localizedMessage = versionInfo.getLocalizedReleaseMessage(locale);
 
     return WillPopScope(
       onWillPop: () async => !isForceUpdate,
-      child: AlertTemplate(
+      child: NuDialog(
         title: isForceUpdate
             ? coreLang(context).updateRequired
             : coreLang(context).updateAvailable,
-        headerContent: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildInfoRow(
-                context,
-                coreLang(context).currentVersion,
-                currentVersion,
-              ),
-              const SizedBox(height: kSpaceSM),
-              _buildInfoRow(
-                context,
-                coreLang(context).newVersion,
-                versionInfo.versionName,
-              ),
-              if (localizedMessage != null) ...[
-                const SizedBox(height: kSpaceL),
-                Text(
-                  coreLang(context).whatsNew,
-                  style: AppTextStyles.bodyLargeBoldOnDialogBackground(context),
-                ),
-                const SizedBox(height: kSpaceSM),
-                Text(
-                  localizedMessage,
-                  style: AppTextStyles.bodyLargeOnDialogBackground(context),
-                ),
-              ],
-              if (isForceUpdate) ...[
-                const SizedBox(height: kSpaceL),
-                CustomElevatedButton(
-                  backgroundColor: Colors.orangeAccent,
-                  // padding: const EdgeInsets.all(kPaddingML),
-                  // decoration: BoxDecoration(
-                  //   color: Colors.orange.withValues(alpha: 0.1),
-                  //   borderRadius: BorderRadius.circular(kBorderRadiusM),
-                  //   border: Border.all(
-                  //     color: Colors.orange.withValues(alpha: 0.3),
-                  //   ),
-                  // ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        // size: kIconSizeM,
-                      ),
-                      const SizedBox(width: kSpaceSM),
-                      Expanded(
-                        child: Text(
-                          coreLang(context).forceUpdateMessage,
-                          style: AppTextStyles.withColor(
-                              AppTextStyles.bodyLarge(context),
-                              Theme.of(context).colorScheme.onSurface),
+        content: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildInfoRow(
+                    theme, coreLang(context).currentVersion, currentVersion),
+                const SizedBox(height: 8),
+                _buildInfoRow(theme, coreLang(context).newVersion,
+                    versionInfo.versionName),
+                if (localizedMessage != null) ...[
+                  const SizedBox(height: 16),
+                  Text(coreLang(context).whatsNew, style: theme.label),
+                  const SizedBox(height: 8),
+                  Text(localizedMessage,
+                      style: theme.body.copyWith(color: theme.muted)),
+                ],
+                if (isForceUpdate) ...[
+                  const SizedBox(height: 16),
+                  NuGlassPanel(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error_outline, size: 18, color: theme.error),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            coreLang(context).forceUpdateMessage,
+                            style: theme.body.copyWith(color: theme.error),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
-        possitiveButtonLabel: isForceUpdate
+        primaryLabel: isForceUpdate
             ? coreLang(context).updateNow
             : coreLang(context).update,
-        onPossitiveButtonPressed: () {
+        onPrimary: () {
           _launchStore();
         },
-        negativeButtonLabel: !isForceUpdate ? coreLang(context).later : null,
-        onNegativeButtonPressed: !isForceUpdate
+        secondaryLabel: !isForceUpdate ? coreLang(context).later : null,
+        onSecondary: !isForceUpdate
             ? () {
                 Navigator.of(context).pop();
                 onUpdateLater?.call();
@@ -132,18 +117,12 @@ class UpdateNoticeDialog extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(BuildContext context, String label, String value) {
+  Widget _buildInfoRow(NuTheme theme, String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: AppTextStyles.bodyLargeBoldOnDialogBackground(context),
-        ),
-        Text(
-          value,
-          style: AppTextStyles.bodyLargeOnDialogBackground(context),
-        ),
+        Text(label, style: theme.body.copyWith(color: theme.muted)),
+        Text(value, style: theme.body.copyWith(fontWeight: FontWeight.w800)),
       ],
     );
   }

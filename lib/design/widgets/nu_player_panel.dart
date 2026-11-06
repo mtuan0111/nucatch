@@ -98,6 +98,10 @@ class NuPlayerPanel extends StatelessWidget {
         ? (isYou ? _youActiveBorder : _opponentActiveBorder)
         : (isYou ? _youBorder : _opponentBorder);
     final glow = active ? (isYou ? theme.glowPrimary : _glowTertiary) : null;
+    final textColor = active ? theme.onPrimary : theme.onSurface;
+    final metaColor = active
+        ? theme.onPrimary.withValues(alpha: 0.8)
+        : theme.onSurfaceVariant;
 
     return Container(
       height: height,
@@ -136,24 +140,24 @@ class NuPlayerPanel extends StatelessWidget {
                     style: theme.h2.copyWith(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: theme.onSurface),
+                        color: textColor),
                   ),
                   const SizedBox(height: 5),
                   if (hasLevel) ...[
-                    _metaRow(theme, Icons.access_time, '$levelLabel: $level'),
+                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
+                        metaColor),
                     const SizedBox(height: 5),
                   ],
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.bar_chart,
-                          size: 14, color: theme.onSurfaceVariant),
+                      Icon(Icons.bar_chart, size: 14, color: metaColor),
                       const SizedBox(width: 5),
-                      Text('$scoreLabel: ', style: _metaStyle(theme)),
+                      Text('$scoreLabel: ',
+                          style: _metaStyle(theme, metaColor)),
                       Text(score,
-                          style: _metaStyle(theme).copyWith(
-                              color: theme.onSurface,
-                              fontWeight: FontWeight.w700)),
+                          style: _metaStyle(theme, textColor)
+                              .copyWith(fontWeight: FontWeight.w700)),
                     ],
                   ),
                   const SizedBox(height: 5),
@@ -188,17 +192,17 @@ class NuPlayerPanel extends StatelessWidget {
     );
   }
 
-  Widget _metaRow(NuTheme theme, IconData icon, String text) {
+  Widget _metaRow(NuTheme theme, IconData icon, String text, Color color) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: theme.onSurfaceVariant),
+        Icon(icon, size: 14, color: color),
         const SizedBox(width: 5),
-        Text(text, style: _metaStyle(theme)),
+        Text(text, style: _metaStyle(theme, color)),
       ],
     );
   }
 
-  TextStyle _metaStyle(NuTheme theme) =>
-      theme.caption.copyWith(fontSize: 13, color: theme.onSurfaceVariant);
+  TextStyle _metaStyle(NuTheme theme, Color color) =>
+      theme.caption.copyWith(color: color);
 }

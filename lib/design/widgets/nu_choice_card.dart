@@ -388,7 +388,7 @@ class _NuChoiceCardState extends State<NuChoiceCard>
                 Text(
                   widget.description!,
                   style: theme.body.copyWith(
-                      color: look.descColor ?? look.textColor, fontSize: 13),
+                      color: look.descColor ?? look.textColor, fontSize: 14),
                 ),
               ],
             ],

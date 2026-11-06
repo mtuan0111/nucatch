@@ -43,6 +43,9 @@ class NuPanel extends StatelessWidget {
         color: Colors.black38,
         blur: 1,
         magnification: 1.2,
+        shape: LiquidGlassShape(
+          cornerRadius: theme.radiusCard,
+        ),
       ),
 
       child: Container(
