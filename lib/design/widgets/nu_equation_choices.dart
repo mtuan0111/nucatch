@@ -79,6 +79,7 @@ class NuEquationChoices extends StatelessWidget {
                     key: optionKeys != null && i < optionKeys!.length
                         ? optionKeys![i]
                         : null,
+                    textStyle: theme.h1,
                     label: equations[i],
                     isCorrect: correctIndex == i,
                     isSelected: selectedOption == i,
@@ -102,6 +103,7 @@ class _EquationButton extends StatefulWidget {
   final bool isCorrect;
   final bool isSelected;
   final bool revealCorrect;
+  final TextStyle? textStyle;
   final VoidCallback? onPressed;
 
   const _EquationButton({
@@ -110,6 +112,7 @@ class _EquationButton extends StatefulWidget {
     required this.isCorrect,
     required this.isSelected,
     required this.revealCorrect,
+    this.textStyle,
     this.onPressed,
   });
 
@@ -211,7 +214,8 @@ class _EquationButtonState extends State<_EquationButton>
                             child: Text(
                               widget.label,
                               textAlign: TextAlign.center,
-                              style: theme.h2.copyWith(color: theme.onSurface),
+                              style: (widget.textStyle ?? theme.h2)
+                                  .copyWith(color: theme.onSurface),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 
@@ -46,6 +48,7 @@ class NuPanel extends StatelessWidget {
         shape: LiquidGlassShape(
           cornerRadius: theme.radiusCard,
         ),
+        liteGlass: Platform.isAndroid,
       ),
 
       child: Container(

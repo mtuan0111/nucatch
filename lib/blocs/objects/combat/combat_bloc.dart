@@ -89,6 +89,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     on<CombatBlocReset>(_onCombatBlocReset);
     on<CombatPickRightButtonTap>(_onCombatPickRightButtonTap);
     on<CombatChangeDifficultyReceived>(_onCombatChangeDifficultyReceived);
+    on<CombatTurnPassed>(_onCombatTurnPassed);
     on<SeedTutorialCombat>(_onSeedTutorialCombat);
 
     // Listen to BLE messages
@@ -1557,6 +1558,46 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
         opponentJustLostLife: false, // Reset animation flag
       ));
     }
+  }
+
+  Future<void> _onCombatTurnPassed(
+    CombatTurnPassed event,
+    Emitter<CombatState> emit,
+  ) async {
+    if (isClosed || state.isLoading) return;
+    if (!state.isMyTurn || !state.isAbleToTap || state.lifeRemaining <= 1) {
+      return;
+    }
+
+    _stopTapTimer();
+    add(CombatLostLife());
+    _vibrationBloc.add(VibrateMultiple());
+
+    final requirement = state.requirementString ?? '';
+    final expect = state.expect ?? '';
+    final equations = state.equations;
+    final correctIndex = state.correctIndex;
+
+    await Future.delayed(const Duration(milliseconds: kAnimationDurationSlow));
+    if (isClosed) return;
+
+    emit(state.copyWith(
+      isMyTurn: false,
+      isWaitingForOpponent: true,
+      typing: '',
+      selectedOption: null,
+      pickRightJustCorrect: false,
+    ));
+
+    final isHostTurn = state.isHost ? false : true;
+    await _sendMessage({
+      'type': _messageTypeToString(CombatMessageType.turnStart),
+      'isHostTurn': isHostTurn,
+      'requirement': requirement,
+      'expect': expect,
+      'equations': equations,
+      'correctIndex': correctIndex,
+    });
   }
 
   // Reset bloc to fresh initial state

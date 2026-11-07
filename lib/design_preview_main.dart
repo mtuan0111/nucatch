@@ -160,12 +160,13 @@ class _PreviewShellState extends State<_PreviewShell> {
                 _PreviewScreen.duel => _DeviceFrame(
                     size: _device.size,
                     // Interactive, static demo data — tap the keypad's
-                    // back key to preview the Resume/Sound/Main menu
-                    // dialog.
+                    // shuffle key to pass the turn, or pause to preview
+                    // the Resume/Sound/Main menu dialog.
                     child: NuCombatDuelScreen(
                       menuOpen: _duelMenuOpen,
                       onMenuOpen: () => setState(() => _duelMenuOpen = true),
                       onResume: () => setState(() => _duelMenuOpen = false),
+                      onShuffle: () {},
                       onSoundChanged: (_) {},
                       onMainMenu: () => setState(() => _duelMenuOpen = false),
                     ),

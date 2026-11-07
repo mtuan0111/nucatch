@@ -257,6 +257,9 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                 final ringValue = state.isShowExpect
                     ? (state.requirementString ?? '')
                     : state.typing;
+                final canPassTurn = state.isMyTurn &&
+                    state.isAbleToTap &&
+                    state.lifeRemaining > 1;
 
                 return Stack(
                   children: [
@@ -280,6 +283,9 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                           combatBloc.add(CombatTap(keyValue: option));
                         }
                       },
+                      onShuffle: canPassTurn
+                          ? () => combatBloc.add(CombatTurnPassed())
+                          : null,
                       isPickRightMode: isPickRight,
                       questionExpression: state.questionExpression ?? '',
                       equations: state.equations ?? const [],

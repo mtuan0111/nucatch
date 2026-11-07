@@ -3,20 +3,8 @@ import 'package:flutter/material.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import 'nu_progress_bar.dart';
 import 'nu_stars.dart';
-
-/// nu.css `--nu-grad-progress` — a one-off 2-stop vertical gradient with no
-/// other consumer yet (Duel's own split timer bar is a separate, already-
-/// built widget), not worth a dedicated [NuTheme] field for this alone.
-const _gradProgress = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [Color(0xFF7DF2A6), Color(0xFF45C47B)],
-);
-
-/// nu.css `.nu-progress__fill`'s `box-shadow: 0 0 8px rgba(95,196,118,.6)` —
-/// a literal close to but distinct from [_gradProgress]'s own stops.
-const _progressGlow = Color(0xFF5FC476);
 
 /// C19 — the top bar during Gameplay/Duel: an optional level-progress bar,
 /// level + score, and an optional stars/hearts row
@@ -78,8 +66,12 @@ class NuHud extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (progress != null && theme.id != NuThemeId.tealGlow) ...[
-          _ProgressBar(
-              key: progressBarKey, progress: progress!, height: sizes.progress),
+          NuProgressBar(
+            key: progressBarKey,
+            progress: progress!,
+            height: sizes.progress,
+            semanticsLabel: 'Level progress',
+          ),
           const SizedBox(height: 10),
         ],
         Row(
@@ -125,42 +117,6 @@ class NuHud extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ProgressBar extends StatelessWidget {
-  final double progress;
-  final double height;
-
-  const _ProgressBar({super.key, required this.progress, required this.height});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).extension<NuTheme>()!;
-    return RepaintBoundary(
-      child: Container(
-        height: height,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: theme.track,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        child: FractionallySizedBox(
-          alignment: Alignment.centerLeft,
-          widthFactor: progress.clamp(0.0, 1.0),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: _gradProgress,
-              boxShadow: [
-                BoxShadow(
-                    color: _progressGlow.withValues(alpha: 0.6), blurRadius: 8),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

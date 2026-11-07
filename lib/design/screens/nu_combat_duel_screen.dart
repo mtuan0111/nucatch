@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:nucatch/design/theme/nu_theme.dart';
+import 'package:nucatch/design/theme/nu_theme_id.dart';
 
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
@@ -9,21 +11,9 @@ import '../widgets/nu_keypad.dart';
 import '../widgets/nu_number_display.dart';
 import '../widgets/nu_number_ring.dart';
 import '../widgets/nu_player_panel.dart';
+import '../widgets/nu_progress_bar.dart';
 import '../widgets/nu_toggle.dart';
 import '../widgets/nu_vs_mark.dart';
-
-const _trackColor = Color(0xFF123537); // --nu-color-track
-const _gradProgress = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [Color(0xFF7DF2A6), Color(0xFF45C47B)],
-);
-const _gradProgressOpponent = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [Color(0xFFFF8FB4), Color(0xFFE23A74)],
-);
-const _progressGlow = Color(0x995FC476); // 0 0 8px rgba(95,196,118,.6)
 
 /// Combat duel — `design/HANDOFF_teal_glow.md` step 7 /
 /// `design/canvas/Duel.dc.html`: a split turn-timer bar, two
@@ -34,7 +24,8 @@ const _progressGlow = Color(0x995FC476); // 0 0 8px rgba(95,196,118,.6)
 /// the spec's own `NuAnswerInput`/C18) for the same reason Solo's own
 /// implementation already made that call: one shared ring shows the target
 /// during the memorize flash and the typed digits during recall, instead of
-/// switching components mid-turn. The keypad's back key opens a
+/// switching components mid-turn. The keypad's shuffle key passes the current
+/// unanswered challenge to the opponent (costs 1 life); its pause key opens a
 /// Resume/Sound/Main menu dialog. [isPickRightMode] swaps that bottom area
 /// for a [NuNumberDisplay] question + [NuEquationChoices] instead (one
 /// layout regardless of orientation — same scope cut Solo Pick Right's own
@@ -70,7 +61,7 @@ class NuCombatDuelScreen extends StatelessWidget {
   final double ringProgress;
   final NuRingFeedback ringFeedback;
   final void Function(String digit)? onDigit;
-  final VoidCallback? onSubmit;
+  final VoidCallback? onShuffle;
 
   /// True for a Pick Right match — swaps the ring + keypad for
   /// [questionExpression] + [NuEquationChoices] (no spec exists for this;
@@ -124,7 +115,7 @@ class NuCombatDuelScreen extends StatelessWidget {
     this.ringProgress = 1.0,
     this.ringFeedback = NuRingFeedback.none,
     this.onDigit,
-    this.onSubmit,
+    this.onShuffle,
     this.isPickRightMode = false,
     this.questionExpression = '',
     this.equations = const [],
@@ -153,6 +144,7 @@ class NuCombatDuelScreen extends StatelessWidget {
     final sizes = NuSizes.resolve(context);
     final layout = resolveNuLayout(context);
     final land = layout != NuLayout.portrait;
+    final theme = Theme.of(context).extension<NuTheme>()!;
 
     return NuBackground(
       child: SafeArea(
@@ -167,7 +159,7 @@ class NuCombatDuelScreen extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints:
                           BoxConstraints(maxWidth: sizes.duelTopMaxWidth),
-                      child: _panelsBlock(t, sizes),
+                      child: _panelsBlock(t, sizes, theme),
                     ),
                   ),
                   Expanded(
@@ -201,12 +193,15 @@ class NuCombatDuelScreen extends StatelessWidget {
     );
   }
 
-  Widget _panelsBlock(AppLocalizations t, NuSizes sizes) {
+  Widget _panelsBlock(AppLocalizations t, NuSizes sizes, NuTheme theme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _TimerBar(you: youTimerFraction, opponent: opponentTimerFraction),
-        const SizedBox(height: 16), // --nu-space-4
+        if (theme.id != NuThemeId.tealGlow)
+          NuProgressBar.split(
+              you: youTimerFraction, opponent: opponentTimerFraction),
+        if (theme.id != NuThemeId.tealGlow)
+          const SizedBox(height: 16), // --nu-space-4
         Stack(
           alignment: Alignment.center,
           children: [
@@ -261,7 +256,20 @@ class NuCombatDuelScreen extends StatelessWidget {
         children: [
           Align(
             alignment: Alignment.centerRight,
-            child: NuKey(kind: NuKeyKind.pause, onPressed: onMenuOpen),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                NuKey(
+                  kind: NuKeyKind.shuffle,
+                  onPressed: yourTurn ? onShuffle : null,
+                ),
+                const SizedBox(width: 8), // --nu-space-2
+                NuKey(
+                  kind: NuKeyKind.pause,
+                  onPressed: yourTurn ? onMenuOpen : null,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 8), // --nu-space-2
           // Both `Expanded` (rather than the question sitting at its
@@ -278,15 +286,18 @@ class NuCombatDuelScreen extends StatelessWidget {
           ),
           Expanded(
             flex: 3,
-            child: NuEquationChoices(
-              equations: equations,
-              selectedOption: selectedOption,
-              correctIndex: correctIndex,
-              isCorrectAnimating: isCorrectAnimating,
-              showCorrectAnswer: showCorrectAnswer,
-              isEnabled: isEquationsEnabled,
-              onSelect: onSelectEquation,
-              optionKeys: optionKeys,
+            child: Opacity(
+              opacity: yourTurn ? 1.0 : 0.5,
+              child: NuEquationChoices(
+                equations: equations,
+                selectedOption: selectedOption,
+                correctIndex: correctIndex,
+                isCorrectAnimating: isCorrectAnimating,
+                showCorrectAnswer: showCorrectAnswer,
+                isEnabled: isEquationsEnabled && yourTurn,
+                onSelect: yourTurn ? onSelectEquation : null,
+                optionKeys: optionKeys,
+              ),
             ),
           ),
         ],
@@ -334,24 +345,27 @@ class NuCombatDuelScreen extends StatelessWidget {
         Expanded(
           child: Align(
             alignment: Alignment.bottomCenter,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                  maxWidth: nuIsTablet(context) ? 660 : double.infinity),
-              // The ring above now reserves a guaranteed chunk of height
-              // (unlike the old, much shorter answer box), which can leave
-              // less room than the keypad's natural size on a short
-              // portrait phone — same `BoxFit.scaleDown` escape hatch
-              // `_landscapeKeypad`'s clusters already rely on.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: NuKeypad(
-                  action: NuKeypadAction.submit,
-                  fn: NuKeypadFn.menu,
-                  onDigit: (d) => onDigit?.call('$d'),
-                  onFn: onMenuOpen,
-                  onAction: onSubmit,
-                  digitKeys: digitKeys,
-                  fnKeyKey: fnKeyKey,
+            child: Opacity(
+              opacity: yourTurn ? 1.0 : 0.5,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                    maxWidth: nuIsTablet(context) ? 660 : double.infinity),
+                // The ring above now reserves a guaranteed chunk of height
+                // (unlike the old, much shorter answer box), which can leave
+                // less room than the keypad's natural size on a short
+                // portrait phone — same `BoxFit.scaleDown` escape hatch
+                // `_landscapeKeypad`'s clusters already rely on.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: NuKeypad(
+                    action: NuKeypadAction.pause,
+                    fn: NuKeypadFn.shuffle,
+                    onDigit: yourTurn ? (d) => onDigit?.call('$d') : null,
+                    onFn: yourTurn ? onShuffle : null,
+                    onAction: yourTurn ? onMenuOpen : null,
+                    digitKeys: digitKeys,
+                    fnKeyKey: fnKeyKey,
+                  ),
                 ),
               ),
             ),
@@ -369,97 +383,43 @@ class NuCombatDuelScreen extends StatelessWidget {
     // `_questionDisplay` already relies on for its own fixed-size content).
     return Padding(
       padding: const EdgeInsets.only(bottom: 4), // --nu-space-1
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: NuKeypad(
-              layout: NuKeypadLayout.left,
-              fn: NuKeypadFn.menu,
-              onDigit: (d) => onDigit?.call('$d'),
-              onFn: onMenuOpen,
-              digitKeys: digitKeys,
-              fnKeyKey: fnKeyKey,
-            ),
-          ),
-          // Same escape hatch as the two clusters either side of it — a
-          // fixed-size, non-flex ring, otherwise unprotected if the Row's
-          // available height comes in shorter than expected (confirmed on
-          // the equivalent Solo screen: a real device's safe-area padding
-          // landing as top/bottom insets rather than the left/right a
-          // rotated phone should report shrinks this enough to matter).
-          Center(
-            child: FittedBox(fit: BoxFit.scaleDown, child: _numberRing(sizes)),
-          ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: NuKeypad(
-              layout: NuKeypadLayout.right,
-              action: NuKeypadAction.submit,
-              onDigit: (d) => onDigit?.call('$d'),
-              onAction: onSubmit,
-              digitKeys: digitKeys,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// `.nu-progress` — a two-tone turn-timer bar: `you`'s remaining-time
-/// fraction (green, left) and `opponent`'s (pink, right) as independent
-/// segments of one shared track.
-class _TimerBar extends StatelessWidget {
-  final double you;
-  final double opponent;
-
-  const _TimerBar({required this.you, required this.opponent});
-
-  @override
-  Widget build(BuildContext context) {
-    final sizes = NuSizes.resolve(context);
-    return Semantics(
-      label: 'Turn timer',
-      child: Container(
-        height: sizes.progress,
-        decoration: BoxDecoration(
-          color: _trackColor,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        clipBehavior: Clip.antiAlias,
+      child: Opacity(
+        opacity: yourTurn ? 1.0 : 0.5,
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            if (you > 0)
-              Expanded(
-                flex: (you.clamp(0.0, 1.0) * 1000).round().clamp(1, 1000),
-                child: Container(
-                  decoration: const BoxDecoration(
-                    gradient: _gradProgress,
-                    boxShadow: [BoxShadow(color: _progressGlow, blurRadius: 8)],
-                  ),
-                ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: NuKeypad(
+                layout: NuKeypadLayout.left,
+                fn: NuKeypadFn.shuffle,
+                onDigit: yourTurn ? (d) => onDigit?.call('$d') : null,
+                onFn: yourTurn ? onShuffle : null,
+                digitKeys: digitKeys,
+                fnKeyKey: fnKeyKey,
               ),
-            if (opponent > 0)
-              Expanded(
-                flex: (opponent.clamp(0.0, 1.0) * 1000).round().clamp(1, 1000),
-                child: Container(
-                  decoration: const BoxDecoration(
-                    gradient: _gradProgressOpponent,
-                    boxShadow: [BoxShadow(color: _progressGlow, blurRadius: 8)],
-                  ),
-                ),
+            ),
+            // Same escape hatch as the two clusters either side of it — a
+            // fixed-size, non-flex ring, otherwise unprotected if the Row's
+            // available height comes in shorter than expected (confirmed on
+            // the equivalent Solo screen: a real device's safe-area padding
+            // landing as top/bottom insets rather than the left/right a
+            // rotated phone should report shrinks this enough to matter).
+            Center(
+              child:
+                  FittedBox(fit: BoxFit.scaleDown, child: _numberRing(sizes)),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: NuKeypad(
+                layout: NuKeypadLayout.right,
+                action: NuKeypadAction.pause,
+                onDigit: yourTurn ? (d) => onDigit?.call('$d') : null,
+                onAction: yourTurn ? onMenuOpen : null,
+                digitKeys: digitKeys,
               ),
-            if (you + opponent < 1)
-              Expanded(
-                flex: (((1 - you - opponent).clamp(0.0, 1.0)) * 1000)
-                    .round()
-                    .clamp(1, 1000),
-                child: const SizedBox(),
-              ),
+            ),
           ],
         ),
       ),

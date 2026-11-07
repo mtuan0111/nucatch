@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 
@@ -76,13 +78,14 @@ class NuLeaderRow extends StatelessWidget {
       child: LiquidGlassLens(
         opacity: 1,
         style: LiquidGlassStyle(
-          color: Colors.black38,
-          blur: 1,
-          magnification: 1.2,
-          shape: LiquidGlassShape(
-            cornerRadius: rank <= 3 ? theme.radiusCard : 999,
-          ),
-        ),
+            color: Colors.black38,
+            blur: 1,
+            magnification: 1.2,
+            shape: LiquidGlassShape(
+              cornerRadius: rank <= 3 ? theme.radiusCard : 999,
+            ),
+            // if Android, use liteGlass
+            liteGlass: Platform.isAndroid),
         child: ExcludeSemantics(
           child: isYou
               ? Container(

@@ -255,6 +255,11 @@ class CombatBlocReset extends CombatEvent {}
 
 class CombatChangeDifficultyReceived extends CombatEvent {}
 
+/// The current player gave up their unanswered challenge via the keypad's
+/// shuffle key — costs a life (same cost as Solo's shuffle) and passes the
+/// SAME requirement/expect to the opponent instead of generating a new one.
+class CombatTurnPassed extends CombatEvent {}
+
 /// Seeds a deterministic, `isTutorial:true` combat match — always as host,
 /// always already "paired" with a scripted opponent (see
 /// `CombatTutorialDriver`) — without ever calling

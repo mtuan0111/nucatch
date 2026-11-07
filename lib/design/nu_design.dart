@@ -48,6 +48,7 @@ export 'widgets/nu_number_ring.dart';
 export 'widgets/nu_panel.dart';
 export 'widgets/nu_player_panel.dart';
 export 'widgets/nu_primary_button.dart';
+export 'widgets/nu_progress_bar.dart';
 export 'widgets/nu_rank_badge.dart';
 export 'widgets/nu_radar.dart';
 export 'widgets/nu_reward.dart';

@@ -125,31 +125,31 @@ class NuHomeScreen extends StatelessWidget {
           muted: true,
           textAlign: TextAlign.center,
         ),
-        if (bestScore != null || level != null) ...[
-          const SizedBox(height: 12), // --nu-space-3
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (bestScore != null)
-                NuChip(
-                  label: t.best,
-                  value: bestScore,
-                  tone: NuChipTone.tertiary,
-                  icon: Icons.star,
-                  iconColor: theme.gold,
-                ),
-              if (bestScore != null && level != null) const SizedBox(width: 8),
-              if (level != null)
-                NuChip(
-                  label: t.level,
-                  value: level,
-                  tone: NuChipTone.primary,
-                  icon: Icons.access_time,
-                  iconColor: theme.primaryBright,
-                ),
-            ],
-          ),
-        ],
+        // if (bestScore != null || level != null) ...[
+        //   const SizedBox(height: 12), // --nu-space-3
+        //   Row(
+        //     mainAxisSize: MainAxisSize.min,
+        //     children: [
+        //       if (bestScore != null)
+        //         NuChip(
+        //           label: t.best,
+        //           value: bestScore,
+        //           tone: NuChipTone.tertiary,
+        //           icon: Icons.star,
+        //           iconColor: theme.gold,
+        //         ),
+        //       if (bestScore != null && level != null) const SizedBox(width: 8),
+        //       if (level != null)
+        //         NuChip(
+        //           label: t.level,
+        //           value: level,
+        //           tone: NuChipTone.primary,
+        //           icon: Icons.access_time,
+        //           iconColor: theme.primaryBright,
+        //         ),
+        //     ],
+        //   ),
+        // ],
       ],
     );
   }
@@ -369,32 +369,32 @@ class NuHomeScreen extends StatelessWidget {
                   muted: true,
                   textAlign: TextAlign.center,
                 ),
-                if (bestScore != null || level != null) ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (bestScore != null)
-                        NuChip(
-                          label: t.best,
-                          value: bestScore,
-                          tone: NuChipTone.tertiary,
-                          icon: Icons.star,
-                          iconColor: theme.gold,
-                        ),
-                      if (bestScore != null && level != null)
-                        const SizedBox(width: 8),
-                      if (level != null)
-                        NuChip(
-                          label: t.level,
-                          value: level,
-                          tone: NuChipTone.primary,
-                          icon: Icons.access_time,
-                          iconColor: theme.primaryBright,
-                        ),
-                    ],
-                  ),
-                ],
+                // if (bestScore != null || level != null) ...[
+                //   const SizedBox(height: 8),
+                //   Row(
+                //     mainAxisSize: MainAxisSize.min,
+                //     children: [
+                //       if (bestScore != null)
+                //         NuChip(
+                //           label: t.best,
+                //           value: bestScore,
+                //           tone: NuChipTone.tertiary,
+                //           icon: Icons.star,
+                //           iconColor: theme.gold,
+                //         ),
+                //       if (bestScore != null && level != null)
+                //         const SizedBox(width: 8),
+                //       if (level != null)
+                //         NuChip(
+                //           label: t.level,
+                //           value: level,
+                //           tone: NuChipTone.primary,
+                //           icon: Icons.access_time,
+                //           iconColor: theme.primaryBright,
+                //         ),
+                //     ],
+                //   ),
+                // ],
               ],
             ),
           ),
