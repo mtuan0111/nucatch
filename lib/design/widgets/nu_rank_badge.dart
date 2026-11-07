@@ -101,8 +101,11 @@ class NuRankBadge extends StatelessWidget {
           width: width,
           height: width * (viewBoxHeight / 100),
           child: CustomPaint(
-              painter:
-                  _RankBadgePainter(kind: kind, onSurface: theme.onSurface)),
+              painter: _RankBadgePainter(
+            kind: kind,
+            onSurface: theme.onSurface,
+            fontFamily: theme.h1.fontFamily,
+          )),
         ),
       ),
     );
@@ -112,7 +115,12 @@ class NuRankBadge extends StatelessWidget {
 class _RankBadgePainter extends CustomPainter {
   final NuRankBadgeKind kind;
   final Color onSurface;
-  _RankBadgePainter({required this.kind, required this.onSurface});
+  final String? fontFamily;
+  _RankBadgePainter({
+    required this.kind,
+    required this.onSurface,
+    this.fontFamily,
+  });
 
   _RankPalette get _palette => switch (kind) {
         NuRankBadgeKind.one => _rank1Palette,
@@ -192,7 +200,7 @@ class _RankBadgePainter extends CustomPainter {
         text: TextSpan(
           text: text,
           style: TextStyle(
-            fontFamily: 'Baloo 2',
+            fontFamily: fontFamily,
             fontWeight: FontWeight.w800,
             fontSize: fontSize,
             color: onSurface,
@@ -287,7 +295,9 @@ class _RankBadgePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RankBadgePainter oldDelegate) =>
-      oldDelegate.kind != kind || oldDelegate.onSurface != onSurface;
+      oldDelegate.kind != kind ||
+      oldDelegate.onSurface != onSurface ||
+      oldDelegate.fontFamily != fontFamily;
 }
 
 class _RankBadgePainterSvg extends CustomPainter {
@@ -360,6 +370,7 @@ class NuRankRow extends StatelessWidget {
       ),
       child: Text('$rank',
           style: TextStyle(
+              fontFamily: theme.h1.fontFamily,
               fontWeight: FontWeight.w800,
               fontSize: 14,
               color: theme.onSurface)),

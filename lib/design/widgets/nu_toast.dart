@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
@@ -14,6 +16,40 @@ class NuToast extends StatelessWidget {
   final String message;
 
   const NuToast({super.key, this.icon, required this.message});
+
+  /// Shows [message] as a transient, auto-dismissing [NuToast] overlay,
+  /// mimicking [ScaffoldMessenger.showSnackBar]'s "fire and forget"
+  /// ergonomics but styled through the design system instead of Material's
+  /// `SnackBar`. Call sites that reached for
+  /// `ScaffoldMessenger.of(context).showSnackBar(SnackBar(...))` should use
+  /// this instead.
+  static void show(
+    BuildContext context, {
+    required String message,
+    IconData? icon,
+    Duration? duration,
+  }) {
+    final overlayState = Overlay.of(context);
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (overlayContext) => Positioned(
+        left: 16,
+        right: 16,
+        bottom: 32 + MediaQuery.paddingOf(overlayContext).bottom,
+        child: Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+            top: false,
+            child: NuToast(icon: icon, message: message),
+          ),
+        ),
+      ),
+    );
+    overlayState.insert(entry);
+    Timer(duration ?? const Duration(seconds: 3), () {
+      if (entry.mounted) entry.remove();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

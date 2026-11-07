@@ -73,7 +73,7 @@ class NuRoomCodeTile extends StatelessWidget {
             Text(
               digit ?? '',
               style: TextStyle(
-                fontFamily: 'Baloo 2',
+                fontFamily: theme.h1.fontFamily,
                 fontWeight: FontWeight.w900,
                 fontSize: key * 0.55,
                 color: theme.onSurface,

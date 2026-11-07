@@ -193,15 +193,15 @@ class NuTheme extends ThemeExtension<NuTheme> {
     required this.body,
     required this.label,
     required this.caption,
-    required this.labelUppercase,
+    this.labelUppercase = true,
     required this.radiusButton,
     required this.radiusCard,
     required this.radiusKey,
-    required this.edgeShadowDepth,
-    required this.innerHighlightOpacity,
-    required this.outlineWidth,
-    required this.glowBlurMin,
-    required this.glowBlurMax,
+    this.edgeShadowDepth = 0,
+    this.innerHighlightOpacity = 0,
+    this.outlineWidth = 1,
+    this.glowBlurMin = 0,
+    this.glowBlurMax = 0,
   });
 
   @override

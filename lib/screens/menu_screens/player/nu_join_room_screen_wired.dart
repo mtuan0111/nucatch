@@ -178,8 +178,7 @@ class _NuJoinRoomScreenWiredState extends State<NuJoinRoomScreenWired> {
 
   void _showError(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      NuToast.show(context, message: message);
     }
   }
 

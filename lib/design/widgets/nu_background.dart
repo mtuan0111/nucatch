@@ -136,6 +136,7 @@ class _NuBackgroundState extends State<NuBackground>
                     t: _controller.value,
                     color: theme.primary,
                     particleCount: particleCount,
+                    fontFamily: theme.h1.fontFamily,
                   ),
                 ),
               ),
@@ -267,11 +268,13 @@ class _TealGlowBackgroundPainter extends CustomPainter {
   final double t;
   final Color color;
   final int particleCount;
+  final String? fontFamily;
 
   _TealGlowBackgroundPainter({
     required this.t,
     required this.color,
     required this.particleCount,
+    this.fontFamily,
   });
 
   @override
@@ -295,7 +298,7 @@ class _TealGlowBackgroundPainter extends CustomPainter {
         text: TextSpan(
           text: '$digit',
           style: TextStyle(
-            fontFamily: 'Baloo 2',
+            fontFamily: fontFamily,
             fontWeight: FontWeight.w800,
             fontSize: fontSize,
             color: color.withValues(alpha: opacity),
@@ -315,5 +318,6 @@ class _TealGlowBackgroundPainter extends CustomPainter {
   bool shouldRepaint(covariant _TealGlowBackgroundPainter oldDelegate) =>
       oldDelegate.t != t ||
       oldDelegate.color != color ||
-      oldDelegate.particleCount != particleCount;
+      oldDelegate.particleCount != particleCount ||
+      oldDelegate.fontFamily != fontFamily;
 }

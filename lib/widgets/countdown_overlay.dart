@@ -46,9 +46,8 @@ class _CountdownOverlayState extends State<CountdownOverlay> {
     final readyText = "${coreLang(context).ready}!!";
     final goText = coreLang(context).go;
     final theme = Theme.of(context).extension<NuTheme>()!;
+    final motion = Theme.of(context).extension<NuMotion>()!;
     final sizes = NuSizes.resolve(context);
-
-    print("build count overlay");
 
     return Positioned.fill(
       child: ClipRect(
@@ -78,13 +77,11 @@ class _CountdownOverlayState extends State<CountdownOverlay> {
                         final showNumber = time >= 1;
 
                         return AnimatedScale(
-                          duration: const Duration(
-                              milliseconds: kAnimationDurationSlow),
+                          duration: motion.numberIn,
                           scale: time > 0.5 ? 1.0 : 5,
                           curve: Curves.easeOutQuart,
                           child: AnimatedOpacity(
-                            duration: const Duration(
-                                milliseconds: kAnimationDurationSlow),
+                            duration: motion.numberIn,
                             opacity: time > 0.5 ? 1.0 : 0.0,
                             curve: Curves.easeOutQuart,
                             child: Column(

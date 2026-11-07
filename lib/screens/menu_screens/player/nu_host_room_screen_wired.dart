@@ -195,15 +195,12 @@ class _NuHostRoomScreenWiredState extends State<NuHostRoomScreenWired> {
   void _showGuestJoinedNotification() {
     if (!mounted) return;
     final t = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(t.opponentJoinedReady)),
-    );
+    NuToast.show(context, message: t.opponentJoinedReady);
   }
 
   void _showError(String message) {
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      NuToast.show(context, message: message);
     }
   }
 

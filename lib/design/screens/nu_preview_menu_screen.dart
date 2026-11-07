@@ -474,12 +474,9 @@ class _NuPreviewScaffold extends StatelessWidget {
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(8),
-                child: IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.black45,
-                    shape: const CircleBorder(),
-                  ),
+                child: NuIconButton(
+                  icon: Icons.close,
+                  semanticLabel: 'Close preview',
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),

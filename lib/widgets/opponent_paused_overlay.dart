@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
+import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 
 /// Shown on [CombatPlayScreen] while the opponent is paused mid-round
 /// (folded or closed their phone, or left the app). Dims and blocks the
@@ -22,7 +25,7 @@ class OpponentPausedOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context).extension<NuTheme>()!;
     return Positioned.fill(
       child: ColoredBox(
         color: Colors.black.withValues(alpha: 0.55),
@@ -35,8 +38,8 @@ class OpponentPausedOverlay extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 360),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: colors.surface.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(kSpaceL),
+                      color: theme.surface.withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(theme.radiusCard),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(kSpaceL),
@@ -45,15 +48,14 @@ class OpponentPausedOverlay extends StatelessWidget {
                         children: [
                           FaIcon(
                             FontAwesomeIcons.pause,
-                            color: colors.onSurface,
+                            color: theme.onSurface,
                             size: 32,
                           ),
                           const SizedBox(height: kSpaceM),
                           Text(
                             lang(context).opponentPausedTitle,
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.bodyLargeBold(context)
-                                .copyWith(color: colors.onSurface),
+                            style: theme.h2.copyWith(color: theme.onSurface),
                           ),
                           const SizedBox(height: kSpaceS),
                           Text(
@@ -61,15 +63,13 @@ class OpponentPausedOverlay extends StatelessWidget {
                                 ? lang(context).opponentAwayTooLongBody
                                 : lang(context).opponentPausedBody,
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.bodyLarge(context)
-                                .copyWith(color: colors.onSurfaceVariant),
+                            style: theme.body
+                                .copyWith(color: theme.onSurfaceVariant),
                           ),
                           if (canClaimWin) ...[
                             const SizedBox(height: kSpaceL),
-                            AnimatedButton(
-                              context,
-                              iconData: FontAwesomeIcons.trophy,
-                              text: lang(context).claimWin,
+                            NuPrimaryButton(
+                              label: lang(context).claimWin,
                               onPressed: onClaimWin,
                             ),
                           ],

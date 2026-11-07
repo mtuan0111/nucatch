@@ -59,16 +59,16 @@ class NuMotion extends ThemeExtension<NuMotion> {
     required this.numberIn,
     required this.feedback,
     required this.reward,
-    required this.screen,
+    this.screen = const Duration(milliseconds: 350),
     required this.ctaPulse,
     required this.ambient,
     required this.enterCurve,
-    required this.pressCurve,
+    this.pressCurve = Curves.easeOut,
     required this.numberCurve,
-    required this.screenCurve,
-    required this.ctaPulseCurve,
-    required this.stepped,
-    required this.ambientParticles,
+    this.screenCurve = Curves.easeInOut,
+    this.ctaPulseCurve = Curves.easeInOut,
+    this.stepped = false,
+    this.ambientParticles = 0,
   });
 
   @override

@@ -132,7 +132,7 @@ class _NuVsMarkState extends State<NuVsMark>
                   child: Text(
                     'VS',
                     style: TextStyle(
-                      fontFamily: 'Baloo 2',
+                      fontFamily: theme.h1.fontFamily,
                       fontWeight: FontWeight.w700,
                       fontStyle: FontStyle.italic,
                       fontSize: size * 40 / 84,

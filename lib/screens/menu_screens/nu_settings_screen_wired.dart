@@ -61,9 +61,7 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
     final tourBloc = context.read<TourBloc>();
     tourBloc.add(TourReset());
     tourBloc.add(TourStarted());
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(lang(context).tourResetMessage)),
-    );
+    NuToast.show(context, message: lang(context).tourResetMessage);
     context.read<MenuBloc>().add(ShowMenu());
   }
 
