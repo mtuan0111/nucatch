@@ -2,36 +2,36 @@
     "android": {
         "dev": {
             "versionName": "2.8.15.1",
-            "versionCode": 99,
+            "versionCode": 100,
             "releaseNotes": {
-                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
-                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và cải thiện hiệu năng."
+                "en-US": "Refactored core theme system with inheritance-based architecture for improved maintainability.\nEnhanced UI consistency across all screens and components.",
+                "vi-VN": "Cấu trúc lại hệ thống chủ đề cốt lõi với kiến trúc dựa trên kế thừa để cải thiện khả năng bảo trì.\nTăng cường tính nhất quán của giao diện người dùng trên tất cả các màn hình và thành phần."
             }
         },
         "prod": {
             "versionName": "2.8.15",
-            "versionCode": 99,
+            "versionCode": 100,
             "releaseNotes": {
-                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
-                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và cải thiện hiệu năng."
+                "en-US": "Refactored core theme system with inheritance-based architecture for improved maintainability.\nEnhanced UI consistency across all screens and components.",
+                "vi-VN": "Cấu trúc lại hệ thống chủ đề cốt lõi với kiến trúc dựa trên kế thừa để cải thiện khả năng bảo trì.\nTăng cường tính nhất quán của giao diện người dùng trên tất cả các màn hình và thành phần."
             }
         }
     },
     "ios": {
         "dev": {
             "versionName": "2.8.15",
-            "buildNumber": "98.1",
+            "buildNumber": "99.1",
             "releaseNotes": {
-                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
-                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và cải thiện hiệu năng."
+                "en-US": "Refactored core theme system with inheritance-based architecture for improved maintainability.\nEnhanced UI consistency across all screens and components.",
+                "vi-VN": "Cấu trúc lại hệ thống chủ đề cốt lõi với kiến trúc dựa trên kế thừa để cải thiện khả năng bảo trì.\nTăng cường tính nhất quán của giao diện người dùng trên tất cả các màn hình và thành phần."
             }
         },
         "prod": {
             "versionName": "2.8.15",
-            "buildNumber": "98",
+            "buildNumber": "99",
             "releaseNotes": {
-                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
-                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và cải thiện hiệu năng."
+                "en-US": "Refactored core theme system with inheritance-based architecture for improved maintainability.\nEnhanced UI consistency across all screens and components.",
+                "vi-VN": "Cấu trúc lại hệ thống chủ đề cốt lõi với kiến trúc dựa trên kế thừa để cải thiện khả năng bảo trì.\nTăng cường tính nhất quán của giao diện người dùng trên tất cả các màn hình và thành phần."
             }
         }
     },
