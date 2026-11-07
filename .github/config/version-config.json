@@ -1,37 +1,37 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.15.0",
-            "versionCode": 98,
+            "versionName": "2.8.15.1",
+            "versionCode": 99,
             "releaseNotes": {
-                "en-US": "Enhanced visual quality of the trophy on the win screen.\nImproved performance and animation smoothness.",
-                "vi-VN": "Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.\nCải thiện hiệu năng và độ mượt của hoạt ảnh."
+                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
+                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và cải thiện hiệu năng."
             }
         },
         "prod": {
             "versionName": "2.8.15",
-            "versionCode": 98,
+            "versionCode": 99,
             "releaseNotes": {
-                "en-US": "Enhanced visual quality of the trophy on the win screen.\nImproved performance and animation smoothness.",
-                "vi-VN": "Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.\nCải thiện hiệu năng và độ mượt của hoạt ảnh."
+                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
+                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và cải thiện hiệu năng."
             }
         }
     },
     "ios": {
         "dev": {
             "versionName": "2.8.15",
-            "buildNumber": "97.0",
+            "buildNumber": "98.1",
             "releaseNotes": {
-                "en-US": "Enhanced visual quality of the trophy on the win screen.\nImproved performance and animation smoothness.",
-                "vi-VN": "Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.\nCải thiện hiệu năng và độ mượt của hoạt ảnh."
+                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
+                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và cải thiện hiệu năng."
             }
         },
         "prod": {
             "versionName": "2.8.15",
-            "buildNumber": "97",
+            "buildNumber": "98",
             "releaseNotes": {
-                "en-US": "Enhanced visual quality of the trophy on the win screen.\nImproved performance and animation smoothness.",
-                "vi-VN": "Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.\nCải thiện hiệu năng và độ mượt của hoạt ảnh."
+                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
+                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và cải thiện hiệu năng."
             }
         }
     },

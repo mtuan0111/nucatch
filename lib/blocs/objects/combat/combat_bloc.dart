@@ -80,6 +80,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     on<CombatTapTimerResume>(_onCombatTapTimerResume);
     on<CombatLocalPauseChanged>(_onCombatLocalPauseChanged);
     on<CombatOpponentPauseReceived>(_onCombatOpponentPauseReceived);
+    on<CombatOpponentTapTimerSync>(_onCombatOpponentTapTimerSync);
     on<CombatOpponentAwayTooLong>(_onCombatOpponentAwayTooLong);
     on<CombatOpponentResumeFinished>(_onCombatOpponentResumeFinished);
     on<CombatClaimWinAfterAway>(_onCombatClaimWinAfterAway);
@@ -270,6 +271,11 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
               seq: (data['seq'] as num?)?.toInt() ?? 0,
             ));
             break;
+          case CombatMessageType.tapTimerSync:
+            add(CombatOpponentTapTimerSync(
+              remaining: (data['remaining'] as num?)?.toDouble() ?? 0.0,
+            ));
+            break;
         }
       }
     } catch (e) {
@@ -410,6 +416,14 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       countDown: 0, // Reset countdown when turn starts
       isGameActive: true, // Mark game as active when turn starts
       pickRightJustCorrect: false, // Reset animation flag - new equations ready
+      // Placeholder until _startTapTimer() below drives it (my turn), or
+      // until the active device's tap_timer_sync ticks arrive (not my turn)
+      // — see _onCombatOpponentTapTimerSync.
+      tapTimerRemaining: event.isMyTurn
+          ? state.tapTimerRemaining
+          : (isPickRight
+              ? kCombatPickRightTimerPerTurn.toDouble()
+              : tapTimerDuration),
     ));
     debugPrint(
         '🎬 [Combat] pickRightJustCorrect → FALSE (turn started, equations: ${state.equations})');
@@ -444,8 +458,13 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       status: TurnStatus.playing, // Now allow typing/tapping
     ));
 
-    // Start tap timer when typing begins
-    _startTapTimer();
+    // Start tap timer when typing begins — only the active player's device
+    // runs the authoritative timer; the other device mirrors it via
+    // tap_timer_sync (_onCombatOpponentTapTimerSync) instead of running its
+    // own independent clock.
+    if (event.isMyTurn) {
+      _startTapTimer();
+    }
   }
 
   Future<void> _onCombatTurnReceived(
@@ -454,6 +473,11 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
   ) async {
     debugPrint(
         '🎮 [Combat] TurnReceived - isHost: ${state.isHost}, isMyTurn: ${event.isMyTurn}');
+
+    // Calculate show time based on level (similar to solo mode)
+    // Skip for Pick Right mode - equations ARE the buttons, no memorization needed
+    final isPickRight =
+        state.difficultyModel?.difficulty == Difficulty.pickRight;
 
     // Receive challenge from opponent - NO new message sent
     // First, set to initial status to show the requirement
@@ -471,12 +495,15 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       isGameActive: true, // Mark game as active when turn received
       pickRightJustCorrect: false, // Reset animation flag - new equations ready
       selectedOption: null, // Clear selection highlight
+      // Placeholder until _startTapTimer() below drives it (my turn), or
+      // until the active device's tap_timer_sync ticks arrive (not my turn)
+      // — see _onCombatOpponentTapTimerSync.
+      tapTimerRemaining: event.isMyTurn
+          ? state.tapTimerRemaining
+          : (isPickRight
+              ? kCombatPickRightTimerPerTurn.toDouble()
+              : tapTimerDuration),
     ));
-
-    // Calculate show time based on level (similar to solo mode)
-    // Skip for Pick Right mode - equations ARE the buttons, no memorization needed
-    final isPickRight =
-        state.difficultyModel?.difficulty == Difficulty.pickRight;
 
     if (!isPickRight) {
       final level = state.level;
@@ -493,8 +520,13 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       status: TurnStatus.playing, // Now allow typing/tapping
     ));
 
-    // Start tap timer when typing begins
-    _startTapTimer();
+    // Start tap timer when typing begins — only the active player's device
+    // runs the authoritative timer; the other device mirrors it via
+    // tap_timer_sync (_onCombatOpponentTapTimerSync) instead of running its
+    // own independent clock.
+    if (event.isMyTurn) {
+      _startTapTimer();
+    }
   }
 
   Future<void> _onCombatOpponentMoveReceived(
@@ -1287,6 +1319,19 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
 
   // ===== Tap Timer Methods =====
 
+  /// Ticks are mirrored to the opponent at most every 3rd tick (~300ms,
+  /// `kAnimationDurationFast` == 100ms) instead of every single tick — tight
+  /// enough that the mirrored bar on the other device looks continuous,
+  /// loose enough not to flood BLE over a timer that can run up to 60s.
+  static const int _tapTimerSyncEveryNTicks = 3;
+
+  void _sendTapTimerSync(double remaining) {
+    _sendMessage({
+      'type': _messageTypeToString(CombatMessageType.tapTimerSync),
+      'remaining': remaining,
+    });
+  }
+
   void _startTapTimer([double? startingSeconds]) {
     _tapTimer?.cancel();
     const tickDuration = Duration(milliseconds: kAnimationDurationFast);
@@ -1297,6 +1342,13 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
             ? kCombatPickRightTimerPerTurn.toDouble()
             : tapTimerDuration);
 
+    // Only ever called on the active player's device now (see
+    // _onCombatTurnStarted/_onCombatTurnReceived) — broadcast immediately so
+    // a reset (e.g. _onCombatTap's per-digit reset) reaches the opponent's
+    // mirrored view without waiting on the throttled ticks below.
+    _sendTapTimerSync(remainingTime);
+
+    int ticksSinceSync = 0;
     _tapTimer = Timer.periodic(tickDuration, (timer) {
       if (isClosed) {
         timer.cancel();
@@ -1304,26 +1356,46 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       }
 
       if (state.isTimerPaused) {
-        return; // Don't tick when paused — e.g. while a tutorial "explain"
-        // beat is showing (see CombatTapTimerPause/Resume below, which
-        // TurnBloc's real countdown already supported but this bloc's
-        // didn't until the in-game tutorial's combat arc needed it).
+        // Don't tick (or broadcast) when paused — e.g. while a tutorial
+        // "explain" beat is showing (see CombatTapTimerPause/Resume below,
+        // which TurnBloc's real countdown already supported but this
+        // bloc's didn't until the in-game tutorial's combat arc needed
+        // it). The opponent's mirrored value simply freezes in place,
+        // which is correct.
+        return;
       }
 
       remainingTime -= tickDuration.inMilliseconds / 1000.0;
+      ticksSinceSync++;
 
       if (remainingTime <= 0) {
         timer.cancel();
         add(CombatTapTimerTick(0));
+        _sendTapTimerSync(0);
         add(CombatTapTimerTimeout());
       } else {
         add(CombatTapTimerTick(remainingTime));
+        if (ticksSinceSync >= _tapTimerSyncEveryNTicks) {
+          ticksSinceSync = 0;
+          _sendTapTimerSync(remainingTime);
+        }
       }
     });
   }
 
   void _stopTapTimer() {
     _tapTimer?.cancel();
+  }
+
+  /// The opponent's authoritative tap timer, while it's not my turn —
+  /// mirrors their value directly instead of this device running its own
+  /// independent clock (see `_startTapTimer`).
+  void _onCombatOpponentTapTimerSync(
+    CombatOpponentTapTimerSync event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed || state.isMyTurn) return;
+    emit(state.copyWith(tapTimerRemaining: event.remaining));
   }
 
   void _onCombatTapTimerTick(
@@ -1536,6 +1608,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     CombatMessageType.changeDifficulty: 'change_difficulty',
     CombatMessageType.opponentDisconnected: 'opponent_disconnected',
     CombatMessageType.pauseUpdate: 'pause_update',
+    CombatMessageType.tapTimerSync: 'tap_timer_sync',
   };
 
   static const Map<String, CombatMessageType> _stringToMessageTypeMap = {
@@ -1549,6 +1622,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     'change_difficulty': CombatMessageType.changeDifficulty,
     'opponent_disconnected': CombatMessageType.opponentDisconnected,
     'pause_update': CombatMessageType.pauseUpdate,
+    'tap_timer_sync': CombatMessageType.tapTimerSync,
   };
 
   // Helper function to convert GameEndReason enum to string for message transmission

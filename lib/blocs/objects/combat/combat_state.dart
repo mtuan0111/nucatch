@@ -258,6 +258,7 @@ enum CombatMessageType {
   changeDifficulty, // Host wants to change difficulty after game over
   opponentDisconnected, // Opponent disconnected
   pauseUpdate, // My mid-round pause started/ended (folded, closed, left app)
+  tapTimerSync, // My authoritative tap-timer remaining time, while it's my turn
 }
 
 /// Where the opponent's mid-round pause is, from this device's view. Both

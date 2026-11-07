@@ -130,6 +130,15 @@ class CombatTapTimerResume extends CombatEvent {
 
 class CombatTapTimerReset extends CombatEvent {}
 
+/// A `tap_timer_sync` from the opponent's device, while it's not my turn —
+/// mirrors their authoritative remaining time directly instead of this
+/// device running its own independent clock. See `_startTapTimer`.
+class CombatOpponentTapTimerSync extends CombatEvent {
+  final double remaining;
+
+  CombatOpponentTapTimerSync({required this.remaining});
+}
+
 // ===== Mid-round pause sync (both players pause together) =====
 
 /// This device's guarded pause began (`paused: true` — the player folded,
