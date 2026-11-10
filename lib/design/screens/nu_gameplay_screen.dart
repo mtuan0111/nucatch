@@ -249,7 +249,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
   Widget _keypad({NuKeypadLayout layout = NuKeypadLayout.grid}) {
     return NuKeypad(
       layout: layout,
-      action: NuKeypadAction.menu,
+      action: NuKeypadAction.pause,
       fn: NuKeypadFn.shuffle,
       onDigit: widget.onDigit,
       onFn: widget.onShuffle,
@@ -312,7 +312,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
             const SizedBox(width: 8), // --nu-space-2
             NuKey(kind: NuKeyKind.shuffle, onPressed: widget.onShuffle),
             const SizedBox(width: 8),
-            NuKey(kind: NuKeyKind.menu, onPressed: _openPaused),
+            NuKey(kind: NuKeyKind.pause, onPressed: _openPaused),
           ],
         ),
         const SizedBox(height: 12), // --nu-space-3
@@ -348,9 +348,17 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _hud(context, t, _hudMaxFor(context, layout)),
+        // `FittedBox` so the ring gives way (rather than overflowing) on a
+        // short phone now that the keypad uses the refs' larger keys.
         Expanded(
-          child: Center(child: _ringAndCue(context, t, sizes)),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _ringAndCue(context, t, sizes),
+            ),
+          ),
         ),
+        const SizedBox(height: 12), // --nu-space-3
         Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: padMax),

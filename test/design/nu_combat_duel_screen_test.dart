@@ -44,14 +44,14 @@ void main() {
       expect(taps, ['5']);
     });
 
-    testWidgets('keypad back key opens the menu dialog', (tester) async {
+    testWidgets('keypad pause key opens the menu dialog', (tester) async {
       var opened = false;
       await _pumpAtSize(
         tester,
         const Size(390, 844),
         NuCombatDuelScreen(onMenuOpen: () => opened = true),
       );
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(Icons.pause));
       await tester.pump();
       expect(opened, true);
     });

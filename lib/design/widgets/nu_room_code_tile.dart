@@ -15,7 +15,6 @@ const _tileGrad = LinearGradient(
   colors: [Color(0xFF2C4644), Color(0xFF18302E)],
 );
 const _tileEdge = Color(0xFF0A1C1D);
-const _tileOutline = Color(0x47FFFFFF); // --md-sys-color-outline
 
 /// C23 — a single room-code digit tile (`design/canvas/NuRoomCode.dc.html`
 /// / `.nu-room-tile`): size scales with the device's key size (width =
@@ -53,7 +52,7 @@ class NuRoomCodeTile extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: _tileGrad,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _tileOutline),
+        border: Border.all(color: theme.outline),
         boxShadow: const [BoxShadow(offset: Offset(0, 4), color: _tileEdge)],
       ),
       child: ClipRRect(

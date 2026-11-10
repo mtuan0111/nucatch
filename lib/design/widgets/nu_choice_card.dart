@@ -67,7 +67,6 @@ const _outlineTertiaryIconBg = Color(0x33FF4D8D);
 const _outlineTertiaryBorder = Color(0x8CFF4D8D);
 const _outlineTertiaryShadow1 = Color(0xFF1C0910);
 const _outlineTertiaryShadow2 = Color(0x40FF4D8D);
-const _tileShadow = Color(0x59000000);
 const _barOffColor = Color(0x2E000000);
 const _easyText = Color(0xFF10261A);
 const _mediumText = Color(0xFF062C2A);
@@ -186,7 +185,7 @@ class _NuChoiceCardState extends State<NuChoiceCard>
           iconColor: _tertiaryIconFg,
           shadow: [
             BoxShadow(offset: const Offset(0, 6), color: theme.edgeCombat),
-            const BoxShadow(color: Color(0x73FF4D8D), blurRadius: 26),
+            BoxShadow(color: theme.glowTertiary, blurRadius: 26),
           ],
           highlightOpacity: 0.4,
         );
@@ -226,7 +225,9 @@ class _NuChoiceCardState extends State<NuChoiceCard>
           textColor: _easyText,
           iconBg: _difficultyIconBg,
           iconColor: _easyText,
-          shadow: const [BoxShadow(offset: Offset(0, 5), color: _tileShadow)],
+          shadow: [
+            BoxShadow(offset: const Offset(0, 5), color: theme.shadowElevation)
+          ],
           highlightOpacity: 0.5,
           level: 1,
         );
@@ -236,7 +237,9 @@ class _NuChoiceCardState extends State<NuChoiceCard>
           textColor: _mediumText,
           iconBg: _difficultyIconBg,
           iconColor: _mediumText,
-          shadow: const [BoxShadow(offset: Offset(0, 5), color: _tileShadow)],
+          shadow: [
+            BoxShadow(offset: const Offset(0, 5), color: theme.shadowElevation)
+          ],
           highlightOpacity: 0.5,
           level: 2,
         );
@@ -246,7 +249,9 @@ class _NuChoiceCardState extends State<NuChoiceCard>
           textColor: _hardText,
           iconBg: _difficultyIconBg,
           iconColor: _hardText,
-          shadow: const [BoxShadow(offset: Offset(0, 5), color: _tileShadow)],
+          shadow: [
+            BoxShadow(offset: const Offset(0, 5), color: theme.shadowElevation)
+          ],
           highlightOpacity: 0.5,
           level: 3,
         );
@@ -256,7 +261,9 @@ class _NuChoiceCardState extends State<NuChoiceCard>
           textColor: _extremeText,
           iconBg: _difficultyIconBg,
           iconColor: _extremeText,
-          shadow: const [BoxShadow(offset: Offset(0, 5), color: _tileShadow)],
+          shadow: [
+            BoxShadow(offset: const Offset(0, 5), color: theme.shadowElevation)
+          ],
           highlightOpacity: 0.5,
           level: 4,
         );

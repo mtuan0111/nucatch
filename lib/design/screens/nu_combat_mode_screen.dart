@@ -45,7 +45,7 @@ class NuCombatModeScreen extends StatelessWidget {
     final cards = [
       NuChoiceCard(
         variant: NuChoiceCardVariant.createRoom,
-        icon: Icons.add_circle_outline,
+        icon: Icons.person_add_alt_1,
         title: t.createRoom,
         description: t.createRoomDescription,
         onPressed: onCreateRoom,
@@ -70,7 +70,6 @@ class NuCombatModeScreen extends StatelessWidget {
             child: NuRadar(
               tone: NuRadarTone.tertiary,
               size: sizes.combatModeRadarSize,
-              center: true,
             ),
           ),
         ),

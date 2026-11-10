@@ -52,7 +52,7 @@ class NuSelectPlayModeScreen extends StatelessWidget {
       NuChoiceCard(
         key: combatKey,
         variant: NuChoiceCardVariant.combat,
-        icon: Icons.bolt,
+        icon: Icons.bluetooth,
         title: t.combatMode,
         description: t.combatModeDescription,
         onPressed: onCombat,
@@ -68,8 +68,11 @@ class NuSelectPlayModeScreen extends StatelessWidget {
             children: [
               NuScreenHeader(title: t.selectPlayMode, onBack: onBack),
               SizedBox(height: sizes.selectModeGapTop),
+              // Cards sit right under the header (refs), not vertically
+              // centred in the remaining space.
               Expanded(
-                child: Center(
+                child: Align(
+                  alignment: Alignment.topCenter,
                   child: land
                       ? Row(
                           crossAxisAlignment: CrossAxisAlignment.start,

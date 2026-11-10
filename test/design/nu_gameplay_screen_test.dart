@@ -254,7 +254,9 @@ void main() {
         _wrap(_screenWithTaps(_Taps()), locale: const Locale('vi')));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Bắt lấy!'), findsOneWidget);
+    // The "Catch it!" cue was removed from the screen; the HUD's level
+    // label is the VI string that's always rendered.
+    expect(find.textContaining('Cấp độ'), findsOneWidget);
   });
 
   group('pick right', () {

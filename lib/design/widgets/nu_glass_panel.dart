@@ -3,16 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
-/// nu.css `--md-sys-color-outline` (`rgba(255,255,255,.28)`) — a generic
-/// white-wash outline with no dedicated [NuTheme] slot, same convention as
-/// [NuChip]'s own `outlineVariant` literal.
-const _outline = Color(0x47FFFFFF);
-
-/// nu.css `--nu-elev-glass: 0 10px 24px rgba(0,0,0,.35)` — a one-off shadow
-/// recipe with a single consumer class (`.nu-glass`), not worth a [NuTheme]
-/// field of its own.
-const _glassShadowColor = Color(0x59000000);
-
 /// `.nu-glass` — the translucent surface every glass card sits on (Game
 /// Over's score/player panels, toasts, rank rows): [NuTheme.gradGlass] fill,
 /// a soft white outline, the theme's large corner radius, and a simple drop
@@ -48,13 +38,13 @@ class NuGlassPanel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         gradient: theme.gradGlass,
-        border: Border.all(color: _outline),
+        border: Border.all(color: theme.outline),
         borderRadius: BorderRadius.circular(theme.radiusCard),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: _glassShadowColor,
+            color: theme.shadowElevation,
             blurRadius: 24,
-            offset: Offset(0, 10),
+            offset: const Offset(0, 10),
           ),
         ],
       ),

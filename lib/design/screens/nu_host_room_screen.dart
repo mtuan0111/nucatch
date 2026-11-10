@@ -71,7 +71,6 @@ class NuHostRoomScreen extends StatelessWidget {
             child: NuRadar(
               tone: NuRadarTone.tertiary,
               size: sizes.combatModeRadarSize,
-              center: true,
             ),
           ),
         ),

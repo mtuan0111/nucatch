@@ -94,6 +94,53 @@ class NuTheme extends ThemeExtension<NuTheme> {
   /// an alias of [primary] (`#4DF8A9`); the two are close but distinct.
   final Color glowPrimary;
 
+  /// The literal glow color for tertiary/pink accent (used in rank badges,
+  /// choice cards, player panels). Like [glowPrimary], not derived from
+  /// [tertiary] but a distinct nu.css constant.
+  final Color glowTertiary;
+
+  /// The literal glow color for gold accents (e.g., gold blips in [NuRadar]).
+  /// Like [glowPrimary], a distinct nu.css constant, not derived from [gold].
+  final Color glowGold;
+
+  /// Outline color — `--md-sys-color-outline` (`rgba(255,255,255,.28)`).
+  /// Used in glass panels and glass-derived components.
+  final Color outline;
+
+  /// Outline variant color — `--md-sys-color-outline-variant`
+  /// (`rgba(255,255,255,.14)`). Used in chips and outlines.
+  final Color outlineVariant;
+
+  /// Generic elevation shadow color (`rgba(0,0,0,.35)`). Used across
+  /// glass panels, choice cards, and tab shadows.
+  final Color shadowElevation;
+
+  // Radar tone colors: primary vs tertiary rings/glows for the [NuRadar]
+  // background decoration. Each tone has 4 values (fill, ring, glow, sweep).
+  /// NuRadar primary tone (mint) — background fill.
+  final Color radarFillPrimary;
+
+  /// NuRadar primary tone (mint) — ring outline.
+  final Color radarRingPrimary;
+
+  /// NuRadar primary tone (mint) — outer glow shadow.
+  final Color radarGlowPrimary;
+
+  /// NuRadar primary tone (mint) — rotating sweep gradient.
+  final Color radarSweepPrimary;
+
+  /// NuRadar tertiary tone (pink) — background fill.
+  final Color radarFillTertiary;
+
+  /// NuRadar tertiary tone (pink) — ring outline.
+  final Color radarRingTertiary;
+
+  /// NuRadar tertiary tone (pink) — outer glow shadow.
+  final Color radarGlowTertiary;
+
+  /// NuRadar tertiary tone (pink) — rotating sweep gradient.
+  final Color radarSweepTertiary;
+
   // Typography (component-spec §1 type scale). Numeric styles already carry
   // `FontFeature.tabularFigures()` where the spec requires it.
   final TextStyle display;
@@ -187,6 +234,19 @@ class NuTheme extends ThemeExtension<NuTheme> {
     required this.gradCombat,
     required this.edgeCombat,
     required this.glowPrimary,
+    Color? glowTertiary,
+    Color? glowGold,
+    Color? outline,
+    Color? outlineVariant,
+    Color? shadowElevation,
+    Color? radarFillPrimary,
+    Color? radarRingPrimary,
+    Color? radarGlowPrimary,
+    Color? radarSweepPrimary,
+    Color? radarFillTertiary,
+    Color? radarRingTertiary,
+    Color? radarGlowTertiary,
+    Color? radarSweepTertiary,
     required this.display,
     required this.h1,
     required this.h2,
@@ -202,7 +262,19 @@ class NuTheme extends ThemeExtension<NuTheme> {
     this.outlineWidth = 1,
     this.glowBlurMin = 0,
     this.glowBlurMax = 0,
-  });
+  })  : glowTertiary = glowTertiary ?? const Color(0x73FF4D8D),
+        glowGold = glowGold ?? const Color(0x8CFFC83D),
+        outline = outline ?? const Color(0x47FFFFFF),
+        outlineVariant = outlineVariant ?? const Color(0x24FFFFFF),
+        shadowElevation = shadowElevation ?? const Color(0x59000000),
+        radarFillPrimary = radarFillPrimary ?? const Color(0x5956A091),
+        radarRingPrimary = radarRingPrimary ?? const Color(0x736EDC96),
+        radarGlowPrimary = radarGlowPrimary ?? const Color(0x5950C878),
+        radarSweepPrimary = radarSweepPrimary ?? const Color(0x8C78FFA0),
+        radarFillTertiary = radarFillTertiary ?? const Color(0x33FF4D8D),
+        radarRingTertiary = radarRingTertiary ?? const Color(0x61FF4D8D),
+        radarGlowTertiary = radarGlowTertiary ?? const Color(0x4DFF4D8D),
+        radarSweepTertiary = radarSweepTertiary ?? const Color(0x73FF4D8D);
 
   @override
   NuTheme copyWith({
@@ -262,6 +334,19 @@ class NuTheme extends ThemeExtension<NuTheme> {
     Gradient? gradCombat,
     Color? edgeCombat,
     Color? glowPrimary,
+    Color? glowTertiary,
+    Color? glowGold,
+    Color? outline,
+    Color? outlineVariant,
+    Color? shadowElevation,
+    Color? radarFillPrimary,
+    Color? radarRingPrimary,
+    Color? radarGlowPrimary,
+    Color? radarSweepPrimary,
+    Color? radarFillTertiary,
+    Color? radarRingTertiary,
+    Color? radarGlowTertiary,
+    Color? radarSweepTertiary,
     TextStyle? display,
     TextStyle? h1,
     TextStyle? h2,
@@ -335,6 +420,19 @@ class NuTheme extends ThemeExtension<NuTheme> {
       gradCombat: gradCombat ?? this.gradCombat,
       edgeCombat: edgeCombat ?? this.edgeCombat,
       glowPrimary: glowPrimary ?? this.glowPrimary,
+      glowTertiary: glowTertiary ?? this.glowTertiary,
+      glowGold: glowGold ?? this.glowGold,
+      outline: outline ?? this.outline,
+      outlineVariant: outlineVariant ?? this.outlineVariant,
+      shadowElevation: shadowElevation ?? this.shadowElevation,
+      radarFillPrimary: radarFillPrimary ?? this.radarFillPrimary,
+      radarRingPrimary: radarRingPrimary ?? this.radarRingPrimary,
+      radarGlowPrimary: radarGlowPrimary ?? this.radarGlowPrimary,
+      radarSweepPrimary: radarSweepPrimary ?? this.radarSweepPrimary,
+      radarFillTertiary: radarFillTertiary ?? this.radarFillTertiary,
+      radarRingTertiary: radarRingTertiary ?? this.radarRingTertiary,
+      radarGlowTertiary: radarGlowTertiary ?? this.radarGlowTertiary,
+      radarSweepTertiary: radarSweepTertiary ?? this.radarSweepTertiary,
       display: display ?? this.display,
       h1: h1 ?? this.h1,
       h2: h2 ?? this.h2,
@@ -422,6 +520,27 @@ class NuTheme extends ThemeExtension<NuTheme> {
       gradCombat: Gradient.lerp(gradCombat, other.gradCombat, t)!,
       edgeCombat: Color.lerp(edgeCombat, other.edgeCombat, t)!,
       glowPrimary: Color.lerp(glowPrimary, other.glowPrimary, t)!,
+      glowTertiary: Color.lerp(glowTertiary, other.glowTertiary, t)!,
+      glowGold: Color.lerp(glowGold, other.glowGold, t)!,
+      outline: Color.lerp(outline, other.outline, t)!,
+      outlineVariant: Color.lerp(outlineVariant, other.outlineVariant, t)!,
+      shadowElevation: Color.lerp(shadowElevation, other.shadowElevation, t)!,
+      radarFillPrimary:
+          Color.lerp(radarFillPrimary, other.radarFillPrimary, t)!,
+      radarRingPrimary:
+          Color.lerp(radarRingPrimary, other.radarRingPrimary, t)!,
+      radarGlowPrimary:
+          Color.lerp(radarGlowPrimary, other.radarGlowPrimary, t)!,
+      radarSweepPrimary:
+          Color.lerp(radarSweepPrimary, other.radarSweepPrimary, t)!,
+      radarFillTertiary:
+          Color.lerp(radarFillTertiary, other.radarFillTertiary, t)!,
+      radarRingTertiary:
+          Color.lerp(radarRingTertiary, other.radarRingTertiary, t)!,
+      radarGlowTertiary:
+          Color.lerp(radarGlowTertiary, other.radarGlowTertiary, t)!,
+      radarSweepTertiary:
+          Color.lerp(radarSweepTertiary, other.radarSweepTertiary, t)!,
       display: TextStyle.lerp(display, other.display, t)!,
       h1: TextStyle.lerp(h1, other.h1, t)!,
       h2: TextStyle.lerp(h2, other.h2, t)!,

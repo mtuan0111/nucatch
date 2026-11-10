@@ -60,7 +60,7 @@ void main() {
   testWidgets('is excluded from the semantics tree (decorative)',
       (tester) async {
     await tester.pumpWidget(const _Harness(
-      child: NuRadar(center: true),
+      child: NuRadar(),
     ));
     final handle = tester.ensureSemantics();
     expect(find.bySemanticsLabel('Bluetooth'), findsNothing);
@@ -88,7 +88,10 @@ void main() {
                 children: [
                   NuRadar(size: 160),
                   SizedBox(width: 16),
-                  NuRadar(size: 160, tone: NuRadarTone.tertiary, center: true),
+                  NuRadar(
+                    size: 160,
+                    tone: NuRadarTone.tertiary,
+                  ),
                 ],
               ),
             ),

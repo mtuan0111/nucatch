@@ -135,7 +135,7 @@ class NuYouWinScreen extends StatelessWidget {
             fontStyle: FontStyle.italic,
             fontSize: sizes.headlineLarge,
             height: 1.1,
-            color: theme.tertiary,
+            color: theme.onSurface,
             shadows: [
               const Shadow(color: _winTextShadow1, blurRadius: 14),
               Shadow(color: theme.edgeCombat, offset: const Offset(0, 3)),
@@ -216,7 +216,10 @@ class NuYouWinScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20), // --nu-space-5
-        NuLinkButton(label: t.returnToMenu, onPressed: onReturnToMenu),
+        SizedBox(
+          width: sizes.youWinCardWidth,
+          child: NuLinkButton(label: t.returnToMenu, onPressed: onReturnToMenu),
+        ),
       ],
     );
   }

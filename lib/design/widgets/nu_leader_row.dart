@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 
 import '../layout/nu_breakpoints.dart';
+import '../theme/nu_glass_styles.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import 'nu_rank_badge.dart';
@@ -77,15 +78,7 @@ class NuLeaderRow extends StatelessWidget {
       label: semanticsLabel,
       child: LiquidGlassLens(
         opacity: 1,
-        style: LiquidGlassStyle(
-            color: Colors.black38,
-            blur: 1,
-            magnification: 1.2,
-            shape: LiquidGlassShape(
-              cornerRadius: rank <= 3 ? theme.radiusCard : 999,
-            ),
-            // if Android, use liteGlass
-            liteGlass: Platform.isAndroid),
+        style: NuGlassStyles.leaderRow(rank: rank, theme: theme),
         child: ExcludeSemantics(
           child: isYou
               ? Container(
@@ -103,15 +96,20 @@ class NuLeaderRow extends StatelessWidget {
     );
   }
 
+  /// Podium card per `design/refs/teal_screens_phone_en.png` panel 2: big
+  /// winged badge on the left, then "★ score" (display numerals) over
+  /// "👤 player", the mode as a muted caption when the card is tall enough,
+  /// and a small star bookmark ribbon pinned to the top-right corner.
   Widget _podium(NuTheme theme, NuSizes sizes) {
     final (bg, border, kind) = switch (rank) {
       1 => (_r1Bg, _r1Border, NuRankBadgeKind.one),
       2 => (_r2Bg, _r2Border, NuRankBadgeKind.two),
       _ => (_r3Bg, _r3Border, NuRankBadgeKind.three),
     };
+    final showMode = sizes.podium >= 76 && mode.isNotEmpty;
+    final scoreSize = sizes.podium >= 76 ? 28.0 : 22.0;
     return Container(
       height: sizes.podium,
-      padding: const EdgeInsets.fromLTRB(2, 0, 14, 0),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.centerLeft,
@@ -121,44 +119,80 @@ class NuLeaderRow extends StatelessWidget {
         border: Border.all(color: border),
         borderRadius: BorderRadius.circular(theme.radiusCard),
       ),
-      child: Row(
+      child: Stack(
         children: [
-          NuRankBadge(kind: kind, width: badgeWidth),
-          const SizedBox(width: 8), // --nu-space-2
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 0, 34, 0),
+            child: Row(
               children: [
-                Text(
-                  player,
-                  style: theme.body.copyWith(
-                      fontSize: sizes.titleSmall, fontWeight: FontWeight.w700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  '$mode · $date',
-                  style: theme.caption.copyWith(fontSize: sizes.bodySmall),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                NuRankBadge(kind: kind, width: badgeWidth),
+                const SizedBox(width: 12), // --nu-space-3
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.star,
+                                size: scoreSize * 0.85, color: theme.gold),
+                            const SizedBox(width: 6),
+                            Text(
+                              score,
+                              style: theme.display.copyWith(
+                                fontSize: scoreSize,
+                                height: 1.1,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.person,
+                                size: 18, color: theme.onSurface),
+                            const SizedBox(width: 6),
+                            Text(
+                              player,
+                              style: theme.body.copyWith(
+                                  fontSize: sizes.titleSmall,
+                                  fontWeight: FontWeight.w600),
+                              maxLines: 1,
+                            ),
+                          ],
+                        ),
+                        if (showMode)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 24),
+                            child: Text(
+                              date.isEmpty ? mode : '$mode · $date',
+                              style: theme.caption
+                                  .copyWith(fontSize: sizes.bodySmall),
+                              maxLines: 1,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.star, size: 18, color: theme.gold),
-              const SizedBox(width: 4), // --nu-space-1
-              Text(
-                score,
-                style: theme.display.copyWith(
-                  fontSize: 26,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
+          Positioned(
+            top: 0,
+            right: 14,
+            child: _Ribbon(
+              color: rank == 2 ? _r2Border.withValues(alpha: 1) : theme.gold,
+              starColor: rank == 2 ? theme.gold : theme.onPrimary,
+            ),
           ),
         ],
       ),
@@ -221,4 +255,47 @@ class NuLeaderRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The small bookmark ribbon (with a star) on a podium card's top-right
+/// corner — `design/refs/teal_screens_phone_en.png` panel 2.
+class _Ribbon extends StatelessWidget {
+  final Color color;
+  final Color starColor;
+  const _Ribbon({required this.color, required this.starColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipPath(
+      clipper: _RibbonClipper(),
+      child: Container(
+        width: 22,
+        height: 28,
+        padding: const EdgeInsets.only(top: 4),
+        alignment: Alignment.topCenter,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [color, Color.lerp(color, Colors.black, 0.25)!],
+          ),
+        ),
+        child: Icon(Icons.star, size: 14, color: starColor),
+      ),
+    );
+  }
+}
+
+class _RibbonClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) => Path()
+    ..moveTo(0, 0)
+    ..lineTo(size.width, 0)
+    ..lineTo(size.width, size.height)
+    ..lineTo(size.width / 2, size.height * 0.78)
+    ..lineTo(0, size.height)
+    ..close();
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }

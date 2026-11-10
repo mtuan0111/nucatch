@@ -1049,15 +1049,19 @@ Future<void> runScreenWalkthrough(
 
   // ── Solo: pause dialog ────────────────────────────────────
   step('opening the pause dialog');
-  await tapNuKey(NuKeyKind.menu, 'menu (solo)');
+  // The async update-available check can land its own `NuDialog`
+  // (`UpdateNoticeDialog`) mid-run — clear it so only the pause dialog is
+  // counted below.
+  await dismissStrayUpdateDialog();
+  await tapNuKey(NuKeyKind.pause, 'pause (solo)');
   step('asserting the pause NuDialog');
-  expect(find.byType(NuDialog), findsOneWidget,
+  expect(find.widgetWithText(NuDialog, appL10n.paused), findsOneWidget,
       reason: 'the pause key should open the paused dialog');
   await shot('${prefix}07b_play_screen_paused');
   assertNoOverflow('07b_play_screen_paused');
   step('resuming from the pause dialog');
   await tapText(appL10n.resume);
-  expect(find.byType(NuDialog), findsNothing,
+  expect(find.widgetWithText(NuDialog, appL10n.paused), findsNothing,
       reason: 'Resume should close the pause dialog');
 
   // ── Solo: game over screen ────────────────────────────────
@@ -1217,15 +1221,16 @@ Future<void> runScreenWalkthrough(
 
   // ── Combat: menu dialog ───────────────────────────────────
   step('opening the combat menu dialog');
-  await tapNuKey(NuKeyKind.menu, 'menu (combat)');
+  await dismissStrayUpdateDialog();
+  await tapNuKey(NuKeyKind.pause, 'pause (combat)');
   step('asserting the combat menu NuDialog');
-  expect(find.byType(NuDialog), findsOneWidget,
-      reason: 'the back/menu key should open the menu dialog');
+  expect(find.widgetWithText(NuDialog, appL10n.menuTitle), findsOneWidget,
+      reason: 'the pause key should open the menu dialog');
   await shot('${prefix}12b_combat_play_menu');
   assertNoOverflow('12b_combat_play_menu');
   step('resuming from the combat menu dialog');
   await tapText(appL10n.resume);
-  expect(find.byType(NuDialog), findsNothing,
+  expect(find.widgetWithText(NuDialog, appL10n.menuTitle), findsNothing,
       reason: 'Resume should close the combat menu dialog');
 
   // ── Combat: game end screen ────────────────────────────────

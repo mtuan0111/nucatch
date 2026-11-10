@@ -23,8 +23,9 @@ class NuHud extends StatelessWidget {
   /// 0..100 there); omitted entirely when null (no progress bar at all).
   final double? progress;
 
-  /// 0..[NuStars]'s fixed `total: 3` — omitted entirely when null (no stars
-  /// row at all).
+  /// Lives count (filled stars) — renders exactly `count` icons with dynamic
+  /// `total: max(3, count)` so the row shows one icon per actual life. Omitted
+  /// entirely when null (no stars row at all).
   final int? stars;
 
   /// Optional tour-spotlight [Key]s for the progress bar, score stat and
@@ -88,7 +89,16 @@ class NuHud extends StatelessWidget {
         ),
         if (stars != null) ...[
           const SizedBox(height: 10),
-          Center(child: NuStars(key: starsKey, count: stars!, total: 3)),
+          Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: NuStars(
+                key: starsKey,
+                count: stars!,
+                total: stars! < 3 ? 3 : stars!,
+              ),
+            ),
+          ),
         ],
       ],
     );

@@ -25,7 +25,6 @@ const _youBorder = Color(0x803DF5A8);
 const _opponentBorder = Color(0x80FF4D8D);
 const _youActiveBorder = Color(0xFF9FFFD6);
 const _opponentActiveBorder = Color(0xFFFFC2D6);
-const _glowTertiary = Color(0x73FF4D8D); // --nu-glow-tertiary
 const _avatarYou = RadialGradient(
   center: Alignment(-0.2, -0.4),
   colors: [Color(0xFF9ED8C2), Color(0xFF4E8E7C)],
@@ -36,9 +35,10 @@ const _avatarOpponent = RadialGradient(
 );
 
 /// C21 — a Duel player panel (`design/canvas/NuPlayerPanel.dc.html`): name,
-/// optional level row, score row, a 3-star row, and a bottom slot that's
-/// either a "Your turn" chip (`you` side, active) or an avatar circle
-/// (every other state) — the two are exact complements, never both/neither.
+/// optional level row, score row, a dynamic-length star row (one icon per life),
+/// and a bottom slot that's either a "Your turn" chip (`you` side, active)
+/// or an avatar circle (every other state) — the two are exact complements,
+/// never both/neither.
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
 /// other themes throw [UnimplementedError] until their row is built,
@@ -97,7 +97,8 @@ class NuPlayerPanel extends StatelessWidget {
     final border = active
         ? (isYou ? _youActiveBorder : _opponentActiveBorder)
         : (isYou ? _youBorder : _opponentBorder);
-    final glow = active ? (isYou ? theme.glowPrimary : _glowTertiary) : null;
+    final glow =
+        active ? (isYou ? theme.glowPrimary : theme.glowTertiary) : null;
     final textColor = active ? theme.onPrimary : theme.onSurface;
     final metaColor = active
         ? theme.onPrimary.withValues(alpha: 0.8)
@@ -161,7 +162,14 @@ class NuPlayerPanel extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 5),
-                  NuStars(count: stars, size: 20),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: NuStars(
+                      count: stars,
+                      total: stars < 3 ? 3 : stars,
+                      size: 20,
+                    ),
+                  ),
                 ],
               ),
             ),

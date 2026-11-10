@@ -75,6 +75,8 @@ Companion to `nucatch-design-consistency-rules.md`:
 | C28 | Icon set | one style per theme (see table) | 20/24/32 | all |
 | C29 | `NuDivider` | separator | 1px | lists, settings |
 
+**Width behavior note** (rule R15): `NuPrimaryButton`, `NuSecondaryButton`, `NuLinkButton`, `NuChoiceCard`, and `NuChip` are designed to self-expand to fill the full bounded width of their parent `Column`. When two or more of these widgets are stacked vertically in the same column, they must share one consistent width (either let them all self-expand unconstrained, or apply the same width cap to all of them together). Never cap only one sibling to a narrower width while leaving others unconstrained.
+
 ---
 
 ## 3. Per-theme component looks

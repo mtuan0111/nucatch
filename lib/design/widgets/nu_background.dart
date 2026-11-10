@@ -94,6 +94,7 @@ class _NuBackgroundState extends State<NuBackground>
                     primary: theme.primary,
                     accent: theme.energy,
                     gold: theme.gold,
+                    surfaceDim: theme.surfaceDim,
                   ),
                 ),
               ),
@@ -160,12 +161,14 @@ class _NeonBackgroundPainter extends CustomPainter {
   final Color primary;
   final Color accent;
   final Color gold;
+  final Color surfaceDim;
 
   _NeonBackgroundPainter({
     required this.t,
     required this.primary,
     required this.accent,
     required this.gold,
+    required this.surfaceDim,
   });
 
   @override
@@ -205,7 +208,7 @@ class _NeonBackgroundPainter extends CustomPainter {
     }
     // Slice the lower half of the sunset off with horizontal gaps (the
     // classic synthwave "sliced sun" look).
-    final sliceGap = Paint()..color = const Color(0xFF0B0420);
+    final sliceGap = Paint()..color = surfaceDim;
     for (var i = 1; i <= 3; i++) {
       final y = horizonY - i * 6.0;
       canvas.drawRect(
@@ -257,7 +260,8 @@ class _NeonBackgroundPainter extends CustomPainter {
       oldDelegate.t != t ||
       oldDelegate.primary != primary ||
       oldDelegate.accent != accent ||
-      oldDelegate.gold != gold;
+      oldDelegate.gold != gold ||
+      oldDelegate.surfaceDim != surfaceDim;
 }
 
 /// Faint digits drifting upward and fading, slight rotation (rules §3b

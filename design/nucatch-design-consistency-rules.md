@@ -24,6 +24,11 @@ The prompt must say: "Use image 1 for layout and content, image 2 for style only
 - ALLOWED: layout reflow (e.g. keypad split left/right on landscape tablet), number of visible rows, element scale, spacing.
 - NOT ALLOWED: colors, fonts, corner radius, button shape, icon style, background motif, decoration elements, glow or shadow style.
 
+**R15 — Stacked buttons/chips must have consistent width.** When two or more buttons/chips (`NuPrimaryButton`, `NuSecondaryButton`, `NuLinkButton`, `NuChoiceCard`, `NuChip`) are stacked directly in the same `Column` (one above another, not side-by-side in a `Row`/`Wrap`):
+- ALLOWED: let them self-stretch with no width wrapper at all (default, and already-correct for most stacks because these widgets internally self-expand); or apply one shared width constraint to the *whole* group (e.g. one outer `SizedBox`/`ConstrainedBox` wrapping all stacked items, or the same design-token width applied to each).
+- NOT ALLOWED: apply a width cap to only one sibling (e.g. pin it to a design token or a card width) while leaving the next sibling unconstrained, causing them to render at different widths.
+- EXEMPT: `NuIconButton`/`NuBackButton` (fixed-size circular icon controls with no width expressiveness).
+
 **R6 — EN vs VI.** Only the text changes. Same font family; it must support Vietnamese diacritics. If generated VI text is broken, regenerate without text and set the text in Flutter. Never change style to fix text.
 
 **R7 — Same screen order everywhere.** 1 Home · 2 Top score · 3 Select Play Mode · 4 Gameplay · 5 Game Over · 6 Combat Mode · 7 Combat duel · 8 You Win!. Same demo data everywhere: scores 980/915/870, Level 3-1, Score 60, number 34, final 145, answer 478, duel 6–4.

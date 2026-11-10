@@ -129,7 +129,9 @@ void main() {
 
   group('goldens', () {
     for (final size in [
-      (name: 'phone', size: Size(390, 1040)),
+      // 430 wide (not 390): the left+right clusters sit side by side here,
+      // and the phone keys are now 76 (refs) — 2×(2×76+12)+24 = 352 > 342.
+      (name: 'phone', size: Size(430, 1240)),
       (name: 'tablet', size: Size(1280, 1120)),
     ]) {
       testWidgets('${size.name} — grid / clusters / dimmed', (tester) async {

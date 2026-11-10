@@ -234,7 +234,7 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                       level: turnState.levelAndTimeCorrect,
                       score: '${turnState.point}',
                       hudProgress: countdownProgress,
-                      stars: turnState.lifeRemaining.clamp(0, 3),
+                      stars: turnState.lifeRemaining,
                       ringValue: turnState.isShowExpect
                           ? (turnState.requirementString ?? '')
                           : turnState.typing,

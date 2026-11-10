@@ -114,13 +114,12 @@ class _NuIconButtonState extends State<NuIconButton>
                     height: size,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      // nu.css literals — a one-off dark glass fill + border
-                      // wash with no other consumer yet.
+                      // nu.css literals — a one-off dark glass fill.
                       gradient: const RadialGradient(
                         center: Alignment(-0.2, -0.4),
                         colors: [Color(0xFF2A4A4B), Color(0xFF14302F)],
                       ),
-                      border: Border.all(color: const Color(0x24FFFFFF)),
+                      border: Border.all(color: theme.outlineVariant),
                       boxShadow: const [
                         BoxShadow(
                           color: Color(0x66000000),

@@ -159,7 +159,9 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
   /// panel. In landscape it moves *inside* the (now smaller) panel instead
   /// ([showHeroInside]).
   Widget _scorePanel(BuildContext context, AppLocalizations t, NuSizes sizes,
-      {required bool compact, required bool showHeroInside}) {
+      {required bool compact,
+      required bool showHeroInside,
+      bool showAnswerInside = true}) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     final semanticsLabel = widget.bestScore != null
         ? '${t.score} ${widget.score}, ${t.best} ${widget.bestScore}, '
@@ -191,9 +193,11 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                       widget.isNewBest ? NuChipTone.gold : NuChipTone.tertiary,
                 ),
               ],
-              const SizedBox(height: 12), // --nu-space-3
-              NuText(t.answerWas, variant: NuTextVariant.body, muted: true),
-              _numMedium(theme, sizes, widget.answer),
+              if (showAnswerInside) ...[
+                const SizedBox(height: 12), // --nu-space-3
+                NuText(t.answerWas, variant: NuTextVariant.body, muted: true),
+                _numMedium(theme, sizes, widget.answer),
+              ],
             ],
           ),
         ),
@@ -307,7 +311,22 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
             SizedBox(
               width: sizes.gameOverPanelWidth,
               child: _scorePanel(context, t, sizes,
-                  compact: false, showHeroInside: false),
+                  compact: false,
+                  showHeroInside: false,
+                  showAnswerInside: false),
+            ),
+            // Portrait refs put "The answer was" under the score panel, not
+            // inside it (landscape keeps it inside).
+            const SizedBox(height: 12), // --nu-space-3
+            // Already announced by the score panel's own semantics label.
+            ExcludeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  NuText(t.answerWas, variant: NuTextVariant.body),
+                  _numMedium(theme, sizes, widget.answer),
+                ],
+              ),
             ),
             const SizedBox(height: 16), // --nu-space-4
             SizedBox(
@@ -332,7 +351,7 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
               children: [
                 NuLinkButton(
                   label: t.difficultySetting,
-                  icon: Icons.restart_alt,
+                  icon: Icons.track_changes,
                   variant: NuLinkButtonVariant.pill,
                   onPressed: widget.onDifficultySetting,
                 ),
@@ -390,7 +409,7 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                   const SizedBox(height: 20), // --nu-space-5
                   NuLinkButton(
                     label: t.difficultySetting,
-                    icon: Icons.restart_alt,
+                    icon: Icons.track_changes,
                     variant: NuLinkButtonVariant.pill,
                     onPressed: widget.onDifficultySetting,
                   ),

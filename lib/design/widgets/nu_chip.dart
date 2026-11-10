@@ -135,15 +135,13 @@ class NuChip extends StatelessWidget {
 
   _NuChipStyle _styleFor(NuTheme theme) {
     // Base `.nu-chip`: surface-container fill, a generic white-wash outline
-    // (`--md-sys-color-outline-variant`, not a dedicated NuTheme field — a
-    // one-off wash with no other consumer yet), inverse-surface text,
+    // (`--md-sys-color-outline-variant`), inverse-surface text,
     // primary-bold value.
-    const outlineVariant = Color(0x24FFFFFF);
     switch (tone) {
       case NuChipTone.neutral:
         return _NuChipStyle(
           background: theme.container,
-          borderColor: outlineVariant,
+          borderColor: theme.outlineVariant,
           textColor: theme.onSurface,
           valueColor: theme.primary,
         );
@@ -178,10 +176,8 @@ class NuChip extends StatelessWidget {
           borderWidth: 1.5,
           textColor: theme.onTertiaryContainer,
           valueColor: theme.onSurface,
-          // nu.css `--nu-glow-tertiary`: `rgba(255, 77, 141, 0.45)` — an
-          // elevation-recipe literal, not tied to `theme.tertiary`.
-          glow: const BoxShadow(
-            color: Color(0x73FF4D8D),
+          glow: BoxShadow(
+            color: theme.glowTertiary,
             blurRadius: 20,
           ),
         );

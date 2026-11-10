@@ -51,11 +51,8 @@ const _medalPalette = _RankPalette(
   wingBottom: Color(0xFFC47A10),
   stroke: Color(0xFFFFF3C4),
 );
-const _crownFill = Color(0xFFFFC83D);
 const _crownStroke = Color(0xFFC88A12);
 const _medalGlyphColor = Color(0xFF7A4A00);
-// Rank 1's own `filter:drop-shadow(0 0 10px rgba(255,77,141,.45))`.
-const _rank1Glow = Color(0x73FF4D8D);
 
 /// C20 — the podium rank badge: winged shield for ranks 1-3 (crown on #1,
 /// white numeral) and a winged medal (bell + ribbon glyph, no numeral) for
@@ -105,6 +102,8 @@ class NuRankBadge extends StatelessWidget {
             kind: kind,
             onSurface: theme.onSurface,
             fontFamily: theme.h1.fontFamily,
+            gold: theme.gold,
+            glowTertiary: theme.glowTertiary,
           )),
         ),
       ),
@@ -116,10 +115,14 @@ class _RankBadgePainter extends CustomPainter {
   final NuRankBadgeKind kind;
   final Color onSurface;
   final String? fontFamily;
+  final Color gold;
+  final Color glowTertiary;
   _RankBadgePainter({
     required this.kind,
     required this.onSurface,
     this.fontFamily,
+    required this.gold,
+    required this.glowTertiary,
   });
 
   _RankPalette get _palette => switch (kind) {
@@ -143,7 +146,7 @@ class _RankBadgePainter extends CustomPainter {
 
     if (kind == NuRankBadgeKind.one) {
       final glowPaint = Paint()
-        ..color = _rank1Glow
+        ..color = glowTertiary
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
       canvas.drawPath(_leftWing(dy), glowPaint);
       canvas.drawPath(_rightWing(dy), glowPaint);
@@ -172,7 +175,7 @@ class _RankBadgePainter extends CustomPainter {
     );
 
     if (kind == NuRankBadgeKind.one) {
-      canvas.drawPath(_crown(), Paint()..color = _crownFill);
+      canvas.drawPath(_crown(), Paint()..color = gold);
       canvas.drawPath(
         _crown(),
         Paint()
@@ -297,7 +300,9 @@ class _RankBadgePainter extends CustomPainter {
   bool shouldRepaint(covariant _RankBadgePainter oldDelegate) =>
       oldDelegate.kind != kind ||
       oldDelegate.onSurface != onSurface ||
-      oldDelegate.fontFamily != fontFamily;
+      oldDelegate.fontFamily != fontFamily ||
+      oldDelegate.gold != gold ||
+      oldDelegate.glowTertiary != glowTertiary;
 }
 
 class _RankBadgePainterSvg extends CustomPainter {

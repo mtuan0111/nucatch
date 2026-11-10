@@ -69,7 +69,9 @@ class NuJoinRoomScreen extends StatelessWidget {
         child: Center(
           child: Opacity(
             opacity: 0.9,
-            child: NuRadar(size: sizes.combatModeRadarSize, center: true),
+            child: NuRadar(
+              size: sizes.combatModeRadarSize,
+            ),
           ),
         ),
       ),

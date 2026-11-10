@@ -267,9 +267,11 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                       youLevel:
                           '${state.levelAndTimeCorrect} / ${state.difficultyModel?.numberTurnEachLevel ?? ''}',
                       youScore: '${state.point}',
-                      youStars: state.lifeRemaining.clamp(0, 3),
+                      youStars:
+                          state.lifeRemaining < 0 ? 0 : state.lifeRemaining,
                       opponentScore: '${state.opponentScore}',
-                      opponentStars: state.opponentLives.clamp(0, 3),
+                      opponentStars:
+                          state.opponentLives < 0 ? 0 : state.opponentLives,
                       yourTurn: state.isMyTurn,
                       youTimerFraction: state.isMyTurn ? countdownProgress : 0,
                       opponentTimerFraction:

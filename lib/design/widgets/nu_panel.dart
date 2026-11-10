@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 
+import '../theme/nu_glass_styles.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
@@ -41,16 +40,7 @@ class NuPanel extends StatelessWidget {
       // blur: 3,
       // color: const Color(0x33FFFFFF),
       opacity: 1,
-      style: LiquidGlassStyle(
-        color: Colors.black38,
-        blur: 1,
-        magnification: 1.2,
-        shape: LiquidGlassShape(
-          cornerRadius: theme.radiusCard,
-        ),
-        liteGlass: Platform.isAndroid,
-      ),
-
+      style: NuGlassStyles.panel(theme: theme),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(

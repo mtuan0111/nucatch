@@ -92,7 +92,6 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
     // C05's fill. C05 stays cyan (it's the one button in every sheet
     // that's visually distinct from the rest); C06 follows what's
     // actually drawn for the secondary row.
-    const bgDark = Color(0xFF0B0420); // C06: dark transparent fill, as C05
     const outlineWidth = 1.5; // C06: "outline 1.5px" (C05 uses 2px)
     const glowBlur = 10.0; // C06: "bloom 10" (static, no idle breathe)
     final label =
@@ -123,7 +122,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                 final borderColor =
                     Color.lerp(theme.energy, theme.primary, pressT)!;
                 final fillColor = Color.lerp(
-                  bgDark.withValues(alpha: 0.6),
+                  theme.surfaceDim.withValues(alpha: 0.6),
                   theme.primary.withValues(alpha: 0.15),
                   pressT,
                 )!;

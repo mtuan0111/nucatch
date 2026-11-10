@@ -25,11 +25,11 @@ import '../widgets/nu_vs_mark.dart';
 /// implementation already made that call: one shared ring shows the target
 /// during the memorize flash and the typed digits during recall, instead of
 /// switching components mid-turn. The keypad's shuffle key passes the current
-/// unanswered challenge to the opponent (costs 1 life); its menu key opens a
+/// unanswered challenge to the opponent (costs 1 life); its pause key opens a
 /// Resume/Sound/Main menu dialog. [isPickRightMode] swaps that bottom area
 /// for a [NuNumberDisplay] question + [NuEquationChoices] instead (one
 /// layout regardless of orientation — same scope cut Solo Pick Right's own
-/// `NuGameplayScreen.isPickRightMode` makes), with a lone menu key opening
+/// `NuGameplayScreen.isPickRightMode` makes), with a lone pause key opening
 /// the same menu dialog. Purely presentational (no BLoC reads) — every
 /// value and action comes in through a constructor param, same convention
 /// as every other `Nu*` screen; the real app wires a separate adapter
@@ -78,8 +78,8 @@ class NuCombatDuelScreen extends StatelessWidget {
   final bool isEquationsEnabled;
   final void Function(int index)? onSelectEquation;
 
-  /// Opened by the keypad's menu key, or — in Pick Right,
-  /// which has no keypad — a lone menu key beside the question.
+  /// Opened by the keypad's pause key, or — in Pick Right,
+  /// which has no keypad — a lone pause key beside the question.
   final bool menuOpen;
   final VoidCallback? onMenuOpen;
   final VoidCallback? onResume;
@@ -265,7 +265,7 @@ class NuCombatDuelScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 8), // --nu-space-2
                 NuKey(
-                  kind: NuKeyKind.menu,
+                  kind: NuKeyKind.pause,
                   onPressed: yourTurn ? onMenuOpen : null,
                 ),
               ],
@@ -359,7 +359,7 @@ class NuCombatDuelScreen extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: NuKeypad(
                     fn: NuKeypadFn.shuffle,
-                    action: NuKeypadAction.menu,
+                    action: NuKeypadAction.pause,
                     onDigit: yourTurn ? (d) => onDigit?.call('$d') : null,
                     onFn: yourTurn ? onShuffle : null,
                     onAction: yourTurn ? onMenuOpen : null,
@@ -414,7 +414,7 @@ class NuCombatDuelScreen extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: NuKeypad(
                 layout: NuKeypadLayout.right,
-                action: NuKeypadAction.menu,
+                action: NuKeypadAction.pause,
                 onDigit: yourTurn ? (d) => onDigit?.call('$d') : null,
                 onAction: yourTurn ? onMenuOpen : null,
                 digitKeys: digitKeys,

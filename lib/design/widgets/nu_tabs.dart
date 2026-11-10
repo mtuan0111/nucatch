@@ -59,11 +59,11 @@ class NuTabs extends StatelessWidget {
           color: theme.containerLow,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x59000000),
+              color: theme.shadowElevation,
               blurRadius: 6,
-              offset: Offset(0, 2),
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -158,42 +158,22 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(999),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // `inset 0 1px 0 rgba(255,255,255,.5)` — a real highlight
-                  // strip (Flutter `BoxShadow` has no inset variant), same
-                  // technique `NuKey`/`NuPrimaryButton` already use.
-                  if (widget.selected)
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: Container(
-                        height: 1,
-                        color: Colors.white.withValues(alpha: 0.5),
-                      ),
-                    ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Text(
-                        widget.label,
-                        maxLines: 1,
-                        style: theme.label.copyWith(
-                          fontSize: 13,
-                          fontWeight: widget.selected
-                              ? FontWeight.w800
-                              : FontWeight.normal,
-                          color: widget.selected
-                              ? theme.onPrimary
-                              : theme.onSurface,
-                        ),
-                      ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    style: theme.label.copyWith(
+                      fontSize: 13,
+                      fontWeight:
+                          widget.selected ? FontWeight.w800 : FontWeight.normal,
+                      color:
+                          widget.selected ? theme.onPrimary : theme.onSurface,
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
