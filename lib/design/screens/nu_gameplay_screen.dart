@@ -249,7 +249,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
   Widget _keypad({NuKeypadLayout layout = NuKeypadLayout.grid}) {
     return NuKeypad(
       layout: layout,
-      action: NuKeypadAction.pause,
+      action: NuKeypadAction.menu,
       fn: NuKeypadFn.shuffle,
       onDigit: widget.onDigit,
       onFn: widget.onShuffle,
@@ -312,7 +312,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
             const SizedBox(width: 8), // --nu-space-2
             NuKey(kind: NuKeyKind.shuffle, onPressed: widget.onShuffle),
             const SizedBox(width: 8),
-            NuKey(kind: NuKeyKind.pause, onPressed: _openPaused),
+            NuKey(kind: NuKeyKind.menu, onPressed: _openPaused),
           ],
         ),
         const SizedBox(height: 12), // --nu-space-3

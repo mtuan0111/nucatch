@@ -1049,7 +1049,7 @@ Future<void> runScreenWalkthrough(
 
   // ── Solo: pause dialog ────────────────────────────────────
   step('opening the pause dialog');
-  await tapNuKey(NuKeyKind.pause, 'pause (solo)');
+  await tapNuKey(NuKeyKind.menu, 'menu (solo)');
   step('asserting the pause NuDialog');
   expect(find.byType(NuDialog), findsOneWidget,
       reason: 'the pause key should open the paused dialog');

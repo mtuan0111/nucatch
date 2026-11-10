@@ -16,8 +16,8 @@ enum NuKeypadLayout { grid, left, right }
 enum NuKeypadFn { shuffle, menu }
 
 /// `design/canvas/NuKeypad.dc.html` `action` prop — the keypad's confirm
-/// key: `pause` or `submit` (a check icon).
-enum NuKeypadAction { pause, submit }
+/// key: `pause`, `submit` (a check icon), or `menu` (a back arrow).
+enum NuKeypadAction { pause, submit, menu }
 
 /// `design/nucatch-component-spec.md` §2 C16: "key: digit or icon (shuffle,
 /// menu, pause, submit)". [NuKey] is also used standalone outside
@@ -291,8 +291,11 @@ class NuKeypad extends StatelessWidget {
     );
     final actionKey = NuKey(
       key: actionKeyKey,
-      kind:
-          action == NuKeypadAction.submit ? NuKeyKind.submit : NuKeyKind.pause,
+      kind: switch (action) {
+        NuKeypadAction.submit => NuKeyKind.submit,
+        NuKeypadAction.menu => NuKeyKind.menu,
+        NuKeypadAction.pause => NuKeyKind.pause,
+      },
       dimmed: dimmed,
       iconSize: iconSize,
       onPressed: dimmed ? null : onAction,
