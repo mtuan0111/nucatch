@@ -113,6 +113,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     switch (theme.id) {
       case NuThemeId.neonArcade:
         return _buildNeonArcade(context, theme, motion);
+      case NuThemeId.cosmic:
+        return _buildCosmic(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
       default:
@@ -418,6 +420,126 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                                 ),
                               ),
                             ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCosmic(BuildContext context, NuTheme theme, NuMotion motion) {
+    final sizes = NuSizes.resolve(context);
+    final height = _heightFor(sizes);
+    final iconSize = _iconSizeFor(height);
+    final fontSize = height * 0.37;
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+
+    return Focus(
+      focusNode: widget.focusNode,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      onKeyEvent: (node, event) {
+        if (_disabled) return KeyEventResult.ignored;
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.space)) {
+          widget.onPressed!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Semantics(
+        button: true,
+        enabled: !_disabled,
+        label: label,
+        child: GestureDetector(
+          onTapDown: _disabled ? null : _handleTapDown,
+          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTap: _disabled ? null : widget.onPressed,
+          child: Opacity(
+            opacity: _disabled ? 0.4 : 1,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(height / 2 + 2),
+                border: _focused
+                    ? Border.all(color: theme.primary, width: 2)
+                    : null,
+              ),
+              padding: const EdgeInsets.all(2),
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation:
+                      Listenable.merge([_pulseController, _pressController]),
+                  builder: (context, child) {
+                    final pressT =
+                        motion.pressCurve.transform(_pressController.value);
+                    final idleGlow = theme.glowBlurMin +
+                        (theme.glowBlurMax - theme.glowBlurMin) *
+                            motion.ctaPulseCurve.transform(_pulseController.value);
+                    final glowBlur =
+                        lerpDouble(idleGlow, theme.glowBlurMax * 1.5, pressT)!;
+                    final glowAlpha = lerpDouble(0.3, 0.6, pressT)!;
+
+                    return Transform.translate(
+                      offset: Offset(0, lerpDouble(0, 2, pressT)!),
+                      child: Container(
+                        height: height,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: Gradient.lerp(theme.gradPrimary,
+                              theme.gradPrimaryPressed, pressT),
+                          borderRadius: BorderRadius.circular(height / 2),
+                          border: Border.all(
+                            color: Color.lerp(theme.primary,
+                                theme.glowPrimary, pressT * 0.5)!,
+                            width: theme.outlineWidth,
+                          ),
+                          boxShadow: _disabled
+                              ? const []
+                              : [
+                                  BoxShadow(
+                                    color: theme.primary
+                                        .withValues(alpha: glowAlpha),
+                                    blurRadius: glowBlur,
+                                    spreadRadius: lerpDouble(2, 6, pressT)!,
+                                  ),
+                                ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(height / 2),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (widget.icon != null) ...[
+                                      Icon(widget.icon,
+                                          size: iconSize,
+                                          color: theme.onPrimary),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Text(
+                                      label,
+                                      style: theme.label.copyWith(
+                                        fontSize: fontSize,
+                                        color: theme.onPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),

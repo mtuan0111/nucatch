@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'nu_motion.dart';
 import 'nu_theme.dart';
 import 'nu_theme_id.dart';
+import 'themes/cosmic.dart';
 import 'themes/neon_arcade.dart';
 import 'themes/teal_glow.dart';
 
@@ -54,6 +55,7 @@ class NuThemeRegistry {
   static final Map<NuThemeId, NuThemeBundle> _bundles = {
     NuThemeId.tealGlow: NuThemeBundle(tealGlowTheme, tealGlowMotion),
     NuThemeId.neonArcade: NuThemeBundle(neonArcadeTheme, neonArcadeMotion),
+    NuThemeId.cosmic: NuThemeBundle(cosmicTheme, cosmicMotion),
   };
 
   static NuThemeBundle of(NuThemeId id) {

@@ -1209,6 +1209,10 @@
   "@fontSize": {
     "description": "Settings screen: font size slider label"
   },
+  "theme": "Theme",
+  "@theme": {
+    "description": "Settings screen: theme dropdown label"
+  },
   "volume": "Volume",
   "@volume": {
     "description": "Settings screen: volume slider label"

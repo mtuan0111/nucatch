@@ -65,6 +65,8 @@ class _NuBackgroundState extends State<NuBackground>
     switch (theme.id) {
       case NuThemeId.neonArcade:
         return _buildNeonArcade(theme);
+      case NuThemeId.cosmic:
+
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       default:

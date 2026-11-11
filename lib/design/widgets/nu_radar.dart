@@ -68,6 +68,8 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     _syncSweep(reduceMotion);
     switch (theme.id) {
+      case NuThemeId.cosmic:
+
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:

@@ -77,31 +77,53 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
           for (final entry in languages.entries) entry.value: entry.key,
         };
 
-        return NuSettingsScreen(
-          onBack: () => context.read<MenuBloc>().add(ShowMenu()),
-          usernameController: _usernameController,
-          onUsernameChanged: (value) =>
-              context.read<UserBloc>().add(UsernameChanged(newUsername: value)),
-          fontSize: settingState.fontSize,
-          onFontSizeChanged: (v) =>
-              settingBloc.add(ChangedFontSize(fontSize: v)),
-          volume: settingState.vol,
-          onVolumeChanged: (v) => settingBloc.add(ChangedVol(vol: v)),
-          isVibrate: settingState.isVibrate,
-          onVibrateChanged: (v) =>
-              settingBloc.add(ChangedIsVibrate(isVibrate: v)),
-          numberOfTopBoard: settingState.numberOfTopBoard,
-          onNumberOfTopBoardChanged: _changeNumberOfTopBoard,
-          onlyShowMyRecorded: settingState.onlyShowMyRecorded,
-          onOnlyShowMyRecordedChanged: (v) =>
-              settingBloc.add(ChangedOnlyShowMyRecorded(onlyShowMyRecorded: v)),
-          localeLabel: currentLabel,
-          localeOptions: languages.values.toList(),
-          onLocaleLabelChanged: (label) {
-            final code = labelToCode[label];
-            if (code != null) settingBloc.add(ChangedLocale(locale: code));
-          },
-          extraFields: [
+        // Theme mapping
+        const themeIdToLabel = {
+          NuThemeId.tealGlow: 'Teal Glow',
+          NuThemeId.cosmic: 'Cosmic',
+        };
+        final themeLabels =
+            NuThemeRegistry.implemented.map((id) => themeIdToLabel[id]!).toList();
+        final labelToThemeId = {
+          for (final id in NuThemeRegistry.implemented)
+            themeIdToLabel[id]!: id,
+        };
+
+        return BlocBuilder<NuThemeCubit, NuThemeId>(
+          builder: (context, currentTheme) {
+            final currentThemeLabel = themeIdToLabel[currentTheme] ?? 'Teal Glow';
+
+            return NuSettingsScreen(
+              onBack: () => context.read<MenuBloc>().add(ShowMenu()),
+              usernameController: _usernameController,
+              onUsernameChanged: (value) =>
+                  context.read<UserBloc>().add(UsernameChanged(newUsername: value)),
+              fontSize: settingState.fontSize,
+              onFontSizeChanged: (v) =>
+                  settingBloc.add(ChangedFontSize(fontSize: v)),
+              volume: settingState.vol,
+              onVolumeChanged: (v) => settingBloc.add(ChangedVol(vol: v)),
+              isVibrate: settingState.isVibrate,
+              onVibrateChanged: (v) =>
+                  settingBloc.add(ChangedIsVibrate(isVibrate: v)),
+              numberOfTopBoard: settingState.numberOfTopBoard,
+              onNumberOfTopBoardChanged: _changeNumberOfTopBoard,
+              onlyShowMyRecorded: settingState.onlyShowMyRecorded,
+              onOnlyShowMyRecordedChanged: (v) =>
+                  settingBloc.add(ChangedOnlyShowMyRecorded(onlyShowMyRecorded: v)),
+              localeLabel: currentLabel,
+              localeOptions: languages.values.toList(),
+              onLocaleLabelChanged: (label) {
+                final code = labelToCode[label];
+                if (code != null) settingBloc.add(ChangedLocale(locale: code));
+              },
+              themeLabel: currentThemeLabel,
+              themeOptions: themeLabels,
+              onThemeLabelChanged: (label) {
+                final id = labelToThemeId[label];
+                if (id != null) context.read<NuThemeCubit>().setTheme(id);
+              },
+              extraFields: [
             if (kEnableAccountSignIn)
               BlocBuilder<UserBloc, UserState>(
                 builder: (context, userState) => NuPanel(
@@ -128,7 +150,9 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                   ),
                 ),
               ),
-          ],
+              ],
+            );
+          },
         );
       },
     );

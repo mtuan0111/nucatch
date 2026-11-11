@@ -889,6 +889,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fontSize => 'Font size';
 
   @override
+  String get theme => 'Theme';
+
+  @override
   String get volume => 'Volume';
 
   @override

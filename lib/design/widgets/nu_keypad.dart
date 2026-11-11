@@ -95,6 +95,8 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
     final theme = Theme.of(context).extension<NuTheme>()!;
     final motion = Theme.of(context).extension<NuMotion>()!;
     switch (theme.id) {
+      case NuThemeId.cosmic:
+
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
       default:

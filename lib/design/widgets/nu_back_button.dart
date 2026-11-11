@@ -29,6 +29,7 @@ class _NuBackButtonState extends State<NuBackButton> {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.tealGlow:
+      case NuThemeId.cosmic:
         return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(

@@ -87,6 +87,8 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
     switch (theme.id) {
       case NuThemeId.neonArcade:
         return _buildNeonArcade(theme);
+      case NuThemeId.cosmic:
+
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:

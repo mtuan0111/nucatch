@@ -151,6 +151,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
     final theme = Theme.of(context).extension<NuTheme>()!;
     final motion = Theme.of(context).extension<NuMotion>()!;
     switch (theme.id) {
+      case NuThemeId.cosmic:
+
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme, motion);
       default:

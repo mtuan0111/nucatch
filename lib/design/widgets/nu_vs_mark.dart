@@ -88,6 +88,8 @@ class _NuVsMarkState extends State<NuVsMark>
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     _syncFlicker(reduceMotion);
     switch (theme.id) {
+      case NuThemeId.cosmic:
+
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:

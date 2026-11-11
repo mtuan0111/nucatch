@@ -27,6 +27,8 @@ class NuTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
+      case NuThemeId.cosmic:
+
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:

@@ -1748,6 +1748,12 @@ abstract class AppLocalizations {
   /// **'Font size'**
   String get fontSize;
 
+  /// Settings screen: theme dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
   /// Settings screen: volume slider label
   ///
   /// In en, this message translates to:

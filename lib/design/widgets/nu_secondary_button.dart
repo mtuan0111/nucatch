@@ -75,6 +75,8 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
     switch (theme.id) {
       case NuThemeId.neonArcade:
         return _buildNeonArcade(theme, motion);
+      case NuThemeId.cosmic:
+        return _buildCosmic(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
       default:
@@ -285,6 +287,101 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCosmic(BuildContext context, NuTheme theme, NuMotion motion) {
+    final height = NuSizes.resolve(context).buttonSecondary;
+    final fontSize = height * 0.34;
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: label,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final borderColor =
+                    Color.lerp(theme.primary, theme.energy, pressT * 0.5)!;
+                final glowAlpha = lerpDouble(0.2, 0.4, pressT)!;
+                final glowBlur = lerpDouble(6, 12, pressT)!;
+
+                return Transform.translate(
+                  offset: Offset(0, lerpDouble(0, 2, pressT)!),
+                  child: Container(
+                    height: height,
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      gradient: theme.gradSecondary,
+                      borderRadius: BorderRadius.circular(height / 2),
+                      border: Border.all(
+                        color: borderColor,
+                        width: theme.outlineWidth,
+                      ),
+                      boxShadow: _disabled
+                          ? const []
+                          : [
+                              BoxShadow(
+                                color: theme.primary
+                                    .withValues(alpha: glowAlpha),
+                                blurRadius: glowBlur,
+                                spreadRadius: lerpDouble(1, 3, pressT)!,
+                              ),
+                            ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(height / 2),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (widget.icon != null) ...[
+                                  Icon(widget.icon,
+                                      size: widget.iconSize,
+                                      color: theme.onSurface),
+                                  const SizedBox(width: 8),
+                                ],
+                                Text(
+                                  label,
+                                  style: theme.label.copyWith(
+                                    fontSize: fontSize,
+                                    color: theme.onSurface,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

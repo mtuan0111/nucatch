@@ -57,6 +57,8 @@ class _NuLinkButtonState extends State<NuLinkButton> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
+      case NuThemeId.cosmic:
+
       case NuThemeId.tealGlow:
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildPill(context, theme)

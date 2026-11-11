@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/admob_config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeleton_core/skeleton_core.dart'
     hide UpdateCheckerWrapper, MenuNav, TopScoreNav;
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
@@ -19,6 +22,8 @@ import 'package:nucatch/services/fcm_service.dart';
 
 import 'package:nucatch/firebase_options.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+late SharedPreferences _globalPrefs;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,6 +46,14 @@ Future<void> main() async {
 
     // ----- Async initialization -----
     onInit: () async {
+      // SharedPreferences (for theme persistence)
+      try {
+        _globalPrefs = await SharedPreferences.getInstance();
+        debugPrint('✅ SharedPreferences initialized successfully');
+      } catch (e) {
+        debugPrint('⚠️ Failed to initialize SharedPreferences: $e');
+      }
+
       // Firebase
       try {
         await Firebase.initializeApp(
@@ -122,7 +135,13 @@ Future<void> main() async {
         ),
       ),
       BlocProvider(create: (context) => TutorialCubit()),
-      BlocProvider(create: (context) => NuThemeCubit()),
+      BlocProvider(
+        create: (context) {
+          final cubit = NuThemeCubit();
+          unawaited(cubit.initialize(_globalPrefs));
+          return cubit;
+        },
+      ),
     ],
 
     // ----- Wrappers -----

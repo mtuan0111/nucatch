@@ -942,6 +942,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fontSize => 'Kích thước phông chữ';
 
   @override
+  String get theme => 'Theme';
+
+  @override
   String get volume => 'Âm lượng';
 
   @override

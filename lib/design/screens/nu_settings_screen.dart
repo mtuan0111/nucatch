@@ -57,6 +57,12 @@ class NuSettingsScreen extends StatelessWidget {
   final List<String> localeOptions;
   final ValueChanged<String>? onLocaleLabelChanged;
 
+  /// Display label of the current theme (not the enum name) — [NuDropdown]
+  /// shows/selects by label; the wired adapter maps label <-> theme id.
+  final String themeLabel;
+  final List<String> themeOptions;
+  final ValueChanged<String>? onThemeLabelChanged;
+
   final List<Widget> extraFields;
 
   const NuSettingsScreen({
@@ -77,6 +83,9 @@ class NuSettingsScreen extends StatelessWidget {
     this.localeLabel = 'English',
     this.localeOptions = const ['English'],
     this.onLocaleLabelChanged,
+    this.themeLabel = 'Teal Glow',
+    this.themeOptions = const ['Teal Glow'],
+    this.onThemeLabelChanged,
     this.extraFields = const [],
   });
 
@@ -105,6 +114,15 @@ class NuSettingsScreen extends StatelessWidget {
           onChanged: onFontSizeChanged == null
               ? null
               : (v) => onFontSizeChanged!(v.round()),
+        ),
+      ),
+      NuPanel(
+        icon: Icons.palette,
+        label: t.theme,
+        child: NuDropdown(
+          value: themeLabel,
+          options: themeOptions,
+          onChanged: onThemeLabelChanged,
         ),
       ),
       NuPanel(
