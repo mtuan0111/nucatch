@@ -64,6 +64,9 @@ import 'package:nucatch/widgets/tour_card.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // Disable FCM permission requests during integration tests
+  FcmService.disablePermissionRequestForTest = true;
+
   testWidgets('full tour: every step forwards and back, layout + behaviour',
       (tester) async {
     void step(String name) => dev.log('TEST_STEP: $name');

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:nucatch/services/fcm_service.dart';
 
 import 'screen_walkthrough.dart';
 
@@ -38,6 +39,9 @@ import 'screen_walkthrough.dart';
 /// receive the bytes.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  // Disable FCM permission requests during integration tests
+  FcmService.disablePermissionRequestForTest = true;
 
   testWidgets('captures store screenshots of the main screens', (tester) async {
     // --dart-define=ALL_SCREEN=true (tool/screenshots/capture.sh's ALL_SCREEN
