@@ -82,10 +82,13 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
           NuThemeId.tealGlow: 'Teal Glow',
           NuThemeId.cosmic: 'Cosmic',
         };
+        final implementedWithLabels = NuThemeRegistry.implemented
+            .where((id) => themeIdToLabel.containsKey(id))
+            .toList();
         final themeLabels =
-            NuThemeRegistry.implemented.map((id) => themeIdToLabel[id]!).toList();
+            implementedWithLabels.map((id) => themeIdToLabel[id]!).toList();
         final labelToThemeId = {
-          for (final id in NuThemeRegistry.implemented)
+          for (final id in implementedWithLabels)
             themeIdToLabel[id]!: id,
         };
 
