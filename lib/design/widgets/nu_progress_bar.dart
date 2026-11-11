@@ -72,7 +72,7 @@ class NuProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow) {
+    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
       throw UnimplementedError(
           'NuProgressBar for ${theme.id} is not implemented yet.');
     }
