@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nuCatch Difficulty – Cosmic Theme</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,800;0,900;1,900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<main lang="{{lang}}" class="{{screenCls}}">
+<div aria-hidden="true" class="nu-digits">
+<span style="left:84%; top:14%; font-size:var(--md-sys-typescale-headline-medium-size)">3</span>
+<span style="left:5%; top:86%; font-size:var(--md-sys-typescale-display-small-size)">8</span>
+<span style="left:82%; top:88%; font-size:var(--md-sys-typescale-headline-large-size)">1</span>
+</div>
+<dc-import name="NuScreenHeader" title="{{t.title}}" back="{{h.back}}" hint-size="100%,48px"></dc-import>
+<p class="nu-text-body" style="position:relative; margin-top:var(--nu-space-2); text-align:center">{{t.sub}}</p>
+
+<sc-if value="{{portrait}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="{{t.title}}" class="nu-content" style="margin-top:{{gapTop}}; gap:var(--nu-space-4)">
+<dc-import name="NuChoiceCard" variant="easy" title="{{t.easy}}" desc="" index="01" href="{{h.game}}" hint-size="100%,80px"></dc-import>
+<dc-import name="NuChoiceCard" variant="medium" title="{{t.medium}}" desc="" index="02" badge="{{t.last}}" href="{{h.game}}" hint-size="100%,80px"></dc-import>
+<dc-import name="NuChoiceCard" variant="hard" title="{{t.hard}}" desc="" index="03" href="{{h.game}}" hint-size="100%,80px"></dc-import>
+<dc-import name="NuChoiceCard" variant="extreme" title="{{t.extreme}}" desc="" index="04" href="{{h.game}}" hint-size="100%,80px"></dc-import>
+<div style="height:var(--nu-space-2)"></div>
+<dc-import name="NuChoiceCard" variant="pickRight" title="{{t.pick}}" desc="{{t.pickDesc}}" href="{{h.game}}" hint-size="100%,80px"></dc-import>
+</nav>
+</sc-if>
+
+<sc-if value="{{land}}" hint-placeholder-val="{{ false }}">
+<nav aria-label="{{t.title}}" class="nu-stack" style="position:relative; width:100%; max-width:calc(var(--nu-size-card-compact) * 10); align-self:center; margin-top:{{gapTop}}; gap:var(--nu-space-4)">
+<div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--nu-space-4)">
+<dc-import name="NuChoiceCard" variant="easy" layout="tile" title="{{t.easy}}" desc="" href="{{h.game}}" hint-size="100%,88px"></dc-import>
+<dc-import name="NuChoiceCard" variant="medium" layout="tile" title="{{t.medium}}" desc="" href="{{h.game}}" hint-size="100%,88px"></dc-import>
+<dc-import name="NuChoiceCard" variant="hard" layout="tile" title="{{t.hard}}" desc="" href="{{h.game}}" hint-size="100%,88px"></dc-import>
+<dc-import name="NuChoiceCard" variant="extreme" layout="tile" title="{{t.extreme}}" desc="" href="{{h.game}}" hint-size="100%,88px"></dc-import>
+</div>
+<div class="nu-row" style="justify-content:center"><dc-import name="NuChip" label="{{t.last}}" value="{{t.medium}}" tone="info" hint-size="200px,32px"></dc-import></div>
+<dc-import name="NuChoiceCard" variant="pickRight" title="{{t.pick}}" desc="{{t.pickDesc}}" href="{{h.game}}" hint-size="100%,88px"></dc-import>
+</nav>
+</sc-if>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","iphone69","ipad","tabletLand","ipadLand","phoneLand"],"default":"phone"},"lang":{"editor":"enum","options":["en","vi"],"default":"en"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      phone: ['nu-screen--phone', '', 0, '24px'], iphone69: ['nu-screen--iphone69', 'iPhone69', 0, '40px'], ipad: ['nu-screen--ipad', 'iPad', 0, '96px'],
+      tabletLand: ['nu-screen--tablet-land', 'Tab10', 1, '64px'], ipadLand: ['nu-screen--ipad-land', 'iPadLand', 1, '120px'], phoneLand: ['nu-screen--phone-land', 'PhoneLand', 1, '16px']
+    };
+    const d = D[this.props.device ?? 'phone'] || D.phone;
+    const lang = this.props.lang ?? 'en';
+    const S = {
+      en: { title: 'Difficulty Setting', sub: 'Choose how hard the numbers get', easy: 'Easy', medium: 'Medium', hard: 'Hard', extreme: 'Extreme', pick: 'Pick Right', pickDesc: 'Choose the correct answer', last: 'Last played' },
+      vi: { title: 'Cài đặt độ khó', sub: 'Chọn độ khó của các con số', easy: 'Dễ', medium: 'Trung bình', hard: 'Khó', extreme: 'Cực kỳ khó', pick: 'Chọn đúng', pickDesc: 'Chọn đáp án đúng', last: 'Chơi gần nhất' }
+    };
+    const p = d[1];
+    return {
+      lang: lang, t: S[lang] || S.en,
+      screenCls: 'nu-screen ' + d[0],
+      portrait: d[2] === 0, land: d[2] === 1, gapTop: d[3],
+      h: { back: p + 'CosmicSelectMode.dc.html', game: p + 'CosmicGameplay.dc.html' }
+    };
+  }
+}
+</script>
+</body>
+</html>

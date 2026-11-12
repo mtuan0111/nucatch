@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nuCatch Game Over – Cosmic Theme</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,800;0,900;1,900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<main lang="{{lang}}" class="{{screenCls}}" style="padding-top:{{padTop}}; padding-bottom:{{padBottom}}">
+<div aria-hidden="true" class="nu-digits">
+<span style="left:8%; top:13%; font-size:var(--md-sys-typescale-display-small-size)">1</span>
+<span style="left:82%; top:18%; font-size:var(--md-sys-typescale-headline-large-size)">5</span>
+<span style="left:5%; top:62%; font-size:var(--md-sys-typescale-display-small-size)">8</span>
+<span style="left:85%; top:66%; font-size:var(--md-sys-typescale-headline-large-size)">9</span>
+</div>
+
+<!-- Portrait -->
+<sc-if value="{{portrait}}" hint-placeholder-val="{{ true }}">
+<h1 class="nu-text-hero" style="position:relative">{{t.title}}</h1>
+<section aria-label="{{t.score}}" class="nu-glass nu-stack" style="position:relative; width:{{panelW}}; margin-top:var(--nu-space-5); padding:var(--nu-space-4) var(--nu-space-4) var(--nu-space-5); align-items:center; gap:2px">
+<span class="nu-text-overline">{{t.score}}</span>
+<span class="nu-num nu-num--display">145</span>
+<dc-import name="NuChip" label="{{t.best}}" value="980" tone="tertiary" hint-size="104px,30px"></dc-import>
+<span class="nu-text-body" style="margin-top:var(--nu-space-3)">{{t.answer}}</span>
+<span class="nu-num nu-num--medium">478</span>
+</section>
+<section aria-label="{{t.name}}" class="nu-glass nu-row" style="position:relative; width:{{panelW}}; margin-top:var(--nu-space-4); padding:var(--nu-space-3) var(--nu-space-4); gap:var(--nu-space-4); border-radius:var(--md-sys-shape-corner-large); box-shadow:none">
+<dc-import name="NuRankBadge" rank="medal" width="{{medal}}" hint-size="84px,70px"></dc-import>
+<div class="nu-stack" style="gap:6px; font-size:var(--md-sys-typescale-body-medium-size)">
+<span class="nu-row" style="gap:var(--nu-space-2)"><dc-import name="NuIcon" icon="person" size="16" color="var(--md-sys-color-inverse-surface)" hint-size="16px,16px"></dc-import>{{t.name}}</span>
+<span class="nu-row" style="gap:var(--nu-space-2)"><dc-import name="NuIcon" icon="clock" size="16" color="var(--md-sys-color-inverse-surface)" hint-size="16px,16px"></dc-import>{{t.mode}}</span>
+<span class="nu-row" style="gap:var(--nu-space-2)"><dc-import name="NuIcon" icon="calendar" size="16" color="var(--md-sys-color-inverse-surface)" hint-size="16px,16px"></dc-import>31/10/2026 08:12 AM</span>
+</div>
+</section>
+<div class="nu-push-down" style="position:relative; width:{{ctaW}}"><dc-import name="NuPrimaryButton" label="{{t.play}}" icon="restart" caps="{{ false }}" href="{{h.game}}" hint-size="100%,62px"></dc-import></div>
+<div class="nu-row" style="position:relative; gap:var(--nu-space-3); margin-top:var(--nu-space-6)">
+<dc-import name="NuLinkButton" label="{{t.diff}}" icon="restart" href="{{h.diff}}" hint-size="170px,46px"></dc-import>
+<dc-import name="NuLinkButton" label="{{t.menu}}" icon="menu" href="{{h.home}}" hint-size="140px,46px"></dc-import>
+</div>
+</sc-if>
+
+<!-- Landscape: result panel left, actions right -->
+<sc-if value="{{land}}" hint-placeholder-val="{{ false }}">
+<div class="nu-cols" style="flex-grow:1; align-self:stretch; align-items:center; gap:var(--nu-space-8)">
+<section aria-label="{{t.score}}" class="nu-glass nu-stack" style="justify-self:end; width:{{panelW}}; padding:var(--nu-space-4) var(--nu-space-5) var(--nu-space-5); align-items:center; gap:2px">
+<h1 class="nu-text-hero" style="font-size:var(--md-sys-typescale-headline-small-size)">{{t.title}}</h1>
+<span class="nu-text-overline" style="margin-top:var(--nu-space-1)">{{t.score}}</span>
+<span class="nu-num nu-num--display" style="font-size:var(--md-sys-typescale-display-small-size)">145</span>
+<span class="nu-text-body">{{t.answer}}</span>
+<span class="nu-num nu-num--medium">478</span>
+<div class="nu-row" style="gap:var(--nu-space-4); margin-top:var(--nu-space-2)">
+<dc-import name="NuRankBadge" rank="medal" width="{{medal}}" hint-size="84px,70px"></dc-import>
+<div class="nu-stack" style="gap:4px; font-size:var(--md-sys-typescale-body-small-size)">
+<span class="nu-row" style="gap:var(--nu-space-2)"><dc-import name="NuIcon" icon="person" size="14" color="var(--md-sys-color-inverse-surface)" hint-size="14px,14px"></dc-import>{{t.name}}</span>
+<span class="nu-row" style="gap:var(--nu-space-2)"><dc-import name="NuIcon" icon="clock" size="14" color="var(--md-sys-color-inverse-surface)" hint-size="14px,14px"></dc-import>{{t.mode}}</span>
+<span class="nu-row" style="gap:var(--nu-space-2)"><dc-import name="NuIcon" icon="calendar" size="14" color="var(--md-sys-color-inverse-surface)" hint-size="14px,14px"></dc-import>31/10/2026</span>
+</div>
+</div>
+</section>
+<div class="nu-stack" style="justify-self:start; width:{{ctaW}}; gap:var(--nu-space-5)">
+<dc-import name="NuPrimaryButton" label="{{t.play}}" icon="restart" caps="{{ false }}" href="{{h.game}}" hint-size="100%,64px"></dc-import>
+<div class="nu-stack" style="align-items:stretch; gap:var(--nu-space-3)">
+<dc-import name="NuLinkButton" label="{{t.diff}}" icon="restart" href="{{h.diff}}" hint-size="100%,48px"></dc-import>
+<dc-import name="NuLinkButton" label="{{t.menu}}" icon="menu" href="{{h.home}}" hint-size="100%,48px"></dc-import>
+</div>
+</div>
+</div>
+</sc-if>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","iphone69","ipad","tabletLand","ipadLand","phoneLand"],"default":"phone"},"lang":{"editor":"enum","options":["en","vi"],"default":"en"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      phone: ['nu-screen--phone', '', 0, '300px', '250px', 84, '56px', '40px'], iphone69: ['nu-screen--iphone69', 'iPhone69', 0, '340px', '280px', 92, '72px', '48px'], ipad: ['nu-screen--ipad', 'iPad', 0, '480px', '380px', 112, '110px', '96px'],
+      tabletLand: ['nu-screen--tablet-land', 'Tab10', 1, '420px', '300px', 84, '28px', '28px'], ipadLand: ['nu-screen--ipad-land', 'iPadLand', 1, '480px', '340px', 104, '40px', '40px'], phoneLand: ['nu-screen--phone-land', 'PhoneLand', 1, '330px', '240px', 56, '12px', '12px']
+    };
+    const d = D[this.props.device ?? 'phone'] || D.phone;
+    const lang = this.props.lang ?? 'en';
+    const S = {
+      en: { title: 'Game Over', score: 'Score', best: 'Best', answer: 'The answer was', name: 'Anonymous', mode: 'Medium Mode', play: 'Play Again', diff: 'Difficulty Setting', menu: 'Main Menu' },
+      vi: { title: 'Kết thúc trò chơi', score: 'Điểm số', best: 'Cao nhất', answer: 'Đáp án đúng là', name: 'Ẩn danh', mode: 'Trung bình', play: 'Chơi lại', diff: 'Cài đặt độ khó', menu: 'Trang chính' }
+    };
+    const p = d[1];
+    return {
+      lang: lang, t: S[lang] || S.en,
+      screenCls: 'nu-screen nu-screen--center ' + d[0],
+      portrait: d[2] === 0, land: d[2] === 1,
+      panelW: d[3], ctaW: d[4], medal: d[5], padTop: d[6], padBottom: d[7],
+      h: { game: p + 'CosmicGameplay.dc.html', diff: p + 'CosmicDifficulty.dc.html', home: p + 'CosmicHome.dc.html' }
+    };
+  }
+}
+</script>
+</body>
+</html>

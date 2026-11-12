@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nuCatch Select Play Mode – Cosmic Theme</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,800;0,900;1,900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<main lang="{{lang}}" class="{{screenCls}}">
+<div aria-hidden="true" class="nu-digits">
+<span class="nu-anim-drift" style="left:76%; top:66%; font-size:calc(var(--md-sys-typescale-display-small-size) * 1.1); animation-delay:-3s">4</span>
+<span class="nu-anim-drift" style="left:9%; top:76%; font-size:calc(var(--md-sys-typescale-display-small-size) * 1.2); animation-delay:-8s">5</span>
+<span class="nu-anim-drift" style="left:55%; top:84%; font-size:var(--md-sys-typescale-headline-medium-size); animation-delay:-1s">2</span>
+<span class="nu-anim-drift" style="left:86%; top:88%; font-size:var(--md-sys-typescale-headline-large-size); animation-delay:-11s">9</span>
+</div>
+<dc-import name="NuScreenHeader" title="{{t.title}}" back="{{h.back}}" hint-size="100%,48px"></dc-import>
+<div class="{{bodyCls}}" style="margin-top:{{gapTop}}; gap:var(--nu-space-6)">
+<dc-import name="NuChoiceCard" variant="solo" title="{{t.solo}}" desc="{{t.soloDesc}}" href="{{h.solo}}" hint-size="100%,124px"></dc-import>
+<dc-import name="NuChoiceCard" variant="combat" title="{{t.combat}}" desc="{{t.combatDesc}}" href="{{h.combat}}" hint-size="100%,124px"></dc-import>
+</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","iphone69","ipad","tabletLand","ipadLand","phoneLand"],"default":"phone"},"lang":{"editor":"enum","options":["en","vi"],"default":"en"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      phone: ['nu-screen--phone', '', 0, '96px'], iphone69: ['nu-screen--iphone69', 'iPhone69', 0, '110px'], ipad: ['nu-screen--ipad', 'iPad', 0, '260px'],
+      tabletLand: ['nu-screen--tablet-land', 'Tab10', 1, '64px'], ipadLand: ['nu-screen--ipad-land', 'iPadLand', 1, '120px'], phoneLand: ['nu-screen--phone-land', 'PhoneLand', 1, '40px']
+    };
+    const d = D[this.props.device ?? 'phone'] || D.phone;
+    const lang = this.props.lang ?? 'en';
+    const S = {
+      en: { title: 'Select Play Mode', solo: 'Solo Mode', soloDesc: 'Play alone and challenge yourself to beat your high score', combat: 'Combat Mode', combatDesc: 'Play with another player via Bluetooth connection and take turns' },
+      vi: { title: 'Chọn chế độ chơi', solo: 'Chơi đơn', soloDesc: 'Chơi một mình và thử thách bản thân để đạt điểm cao nhất', combat: 'Chế độ đối kháng', combatDesc: 'Chơi với người chơi khác qua kết nối Bluetooth và luân phiên' }
+    };
+    const p = d[1];
+    return {
+      lang: lang, t: S[lang] || S.en,
+      screenCls: 'nu-screen ' + d[0],
+      bodyCls: d[2] ? 'nu-cols' : 'nu-content',
+      gapTop: d[3],
+      h: { back: p + 'CosmicHome.dc.html', solo: p + 'CosmicDifficulty.dc.html', combat: p + 'CosmicCombatMode.dc.html' }
+    };
+  }
+}
+</script>
+</body>
+</html>

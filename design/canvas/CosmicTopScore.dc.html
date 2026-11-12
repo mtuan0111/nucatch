@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nuCatch Top Score – Cosmic Theme</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,800;0,900;1,900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<main lang="{{lang}}" class="{{screenCls}}">
+<dc-import name="NuScreenHeader" title="{{t.title}}" back="{{h.back}}" hint-size="100%,48px"></dc-import>
+<div class="{{wrapCls}}" style="margin-top:var(--nu-space-3)">
+<dc-import name="NuTabs" items="{{t.tabs}}" selected="1" ariaLabel="{{t.title}}" hint-size="100%,50px"></dc-import>
+<div class="nu-row" style="justify-content:center; gap:var(--nu-space-3); margin-top:var(--nu-space-3); font-size:var(--md-sys-typescale-body-medium-size)">
+<button type="button" role="switch" aria-checked="{{mineAria}}" aria-label="{{t.mine}}" class="{{mineCls}}" onClick="{{toggleMine}}" style="padding:0; cursor:pointer"></button>{{t.mine}}
+</div>
+<sc-if value="{{showCaption}}" hint-placeholder-val="{{ true }}"><p class="nu-text-caption" style="margin:var(--nu-space-2) 0 0; text-align:center">{{t.caption}}</p></sc-if>
+<ol class="{{listCls}}" style="list-style:none; margin:var(--nu-space-4) 0 0; padding:0; gap:var(--nu-space-2) var(--nu-space-6)">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<li style="padding-top:{{r.pad}}px"><dc-import name="NuLeaderRow" rank="{{r.rank}}" player="{{r.player}}" mode="{{r.mode}}" date="{{r.date}}" score="{{r.score}}" badgeWidth="{{badge}}" hint-size="100%,70px"></dc-import></li>
+</sc-for>
+</ol>
+</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","iphone69","ipad","tabletLand","ipadLand","phoneLand"],"default":"phone"},"lang":{"editor":"enum","options":["en","vi"],"default":"en"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      phone: ['nu-screen--phone', '', 0, 76], iphone69: ['nu-screen--iphone69', 'iPhone69', 0, 80], ipad: ['nu-screen--ipad', 'iPad', 0, 92],
+      tabletLand: ['nu-screen--tablet-land', 'Tab10', 1, 80], ipadLand: ['nu-screen--ipad-land', 'iPadLand', 1, 92], phoneLand: ['nu-screen--phone-land', 'PhoneLand', 2, 54]
+    };
+    const d = D[this.props.device ?? 'phone'] || D.phone;
+    const land = d[2] > 0;
+    const lang = this.props.lang ?? 'en';
+    const S = {
+      en: { title: 'Top score', tabs: 'In a day,In a week,All time', mine: 'Show only my scores', caption: 'Rankings based on turns recorded in the past 7 days.', ex: 'Extreme Mode', hard: 'Hard Mode', med: 'Medium Mode', m: 'Medium', h: 'Hard', e: 'Easy' },
+      vi: { title: 'Điểm cao nhất', tabs: 'Trong ngày,Trong tuần,Tất cả', mine: 'Chỉ hiển thị bản ghi của tôi', caption: 'Xếp hạng dựa trên các lượt chơi được ghi trong 7 ngày qua.', ex: 'Cực kỳ khó', hard: 'Khó', med: 'Trung bình', m: 'Trung bình', h: 'Khó', e: 'Dễ' }
+    };
+    const t = S[lang] || S.en;
+    const mine = !!(this.state && this.state.mine);
+    let data = [
+      [1, 'NumNinja', t.ex, '31/10/2026', '980'],
+      [2, 'QuickAdd', t.hard, '30/10/2026', '915'],
+      [3, 'MathMaven', t.med, '30/10/2026', '870'],
+      [4, 'SumSprinter', t.m, '', '806'],
+      [5, 'DigitDynamo', t.m, '', '742'],
+      [6, 'CarryOne', t.m, '', '689'],
+      [7, 'CountOn', t.h, '', '604'],
+      [8, 'TenFrame', t.e, '', '551']
+    ];
+    if (land) data = data.slice(0, 6);
+    return {
+      lang: lang, t: t,
+      screenCls: 'nu-screen ' + d[0],
+      wrapCls: land ? 'nu-stack' : 'nu-content',
+      listCls: land ? 'nu-cols' : 'nu-stack',
+      showCaption: d[2] !== 2,
+      badge: d[3],
+      h: { back: d[1] + 'CosmicHome.dc.html' },
+      mineCls: 'nu-switch' + (mine ? ' is-on' : ''),
+      mineAria: mine ? 'true' : 'false',
+      toggleMine: () => this.setState({ mine: !mine }),
+      rows: data.map((r) => ({ rank: r[0], player: r[1], mode: r[2], date: r[3], score: r[4], pad: (!land && r[0] === 4) ? 6 : 0 }))
+    };
+  }
+}
+</script>
+</body>
+</html>

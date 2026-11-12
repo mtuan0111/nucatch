@@ -7,14 +7,14 @@ import '../nu_theme_id.dart';
 /// Theme D — Cosmic, "calm gravity"
 /// (`design/nucatch-design-consistency-rules.md` §3 Theme D + §3b Theme D;
 /// fonts from `design/nucatch-component-spec.md` §3 Theme D).
-const _auroraTealth = Color(0xFF4FE3D2);
-const _violet = Color(0xFF9B7BFF);
-const _softGold = Color(0xFFF5D27A);
-const _textPrimary = Color(0xFFEEF0FF);
-const _textMuted = Color(0xFFA9AED6);
+const _auroraTealth = Color(0xFF00D4D4);
+const _violet = Color(0xFF9D4EDD);
+const _softGold = Color(0xFFFFD60A);
+const _textPrimary = Color(0xFFFFFFFF);
+const _textMuted = Color(0xFFB0B0B0);
 
 // Cosmic theme palette — deep space galaxy with aurora accents.
-const _deepNavy = Color(0xFF070B24);
+const _deepNavy = Color(0xFF0F1729);
 const _indigo = Color(0xFF1B1150);
 const _onAurora = Color(0xFF05201F);
 const _auroraContainer = Color(0xFF1A4D47);
@@ -24,7 +24,7 @@ const _violetContainer = Color(0xFF3D2E5C);
 const _onVioletContainer = Color(0xFFD4B5FF);
 const _error = Color(0xFFFF6B8B);
 const _surfaceDim = Color(0xFF0A0817);
-const _surface = Color(0xFF0F0D1F);
+const _surface = Color(0xFF16213E);
 const _surfaceBright = Color(0xFF1A1835);
 const _containerLow = Color(0xFF0D1A28);
 const _container = Color(0xFF141D33);
@@ -38,10 +38,10 @@ const _vsHot = Color(0xFFE8A045);
 
 const _info = Color(0xFF6A9FE8);
 const _infoContainer = Color(0xFF2D4A74);
-const _easy = Color(0xFF4FE3D2);
-const _medium = Color(0xFF40D5E8);
-const _hard = Color(0xFFFF9933);
-const _extreme = Color(0xFF9B7BFF);
+const _easy = Color(0xFF15D4B8);
+const _medium = Color(0xFF00D4D4);
+const _hard = Color(0xFFFF7043);
+const _extreme = Color(0xFFB24BF3);
 const _edgeAurora = Color(0xFF1A8B80);
 const _edgeViolet = Color(0xFF4B3B6F);
 const _edgeLink = Color(0xFF2D3B5C);
@@ -60,18 +60,18 @@ const _gradGlass = LinearGradient(
 const _gradPrimary = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF6FFFF2), Color(0xFF4FE3D2), Color(0xFF2FBBB0)],
+  colors: [Color(0xFF50ECEC), Color(0xFF00D4D4), Color(0xFF00A8A8)],
   stops: [0, 0.4, 1],
 );
 const _gradPrimaryPressed = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF2A9B8A), Color(0xFF1A7B75)],
+  colors: [Color(0xFF008080), Color(0xFF006060)],
 );
 const _gradSecondary = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF8B7BAE), Color(0xFF6B5B8E), Color(0xFF4B3B6F)],
+  colors: [Color(0xFFB070FF), Color(0xFF9D4EDD), Color(0xFF7030B0)],
   stops: [0, 0.45, 1],
 );
 const _gradLink = LinearGradient(
@@ -83,18 +83,18 @@ const _gradLink = LinearGradient(
 const _gradKey = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF4FB8A8), Color(0xFF3FA098), Color(0xFF2F8888)],
+  colors: [Color(0xFF50E8E8), Color(0xFF00D4D4), Color(0xFF009090)],
   stops: [0, 0.35, 1],
 );
 const _gradKeyPressed = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF6FD8C8), Color(0xFF5FC0B8)],
+  colors: [Color(0xFF30D8D8), Color(0xFF00C0C0)],
 );
 const _gradKeyFn = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF4FB0A0), Color(0xFF3F9090)],
+  colors: [Color(0xFF50E0E0), Color(0xFF009080)],
 );
 const _gradSuccess = LinearGradient(
   begin: Alignment.topCenter,
@@ -105,31 +105,31 @@ const _gradSuccess = LinearGradient(
 const _gradCombat = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFFD5A8D8), Color(0xFFC080C8), Color(0xFFA85CB0)],
+  colors: [Color(0xFFD070FF), Color(0xFFB24BF3), Color(0xFF8020D0)],
   stops: [0, 0.45, 1],
 );
 const _gradEasy = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF7FFFFF), Color(0xFF4FE3D2), Color(0xFF2FBBA8)],
+  colors: [Color(0xFF50E8D8), Color(0xFF15D4B8), Color(0xFF00A088)],
   stops: [0, 0.5, 1],
 );
 const _gradMedium = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF70F0FF), Color(0xFF40D5E8), Color(0xFF20B0D0)],
+  colors: [Color(0xFF50ECEC), Color(0xFF00D4D4), Color(0xFF00A8A8)],
   stops: [0, 0.5, 1],
 );
 const _gradHard = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFFFFB366), Color(0xFFFF9933), Color(0xFFFF7700)],
+  colors: [Color(0xFFFF9966), Color(0xFFFF7043), Color(0xFFFF4020)],
   stops: [0, 0.5, 1],
 );
 const _gradExtreme = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFFB8A5FF), Color(0xFF9B7BFF), Color(0xFF7B5BDF)],
+  colors: [Color(0xFFD070FF), Color(0xFFB24BF3), Color(0xFF8020D0)],
   stops: [0, 0.5, 1],
 );
 
@@ -141,7 +141,12 @@ class CosmicTheme extends NuTheme {
           background: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF0B0F2F), Color(0xFF1B1550), Color(0xFF2B1560), Color(0xFF070B24)],
+            colors: [
+              Color(0xFF0F1729),
+              Color(0xFF1B1550),
+              Color(0xFF2B1560),
+              Color(0xFF0F1729)
+            ],
             stops: [0, 0.3, 0.7, 1],
           ),
           gradGlass: _gradGlass,
