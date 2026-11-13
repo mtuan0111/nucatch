@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
@@ -45,15 +47,22 @@ class NuReward extends StatefulWidget {
   State<NuReward> createState() => _NuRewardState();
 }
 
-class _NuRewardState extends State<NuReward>
-    with SingleTickerProviderStateMixin {
+class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
   late final AnimationController _controller;
+
+  /// One-shot "comet flies in and settles" (rules §3b O13); separate from
+  /// [_controller] (which keeps looping for the dust-twinkle/ray-rotation
+  /// ambient motion) because it plays exactly once per mount.
+  late final AnimationController _flyInController;
+  bool _flyInStarted = false;
 
   @override
   void initState() {
     super.initState();
     _controller =
         AnimationController(vsync: this, duration: const Duration(seconds: 10));
+    _flyInController = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
   }
 
   @override
@@ -62,14 +71,25 @@ class _NuRewardState extends State<NuReward>
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (reduceMotion) {
       if (_controller.isAnimating) _controller.stop();
+      if (!_flyInStarted) _flyInController.value = 1;
     } else if (!_controller.isAnimating) {
       _controller.repeat();
+    }
+    if (!_flyInStarted && !reduceMotion) {
+      _flyInStarted = true;
+      final theme = Theme.of(context).extension<NuTheme>()!;
+      if (theme.id == NuThemeId.cosmic) {
+        final motion = Theme.of(context).extension<NuMotion>()!;
+        _flyInController.duration = motion.reward;
+        _flyInController.forward(from: 0);
+      }
     }
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _flyInController.dispose();
     super.dispose();
   }
 
@@ -78,13 +98,91 @@ class _NuRewardState extends State<NuReward>
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuReward for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Signature motif 8 ("win reward is a golden comet trophy") + rules §3b
+  /// object O13 ("golden comet flies in, settles as a trophy; star dust" —
+  /// 900ms fly-in, matching [NuMotion.reward]; dust 2s) — deliberately NOT
+  /// Teal Glow's winged-trophy SVG: a painted comet (bright head + tapering
+  /// tail) that flies in from off-center and settles, with the shared
+  /// theme-colored confetti marks standing in for star dust.
+  Widget _buildCosmic(NuTheme theme) {
+    final w = widget.width;
+    final h = w * 0.72;
+    final center = Offset(w / 2, h * 0.46);
+
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          height: h,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_controller, _flyInController]),
+            builder: (context, _) {
+              final flyT =
+                  Curves.easeOutCubic.transform(_flyInController.value);
+              final startOffset = Offset(w * 0.55, -h * 0.5) * (1 - flyT);
+              final settleAngle = -0.5 * (1 - flyT);
+              final dustT = _controller.value;
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  for (final mark in _confettiMarks)
+                    Positioned(
+                      left: w * mark.left,
+                      top: h * mark.top,
+                      child: Opacity(
+                        opacity: flyT *
+                            (0.5 +
+                                0.5 *
+                                    math.sin(
+                                        (dustT + mark.left) * 2 * math.pi)),
+                        child: Transform.rotate(
+                          angle: mark.angleDeg * math.pi / 180,
+                          child: Container(
+                            width: w * mark.width,
+                            height: h * mark.height,
+                            decoration: BoxDecoration(
+                              color: mark.color(theme),
+                              shape: mark.circle
+                                  ? BoxShape.circle
+                                  : BoxShape.rectangle,
+                              borderRadius:
+                                  mark.circle ? null : BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Transform.translate(
+                    offset: startOffset,
+                    child: Transform.rotate(
+                      angle: settleAngle,
+                      child: CustomPaint(
+                        size: Size(w, h),
+                        painter: _CometPainter(
+                          center: center,
+                          radius: w * 0.11,
+                          gold: theme.gold,
+                          auroraBright: theme.primaryBright,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {
@@ -308,4 +406,84 @@ class NuTrophySvg extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A golden comet: a bright radial-gradient head with a tapering tail
+/// fading back along its direction of travel (rules §3b Theme D signature
+/// motif 8 / object O13), standing in for Teal Glow's winged-trophy SVG.
+class _CometPainter extends CustomPainter {
+  final Offset center;
+  final double radius;
+  final Color gold;
+  final Color auroraBright;
+
+  _CometPainter({
+    required this.center,
+    required this.radius,
+    required this.gold,
+    required this.auroraBright,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Tail points back up-and-to-the-right of the head (the direction the
+    // comet "arrived" from before settling at [center]).
+    final tailDir = const Offset(0.62, -0.5);
+    final tailLen = radius * 5.2;
+    final tailEnd = center + tailDir * tailLen;
+    final perp = Offset(-tailDir.dy, tailDir.dx);
+
+    final tailPath = Path()
+      ..moveTo(center.dx + perp.dx * radius * 0.8,
+          center.dy + perp.dy * radius * 0.8)
+      ..quadraticBezierTo(
+        center.dx + tailDir.dx * tailLen * 0.4 + perp.dx * radius * 0.35,
+        center.dy + tailDir.dy * tailLen * 0.4 + perp.dy * radius * 0.35,
+        tailEnd.dx,
+        tailEnd.dy,
+      )
+      ..quadraticBezierTo(
+        center.dx + tailDir.dx * tailLen * 0.4 - perp.dx * radius * 0.35,
+        center.dy + tailDir.dy * tailLen * 0.4 - perp.dy * radius * 0.35,
+        center.dx - perp.dx * radius * 0.8,
+        center.dy - perp.dy * radius * 0.8,
+      )
+      ..close();
+
+    canvas.drawPath(
+      tailPath,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          center,
+          tailEnd,
+          [gold.withValues(alpha: 0.75), gold.withValues(alpha: 0)],
+        ),
+    );
+
+    canvas.drawCircle(
+      center,
+      radius * 1.8,
+      Paint()
+        ..color = gold.withValues(alpha: 0.4)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
+    );
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          center,
+          radius,
+          [Colors.white, auroraBright.withValues(alpha: 0.9), gold],
+          [0, 0.45, 1],
+        ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _CometPainter oldDelegate) =>
+      oldDelegate.center != center ||
+      oldDelegate.radius != radius ||
+      oldDelegate.gold != gold ||
+      oldDelegate.auroraBright != auroraBright;
 }

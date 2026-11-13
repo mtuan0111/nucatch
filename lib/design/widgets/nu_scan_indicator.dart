@@ -53,7 +53,7 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
@@ -63,6 +63,56 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
   }
 
   static const _size = 240.0;
+
+  /// Signature motif 7 ("combat screens use... a pulsing star signal") +
+  /// rules §3b O11 ("star signal pulses outward... 2s loop") —
+  /// deliberately NOT Teal Glow's rotating crosshair/sweep radar: staggered
+  /// expanding-and-fading rings (a "ping") from a central glowing star,
+  /// with the same twinkling star blips.
+  Widget _buildCosmic(NuTheme theme) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return SizedBox(
+            width: _size,
+            height: _size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CustomPaint(
+                  size: const Size(_size, _size),
+                  painter: _StarSignalPainter(
+                    t: _controller.value,
+                    ringColor: theme.primaryBright,
+                    blipGold: theme.gold,
+                    blipMint: theme.tertiary,
+                  ),
+                ),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [Colors.white, theme.primary],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                          color: theme.glowPrimary.withValues(alpha: 0.7),
+                          blurRadius: 20),
+                    ],
+                  ),
+                  child: const Icon(Icons.bluetooth,
+                      color: Colors.white, size: 28),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   Widget _buildTealGlow(NuTheme theme) {
     return RepaintBoundary(
@@ -163,4 +213,62 @@ class _RadarPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _RadarPainter oldDelegate) =>
       oldDelegate.t != t || oldDelegate.color != color;
+}
+
+/// Staggered expanding-and-fading ring pulses ("star signal") + twinkling
+/// star blips (rules §3b Theme D O11).
+class _StarSignalPainter extends CustomPainter {
+  final double t;
+  final Color ringColor;
+  final Color blipGold;
+  final Color blipMint;
+
+  _StarSignalPainter({
+    required this.t,
+    required this.ringColor,
+    required this.blipGold,
+    required this.blipMint,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final maxR = size.width / 2;
+
+    const ringCount = 3;
+    for (var i = 0; i < ringCount; i++) {
+      final phase = (t + i / ringCount) % 1.0;
+      final r = maxR * phase;
+      final alpha = (1 - phase) * 0.5;
+      if (alpha <= 0.01) continue;
+      canvas.drawCircle(
+        center,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = ringColor.withValues(alpha: alpha),
+      );
+    }
+
+    final rnd = math.Random(3); // fixed seed: deterministic blip positions
+    final blipColors = [blipGold, blipMint];
+    for (var i = 0; i < 4; i++) {
+      final angle = rnd.nextDouble() * 2 * math.pi;
+      final r = maxR * (0.4 + rnd.nextDouble() * 0.5);
+      final pos = center + Offset(math.cos(angle), math.sin(angle)) * r;
+      final blipColor = blipColors[i % blipColors.length];
+      final twinkle =
+          (0.5 + 0.5 * math.sin((t * 2 * math.pi * 2) + i)).clamp(0.3, 1.0);
+      canvas.drawCircle(
+          pos, 3, Paint()..color = blipColor.withValues(alpha: twinkle));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StarSignalPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.ringColor != ringColor ||
+      oldDelegate.blipGold != blipGold ||
+      oldDelegate.blipMint != blipMint;
 }

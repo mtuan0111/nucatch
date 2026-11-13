@@ -34,7 +34,8 @@ import 'package:nucatch/design/nu_design.dart'
         NuKeyKind,
         NuLinkButton,
         NuPrimaryButton,
-        NuSecondaryButton;
+        NuSecondaryButton,
+        NuThemeId;
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/main.dart' as app;
 import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
@@ -138,6 +139,13 @@ Future<void> runScreenWalkthrough(
   // run. Only the store run sets this; smoke-test callers leave it false and
   // keep rendering today's actual seasonal theme, as before.
   bool forceDefaultTheme = false,
+  // When non-null, forces the app's Nu design-system theme (NuThemeCubit) to
+  // this id for the whole run by seeding its 'nu_theme_id' pref after the
+  // internal prefs.clear() below — NuThemeCubit.initialize() reads that key at
+  // startup (lib/design/theme/nu_theme_cubit.dart). Used by the Cosmic
+  // screenshot capture. Null ⇒ every existing caller stays on the app's
+  // persisted/default theme, byte-identical to before this parameter existed.
+  NuThemeId? forceNuTheme,
 }) async {
   void step(String name) => debugPrint('TEST_STEP: $name');
   // Layout-only matrix runs pass --dart-define=SKIP_SHOTS=true: the pure
@@ -797,6 +805,14 @@ Future<void> runScreenWalkthrough(
   // app.main(): SettingBloc reads PreferencesKey.LOCALE at construction and
   // SkeletonApp drives MaterialApp.locale from it.
   await prefs.setString(PreferencesKey.LOCALE, localeCode);
+  // Force the Nu design-system theme for this run, if the caller asked for one
+  // (Cosmic screenshot capture). Written here — after prefs.clear(), before
+  // app.main() — so NuThemeCubit.initialize() picks it up on startup. The key
+  // is NuThemeCubit's private `_storageKey` ('nu_theme_id'); hard-coded here
+  // because it isn't exported, kept in sync with that one constant.
+  if (forceNuTheme != null) {
+    await prefs.setString('nu_theme_id', forceNuTheme.name);
+  }
 
   // Font-size stress dimension: min (0) / max (10) come in via
   // `--dart-define=FONT_SIZE=N`, written here (before app.main()) so

@@ -36,13 +36,67 @@ class NuRoomCodeTile extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuRoomCodeTile for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Rules §3b object O11 ("code digits fade in as stars") — a frosted
+  /// glass tile (same family as [NuKey]'s cosmic tile) with the digit
+  /// fading+scaling in like a star catching light, instead of Teal Glow's
+  /// dark-teal gradient tile with a plain static digit.
+  Widget _buildCosmic(BuildContext context, NuTheme theme) {
+    final key = NuSizes.resolve(context).key;
+    return Container(
+      width: key * 0.82,
+      height: key,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            theme.surfaceBright.withValues(alpha: 0.55),
+            theme.surfaceDim.withValues(alpha: 0.65),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+            color: theme.primary.withValues(alpha: 0.55),
+            width: theme.outlineWidth),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+                scale: Tween(begin: 0.4, end: 1.0).animate(animation),
+                child: child),
+          ),
+          child: Text(
+            digit ?? '',
+            key: ValueKey(digit),
+            style: TextStyle(
+              fontFamily: theme.h1.fontFamily,
+              fontWeight: FontWeight.w900,
+              fontSize: key * 0.55,
+              color: Colors.white,
+              shadows: [
+                Shadow(
+                    color: theme.primaryBright.withValues(alpha: 0.8),
+                    blurRadius: 10),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {

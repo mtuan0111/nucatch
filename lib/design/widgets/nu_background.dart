@@ -66,13 +66,56 @@ class _NuBackgroundState extends State<NuBackground>
       case NuThemeId.neonArcade:
         return _buildNeonArcade(theme);
       case NuThemeId.cosmic:
-
+        return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuBackground for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Rules §3b object O1 ("3-layer parallax starfield; nebula drifts; stars
+  /// twinkle; far 60s, near 20s") — deliberately NOT Teal Glow's drifting
+  /// digits. `theme.background` already supplies the nebula gradient; this
+  /// adds the starfield layer on top of it.
+  Widget _buildCosmic(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final tablet = nuIsTablet(context);
+    final particleCount = tablet
+        ? math.min((motion.ambientParticles * 1.5).round(), 60)
+        : motion.ambientParticles;
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(gradient: theme.background),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => CustomPaint(
+                  painter: _CosmicBackgroundPainter(
+                    t: _controller.value,
+                    particleCount: particleCount,
+                    starColor: theme.onSurface,
+                    auroraColor: theme.primaryBright,
+                  ),
+                ),
+              ),
+            ),
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildNeonArcade(NuTheme theme) {
@@ -326,4 +369,92 @@ class _TealGlowBackgroundPainter extends CustomPainter {
       oldDelegate.color != color ||
       oldDelegate.particleCount != particleCount ||
       oldDelegate.fontFamily != fontFamily;
+}
+
+/// 3-layer parallax starfield with random twinkle (rules §3b Theme D O1).
+/// `t` cycles over [NuMotion.ambient] (20s, the spec's "near" period); the
+/// far/mid layers derive their own slower periods from it (60s / ~35s) so
+/// no extra motion token is needed. Each star's position is fixed (only a
+/// faint parallax drift, not a scroll) — twinkle is the dominant motion cue.
+class _CosmicBackgroundPainter extends CustomPainter {
+  final double t;
+  final int particleCount;
+  final Color starColor;
+  final Color auroraColor;
+
+  _CosmicBackgroundPainter({
+    required this.t,
+    required this.particleCount,
+    required this.starColor,
+    required this.auroraColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // far (60s/rev), mid (~35s/rev), near (20s/rev) — speed is relative to
+    // the 20s base cycle driving `t`.
+    _paintLayer(canvas, size,
+        seed: 3,
+        fraction: 0.4,
+        speed: 1 / 3,
+        radius: (0.5, 1.0),
+        alpha: (0.18, 0.4),
+        tint: 0);
+    _paintLayer(canvas, size,
+        seed: 5,
+        fraction: 0.35,
+        speed: 20 / 35,
+        radius: (0.8, 1.4),
+        alpha: (0.3, 0.6),
+        tint: 0);
+    _paintLayer(canvas, size,
+        seed: 9,
+        fraction: 0.25,
+        speed: 1,
+        radius: (1.1, 1.9),
+        alpha: (0.45, 0.9),
+        tint: 0.35);
+  }
+
+  void _paintLayer(
+    Canvas canvas,
+    Size size, {
+    required int seed,
+    required double fraction,
+    required double speed,
+    required (double, double) radius,
+    required (double, double) alpha,
+    required double tint,
+  }) {
+    final rnd = math.Random(seed); // fixed seed: deterministic for goldens
+    final count = (particleCount * fraction).round();
+    final color = Color.lerp(starColor, auroraColor, tint)!;
+    for (var i = 0; i < count; i++) {
+      final dxFrac = rnd.nextDouble();
+      final dyFrac = rnd.nextDouble();
+      final twinklePhase = rnd.nextDouble();
+      final twinkleCycles = 1 + rnd.nextInt(3); // whole cycles per loop
+      final r = radius.$1 + rnd.nextDouble() * (radius.$2 - radius.$1);
+      final baseAlpha = alpha.$1 + rnd.nextDouble() * (alpha.$2 - alpha.$1);
+
+      // Faint parallax wrap so farther layers creep slower than nearer ones.
+      final driftPhase = (t * speed * 0.1) % 1.0;
+      final dx = ((dxFrac + driftPhase) % 1.0) * size.width;
+      final dy = dyFrac * size.height;
+
+      final twinkle = 0.5 +
+          0.5 * math.sin((twinklePhase + t * twinkleCycles) * 2 * math.pi);
+      final opacity = (baseAlpha * (0.35 + 0.65 * twinkle)).clamp(0.0, 1.0);
+
+      canvas.drawCircle(
+          Offset(dx, dy), r, Paint()..color = color.withValues(alpha: opacity));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CosmicBackgroundPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.particleCount != particleCount ||
+      oldDelegate.starColor != starColor ||
+      oldDelegate.auroraColor != auroraColor;
 }

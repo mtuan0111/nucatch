@@ -84,6 +84,46 @@ class NuProgressBar extends StatelessWidget {
     final youClamped = progress.clamp(0.0, 1.0);
     final opponentClamped = (opponentProgress ?? 0.0).clamp(0.0, 1.0);
 
+    // Rules §3b object O8 ("comet moving along the bar") + rule R13 (no
+    // hardcoded literals) — Cosmic reads its fill colours from `NuTheme`
+    // instead of Teal Glow's fixed green/pink `nuGradProgress` literals, and
+    // adds a bright comet-head glow riding the live edge of the fill (its
+    // position already tracks `progress` with no separate controller).
+    final cosmic = theme.id == NuThemeId.cosmic;
+    final youGradient = cosmic
+        ? LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [theme.primaryBright, theme.primary],
+          )
+        : nuGradProgress;
+    final opponentGradient = cosmic
+        ? LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.lerp(Colors.white, theme.tertiary, 0.4)!,
+              theme.tertiary,
+            ],
+          )
+        : nuGradProgressOpponent;
+    final glowColor =
+        cosmic ? theme.glowPrimary.withValues(alpha: 0.6) : nuProgressGlow;
+
+    Widget cometHead(Color color) => Align(
+          alignment: Alignment.centerRight,
+          child: Container(
+            width: barHeight * 1.4,
+            height: barHeight * 1.4,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [Colors.white, color.withValues(alpha: 0)],
+              ),
+            ),
+          ),
+        );
+
     Widget content;
     if (!hasOpponent) {
       // Single progress bar (e.g. Solo level progress in NuHud)
@@ -91,13 +131,14 @@ class NuProgressBar extends StatelessWidget {
         alignment: Alignment.centerLeft,
         widthFactor: youClamped,
         child: youClamped > 0
-            ? const DecoratedBox(
+            ? DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: nuGradProgress,
+                  gradient: youGradient,
                   boxShadow: [
-                    BoxShadow(color: nuProgressGlow, blurRadius: 8),
+                    BoxShadow(color: glowColor, blurRadius: 8),
                   ],
                 ),
+                child: cosmic ? cometHead(theme.primary) : null,
               )
             : const SizedBox.shrink(),
       );
@@ -112,21 +153,23 @@ class NuProgressBar extends StatelessWidget {
           if (youFlex > 0)
             Expanded(
               flex: youFlex.clamp(1, 1000),
-              child: const DecoratedBox(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: nuGradProgress,
-                  boxShadow: [BoxShadow(color: nuProgressGlow, blurRadius: 8)],
+                  gradient: youGradient,
+                  boxShadow: [BoxShadow(color: glowColor, blurRadius: 8)],
                 ),
+                child: cosmic ? cometHead(theme.primary) : null,
               ),
             ),
           if (oppFlex > 0)
             Expanded(
               flex: oppFlex.clamp(1, 1000),
-              child: const DecoratedBox(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: nuGradProgressOpponent,
-                  boxShadow: [BoxShadow(color: nuProgressGlow, blurRadius: 8)],
+                  gradient: opponentGradient,
+                  boxShadow: [BoxShadow(color: glowColor, blurRadius: 8)],
                 ),
+                child: cosmic ? cometHead(theme.tertiary) : null,
               ),
             ),
           if (emptyFlex > 0)

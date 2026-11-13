@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
@@ -60,7 +63,15 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
     super.didChangeDependencies();
     final theme = Theme.of(context).extension<NuTheme>()!;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final shouldAnimate = theme.id == NuThemeId.neonArcade && !reduceMotion;
+    final isCosmic = theme.id == NuThemeId.cosmic;
+    // Rules §3b object O2 ("star-digits orbit the wordmark... 20s/rev") —
+    // reuses this controller (previously Neon-Arcade-only) with Cosmic's
+    // own `NuMotion.ambient` duration instead of Neon's 18s literal.
+    _orbitController.duration = isCosmic
+        ? Theme.of(context).extension<NuMotion>()!.ambient
+        : const Duration(seconds: 18);
+    final shouldAnimate =
+        (theme.id == NuThemeId.neonArcade || isCosmic) && !reduceMotion;
     if (shouldAnimate) {
       if (!_orbitController.isAnimating) _orbitController.repeat();
       if (!_glowController.isAnimating) _glowController.repeat(reverse: true);
@@ -88,13 +99,73 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
       case NuThemeId.neonArcade:
         return _buildNeonArcade(theme);
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuLogo for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Signature motif 1 ("logo is the nuCatch wordmark orbited by a ring of
+  /// star-digits") + rules §3b object O2 ("star-digits orbit the wordmark
+  /// on an elliptical path, 20s/rev") — adds a procedural orbiting ring of
+  /// small glowing digits around the same logo asset + glow halo Teal Glow
+  /// uses (the asset/halo themselves are theme-neutral; only the ring is
+  /// Cosmic-specific). The `mark`-only variant (used at smaller/incidental
+  /// spots) skips the ring, same as it skips the glow sizing elsewhere.
+  Widget _buildCosmic(NuTheme theme) {
+    final path = widget.variant == NuLogoVariant.mark
+        ? 'assets/images/nucatch-mark.png'
+        : 'assets/images/nucatch-logo.png';
+    final image = Image.asset(
+      path,
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      semanticLabel: 'nuCatch – Catch the numbers',
+    );
+    final showRing = widget.variant == NuLogoVariant.full;
+    final ringSize = widget.size * (showRing ? 1.7 : 1.3);
+    return SizedBox.square(
+      dimension: ringSize,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (widget.glow)
+            Container(
+              width: widget.size * 1.3,
+              height: widget.size * 1.3,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    theme.glowPrimary.withValues(alpha: 0.35),
+                    theme.glowPrimary.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          if (showRing)
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _orbitController,
+                builder: (context, _) => CustomPaint(
+                  size: Size.square(ringSize),
+                  painter: _StarDigitOrbitPainter(
+                    t: _orbitController.value,
+                    starColor: theme.primaryBright,
+                    goldColor: theme.gold,
+                    fontFamily: theme.h1.fontFamily,
+                  ),
+                ),
+              ),
+            ),
+          image,
+        ],
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {
@@ -221,4 +292,63 @@ class _NeonArcadeLogoContent extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A handful of small glowing digits orbiting the wordmark on an
+/// elliptical path (rules §3b Theme D O2 / signature motif 1).
+class _StarDigitOrbitPainter extends CustomPainter {
+  final double t;
+  final Color starColor;
+  final Color goldColor;
+  final String? fontFamily;
+
+  _StarDigitOrbitPainter({
+    required this.t,
+    required this.starColor,
+    required this.goldColor,
+    this.fontFamily,
+  });
+
+  static const _digits = [3, 7, 1, 9, 5, 2];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final rx = size.width / 2 * 0.94;
+    final ry = size.height / 2 * 0.62;
+    for (var i = 0; i < _digits.length; i++) {
+      final angle = t * 2 * math.pi + (i / _digits.length) * 2 * math.pi;
+      final pos = center + Offset(math.cos(angle) * rx, math.sin(angle) * ry);
+      // Dim on the far side of the ellipse (behind the wordmark), bright
+      // on the near side, for a subtle sense of depth.
+      final depth = (math.sin(angle) + 1) / 2;
+      final opacity = 0.35 + 0.55 * depth;
+      final color = i.isEven ? starColor : goldColor;
+      final painter = TextPainter(
+        text: TextSpan(
+          text: '${_digits[i]}',
+          style: TextStyle(
+            fontFamily: fontFamily,
+            fontWeight: FontWeight.w800,
+            fontSize: 13 + depth * 4,
+            color: color.withValues(alpha: opacity),
+            shadows: [
+              Shadow(
+                  color: color.withValues(alpha: opacity * 0.8), blurRadius: 6),
+            ],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      painter.paint(
+          canvas, pos - Offset(painter.width / 2, painter.height / 2));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StarDigitOrbitPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.starColor != starColor ||
+      oldDelegate.goldColor != goldColor ||
+      oldDelegate.fontFamily != fontFamily;
 }

@@ -147,13 +147,97 @@ class _NuNumberRingState extends State<NuNumberRing>
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuNumberRing for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Signature motif 5 ("numbers glow like starlight inside a planetary
+  /// ring with faint constellation lines") + rules §3b object O6
+  /// ("constellation lines draw between dots... planetary ring rotates
+  /// while draining") — deliberately NOT Teal Glow's plain circular ring:
+  /// a tilted Saturn-style ring plane around a smaller planet disc, with a
+  /// handful of constellation dots+lines in the gap between them. Reuses
+  /// the same progress/orbit/feedback/explode controllers (theme-agnostic
+  /// state already driven in [build]) — only the painted shape differs.
+  Widget _buildCosmic(NuTheme theme) {
+    return Semantics(
+      container: true,
+      label: 'Number ${widget.value}',
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([
+              _progressController,
+              _orbitController,
+              _feedbackController,
+              _explodeController,
+            ]),
+            builder: (context, _) {
+              final feedbackT = _feedbackController.value;
+              final isWrong = widget.feedback == NuRingFeedback.wrong &&
+                  _feedbackController.isAnimating;
+              final shakeX = isWrong ? _shakeOffset(feedbackT) : 0.0;
+              final explodeT = _explodeController.value;
+              final explodeScale = _explodeScale(explodeT);
+              final explodeOpacity = _explodeOpacity(explodeT);
+              return Transform.translate(
+                offset: Offset(shakeX, 0),
+                child: CustomPaint(
+                  painter: _CosmicRingPainter(
+                    progress: _progressAnimation.value,
+                    orbitT: _orbitController.value,
+                    wrongTint: isWrong ? (1 - feedbackT).clamp(0.0, 1.0) : 0.0,
+                    trackColor: theme.track,
+                    discColor: theme.surfaceDim,
+                    arcColor: theme.primary,
+                    glowColor: theme.glowPrimary,
+                    starColor: theme.primaryBright,
+                    errorColor: theme.error,
+                  ),
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: Opacity(
+                        opacity: explodeOpacity,
+                        child: Transform.scale(
+                          scale: explodeScale,
+                          child: SizedBox(
+                            width: widget.size * 0.78,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                widget.value,
+                                style: theme.display.copyWith(
+                                  fontSize: widget.size * 0.365,
+                                  decoration: TextDecoration.none,
+                                  shadows: [
+                                    Shadow(
+                                      color: theme.primaryBright
+                                          .withValues(alpha: 0.8),
+                                      blurRadius: 24,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {
@@ -371,5 +455,133 @@ class _RingPainter extends CustomPainter {
       oldDelegate.discColor != discColor ||
       oldDelegate.arcColor != arcColor ||
       oldDelegate.glowColor != glowColor ||
+      oldDelegate.errorColor != errorColor;
+}
+
+/// A tilted Saturn-style ring plane around a smaller planet disc, with a
+/// handful of constellation dots+lines in the gap between them (rules §3b
+/// Theme D O6 + signature motif 5). The ring plane slowly rotates via
+/// [orbitT] while the drain arc sweeps from 12 o'clock, same as
+/// [_RingPainter]'s plain circle — only the shape is Cosmic-specific.
+class _CosmicRingPainter extends CustomPainter {
+  final double progress;
+  final double orbitT;
+  final double wrongTint;
+  final Color trackColor;
+  final Color discColor;
+  final Color arcColor;
+  final Color glowColor;
+  final Color starColor;
+  final Color errorColor;
+
+  _CosmicRingPainter({
+    required this.progress,
+    required this.orbitT,
+    required this.wrongTint,
+    required this.trackColor,
+    required this.discColor,
+    required this.arcColor,
+    required this.glowColor,
+    required this.starColor,
+    required this.errorColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final discRadius = size.width * 0.27;
+    final ringRx = size.width * 0.47;
+    final ringRy = size.width * 0.335;
+    final strokeWidth = size.width * 0.055;
+    const tilt = -0.33; // ~-19°, Saturn's ring tilt
+
+    canvas.drawCircle(center, discRadius, Paint()..color = discColor);
+    _paintConstellation(canvas, center, discRadius, ringRx * 0.92);
+
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(tilt);
+    final ringRect = Rect.fromCenter(
+        center: Offset.zero, width: ringRx * 2, height: ringRy * 2);
+
+    canvas.save();
+    canvas.rotate(orbitT * 2 * math.pi);
+    canvas.drawArc(
+      ringRect,
+      0,
+      2 * math.pi,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..color = trackColor,
+    );
+    canvas.restore();
+
+    final sweep = 2 * math.pi * progress.clamp(0.0, 1.0);
+    if (sweep > 0) {
+      final effectiveArcColor = Color.lerp(arcColor, errorColor, wrongTint)!;
+      canvas.drawArc(
+        ringRect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth
+          ..strokeCap = StrokeCap.round
+          ..color = glowColor.withValues(alpha: 0.8)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+      );
+      canvas.drawArc(
+        ringRect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth * 0.8
+          ..strokeCap = StrokeCap.round
+          ..color = effectiveArcColor,
+      );
+    }
+    canvas.restore();
+  }
+
+  /// A handful of fixed-position "stars" in the gap between the disc and
+  /// the ring, joined by faint lines (rules §3b O6 "constellation lines
+  /// draw between dots").
+  void _paintConstellation(
+      Canvas canvas, Offset center, double innerR, double outerR) {
+    final rnd = math.Random(4); // fixed seed: deterministic for goldens
+    const dotCount = 5;
+    final points = <Offset>[];
+    for (var i = 0; i < dotCount; i++) {
+      final angle = rnd.nextDouble() * 2 * math.pi;
+      final r = innerR + rnd.nextDouble() * (outerR - innerR);
+      points.add(center + Offset(math.cos(angle), math.sin(angle)) * r);
+    }
+    final linePaint = Paint()
+      ..color = glowColor.withValues(alpha: 0.22)
+      ..strokeWidth = 1;
+    for (var i = 0; i < points.length - 1; i++) {
+      canvas.drawLine(points[i], points[i + 1], linePaint);
+    }
+    final dotPaint = Paint()..color = starColor.withValues(alpha: 0.75);
+    for (final p in points) {
+      canvas.drawCircle(p, 1.6, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CosmicRingPainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.orbitT != orbitT ||
+      oldDelegate.wrongTint != wrongTint ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.discColor != discColor ||
+      oldDelegate.arcColor != arcColor ||
+      oldDelegate.glowColor != glowColor ||
+      oldDelegate.starColor != starColor ||
       oldDelegate.errorColor != errorColor;
 }

@@ -152,7 +152,6 @@ class _NuChoiceCardState extends State<NuChoiceCard>
     final motion = Theme.of(context).extension<NuMotion>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme, motion);
       default:
@@ -161,9 +160,42 @@ class _NuChoiceCardState extends State<NuChoiceCard>
     }
   }
 
+  /// Cosmic's mode cards are frosted glass over the nebula (dark translucent
+  /// body, coloured edge + glow), not the opaque bright gradient Teal Glow
+  /// uses — per the Cosmic reference screens (Select Play Mode, Combat Mode).
+  /// [accent] drives the outline, icon, and glow; the body stays dark glass so
+  /// the starfield reads through it. Difficulty cards deliberately stay bright
+  /// (component board C08), so this is only wired to the mode variants.
+  _VariantLook _cosmicGlassLook(NuTheme theme, Color accent, Color glow) {
+    return _VariantLook(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          theme.surfaceBright.withValues(alpha: 0.55),
+          theme.surfaceDim.withValues(alpha: 0.62),
+        ],
+      ),
+      textColor: theme.onSurface,
+      descColor: theme.onSurfaceVariant,
+      iconBg: accent.withValues(alpha: 0.22),
+      iconColor: accent,
+      shadow: [
+        BoxShadow(offset: const Offset(0, 6), color: theme.shadowElevation),
+        BoxShadow(color: glow.withValues(alpha: 0.45), blurRadius: 22),
+      ],
+      highlightOpacity: 0,
+      border: Border.fromBorderSide(BorderSide(color: accent, width: 1.5)),
+    );
+  }
+
   _VariantLook _lookFor(NuTheme theme) {
+    final cosmic = theme.id == NuThemeId.cosmic;
     switch (widget.variant) {
       case NuChoiceCardVariant.solo:
+        if (cosmic) {
+          return _cosmicGlassLook(theme, theme.primary, theme.glowPrimary);
+        }
         return _VariantLook(
           gradient: theme.gradPrimary,
           textColor: theme.onPrimary,
@@ -180,6 +212,9 @@ class _NuChoiceCardState extends State<NuChoiceCard>
         );
       case NuChoiceCardVariant.combat:
       case NuChoiceCardVariant.createRoom:
+        if (cosmic) {
+          return _cosmicGlassLook(theme, theme.tertiary, theme.glowTertiary);
+        }
         return _VariantLook(
           gradient: theme.gradCombat,
           textColor: _onTertiary,
@@ -209,6 +244,9 @@ class _NuChoiceCardState extends State<NuChoiceCard>
               BorderSide(color: _outlineTertiaryBorder, width: 1.5)),
         );
       case NuChoiceCardVariant.pickRight:
+        if (cosmic) {
+          return _cosmicGlassLook(theme, theme.tertiary, theme.glowTertiary);
+        }
         return _VariantLook(
           gradient: theme.gradSecondary,
           textColor: theme

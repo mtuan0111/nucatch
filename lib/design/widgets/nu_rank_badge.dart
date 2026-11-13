@@ -75,13 +75,53 @@ class NuRankBadge extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuRankBadge for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Signature motif 6 ("rankings are three planets on orbit lines") +
+  /// rules §3b O10 — deliberately NOT Teal Glow's winged shield: a small
+  /// coloured planet with a thin orbit-ring arc, the numeral/crown/medal
+  /// glyph kept on top. Each badge is one planet; the "three on orbit
+  /// lines" composition is the caller arranging several side by side.
+  Widget _buildCosmic(NuTheme theme) {
+    final viewBoxHeight = kind == NuRankBadgeKind.one ? 92.0 : 84.0;
+    final label = switch (kind) {
+      NuRankBadgeKind.one => 'Rank 1',
+      NuRankBadgeKind.two => 'Rank 2',
+      NuRankBadgeKind.three => 'Rank 3',
+      NuRankBadgeKind.medal => 'Medal',
+    };
+    final planetColor = switch (kind) {
+      NuRankBadgeKind.one => theme.gold,
+      NuRankBadgeKind.two => theme.primary,
+      NuRankBadgeKind.three => theme.tertiary,
+      NuRankBadgeKind.medal => theme.gold,
+    };
+    return Semantics(
+      image: true,
+      label: label,
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: width,
+          height: width * (viewBoxHeight / 100),
+          child: CustomPaint(
+            painter: _CosmicPlanetBadgePainter(
+              kind: kind,
+              onSurface: theme.onSurface,
+              fontFamily: theme.h1.fontFamily,
+              planetColor: planetColor,
+              glow: theme.glowPrimary,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {
@@ -307,6 +347,144 @@ class _RankBadgePainter extends CustomPainter {
       oldDelegate.glowTertiary != glowTertiary;
 }
 
+/// A small planet with a thin orbit-ring arc behind it, recoloured per
+/// rank via `NuTheme` roles (rules §3b Theme D signature motif 6) —
+/// replaces Teal Glow's winged-shield-with-crown glyph.
+class _CosmicPlanetBadgePainter extends CustomPainter {
+  final NuRankBadgeKind kind;
+  final Color onSurface;
+  final String? fontFamily;
+  final Color planetColor;
+  final Color glow;
+
+  _CosmicPlanetBadgePainter({
+    required this.kind,
+    required this.onSurface,
+    this.fontFamily,
+    required this.planetColor,
+    required this.glow,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 100;
+    canvas.save();
+    canvas.scale(s, s);
+    final isOne = kind == NuRankBadgeKind.one;
+    final centerY = isOne ? 56.0 : 48.0;
+    const centerX = 50.0;
+    final planetR = isOne ? 24.0 : 20.0;
+    final center = Offset(centerX, centerY);
+
+    canvas.drawCircle(
+      center,
+      planetR * 1.15,
+      Paint()
+        ..color = glow.withValues(alpha: 0.4)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(-0.3);
+    canvas.drawOval(
+      Rect.fromCenter(
+          center: Offset.zero, width: planetR * 2.5, height: planetR * 1.1),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = planetColor.withValues(alpha: 0.55),
+    );
+    canvas.restore();
+
+    canvas.drawCircle(
+      center,
+      planetR,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Color.lerp(Colors.white, planetColor, 0.3)!,
+            planetColor,
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: planetR)),
+    );
+
+    if (isOne) {
+      canvas.drawPath(_crownAt(center, planetR), Paint()..color = Colors.white);
+      canvas.drawPath(
+        _crownAt(center, planetR),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..strokeJoin = StrokeJoin.round
+          ..color = Colors.white.withValues(alpha: 0.6),
+      );
+    }
+
+    if (kind == NuRankBadgeKind.medal) {
+      final glyphPaint = Paint()..color = Colors.white.withValues(alpha: 0.9);
+      canvas.drawPath(_medalCupAt(center, planetR), glyphPaint);
+      canvas.drawPath(_medalRibbonAt(center, planetR), glyphPaint);
+    } else {
+      final text = switch (kind) {
+        NuRankBadgeKind.one => '1',
+        NuRankBadgeKind.two => '2',
+        NuRankBadgeKind.three => '3',
+        NuRankBadgeKind.medal => '',
+      };
+      final fontSize = isOne ? 22.0 : 20.0;
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            fontFamily: fontFamily,
+            fontWeight: FontWeight.w800,
+            fontSize: fontSize,
+            color: Colors.white,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(
+          canvas, Offset(center.dx - tp.width / 2, center.dy - tp.height / 2));
+    }
+
+    canvas.restore();
+  }
+
+  Path _crownAt(Offset c, double r) {
+    final top = c.dy - r * 1.35;
+    final baseY = c.dy - r * 0.85;
+    return Path()
+      ..moveTo(c.dx - r * 0.45, baseY)
+      ..lineTo(c.dx - r * 0.25, top + r * 0.3)
+      ..lineTo(c.dx, top)
+      ..lineTo(c.dx + r * 0.25, top + r * 0.3)
+      ..lineTo(c.dx + r * 0.45, baseY)
+      ..close();
+  }
+
+  Path _medalCupAt(Offset c, double r) => Path()
+    ..addOval(Rect.fromCenter(
+        center: Offset(c.dx, c.dy - r * 0.15),
+        width: r * 0.7,
+        height: r * 0.5));
+
+  Path _medalRibbonAt(Offset c, double r) => Path()
+    ..addRect(Rect.fromCenter(
+        center: Offset(c.dx, c.dy + r * 0.35),
+        width: r * 0.35,
+        height: r * 0.4));
+
+  @override
+  bool shouldRepaint(covariant _CosmicPlanetBadgePainter oldDelegate) =>
+      oldDelegate.kind != kind ||
+      oldDelegate.onSurface != onSurface ||
+      oldDelegate.fontFamily != fontFamily ||
+      oldDelegate.planetColor != planetColor ||
+      oldDelegate.glow != glow;
+}
+
 class _RankBadgePainterSvg extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -352,7 +530,7 @@ class NuRankRow extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
@@ -383,6 +561,72 @@ class NuRankRow extends StatelessWidget {
               fontWeight: FontWeight.w800,
               fontSize: 14,
               color: theme.onSurface)),
+    );
+  }
+
+  /// Frosted-glass row (same dark-glass + accent-edge family as the Fix
+  /// 1-3 glass conversions earlier this session) instead of Teal Glow's
+  /// flat tinted fill — kept simple since the row's content (badge/avatar/
+  /// text) is otherwise theme-agnostic layout.
+  Widget _buildCosmic(NuTheme theme) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            theme.surfaceBright.withValues(alpha: isYou ? 0.6 : 0.45),
+            theme.surfaceDim.withValues(alpha: isYou ? 0.65 : 0.5),
+          ],
+        ),
+        border: Border.all(
+          color: isYou
+              ? theme.primary.withValues(alpha: 0.7)
+              : theme.outlineVariant,
+          width: isYou ? 1.5 : 1,
+        ),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          _buildBadge(theme),
+          const SizedBox(width: 10),
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: theme.primary.withValues(alpha: 0.25),
+            child: Text(
+              name.isNotEmpty ? name[0].toUpperCase() : '?',
+              style: theme.label.copyWith(fontSize: 13),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: theme.body.copyWith(fontWeight: FontWeight.w800),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(mode,
+                    style: theme.caption, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            score,
+            style: theme.h2.copyWith(
+              color: theme.primaryBright,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

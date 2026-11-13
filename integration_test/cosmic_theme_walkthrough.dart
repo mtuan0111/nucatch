@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:nucatch/design/nu_design.dart';
-import 'package:nucatch/main.dart' as app;
 
 import 'screen_walkthrough.dart';
 
-/// Cosmic theme walkthrough — similar to the standard screen walkthrough
-/// but with Cosmic theme pre-selected before any screenshots are captured.
-/// This ensures all rendered frames use the Cosmic color palette.
+/// Cosmic theme walkthrough — the standard screen walkthrough with the Cosmic
+/// Nu theme forced on before `app.main()`, so every captured frame renders in
+/// the Cosmic palette. Forcing happens via `runScreenWalkthrough`'s
+/// `forceNuTheme` hook (which seeds the `nu_theme_id` pref *after* the
+/// walkthrough's own `prefs.clear()` — seeding it any earlier would be wiped).
 Future<void> runCosmicThemeWalkthrough(
   WidgetTester tester,
   IntegrationTestWidgetsFlutterBinding binding, {
@@ -22,9 +22,6 @@ Future<void> runCosmicThemeWalkthrough(
   bool seedDemoData = false,
   bool forceDefaultTheme = false,
 }) async {
-  // Run the standard screen walkthrough directly
-  // Note: To test Cosmic theme, you can manually select it in Settings
-  // during the test run, or set it via SharedPreferences before app.main()
   await runScreenWalkthrough(
     tester,
     binding,
@@ -36,5 +33,6 @@ Future<void> runCosmicThemeWalkthrough(
     captureOnly: captureOnly,
     seedDemoData: seedDemoData,
     forceDefaultTheme: forceDefaultTheme,
+    forceNuTheme: NuThemeId.cosmic,
   );
 }

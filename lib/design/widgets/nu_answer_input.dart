@@ -64,13 +64,122 @@ class _NuAnswerInputState extends State<NuAnswerInput>
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuAnswerInput for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Rules §3b object O7 ("correct: supernova burst. wrong: number dims
+  /// and drifts away") on top of a frosted-glass box (same family as the
+  /// other Cosmic glass conversions this session) instead of Teal Glow's
+  /// flat tinted fill.
+  Widget _buildCosmic(NuTheme theme) {
+    final (Color glowColor, Color accent, Color textColor, bool strike) =
+        switch (widget.status) {
+      NuAnswerStatus.idle => (
+          Colors.transparent,
+          theme.primary.withValues(alpha: 0.4),
+          theme.onSurface,
+          false,
+        ),
+      NuAnswerStatus.correct => (
+          theme.glowPrimary,
+          theme.primary,
+          theme.primaryBright,
+          false,
+        ),
+      NuAnswerStatus.wrong => (
+          theme.error,
+          theme.error,
+          theme.error,
+          true,
+        ),
+    };
+    final burst = widget.status == NuAnswerStatus.correct;
+    final wrong = widget.status == NuAnswerStatus.wrong;
+
+    return RepaintBoundary(
+      child: AnimatedSlide(
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOut,
+        offset: wrong ? const Offset(0, 0.08) : Offset.zero,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 500),
+          opacity: wrong ? 0.55 : 1,
+          child: TweenAnimationBuilder<double>(
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.elasticOut,
+            tween: Tween(begin: burst ? 0.7 : 1.0, end: 1.0),
+            builder: (context, scale, child) =>
+                Transform.scale(scale: scale, child: child),
+            child: Container(
+              height: 110,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    theme.surfaceBright.withValues(alpha: 0.55),
+                    theme.surfaceDim.withValues(alpha: 0.65),
+                  ],
+                ),
+                border: Border.all(color: accent, width: 2),
+                borderRadius: BorderRadius.circular(theme.radiusCard),
+                boxShadow: glowColor == Colors.transparent
+                    ? null
+                    : [
+                        BoxShadow(
+                            color: glowColor.withValues(alpha: 0.6),
+                            blurRadius: 24,
+                            spreadRadius: 2),
+                      ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    widget.value,
+                    style: theme.display.copyWith(
+                      fontSize: 48,
+                      color: textColor,
+                      decoration: strike ? TextDecoration.lineThrough : null,
+                      decorationColor: textColor,
+                      decorationThickness: 3,
+                    ),
+                  ),
+                  if (widget.status == NuAnswerStatus.correct) ...[
+                    const SizedBox(width: 10),
+                    Icon(Icons.check_circle, color: textColor, size: 28),
+                  ] else if (widget.status == NuAnswerStatus.wrong) ...[
+                    const SizedBox(width: 10),
+                    Icon(Icons.cancel, color: textColor, size: 28),
+                  ],
+                  if (widget.status == NuAnswerStatus.idle)
+                    AnimatedBuilder(
+                      animation: _cursorController,
+                      builder: (context, _) => Opacity(
+                        opacity: _cursorController.value,
+                        child: Container(
+                          width: 4,
+                          height: 44,
+                          margin: const EdgeInsets.only(left: 4),
+                          color: theme.primary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
@@ -41,14 +44,19 @@ class NuVsMark extends StatefulWidget {
   State<NuVsMark> createState() => _NuVsMarkState();
 }
 
-class _NuVsMarkState extends State<NuVsMark>
-    with SingleTickerProviderStateMixin {
+class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
   late final AnimationController _controller;
+
+  /// Cosmic's shooting-star loop (rules §3b O12 "turn passes as a shooting
+  /// star... 500ms") — separate from [_controller] (Teal Glow's flicker).
+  late final AnimationController _starController;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: _flickerDuration);
+    _starController = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 500));
   }
 
   void _syncFlicker(bool reduceMotion) {
@@ -61,9 +69,20 @@ class _NuVsMarkState extends State<NuVsMark>
     }
   }
 
+  void _syncStar(bool reduceMotion) {
+    if (!reduceMotion && !_starController.isAnimating) {
+      _starController.repeat();
+    } else if (reduceMotion && _starController.isAnimating) {
+      _starController
+        ..stop()
+        ..value = 0;
+    }
+  }
+
   @override
   void dispose() {
     _controller.dispose();
+    _starController.dispose();
     super.dispose();
   }
 
@@ -89,13 +108,84 @@ class _NuVsMarkState extends State<NuVsMark>
     _syncFlicker(reduceMotion);
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        _syncStar(reduceMotion);
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuVsMark for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Rules §3b object O12 ("turn passes as a shooting star between panels,
+  /// 500ms") — deliberately NOT Teal Glow's lightning bolt + flicker
+  /// (Theme D's "calm gravity" tone has no flicker motif for O12): a
+  /// continuous shooting-star streak behind the "VS" text, using
+  /// `theme.vsHot` — defined specifically for this mark.
+  Widget _buildCosmic(NuTheme theme) {
+    final size = widget.size;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _starController,
+          builder: (context, child) {
+            return SizedBox(
+              width: size,
+              height: size,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          theme.vsHot.withValues(alpha: 0.7),
+                          theme.vsHot.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                  CustomPaint(
+                    size: Size(size, size),
+                    painter: _ShootingStarPainter(
+                      t: _starController.value,
+                      starColor: Colors.white,
+                      trailColor: theme.primaryBright,
+                    ),
+                  ),
+                  ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: (bounds) => LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white, theme.vsHot, theme.tertiary],
+                    ).createShader(bounds),
+                    child: Text(
+                      'VS',
+                      style: TextStyle(
+                        fontFamily: theme.h1.fontFamily,
+                        fontWeight: FontWeight.w700,
+                        fontStyle: FontStyle.italic,
+                        fontSize: size * 40 / 84,
+                        height: 1,
+                        color: theme.onSurface,
+                        shadows: [
+                          Shadow(
+                              color: theme.vsHot.withValues(alpha: 0.85),
+                              blurRadius: 8),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {
@@ -176,4 +266,53 @@ class _BoltPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BoltPainter oldDelegate) => false;
+}
+
+/// A small star + fading tail sweeping diagonally behind the "VS" text,
+/// looping continuously (rules §3b Theme D O12). Fades in/out near the
+/// ends of its path so the loop reset isn't a visible jump-cut.
+class _ShootingStarPainter extends CustomPainter {
+  final double t;
+  final Color starColor;
+  final Color trailColor;
+
+  _ShootingStarPainter({
+    required this.t,
+    required this.starColor,
+    required this.trailColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final start = Offset(size.width * 0.08, size.height * 0.12);
+    final end = Offset(size.width * 0.92, size.height * 0.88);
+    final pos = Offset.lerp(start, end, t)!;
+    final dir = end - start;
+    final tailEnd = pos - dir * 0.18;
+    final edgeFade = math.sin(t * math.pi).clamp(0.0, 1.0);
+    if (edgeFade <= 0.01) return;
+
+    canvas.drawLine(
+      pos,
+      tailEnd,
+      Paint()
+        ..shader = ui.Gradient.linear(pos, tailEnd, [
+          trailColor.withValues(alpha: 0.8 * edgeFade),
+          trailColor.withValues(alpha: 0),
+        ])
+        ..strokeWidth = size.width * 0.03
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+      pos,
+      size.width * 0.025,
+      Paint()..color = starColor.withValues(alpha: edgeFade),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShootingStarPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.starColor != starColor ||
+      oldDelegate.trailColor != trailColor;
 }

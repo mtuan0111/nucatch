@@ -482,10 +482,34 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                         motion.pressCurve.transform(_pressController.value);
                     final idleGlow = theme.glowBlurMin +
                         (theme.glowBlurMax - theme.glowBlurMin) *
-                            motion.ctaPulseCurve.transform(_pulseController.value);
+                            motion.ctaPulseCurve
+                                .transform(_pulseController.value);
                     final glowBlur =
                         lerpDouble(idleGlow, theme.glowBlurMax * 1.5, pressT)!;
                     final glowAlpha = lerpDouble(0.3, 0.6, pressT)!;
+
+                    // Deviation from a saturated cyan fill: the Cosmic
+                    // reference sheet (cosmic_screens_phone_en_v2 panel 1,
+                    // "Instant Start"; the "You Win" "Play Again") draws the
+                    // primary CTA as a muted blue-grey FROSTED pill — the
+                    // nebula read through translucent glass, not an opaque
+                    // aurora block. Sampled highlight rgb(101,132,166) → body
+                    // rgb(69,77,108); reproduced here as a translucent glass so
+                    // the background still shows through, pressed brightening
+                    // toward aurora for feedback. gradPrimary stays bright for
+                    // the other Cosmic surfaces that use it as a fill role.
+                    const heroTop = Color(0xFF8AA6C8);
+                    const heroBottom = Color(0xFF454D6C);
+                    final heroGlass = LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color.lerp(heroTop, theme.primary, pressT * 0.6)!
+                            .withValues(alpha: lerpDouble(0.80, 0.92, pressT)!),
+                        Color.lerp(heroBottom, theme.primary, pressT * 0.35)!
+                            .withValues(alpha: lerpDouble(0.82, 0.92, pressT)!),
+                      ],
+                    );
 
                     return Transform.translate(
                       offset: Offset(0, lerpDouble(0, 2, pressT)!),
@@ -493,12 +517,11 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                         height: height,
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          gradient: Gradient.lerp(theme.gradPrimary,
-                              theme.gradPrimaryPressed, pressT),
+                          gradient: heroGlass,
                           borderRadius: BorderRadius.circular(height / 2),
                           border: Border.all(
-                            color: Color.lerp(theme.primary,
-                                theme.glowPrimary, pressT * 0.5)!,
+                            color: Color.lerp(theme.primary, theme.glowPrimary,
+                                pressT * 0.5)!,
                             width: theme.outlineWidth,
                           ),
                           boxShadow: _disabled
@@ -516,8 +539,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                           borderRadius: BorderRadius.circular(height / 2),
                           child: Center(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Row(

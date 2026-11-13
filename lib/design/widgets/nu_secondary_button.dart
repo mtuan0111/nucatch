@@ -330,6 +330,22 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                     Color.lerp(theme.primary, theme.energy, pressT * 0.5)!;
                 final glowAlpha = lerpDouble(0.2, 0.4, pressT)!;
                 final glowBlur = lerpDouble(6, 12, pressT)!;
+                // Cosmic secondary buttons are dark translucent "glass" (the
+                // nebula shows through), not the opaque violet fill — per the
+                // reference screens + component board C06. A subtle top→bottom
+                // sheen over a semi-opaque dark body, with the aurora outline
+                // and glow doing the colour work. Press brightens the body
+                // slightly toward the primary.
+                final glassGradient = LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.lerp(
+                            theme.surfaceBright, theme.primary, pressT * 0.2)!
+                        .withValues(alpha: lerpDouble(0.55, 0.7, pressT)!),
+                    theme.surfaceDim.withValues(alpha: 0.6),
+                  ],
+                );
 
                 return Transform.translate(
                   offset: Offset(0, lerpDouble(0, 2, pressT)!),
@@ -338,7 +354,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                     width: double.infinity,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      gradient: theme.gradSecondary,
+                      gradient: glassGradient,
                       borderRadius: BorderRadius.circular(height / 2),
                       border: Border.all(
                         color: borderColor,
@@ -348,8 +364,8 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                           ? const []
                           : [
                               BoxShadow(
-                                color: theme.primary
-                                    .withValues(alpha: glowAlpha),
+                                color:
+                                    theme.primary.withValues(alpha: glowAlpha),
                                 blurRadius: glowBlur,
                                 spreadRadius: lerpDouble(1, 3, pressT)!,
                               ),
