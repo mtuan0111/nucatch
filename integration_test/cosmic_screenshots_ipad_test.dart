@@ -24,6 +24,7 @@ void main() {
       physicalSize: const Size(2064, 2752),
       devicePixelRatio: 2.0,
       devicePrefix: 'ipad_',
+      seedDemoData: true,
     );
   });
 }

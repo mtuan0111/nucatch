@@ -180,6 +180,7 @@ class NuHomeScreen extends StatelessWidget {
   // ---------------------------------------------------------------------
   Widget _buildPortrait(
       BuildContext context, AppLocalizations t, NuSizes sizes) {
+    final tablet = nuIsTablet(context);
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -200,48 +201,10 @@ class NuHomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(
                     height: 20), // --nu-space-4 gap + a --nu-space-1 spacer
-                NuSecondaryButton(
-                  key: startKey,
-                  label: t.start,
-                  icon: Icons.play_arrow,
-                  onPressed: onStart,
-                ),
-                const SizedBox(height: 16),
-                NuSecondaryButton(
-                  key: topScoreKey,
-                  label: t.topScore,
-                  icon: Icons.emoji_events,
-                  onPressed: onTopScore,
-                ),
-                const SizedBox(height: 16),
-                NuSecondaryButton(
-                  key: settingsKey,
-                  label: t.settings,
-                  icon: Icons.settings,
-                  onPressed: onSettings,
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: NuSecondaryButton(
-                        key: aboutKey,
-                        label: t.about,
-                        icon: Icons.info_outline,
-                        onPressed: onAbout,
-                      ),
-                    ),
-                    const SizedBox(width: 12), // --nu-space-3
-                    Expanded(
-                      child: NuSecondaryButton(
-                        key: exitKey,
-                        label: t.exit,
-                        icon: Icons.logout,
-                        onPressed: onExit,
-                      ),
-                    ),
-                  ],
-                ),
+                if (tablet)
+                  ..._buildPortraitMenuGrid(t)
+                else
+                  ..._buildPortraitMenuStack(t),
               ],
             ),
           ),
@@ -251,6 +214,116 @@ class NuHomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  /// Phone portrait: every menu action stacked full-width (unchanged from
+  /// before tablet portrait got its own grid below).
+  List<Widget> _buildPortraitMenuStack(AppLocalizations t) => [
+        NuSecondaryButton(
+          key: startKey,
+          label: t.start,
+          icon: Icons.play_arrow,
+          onPressed: onStart,
+        ),
+        const SizedBox(height: 16),
+        NuSecondaryButton(
+          key: topScoreKey,
+          label: t.topScore,
+          icon: Icons.emoji_events,
+          onPressed: onTopScore,
+        ),
+        const SizedBox(height: 16),
+        NuSecondaryButton(
+          key: settingsKey,
+          label: t.settings,
+          icon: Icons.settings,
+          onPressed: onSettings,
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: NuSecondaryButton(
+                key: aboutKey,
+                label: t.about,
+                icon: Icons.info_outline,
+                onPressed: onAbout,
+              ),
+            ),
+            const SizedBox(width: 12), // --nu-space-3
+            Expanded(
+              child: NuSecondaryButton(
+                key: exitKey,
+                label: t.exit,
+                icon: Icons.logout,
+                onPressed: onExit,
+              ),
+            ),
+          ],
+        ),
+      ];
+
+  /// Tablet portrait (ipad13): Start/Top Score/Settings in one 3-wide row and
+  /// About/Exit in a second row, same row treatment [_buildLandWide] already
+  /// uses — `design/refs/alternates/cosmic_screens_ipad13_en_v2.jpg`'s Home
+  /// panel shows this grid, not phone's full-width stack. The trailing empty
+  /// `Expanded` under About/Exit keeps both rows' columns aligned instead of
+  /// stretching the two buttons to fill the full row width.
+  List<Widget> _buildPortraitMenuGrid(AppLocalizations t) => [
+        Row(
+          children: [
+            Expanded(
+              child: NuSecondaryButton(
+                key: startKey,
+                label: t.start,
+                icon: Icons.play_arrow,
+                onPressed: onStart,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: NuSecondaryButton(
+                key: topScoreKey,
+                label: t.topScore,
+                icon: Icons.emoji_events,
+                onPressed: onTopScore,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: NuSecondaryButton(
+                key: settingsKey,
+                label: t.settings,
+                icon: Icons.settings,
+                onPressed: onSettings,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: NuSecondaryButton(
+                key: aboutKey,
+                label: t.about,
+                icon: Icons.info_outline,
+                onPressed: onAbout,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: NuSecondaryButton(
+                key: exitKey,
+                label: t.exit,
+                icon: Icons.logout,
+                onPressed: onExit,
+              ),
+            ),
+            const SizedBox(width: 16),
+            const Expanded(child: SizedBox.shrink()),
+          ],
+        ),
+      ];
 
   // ---------------------------------------------------------------------
   // Landscape wide (Android 10" landscape, iPad landscape).

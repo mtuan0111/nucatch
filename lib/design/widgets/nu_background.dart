@@ -101,6 +101,8 @@ class _NuBackgroundState extends State<NuBackground>
                     particleCount: particleCount,
                     starColor: theme.onSurface,
                     auroraColor: theme.primaryBright,
+                    nebulaPrimary: theme.primary,
+                    nebulaTertiary: theme.tertiary,
                   ),
                 ),
               ),
@@ -381,16 +383,26 @@ class _CosmicBackgroundPainter extends CustomPainter {
   final int particleCount;
   final Color starColor;
   final Color auroraColor;
+  final Color nebulaPrimary;
+  final Color nebulaTertiary;
 
   _CosmicBackgroundPainter({
     required this.t,
     required this.particleCount,
     required this.starColor,
     required this.auroraColor,
+    required this.nebulaPrimary,
+    required this.nebulaTertiary,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
+    // `theme.background` alone is a flat 4-stop linear gradient — the
+    // reference mockups show soft colored cloud blobs (board-cell parity's
+    // "nebula" sampled mostly in each screen's lower half, not full-bleed)
+    // that gradient can't produce on its own. Painted first so the particle
+    // layers below sit on top of it, not the other way round.
+    _paintNebulaClouds(canvas, size);
     // far (60s/rev), mid (~35s/rev), near (20s/rev) — speed is relative to
     // the 20s base cycle driving `t`.
     _paintLayer(canvas, size,
@@ -414,6 +426,31 @@ class _CosmicBackgroundPainter extends CustomPainter {
         radius: (1.1, 1.9),
         alpha: (0.45, 0.9),
         tint: 0.35);
+  }
+
+  /// Three large, soft radial blobs standing in for the mockups' painted
+  /// nebula clouds — fixed fractional positions (not `Random`-seeded like
+  /// the star layers) so every screen shows the same backdrop, weighted
+  /// toward the lower two-thirds of the frame to match the sampled
+  /// reference (component board + screens-montage parity both show the
+  /// clearest color concentrated low, not full-bleed).
+  void _paintNebulaClouds(Canvas canvas, Size size) {
+    final shortest = math.min(size.width, size.height);
+    final blobs = <(double, double, double, Color, double)>[
+      (0.16, 0.86, 0.62, nebulaTertiary, 0.30),
+      (0.70, 0.64, 0.70, nebulaPrimary, 0.26),
+      (0.88, 0.28, 0.42, nebulaTertiary, 0.14),
+    ];
+    for (final (fx, fy, rFrac, color, alpha) in blobs) {
+      final center = Offset(size.width * fx, size.height * fy);
+      final radius = shortest * rFrac;
+      final paint = Paint()
+        ..shader = RadialGradient(colors: [
+          color.withValues(alpha: alpha),
+          color.withValues(alpha: 0),
+        ]).createShader(Rect.fromCircle(center: center, radius: radius));
+      canvas.drawCircle(center, radius, paint);
+    }
   }
 
   void _paintLayer(
@@ -456,5 +493,7 @@ class _CosmicBackgroundPainter extends CustomPainter {
       oldDelegate.t != t ||
       oldDelegate.particleCount != particleCount ||
       oldDelegate.starColor != starColor ||
-      oldDelegate.auroraColor != auroraColor;
+      oldDelegate.auroraColor != auroraColor ||
+      oldDelegate.nebulaPrimary != nebulaPrimary ||
+      oldDelegate.nebulaTertiary != nebulaTertiary;
 }
