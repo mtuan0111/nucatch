@@ -87,9 +87,9 @@ class _NuAnswerInputState extends State<NuAnswerInput>
           false,
         ),
       NuAnswerStatus.correct => (
-          theme.glowPrimary,
-          theme.primary,
-          theme.primaryBright,
+          theme.success,
+          theme.success,
+          theme.success,
           false,
         ),
       NuAnswerStatus.wrong => (

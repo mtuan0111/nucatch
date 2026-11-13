@@ -1,5 +1,151 @@
 # Cosmic Theme Implementation — Progress Log
 
+## 2026-11-13 — Board-cell parity revision: Step 1 (inventory) + Step 2 kickoff
+
+**Step 1 — Board-cell inventory ✅.** Auto-detected `cosmic_board_v2.jpg`'s grid via
+chroma-gutter projection (dark-navy background vs card fill) — 4 rows × 4 macro-columns,
+with columns C/D each splitting into 2 sub-cards per row (24 cells total). Verified by
+drawing the detected boxes over the source image and eyeballing every label — clean,
+tight fit on all 24 (`scratchpad/board/grid_overlay.png`, `cell_map.py`).
+
+Mapped each cell to a capture source (`cell_map.py` `SOURCE` dict):
+- 17 cells ← crop from a fresh phone walkthrough screenshot (C01 bg-only, C02-03, C06,
+  C07-10, C11, C08m, C08d, C09, C12-15, C16k, C17, C19, C20, C21-22, C23-24, C25w, C26).
+- 4 cells ← new `test/design/` widget-test captures for states no single screenshot shows
+  together: C05 (button default+pressed), C16s (keypad default/pressed/disabled), C18
+  (answer input idle/correct/wrong), C27-29 (toast+divider — found `NuCombatModeScreen`
+  already has a `toastMessage` param for exactly this, per its own doc comment).
+- 2 cells excluded as reference-only annotations (no live counterpart): C04 (type-scale
+  samples), C28 (icon grid). C01's palette-swatch sub-region likewise excluded; only its
+  background portion is scored.
+- 1 cell flagged mid-inventory as a genuine blocker: **C25 "Level Up"** — `nu_reward.dart`
+  explicitly documents `NuRewardKind.levelUp` as unbuilt (ray/glow/confetti only, no
+  stars/points/combo chip) and no Level-Up overlay screen exists anywhere in the app.
+  Escalated to user per Guardline (new-feature work, not a cosmic-branch fix). **User
+  decision: capture `NuReward(kind: levelUp)` as it exists today and score it anyway**,
+  accepting a low match as an explicit recorded deviation rather than excluding it or
+  building the missing visual.
+
+**Step 2 — capture ✅.** Re-ran the phone walkthrough fresh + extended the multi-state
+widget-test file to `test/design/cosmic_board_states_test.dart` (C05, C16s, C18, C25l,
+C27-29, plus two cells added mid-session once no screenshot turned out to reach them:
+**C23-24** room code — `NuRoomCode.code` only ever populates from real BLE
+(`_bleService!.currentRoomCode`), null in every test path — and **C07-10** chips — no
+screen shows "Best/LAST PLAYED/Your turn" together as a row). Found and fixed a real
+**test-harness bug** before trusting any of these: `flutter_test`'s surface defaults to
+800×600 regardless of a pumped widget's own declared size (root gets tight constraints
+matching the surface, silently overriding `Container(width:, height:)`), diluting every
+capture with hundreds of px of surrounding background. Fixed with `tester.binding.
+setSurfaceSize(...)` per test (`_sizeSurface` helper) — every widget-sourced cell had to
+be re-measured after this landed.
+
+**Step 3 — crops + comparison tool ✅.** Hand-derived a pixel box in its screenshot (or
+widget capture) for every screen-sourced cell; `scratchpad/board_compare.py` crops both
+sides, trims the board's `[Cxx] LABEL` header off the reference (adaptive: 25th-percentile
+row-chroma + margin, because JPEG noise keeps naive thresholds from working), downsamples
+both to a common small grid sized off the *reference's* aspect, Lab ΔE per cell with a
+±2-cell position-tolerance window (hand-derived boxes aren't pixel-perfect, and several
+cells compare a compact demo-width reference against a full-bleed in-app instance of the
+same component — same rationale the original screens-montage heatmap used for its
+strict/color-only split).
+
+**Step 4 — fixes (cosmic-branch scope).** The comparison surfaced two real **silent
+fallthrough bugs** — a widget whose `case NuThemeId.cosmic:` falls straight into
+`_buildTealGlow` with no cosmic body at all, same class of bug the 2026-11-12 audit found
+in 10 other widgets before they were built out:
+- **`NuPlayerPanel` (C21-22 You/Opponent duel panels) had zero cosmic branch** — rendering
+  Teal Glow's bright mint/pink fill unmodified. Added `_buildCosmic`: dark-glass card (same
+  `surfaceBright`/`surfaceDim` convention as `NuChoiceCard`/`NuSecondaryButton`), accent
+  border+glow (`theme.primary` you / `theme.tertiary` opponent), accent-tinted avatar.
+  Single biggest score mover this session: **59.0% → 92.0%**.
+- `NuChip` also has an empty cosmic case, but turned out to already read correct colors
+  off the active (cosmic) theme's tokens through the Teal Glow body — its 69.6% reading was
+  the surface-size bug plus a `Wrap` in the widget test that stacked chips vertically
+  instead of one row (switched to `Row(mainAxisSize: min)`); no code fix needed, **69.6% →
+  89.3%** from the test fix alone.
+
+Five further **real color-token fixes** in `case NuThemeId.cosmic:` bodies, each found by
+sampling actual board pixels, not guessing:
+- `nu_keypad.dart` `NuKey._buildCosmic`: tile fill blended only 8% toward `primary` at
+  α0.55 — nearly flat navy; reference samples a lit teal-glass tile (~RGB 45,80,110
+  average). Raised the blend to 32%/α0.75 (top) and tinted the bottom stop too.
+- `nu_number_ring.dart` `_CosmicRingPainter`: planet disc was a flat `discColor` fill;
+  reference reads as a lit sphere. Added a radial-gradient disc (soft upper-left highlight
+  blended toward `arcColor`, fading to `discColor`).
+- `nu_reward.dart` `_CometPainter`: head gradient was `[white, auroraBright(cyan), gold]`
+  — the reference win comet is pure warm gold/white-hot with **no cyan** anywhere. Replaced
+  the middle stop with a white→gold blend; benefits both C25w (win) and C25l (level-up,
+  same painter).
+- `nu_answer_input.dart` `_buildCosmic`: "correct" used `theme.primary` (cyan) and "wrong"
+  used `theme.error`; reference is unambiguously green/red. Correct now uses `theme.success`;
+  `_error` itself was also off-hue — see next.
+- `cosmic.dart`: `_error` was `#FF6B8B` (reads as pink/magenta); sampled the board's "Wrong"
+  chip at ~RGB(205,95,100), a true coral-red, and retuned to `#D9636B`. `_error` is only
+  consumed by `NuAnswerInput`/`NuNumberRing`'s wrong-tint — no other screen affected.
+- `nu_primary_button.dart` `_buildCosmic`: pressed state lerped the frosted-glass fill/
+  border/glow toward `theme.primary` (cyan) — the board's C05 "Pressed" frame is clearly
+  **violet**, not cyan (the one frame in the whole sheet drawn that color). Pressed target
+  swapped to `theme.tertiary` on the gradient, border, and glow.
+
+**Final per-cell table** (`board_compare.py`, 22 scored cells; C04/C28/C01-palette excluded
+as reference-only per the original inventory):
+
+| Cell | Component | Match | | Cell | Component | Match |
+|---|---|---|---|---|---|---|
+| C01 | Background | **100.0%** ✅ | | C17 | Number display | 88.8% |
+| C02-03 | Back & title | **97.3%** ✅ | | C18 | Answer input states | 84.4% |
+| C05 | Primary button | 88.2% | | C19 | HUD elements | 91.1% |
+| C06 | Secondary buttons | **97.9%** ✅ | | C20 | Rankings | 94.4% |
+| C07-10 | Link & chips | 89.3% | | C21-22 | Player panels + VS | 92.0% |
+| C08m | Mode cards | **100.0%** ✅ | | C23-24 | Room code + radar | 70.3% |
+| C08d | Difficulty cards | 91.1% | | C25w | Win reward | 78.6% |
+| C09 | Info panel | **100.0%** ✅ | | C25l | Level up (deviation) | 83.6% |
+| C11 | Segmented tabs | 71.4% | | C26 | Dialog (Paused) | **100.0%** ✅ |
+| C12-15 | Input controls | **99.3%** ✅ | | C27-29 | Toast + divider | 88.3% |
+| C16s | Keypad key states | 87.5% | | | | |
+| C16k | Keypad grid | 91.2% | | **AVG** | **22 cells** | **90.2%** |
+
+**Overall average 90.2%, 7/22 cells ≥95% — short of the ≥95% bar.** Root-caused the
+remainder into three buckets rather than guessing further fixes:
+1. **Previously-accepted shape deviations** (not new findings, carried from 2026-11-12):
+   **C23-24**'s radar is deliberately a "pulsing star signal," not the reference's
+   crosshair-sweep radar (documented rationale in `nu_scan_indicator.dart`, rules §3b);
+   **C25l**'s level-up visual is the user-accepted as-built comet (no level-up screen
+   exists); **C20**'s rank badges are deliberately planets, not the reference's ribbon
+   medals. These three stay low by design, not by omission.
+2. **Missing-feature gaps, out of cosmic-branch scope** (new-feature work, not a color/shape
+   fix): **C19**'s HUD has no lives/hearts row (Solo mode has no lives concept today);
+   **C07-10**/**C09**/**C26** compare a tightly-composed demo card against a real screen's
+   looser real-world spacing.
+3. **Measurement-floor residue**: **C11** visually reads as a near-exact match (spot-checked
+   the heatmap directly) but sits at 71.4% because its reference crop is very wide/short
+   (203×92 after label-trim) — a single mismatched text-color grid cell swings the score
+   heavily at that aspect. Likely true of part of C16s/C16k/C05/C17/C21-22's remaining gap
+   too; diminishing returns on chasing it further without a finer-grained or aspect-aware
+   metric.
+
+**Regression — GREEN:** `flutter analyze` on all 9 touched files clean except the 2
+pre-existing unrelated `unused_element` warnings (`_deepNavy`/`_indigo`, present in `HEAD`,
+confirmed via `git show HEAD:...`). `dart format` applied (only the new test file actually
+changed). `flutter test test/theme/` + the new `cosmic_board_states_test.dart` (8 tests) +
+every existing widget-test file touching the 6 edited components (`nu_keypad`,
+`nu_number_ring`, `nu_answer_input`, `nu_primary_button`, `nu_reward`, `nu_player_panel` —
+41 tests) all pass except **one pre-existing, unrelated** golden failure
+(`nu_keypad_test.dart`'s Teal Glow phone golden) — reproduced identically with this
+session's `nu_keypad.dart` edit stashed out, confirming it predates this session (matches
+the 2026-11-12 log's own finding of the same failure). `git diff HEAD --stat` confined to
+`cosmic.dart` + `case NuThemeId.cosmic:` arms (14 widget files across this revision + the
+2 commits before it) + the additive test harness/entries + the new `test/design/` file +
+the 2 pre-existing failure-artifact PNGs — no shared/other-theme/layout code touched.
+
+**Status:** B1/B2/B4/B5 all satisfied with evidence above. B3 (≥95% average) **not
+reached** — 90.2%, up from an unverified baseline. Not committed/pushed (per this
+revision's Guardline — a separate, explicit ask). Reporting back to the user with the
+final table and the three-bucket breakdown of what's left, rather than continuing to
+chase individual cells without further direction.
+
+---
+
 ## 2026-11-12 — Component audit (Step 3, revised plan) + scope decision
 
 Audited all ~34 `Nu*` widgets with a `case NuThemeId.cosmic:` arm against the object

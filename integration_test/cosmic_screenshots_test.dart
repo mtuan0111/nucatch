@@ -15,6 +15,7 @@ void main() {
   testWidgets(
       'Cosmic theme renders across every reachable screen (phone portrait)',
       (tester) async {
-    await runCosmicThemeWalkthrough(tester, binding, landscape: false);
+    await runCosmicThemeWalkthrough(tester, binding,
+        landscape: false, seedDemoData: true);
   });
 }

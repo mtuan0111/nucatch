@@ -495,7 +495,19 @@ class _CosmicRingPainter extends CustomPainter {
     final strokeWidth = size.width * 0.055;
     const tilt = -0.33; // ~-19°, Saturn's ring tilt
 
-    canvas.drawCircle(center, discRadius, Paint()..color = discColor);
+    // Component board C17: the planet disc reads as a lit sphere (soft
+    // upper-left highlight fading to the dark edge), not a flat silhouette.
+    final discRect = Rect.fromCircle(center: center, radius: discRadius);
+    final discPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.35, -0.45),
+        radius: 1.1,
+        colors: [
+          Color.lerp(discColor, arcColor, 0.35)!,
+          discColor,
+        ],
+      ).createShader(discRect);
+    canvas.drawCircle(center, discRadius, discPaint);
     _paintConstellation(canvas, center, discRadius, ringRx * 0.92);
 
     canvas.save();

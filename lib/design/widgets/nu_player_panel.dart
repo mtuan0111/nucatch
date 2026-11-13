@@ -82,13 +82,127 @@ class NuPlayerPanel extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuPlayerPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Cosmic's duel panels are frosted glass over the nebula (dark translucent
+  /// body, coloured edge + glow) — not Teal Glow's bright mint/pink fill —
+  /// same "frosted glass over nebula" convention as `NuChoiceCard`'s
+  /// `_cosmicGlassLook` / `NuSecondaryButton`'s cosmic branch, per the
+  /// component board (C21-22 "You"/"Opponent" panels). [accent] (`you` =
+  /// `theme.primary`, `opponent` = `theme.tertiary`) drives the border, glow,
+  /// and avatar tint; the body stays dark glass so the starfield reads
+  /// through it.
+  Widget _buildCosmic(NuTheme theme) {
+    final isYou = side == NuPlayerSide.you;
+    final hasLevel = level.isNotEmpty;
+    final showTurn = isYou && active;
+    final accent = isYou ? theme.primary : theme.tertiary;
+    final glow = isYou ? theme.glowPrimary : theme.glowTertiary;
+    final textColor = theme.onSurface;
+    final metaColor = theme.onSurfaceVariant;
+
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(12), // --nu-space-3
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            theme.surfaceBright.withValues(alpha: 0.55),
+            theme.surfaceDim.withValues(alpha: 0.62),
+          ],
+        ),
+        border: Border.all(color: accent, width: active ? 2 : 1.5),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: active
+            ? [BoxShadow(color: glow.withValues(alpha: 0.45), blurRadius: 22)]
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment:
+            isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    label,
+                    style: theme.h2.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: textColor),
+                  ),
+                  const SizedBox(height: 5),
+                  if (hasLevel) ...[
+                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
+                        metaColor),
+                    const SizedBox(height: 5),
+                  ],
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.bar_chart, size: 14, color: metaColor),
+                      const SizedBox(width: 5),
+                      Text('$scoreLabel: ',
+                          style: _metaStyle(theme, metaColor)),
+                      Text(score,
+                          style: _metaStyle(theme, textColor)
+                              .copyWith(fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: NuStars(
+                      count: stars,
+                      total: stars < 3 ? 3 : stars,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (showTurn)
+            NuChip(
+              label: turnLabel,
+              tone: NuChipTone.success,
+              icon: Icons.bolt,
+            )
+          else
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  center: const Alignment(-0.2, -0.4),
+                  colors: [
+                    accent.withValues(alpha: 0.9),
+                    accent.withValues(alpha: 0.45),
+                  ],
+                ),
+              ),
+              child: Icon(Icons.person, size: 20, color: theme.onPrimary),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

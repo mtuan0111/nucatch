@@ -96,13 +96,117 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
     final motion = Theme.of(context).extension<NuMotion>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuKey for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Signature motif 4 ("keys are frosted glass tiles with a thin aurora
+  /// edge") + rules §3b object O5 ("key brightens like a star + small
+  /// ripple, 120ms") — deliberately NOT Teal Glow's opaque bevel button
+  /// (drop-shadow edge, squash-and-translate press): Cosmic's tile stays
+  /// put and glows/ripples instead.
+  Widget _buildCosmic(BuildContext context, NuTheme theme, NuMotion motion) {
+    final size = NuSizes.resolve(context).key;
+    final (icon, aria) = _iconAndAria;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label ?? aria,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final glowAlpha = lerpDouble(0, 0.85, pressT)!;
+                final glowBlur = lerpDouble(
+                    theme.glowBlurMin, theme.glowBlurMax * 1.3, pressT)!;
+                final brighten = pressT * 0.18;
+                return Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    // Component board C16: the key reads as a noticeably
+                    // lit teal-glass tile (not a near-black one with a
+                    // faint tint) — a stronger primary blend + higher alpha
+                    // than the dark-glass convention used for cards/buttons.
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color.lerp(theme.surfaceBright, theme.primary,
+                                0.32 + brighten)!
+                            .withValues(alpha: 0.75 + brighten * 0.5),
+                        Color.lerp(theme.surfaceDim, theme.primary, 0.1)!
+                            .withValues(alpha: 0.68 + brighten * 0.5),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(theme.radiusKey),
+                    border: Border.all(
+                      color: theme.primary
+                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      width: theme.outlineWidth,
+                    ),
+                    boxShadow: _disabled
+                        ? const []
+                        : [
+                            BoxShadow(
+                              color: theme.glowPrimary
+                                  .withValues(alpha: glowAlpha * 0.6),
+                              blurRadius: glowBlur,
+                            ),
+                          ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(theme.radiusKey),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (pressT > 0)
+                          Opacity(
+                            opacity: (1 - pressT * 0.3) * pressT,
+                            child: Container(
+                              width: size * lerpDouble(0.3, 1.1, pressT)!,
+                              height: size * lerpDouble(0.3, 1.1, pressT)!,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color:
+                                      theme.glowPrimary.withValues(alpha: 0.5),
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                        _buildContent(theme, size, icon),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme, NuMotion motion) {

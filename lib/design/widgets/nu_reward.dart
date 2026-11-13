@@ -467,6 +467,9 @@ class _CometPainter extends CustomPainter {
         ..color = gold.withValues(alpha: 0.4)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
     );
+    // Component board C25: the win comet reads as warm gold/white-hot
+    // throughout (no cool aurora tint in the head) — `auroraBright` stays an
+    // unused-for-color constructor param (kept for call-site stability).
     canvas.drawCircle(
       center,
       radius,
@@ -474,7 +477,7 @@ class _CometPainter extends CustomPainter {
         ..shader = ui.Gradient.radial(
           center,
           radius,
-          [Colors.white, auroraBright.withValues(alpha: 0.9), gold],
+          [Colors.white, Color.lerp(Colors.white, gold, 0.6)!, gold],
           [0, 0.45, 1],
         ),
     );

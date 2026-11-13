@@ -22,7 +22,9 @@ const _onAuroraContainer = Color(0xFF9FD9D5);
 const _violetSecondary = Color(0xFF6B5B8E);
 const _violetContainer = Color(0xFF3D2E5C);
 const _onVioletContainer = Color(0xFFD4B5FF);
-const _error = Color(0xFFFF6B8B);
+// Component board C18 ("Wrong" answer state) samples a true coral-red, not
+// the pink/magenta this used to be — sampled ~(205,95,100) off the board.
+const _error = Color(0xFFD9636B);
 const _surfaceDim = Color(0xFF0A0817);
 const _surface = Color(0xFF16213E);
 const _surfaceBright = Color(0xFF1A1835);

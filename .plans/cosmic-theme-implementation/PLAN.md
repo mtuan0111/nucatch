@@ -148,7 +148,7 @@ Orchestrator (me) holds the plan, log, and the %-match table. Capture runs and t
 
 ## Revision (2026-11-13) — board-cell parity against `cosmic_board_v2.jpg`
 
-**Status:** Awaiting user approval.
+**Status:** Approved (2026-11-13) — executing.
 
 **Why a new revision:** the prior revision (2026-11-12) deliberately scoped the component board *out* ("it's a palette reference, not an app screen") and compared components against canvas files + crops from the `cosmic_screens_*` **screen montages**. This session's request names `design/refs/alternates/cosmic_board_v2.jpg` specifically as the comparison target, with a 95% bar — overriding that exclusion. The board is actually a *better* direct reference for color parity than the screens montage: it shows components in isolation (no screen chrome/layout noise), at the cost of showing some components in states (pressed, disabled) a single screenshot can't capture simultaneously.
 

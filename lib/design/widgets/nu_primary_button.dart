@@ -500,13 +500,18 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     // the other Cosmic surfaces that use it as a fill role.
                     const heroTop = Color(0xFF8AA6C8);
                     const heroBottom = Color(0xFF454D6C);
+                    // Component board C05: the pressed state glows violet
+                    // (theme.tertiary), not cyan — a distinct deviation from
+                    // the idle frosted-glass read, kept that way because
+                    // it's the one frame in the whole sheet drawn this
+                    // color.
                     final heroGlass = LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Color.lerp(heroTop, theme.primary, pressT * 0.6)!
+                        Color.lerp(heroTop, theme.tertiary, pressT * 0.6)!
                             .withValues(alpha: lerpDouble(0.80, 0.92, pressT)!),
-                        Color.lerp(heroBottom, theme.primary, pressT * 0.35)!
+                        Color.lerp(heroBottom, theme.tertiary, pressT * 0.35)!
                             .withValues(alpha: lerpDouble(0.82, 0.92, pressT)!),
                       ],
                     );
@@ -520,15 +525,16 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                           gradient: heroGlass,
                           borderRadius: BorderRadius.circular(height / 2),
                           border: Border.all(
-                            color: Color.lerp(theme.primary, theme.glowPrimary,
-                                pressT * 0.5)!,
+                            color: Color.lerp(
+                                theme.primary, theme.tertiary, pressT)!,
                             width: theme.outlineWidth,
                           ),
                           boxShadow: _disabled
                               ? const []
                               : [
                                   BoxShadow(
-                                    color: theme.primary
+                                    color: Color.lerp(theme.primary,
+                                            theme.tertiary, pressT)!
                                         .withValues(alpha: glowAlpha),
                                     blurRadius: glowBlur,
                                     spreadRadius: lerpDouble(2, 6, pressT)!,
