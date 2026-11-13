@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
@@ -485,8 +486,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                             motion.ctaPulseCurve
                                 .transform(_pulseController.value);
                     final glowBlur =
-                        lerpDouble(idleGlow, theme.glowBlurMax * 1.5, pressT)!;
-                    final glowAlpha = lerpDouble(0.3, 0.6, pressT)!;
+                        lerpDouble(idleGlow, theme.glowBlurMax * 2.2, pressT)!;
+                    final glowAlpha = lerpDouble(0.3, 0.75, pressT)!;
 
                     // Deviation from a saturated cyan fill: the Cosmic
                     // reference sheet (cosmic_screens_phone_en_v2 panel 1,
@@ -516,62 +517,92 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                       ],
                     );
 
-                    return Transform.translate(
-                      offset: Offset(0, lerpDouble(0, 2, pressT)!),
-                      child: Container(
-                        height: height,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          gradient: heroGlass,
-                          borderRadius: BorderRadius.circular(height / 2),
-                          border: Border.all(
-                            color: Color.lerp(
-                                theme.primary, theme.tertiary, pressT)!,
-                            width: theme.outlineWidth,
-                          ),
-                          boxShadow: _disabled
-                              ? const []
-                              : [
-                                  BoxShadow(
-                                    color: Color.lerp(theme.primary,
-                                            theme.tertiary, pressT)!
-                                        .withValues(alpha: glowAlpha),
-                                    blurRadius: glowBlur,
-                                    spreadRadius: lerpDouble(2, 6, pressT)!,
-                                  ),
-                                ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(height / 2),
-                          child: Center(
-                            child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (widget.icon != null) ...[
-                                      Icon(widget.icon,
-                                          size: iconSize,
-                                          color: theme.onPrimary),
-                                      const SizedBox(width: 8),
-                                    ],
-                                    Text(
-                                      label,
-                                      style: theme.label.copyWith(
-                                        fontSize: fontSize,
-                                        color: theme.onPrimary,
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        Transform.translate(
+                          offset: Offset(0, lerpDouble(0, 2, pressT)!),
+                          child: Container(
+                            height: height,
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              gradient: heroGlass,
+                              borderRadius: BorderRadius.circular(height / 2),
+                              border: Border.all(
+                                color: Color.lerp(
+                                    theme.primary, theme.tertiary, pressT)!,
+                                width: theme.outlineWidth,
+                              ),
+                              boxShadow: _disabled
+                                  ? const []
+                                  : [
+                                      BoxShadow(
+                                        color: Color.lerp(theme.primary,
+                                                theme.tertiary, pressT)!
+                                            .withValues(alpha: glowAlpha),
+                                        blurRadius: glowBlur,
+                                        spreadRadius: lerpDouble(2, 6, pressT)!,
                                       ),
+                                    ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(height / 2),
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (widget.icon != null) ...[
+                                          Icon(widget.icon,
+                                              size: iconSize,
+                                              color: theme.onPrimary),
+                                          const SizedBox(width: 8),
+                                        ],
+                                        Text(
+                                          label,
+                                          style: theme.label.copyWith(
+                                            fontSize: fontSize,
+                                            color: theme.onPrimary,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+                        // Component board C05: the pressed frame scatters
+                        // small violet/white dust sparkles around the glow —
+                        // fades in with press, fixed-seed positions (not
+                        // animated drift) since this is a tap-feedback beat,
+                        // not an ambient loop.
+                        if (!_disabled && pressT > 0)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: Opacity(
+                                opacity: pressT,
+                                child: OverflowBox(
+                                  maxWidth: height * 6,
+                                  maxHeight: height * 2.4,
+                                  child: CustomPaint(
+                                    size: Size(height * 6, height * 2.4),
+                                    painter: _PressDustPainter(
+                                      color1: theme.tertiary,
+                                      color2: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     );
                   },
                 ),
@@ -628,4 +659,45 @@ class _ShineStreak extends StatelessWidget {
       },
     );
   }
+}
+
+/// Scattered dust/sparkle marks around a pressed Cosmic CTA (component
+/// board C05's pressed frame) — fixed-seed positions in a ring around the
+/// pill, alternating small squares/diamonds, same family as [NuReward]'s
+/// confetti marks but sized for a single tap beat, not ambient drift.
+class _PressDustPainter extends CustomPainter {
+  final Color color1;
+  final Color color2;
+
+  _PressDustPainter({required this.color1, required this.color2});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final rnd = math.Random(7); // fixed seed: deterministic for goldens
+    const count = 7;
+    for (var i = 0; i < count; i++) {
+      final angle = (i / count) * 2 * math.pi + rnd.nextDouble() * 0.6;
+      // Elliptical, not circular: the canvas (and the pill inside it) is
+      // much wider than tall, so a dust ring needs independent x/y radii
+      // to clear the pill's rounded ends instead of landing on its label.
+      final rx = (size.width / 2) * (0.55 + rnd.nextDouble() * 0.4);
+      final ry = (size.height / 2) * (0.55 + rnd.nextDouble() * 0.4);
+      final pos = center + Offset(math.cos(angle) * rx, math.sin(angle) * ry);
+      final mark = rnd.nextDouble() * (size.height * 0.07) + size.height * 0.03;
+      final color = i.isEven ? color1 : color2;
+      canvas.save();
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(rnd.nextDouble() * math.pi);
+      canvas.drawRect(
+        Rect.fromCenter(center: Offset.zero, width: mark, height: mark),
+        Paint()..color = color.withValues(alpha: 0.85),
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PressDustPainter oldDelegate) =>
+      oldDelegate.color1 != color1 || oldDelegate.color2 != color2;
 }

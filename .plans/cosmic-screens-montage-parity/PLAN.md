@@ -209,3 +209,28 @@ Budget — adds: +2 rounds for steps 8-9 combined (layout/sizing); step 10 (rank
 
 ## Approval gate (Revision 2)
 Nothing in steps 8-13 runs until the user approves this revision (sections 1b-4b).
+
+---
+
+# Revision 3 — nuScreenMaxWidth + board-cell crossover (2026-11-13)
+
+Approved by user. Two deltas:
+1. **`nuScreenMaxWidth` (lib/design/layout/nu_breakpoints.dart) is now in scope**, not just
+   `NuSizes` field values. Root cause for Select Play Mode's card-width gap: this
+   top-level const (960) caps the whole screen's content column on every theme/device
+   ≥960 wide — much higher blast radius than a per-field NuSizes tune. User explicitly
+   approved tuning it directly, gated by the same Teal Glow regression check already
+   required for steps 8-9 (AC-TG extended to cover this file too).
+2. **Crossover with `.plans/cosmic-theme-implementation/`**: the user also asked to push
+   that task's board-cell parity to ≥95% per cell (not just average), INCLUDING reversing
+   3 previously-accepted-as-deliberate deviations (C20 rank badges, C23-24 radar,
+   C25l level-up — see that plan's own PLAN-LOG for the new revision). `NuRankBadge` and
+   `NuScanIndicator` redesigns serve both tasks (board cells + this task's leaderboard/
+   combat-setup screens), so are executed once and scored against both references.
+   That work's own Guardline/budget lives in `.plans/cosmic-theme-implementation/PLAN.md`
+   — not duplicated here. This plan's Guardline additionally allows:
+   - `lib/design/layout/nu_breakpoints.dart`'s `nuScreenMaxWidth`/`nuContentMaxWidth`
+     top-level consts (previously excluded), numeric value changes only
+Budget: no change to the per-device round budgets; the nuScreenMaxWidth change and the
+  rank-badge/radar redesigns are shared fixes re-verified across all 4 profiles at once,
+  same as the nebula fix in Revision 1.

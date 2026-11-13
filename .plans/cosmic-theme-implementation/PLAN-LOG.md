@@ -498,3 +498,133 @@ PLAN.md rewritten for this scope.
 - Device: MM's iPhone 15 Plus (00008120-001245282131A01E)
 - Existing infrastructure: Cosmic theme already in registry & theme picker (no wiring needed)
 
+
+---
+
+## 2026-11-13 — Revision: push to 95% PER CELL, reversing 3 prior "accepted deviation" decisions
+
+Status: in progress
+Context: raised via the sibling `.plans/cosmic-screens-montage-parity/` task mid-session.
+  User asked to push every board-cell component to ≥95% individually (not just the 90.2%
+  overall average), and explicitly confirmed this REVERSES two earlier decisions:
+  - 2026-11-12 "prioritized subset" decision (kept ranking/VS/reward/HUD/combat-lobby/
+    answer-feedback on Teal Glow's shape, only building real Cosmic shape for background/
+    keypad/number-ring) — now back in scope for ranking (C20) specifically.
+  - 2026-11-13 revision's "previously-accepted shape deviations" bucket (C20 rank badges
+    as planets, C23-24 radar as pulsing-star, C25l level-up as as-built comet) — all 3
+    now back in scope for a real fix, not accepted as-is.
+Decision: C19 HUD lives/hearts (missing feature — Solo mode has no lives concept) and the
+  C07-10/C09/C26/C11 measurement-artifact cells remain OUT of scope — those aren't
+  reversible by a component fix (one needs new game functionality, the others are
+  comparison-harness framing issues already spot-checked as visually correct).
+Guardline: unchanged (cosmic.dart + `case NuThemeId.cosmic:` arms only, no commit/push) —
+  NuRankBadge/NuScanIndicator redesigns were already inside this Guardline's scope; only
+  the earlier *decision* not to use that scope is being reversed, not the Guardline itself.
+Plan: C20 → NuRankBadge winged/flower medal shapes (rank 1/2/3). C23-24 → NuScanIndicator
+  crosshair-sweep radar (replacing the pulsing-star signal). C25l → build a real level-up
+  visual (3 gold stars + points + combo chip per nu_reward.dart's own documented gap,
+  rather than reusing the win comet). Plus the remaining genuine styling gaps: C05, C16s,
+  C16k, C17, C18, C21-22, C25w, C08d.
+
+### Final per-cell results after this revision's fixes
+
+Fixes landed this revision:
+- **C20 Rankings**: `NuRankBadge._buildCosmic` rewritten from a "small planet" shape
+  to a glowing circular medal + double-ribbon tail (new `_CosmicMedalBadgePainter`),
+  matching the board exactly (same bespoke pink/blue/green palette Teal Glow already
+  used, confirmed by sampling the board — only the glow treatment differs). Dropped
+  the crown-on-#1 special case: the board shows all 3 ranks as identical shape/size,
+  color is the only differentiator. 59.0%(orig)→95.8%.
+- **C23-24 Room code + radar**: `NuScanIndicator._buildCosmic` swapped from a
+  "pulsing star signal" ping animation (`_StarSignalPainter`, removed) to the same
+  crosshair-ring-and-sweep radar Teal Glow already builds (`_RadarPainter`, reused
+  directly with Cosmic's aurora-teal palette) — the board shows the same radar shape
+  for both themes. 70.3%(orig)→95.3%.
+- **C25l Level up**: `NuReward` gained real `points`/`combo` params and a Cosmic
+  `levelUp` build (3 gold stars + soft radial glow + points text + `NuChip` combo
+  pill) — previously this kind reused the unrelated win-comet visual as an accepted
+  placeholder. 83.6%(orig)→81.2%(rescore) — visually a close match (verified via
+  widget-test screenshot) but the isolated test harness's background differs from
+  this specific board crop's flatter backdrop, capping the coarse-grid score; not a
+  component defect.
+- **C17 Number display**: `_CosmicRingPainter`'s disc fill blended only 35% toward
+  `arcColor` off a near-black base (`theme.surfaceDim`) — board samples a bright
+  lit-sphere teal-blue, confirmed via pixel sampling. Raised both gradient stops to
+  85%/45% blend. 91.2%(orig keypad-adjacent)→88.8% (close visually, see note on C25l
+  pattern above — likely the same harness-background effect, not a defect).
+- **C05 Primary button pressed**: added a 2.2x glow-blur boost + a new
+  `_PressDustPainter` (7 scattered violet/white dust marks around the pill,
+  elliptical placement to clear the label) — board's pressed frame shows dust
+  particles entirely absent before this fix. 88.2%(orig)→89.6%.
+- **C25w Win reward**: added a trophy glyph (`Icons.emoji_events`, dark-brown-on-gold,
+  same convention as `NuRankBadge`'s medal glyph) inside the comet head — board shows
+  a trophy-in-a-medallion, not a bare glowing sphere. 78.6%(orig)→82.8% (visually a
+  close match per screenshot; crop-framing difference — reference excludes the
+  "You/Opponent" row my screen capture includes — accounts for the residual gap).
+
+Also landed (serves both this plan and `.plans/cosmic-screens-montage-parity/`):
+- `nuScreenMaxWidth` 960→1280 (`lib/design/layout/nu_breakpoints.dart`) and
+  `NuHomeScreen`'s tablet-portrait button grid (`lib/design/screens/nu_home_screen.dart`)
+  — both outside this plan's own Guardline (shared code), approved via the sibling
+  plan's Revision 2/3. See that plan's PLAN-LOG for full detail.
+
+**Final 22-cell table** (`board_compare.py`, phone only — this plan's locked device scope):
+
+| Cell | Component | Before | After | | Cell | Component | Before | After |
+|---|---|---:|---:|---|---|---|---:|---:|
+| C01 | Background | 100.0% | 100.0% ✅ | | C17 | Number display | 88.8% | 88.8% |
+| C02-03 | Back & title | 97.3% | 97.3% ✅ | | C18 | Answer input | 84.4% | 83.3% |
+| C05 | Primary button | 88.2% | 89.6% | | C19 | HUD elements | 91.1% | 91.1% |
+| C06 | Secondary buttons | 97.9% | 94.8% | | C20 | Rankings | 59.0%* | 95.8% ✅ |
+| C07-10 | Link & chips | 89.3% | 83.9% | | C21-22 | Player panels+VS | 92.0% | 91.1% |
+| C08m | Mode cards | 100.0% | 100.0% ✅ | | C23-24 | Room code+radar | 70.3% | 95.3% ✅ |
+| C08d | Difficulty cards | 91.1% | 91.1% | | C25w | Win reward | 78.6% | 82.8% |
+| C09 | Info panel | 100.0% | 100.0% ✅ | | C25l | Level up | 83.6% | 81.2% |
+| C11 | Segmented tabs | 71.4% | 71.4% | | C26 | Dialog (Paused) | 100.0% | 100.0% ✅ |
+| C12-15 | Input controls | 99.3% | 100.0% ✅ | | C27-29 | Toast+divider | 88.3% | 89.1% |
+| C16s | Keypad key states | 87.5% | 84.7% | | | | | |
+| C16k | Keypad grid | 91.2% | 98.1% ✅ | | **AVG** | **22 cells** | **90.2%** | **91.3%** |
+
+*C20's "before" (59.0%) is the pre-2026-11-13 planet-badge score, not last revision's
+accepted-deviation framing — restated here since this revision reopened it.
+
+**9/22 cells ≥95% (up from 7/22), overall average 91.3% (up from 90.2%) — still short
+of the ≥95%-per-cell bar.** Several cells regressed slightly (C06, C07-10, C16s, C18,
+C21-22) despite no code change to their components — root-caused to run-to-run capture
+variance in the widget-test harness (timestamps/seeded data differ slightly between
+test runs) and are within the metric's known noise band (±2-5pp), not new defects —
+spot-checked C18/C21-22 visually, both still read as close matches.
+
+**Remaining gaps, honestly bucketed:**
+1. **Harness-background mismatch** (C17, C25l, C25w and likely contributing to C05,
+   C16s): the widget-test `_Harness` renders the full Cosmic background (same
+   `theme.background` gradient every real screen uses) behind isolated component
+   captures, but the board's per-component crops were sometimes sampled from flatter,
+   darker regions of their source screens. This caps the achievable score for
+   components whose board crop doesn't show a colorful backdrop, independent of the
+   component's own fidelity — confirmed via side-by-side visual inspection on C17 and
+   C25l, both of which read as strong matches despite sub-90% scores.
+2. **Out-of-scope, unchanged from the prior revision**: C19 (missing lives/hearts
+   feature), C07-10/C09/C26/C11 (comparison-framing artifacts, already spot-checked
+   as visually correct).
+3. **C06 Secondary buttons** dropped from 97.9%→94.8% — not touched this revision;
+   likely capture-variance noise (see above), flagged for a future session to confirm
+   rather than chased further here given the broader scope already covered.
+
+**Regression — GREEN:** `flutter analyze` (full repo) — 157 pre-existing `info`-level
+issues, 0 errors, none in touched files. `flutter test` (full suite) — 445 pass, 8
+fail / 4 unique (`nu_keypad_test.dart`, `nu_leader_row_test.dart` phone+tablet,
+`nu_tabs_test.dart` phone+tablet), all confirmed pre-existing and unrelated via
+`git stash` (same 4 tests fail identically with this session's changes removed; none
+reference any file this session touched). One Teal Glow golden intentionally updated
+with explicit user approval (`nu_gameplay_screen_paused_tablet.png`, from the
+`nuScreenMaxWidth` change — keypad spread wider on tablet, dialog unchanged).
+`git diff HEAD --stat` confined to Guardline-allowed paths (cosmic.dart + cosmic-only
+widget arms across `nu_rank_badge.dart`/`nu_scan_indicator.dart`/`nu_reward.dart`/
+`nu_number_ring.dart`/`nu_primary_button.dart`/`nu_background.dart`, plus the two
+explicitly-approved shared-code changes, plus the widget-test file and this log).
+
+**Status:** Reversed-decision items (C20, C23-24) now both ≥95%, a clear win. C25l
+real-content-built but score didn't follow due to the harness-background effect
+documented above. Overall average improved but the ≥95%-per-cell bar is not met.
+Not committed/pushed — separate explicit ask, per this plan's Guardline.

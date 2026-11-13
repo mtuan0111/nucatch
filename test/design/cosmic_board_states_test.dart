@@ -176,16 +176,21 @@ void main() {
     await _capture(tester, key, 'C18_idle_correct_wrong');
   });
 
-  testWidgets('C25l — level-up reward (as-built, accepted deviation)',
+  testWidgets('C25l — level-up reward (3 stars + points + combo)',
       (tester) async {
     final key = GlobalKey();
-    await _sizeSurface(tester, 260, 260);
+    await _sizeSurface(tester, 260, 220);
     await tester.pumpWidget(_Harness(
       boundaryKey: key,
       width: 260,
-      height: 260,
+      height: 220,
       child: const Center(
-        child: NuReward(kind: NuRewardKind.levelUp, width: 220),
+        child: NuReward(
+          kind: NuRewardKind.levelUp,
+          width: 220,
+          points: '+20',
+          combo: 3,
+        ),
       ),
     ));
     await tester.pump();
@@ -264,5 +269,70 @@ void main() {
     ));
     await tester.pump();
     await _capture(tester, key, 'C27-29_toast_divider');
+  });
+
+  testWidgets('C20 — rank badges 1/2/3/medal', (tester) async {
+    final key = GlobalKey();
+    await _sizeSurface(tester, 420, 220);
+    await tester.pumpWidget(_Harness(
+      boundaryKey: key,
+      width: 420,
+      height: 220,
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          NuRankBadge(kind: NuRankBadgeKind.one, width: 80),
+          NuRankBadge(kind: NuRankBadgeKind.two, width: 80),
+          NuRankBadge(kind: NuRankBadgeKind.three, width: 80),
+        ],
+      ),
+    ));
+    await tester.pump();
+    await _capture(tester, key, 'C20_rank_badges');
+  });
+
+  testWidgets('C24 — radar', (tester) async {
+    final key = GlobalKey();
+    await _sizeSurface(tester, 260, 260);
+    await tester.pumpWidget(_Harness(
+      boundaryKey: key,
+      width: 260,
+      height: 260,
+      child: const Center(child: NuScanIndicator()),
+    ));
+    await tester.pump();
+    await _capture(tester, key, 'C24_radar');
+  });
+
+  testWidgets('C17 — number ring disc brightness', (tester) async {
+    final key = GlobalKey();
+    await _sizeSurface(tester, 260, 260);
+    await tester.pumpWidget(_Harness(
+      boundaryKey: key,
+      width: 260,
+      height: 260,
+      child: const Center(
+        child: NuNumberRing(value: '34', size: 220, progress: 0.7),
+      ),
+    ));
+    await tester.pump();
+    await _capture(tester, key, 'C17_number_ring');
+  });
+
+  testWidgets('C25w — win reward comet + trophy glyph', (tester) async {
+    final key = GlobalKey();
+    await _sizeSurface(tester, 260, 260);
+    await tester.pumpWidget(_Harness(
+      boundaryKey: key,
+      width: 260,
+      height: 260,
+      child: const Center(
+        child: NuReward(kind: NuRewardKind.win, width: 220),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump();
+    await _capture(tester, key, 'C25w_win_comet');
   });
 }

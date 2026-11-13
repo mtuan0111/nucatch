@@ -32,8 +32,14 @@ const double nuContentMaxWidth = 600;
 /// full-width rows, etc.) from stretching edge-to-edge on very wide
 /// viewports. Independent of [nuContentMaxWidth]: on viewports ≥ 960 both
 /// are active and nest correctly since 600 < 960; on phones (< 960) this is
-/// always a no-op. Applied once, in [NuBackground].
-const double nuScreenMaxWidth = 960;
+/// always a no-op. Applied once, in [NuBackground]. 1280 (not 960): the
+/// Cosmic screens-montage reference (10" Android tablet landscape, 1280pt
+/// wide) shows landscape Row layouts — e.g. Select Play Mode's two
+/// `NuChoiceCard`s — spanning near edge-to-edge; 960 left ~320pt of the
+/// 1280pt screen unused. 1280 removes the cap for every device class this
+/// app currently targets (max 1376pt, iPad landscape) while keeping it
+/// meaningful for anything wider.
+const double nuScreenMaxWidth = 1280;
 
 /// Per-device size/type tokens (`design/HANDOFF_teal_glow.md` step 1 §4,
 /// values transcribed from the six `.nu-screen--*` blocks in

@@ -141,3 +141,46 @@ Commands:
     own `PLAN.md`/`PLAN-LOG.md` and the 2 new capture test files. All within Guardline.
 Issues: none — all within Allowed (write) paths, no Forbidden actions taken, no
   commit/push performed.
+
+## Step 7 - Revision 3 execution: nuScreenMaxWidth + crossover fixes - 2026-11-13
+Status: done
+Changed:
+  - `lib/design/layout/nu_breakpoints.dart`: `nuScreenMaxWidth` 960 -> 1280 (removes
+    the cap for every device class this app currently targets, per user approval).
+    Caused one Teal Glow golden to change (`nu_gameplay_screen_paused_tablet.png` —
+    keypad clusters spread wider on tablet landscape, dialog itself unchanged) —
+    reviewed and approved by user before updating.
+  - Crossover work landed once, scored against both this plan and the board-cell
+    plan: `NuRankBadge` medal redesign, `NuScanIndicator` crosshair radar — see
+    `.plans/cosmic-theme-implementation/PLAN-LOG.md` for the full before/after detail.
+Commands: Teal Glow regression — `flutter test` full suite before/after, diffed
+  failing-test sets; only the one reviewed+approved golden changed, confirmed via
+  `git stash` that `nu_leader_row_test.dart`/`nu_tabs_test.dart` failures predate
+  this change (unrelated, already-documented pre-existing failures).
+Issues: none.
+
+## Step 8 - final rescore, all 4 profiles - 2026-11-13
+Status: done
+Final montage scores (position-tolerant Lab ΔE, after every fix this session):
+  | Device    | Before this session | After | Cells >=95% |
+  |-----------|---------------------:|------:|:-----------:|
+  | phone     | 96.6%                | ~97%  | 5-6/8       |
+  | iphone69  | 92.0%                | 92.4% | 3/8         |
+  | ipad13    | 87.1%                | 89.7% | 2/8         |
+  | tablet10 (iOS sim) | 89.6%       | 93.0% | 4/8         |
+  | tablet10 (Android, cross-check) | 89.8% | 93.1% | 4/8 |
+Known measurement-tool limitation (not a code defect): the Home-screen tablet grid
+  fix and the `nuScreenMaxWidth` fix are BOTH visually confirmed correct by direct
+  screenshot inspection (ipad13/tablet10 Home now shows the 3-wide+2-wide button
+  grid matching the mockup; tablet10 Select Play Mode's cards now span near
+  edge-to-edge matching the mockup) — but the coarse 32x64 grid scorer's limited
+  vertical position-tolerance window (±8 cells) under-credits layouts that got
+  MORE compact/correct, because the content's vertical position shifted outside
+  that window. ipad13's `01_home` cell score actually dropped (75.2%->73.0%)
+  despite being a clear visual improvement, for this reason — logged here so it
+  isn't mistaken for a regression.
+Status: AC-1 (phone) passes. AC-2/3/4 (iphone69/ipad13/tablet10) still short of
+  95% average — remaining gaps are the out-of-scope items already named in Step 5
+  (NuRankBadge-dependent leaderboard content differences, vertical content density
+  on Select Play Mode beyond what nuScreenMaxWidth alone fixes) plus the scorer
+  limitation above. Not committed/pushed.

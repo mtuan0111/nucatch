@@ -495,16 +495,20 @@ class _CosmicRingPainter extends CustomPainter {
     final strokeWidth = size.width * 0.055;
     const tilt = -0.33; // ~-19°, Saturn's ring tilt
 
-    // Component board C17: the planet disc reads as a lit sphere (soft
-    // upper-left highlight fading to the dark edge), not a flat silhouette.
+    // Component board C17: the planet disc reads as a lit sphere — sampled
+    // mid-tones run ~rgb(60-130,90-190,110-220), far brighter than
+    // [discColor] (a near-black surface token) alone can reach even at the
+    // highlight; blending both gradient stops much further toward
+    // [arcColor] gets the disc into that same bright teal-blue range while
+    // [discColor] still darkens the shadow side relative to the highlight.
     final discRect = Rect.fromCircle(center: center, radius: discRadius);
     final discPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(-0.35, -0.45),
         radius: 1.1,
         colors: [
-          Color.lerp(discColor, arcColor, 0.35)!,
-          discColor,
+          Color.lerp(discColor, arcColor, 0.85)!,
+          Color.lerp(discColor, arcColor, 0.45)!,
         ],
       ).createShader(discRect);
     canvas.drawCircle(center, discRadius, discPaint);

@@ -7,12 +7,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import 'nu_chip.dart';
 
 /// `design/canvas/NuReward.dc.html` `kind` prop.
 enum NuRewardKind { win, levelUp }
 
 const _rayColor = Color(0x80FFD25A); // rgba(255,210,90,.5)
 const _glowInner = Color(0x8CFFDC78); // rgba(255,220,120,.55)
+// Dark warm brown for a glyph on a bright gold fill — same convention
+// NuRankBadge's medal glyph uses.
+const _trophyGlyphColor = Color(0xFF7A4A00);
 const _glowOuter = Color(0x00FFC83D); // rgba(255,200,61,0)
 const _trophyShadow = Color(0x8CFF4D8D); // 0 0 14px rgba(255,77,141,.55)
 
@@ -24,9 +28,9 @@ const _trophyShadow = Color(0x8CFF4D8D); // 0 0 14px rgba(255,77,141,.55)
 /// other themes throw [UnimplementedError] until their row is built,
 /// matching [NuThemeRegistry]'s "not implemented yet" convention.
 ///
-/// Only [NuRewardKind.win] is built (the only kind the in-scope screens
-/// need) — `levelUp` (3 gold stars, points number, combo chip) is a
-/// documented gap for whenever a Level-up overlay screen is built.
+/// [NuRewardKind.win] is built for both themes; `levelUp` (3 gold stars,
+/// points number, combo chip — component board C25l) is built for Cosmic
+/// only so far, via [points]/[combo].
 class NuReward extends StatefulWidget {
   final NuRewardKind kind;
 
@@ -36,11 +40,21 @@ class NuReward extends StatefulWidget {
   /// Asset path for the vectorized trophy ([NuTrophySvg]).
   final String svgAsset;
 
+  /// `levelUp` only: the already-formatted points delta (e.g. `'+20'`).
+  /// Omitted entirely when null, same "no data" convention as [NuChip].
+  final String? points;
+
+  /// `levelUp` only: the combo multiplier shown as `COMBO x{combo}`.
+  /// Omitted entirely when null.
+  final int? combo;
+
   const NuReward({
     super.key,
     this.kind = NuRewardKind.win,
     this.width = 220,
     this.svgAsset = 'design/lottieFiles/vectorized-vectorized-clear.svg',
+    this.points,
+    this.combo,
   });
 
   @override
@@ -114,6 +128,9 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
   /// tail) that flies in from off-center and settles, with the shared
   /// theme-colored confetti marks standing in for star dust.
   Widget _buildCosmic(NuTheme theme) {
+    if (widget.kind == NuRewardKind.levelUp) {
+      return _buildCosmicLevelUp(theme);
+    }
     final w = widget.width;
     final h = w * 0.72;
     final center = Offset(w / 2, h * 0.46);
@@ -165,20 +182,119 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
                     offset: startOffset,
                     child: Transform.rotate(
                       angle: settleAngle,
-                      child: CustomPaint(
-                        size: Size(w, h),
-                        painter: _CometPainter(
-                          center: center,
-                          radius: w * 0.11,
-                          gold: theme.gold,
-                          auroraBright: theme.primaryBright,
-                        ),
+                      child: Stack(
+                        children: [
+                          CustomPaint(
+                            size: Size(w, h),
+                            painter: _CometPainter(
+                              center: center,
+                              radius: w * 0.11,
+                              gold: theme.gold,
+                              auroraBright: theme.primaryBright,
+                            ),
+                          ),
+                          // Component board C25w: the comet head frames a
+                          // trophy glyph (like a coin/medallion), not a bare
+                          // glowing sphere — same dark-on-gold glyph
+                          // treatment [NuRankBadge]'s medal kind uses.
+                          Positioned(
+                            left: center.dx - w * 0.072,
+                            top: center.dy - w * 0.072,
+                            child: Icon(
+                              Icons.emoji_events,
+                              size: w * 0.144,
+                              color: _trophyGlyphColor,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ],
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// `kind: levelUp` — component board C25l: three gold stars (center
+  /// biggest, a small sparkle at its top-right), the points delta, and a
+  /// "COMBO x{n}" [NuChip] below. No fly-in/comet motion (that's `win`'s
+  /// motif, not level-up's per the board) — just a soft glow behind the
+  /// center star, consistent with this theme's glow language elsewhere.
+  Widget _buildCosmicLevelUp(NuTheme theme) {
+    final w = widget.width;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: w * 0.42,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      width: w * 0.5,
+                      height: w * 0.5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            theme.gold.withValues(alpha: 0.45),
+                            theme.gold.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(Icons.star, color: theme.gold, size: w * 0.22),
+                        SizedBox(width: w * 0.03),
+                        Icon(Icons.star, color: theme.gold, size: w * 0.34),
+                        SizedBox(width: w * 0.03),
+                        Icon(Icons.star, color: theme.gold, size: w * 0.22),
+                      ],
+                    ),
+                    Positioned(
+                      top: w * 0.02,
+                      right: w * 0.14,
+                      child: Icon(Icons.auto_awesome,
+                          color: theme.gold, size: w * 0.09),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: w * 0.05),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.points != null) ...[
+                    Text(
+                      widget.points!,
+                      style: theme.display.copyWith(
+                        fontSize: w * 0.15,
+                        color: theme.gold,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (widget.combo != null) SizedBox(width: w * 0.06),
+                  ],
+                  if (widget.combo != null)
+                    NuChip(
+                      label: 'COMBO',
+                      value: 'x${widget.combo}',
+                      tone: NuChipTone.gold,
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

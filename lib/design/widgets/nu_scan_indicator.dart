@@ -64,11 +64,12 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
 
   static const _size = 240.0;
 
-  /// Signature motif 7 ("combat screens use... a pulsing star signal") +
-  /// rules §3b O11 ("star signal pulses outward... 2s loop") —
-  /// deliberately NOT Teal Glow's rotating crosshair/sweep radar: staggered
-  /// expanding-and-fading rings (a "ping") from a central glowing star,
-  /// with the same twinkling star blips.
+  /// Component board C23-24 samples the same crosshair-ring-and-sweep radar
+  /// Teal Glow already builds (rings + crosshair + rotating `SweepGradient`
+  /// wedge + blips) — not this widget's earlier "pulsing star signal"
+  /// interpretation of signature motif 7, which the board doesn't actually
+  /// show for this component. Reuses [_RadarPainter] directly with Cosmic's
+  /// own aurora-teal palette.
   Widget _buildCosmic(NuTheme theme) {
     return RepaintBoundary(
       child: AnimatedBuilder(
@@ -82,9 +83,9 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
               children: [
                 CustomPaint(
                   size: const Size(_size, _size),
-                  painter: _StarSignalPainter(
+                  painter: _RadarPainter(
                     t: _controller.value,
-                    ringColor: theme.primaryBright,
+                    color: theme.primary,
                     blipGold: theme.gold,
                     blipMint: theme.tertiary,
                   ),
@@ -213,62 +214,4 @@ class _RadarPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _RadarPainter oldDelegate) =>
       oldDelegate.t != t || oldDelegate.color != color;
-}
-
-/// Staggered expanding-and-fading ring pulses ("star signal") + twinkling
-/// star blips (rules §3b Theme D O11).
-class _StarSignalPainter extends CustomPainter {
-  final double t;
-  final Color ringColor;
-  final Color blipGold;
-  final Color blipMint;
-
-  _StarSignalPainter({
-    required this.t,
-    required this.ringColor,
-    required this.blipGold,
-    required this.blipMint,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final maxR = size.width / 2;
-
-    const ringCount = 3;
-    for (var i = 0; i < ringCount; i++) {
-      final phase = (t + i / ringCount) % 1.0;
-      final r = maxR * phase;
-      final alpha = (1 - phase) * 0.5;
-      if (alpha <= 0.01) continue;
-      canvas.drawCircle(
-        center,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = ringColor.withValues(alpha: alpha),
-      );
-    }
-
-    final rnd = math.Random(3); // fixed seed: deterministic blip positions
-    final blipColors = [blipGold, blipMint];
-    for (var i = 0; i < 4; i++) {
-      final angle = rnd.nextDouble() * 2 * math.pi;
-      final r = maxR * (0.4 + rnd.nextDouble() * 0.5);
-      final pos = center + Offset(math.cos(angle), math.sin(angle)) * r;
-      final blipColor = blipColors[i % blipColors.length];
-      final twinkle =
-          (0.5 + 0.5 * math.sin((t * 2 * math.pi * 2) + i)).clamp(0.3, 1.0);
-      canvas.drawCircle(
-          pos, 3, Paint()..color = blipColor.withValues(alpha: twinkle));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _StarSignalPainter oldDelegate) =>
-      oldDelegate.t != t ||
-      oldDelegate.ringColor != ringColor ||
-      oldDelegate.blipGold != blipGold ||
-      oldDelegate.blipMint != blipMint;
 }
