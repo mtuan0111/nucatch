@@ -135,7 +135,8 @@ class _NuBackButtonState extends State<NuBackButton> {
                   child: Container(
                     alignment: Alignment.center,
                     color: Colors.white.withValues(alpha: 0.10),
-                    child: Icon(Icons.chevron_left, color: theme.onSurface, size: 26),
+                    child: Icon(Icons.chevron_left,
+                        color: theme.onSurface, size: 26),
                   ),
                 ),
               ),

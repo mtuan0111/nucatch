@@ -104,7 +104,8 @@ class NuChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.08),
             border: style.borderColor != null
-                ? Border.all(color: style.borderColor!, width: style.borderWidth)
+                ? Border.all(
+                    color: style.borderColor!, width: style.borderWidth)
                 : null,
             borderRadius: BorderRadius.circular(999),
             boxShadow: style.glow != null ? [style.glow!] : null,
@@ -152,7 +153,8 @@ class NuChip extends StatelessWidget {
     final size = NuSizes.resolve(context).chip;
     final fontSize = size * 0.53; // nu.css: calc(chip * 0.53)
 
-    if (tone == NuChipTone.timer) return _buildTimerCircle(theme, size, fontSize);
+    if (tone == NuChipTone.timer)
+      return _buildTimerCircle(theme, size, fontSize);
 
     final style = _styleFor(theme);
 

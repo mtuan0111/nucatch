@@ -44,6 +44,7 @@ class NuSecondaryButton extends StatefulWidget {
 class _NuSecondaryButtonState extends State<NuSecondaryButton>
     with TickerProviderStateMixin {
   late final AnimationController _pressController;
+
   /// O3 — "Aurora gradient edge rotates around the capsule" (Cosmic only).
   late final AnimationController _rotateController;
   bool get _disabled => widget.onPressed == null;
@@ -339,7 +340,8 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: Listenable.merge([_pressController, _rotateController]),
+              animation:
+                  Listenable.merge([_pressController, _rotateController]),
               builder: (context, child) {
                 final pressT =
                     motion.pressCurve.transform(_pressController.value);

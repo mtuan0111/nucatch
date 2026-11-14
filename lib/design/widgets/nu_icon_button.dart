@@ -141,7 +141,8 @@ class _NuIconButtonState extends State<NuIconButton>
                         child: Container(
                           alignment: Alignment.center,
                           color: Colors.white.withValues(alpha: 0.10),
-                          child: Icon(widget.icon, size: iconSize, color: color),
+                          child:
+                              Icon(widget.icon, size: iconSize, color: color),
                         ),
                       ),
                     ),

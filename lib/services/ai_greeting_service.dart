@@ -75,7 +75,7 @@ The language code to write the message in is: "$locale".
 
       return fallbackText;
     } catch (e) {
-      debugPrint('Error generating AI greeting: \$e');
+      debugPrint('Error generating AI greeting: $e');
       return fallbackText;
     }
   }
@@ -115,7 +115,7 @@ The language code to write the message in is: "$locale".
 
       return fallbackText;
     } catch (e) {
-      debugPrint('Error generating AI reminder: \$e');
+      debugPrint('Error generating AI reminder: $e');
       return fallbackText;
     }
   }
@@ -151,7 +151,7 @@ Message: "$message"
 
       return "NuCatch Daily Reminder";
     } catch (e) {
-      debugPrint('Error generating AI title: \$e');
+      debugPrint('Error generating AI title: $e');
       return "NuCatch Daily Reminder";
     }
   }

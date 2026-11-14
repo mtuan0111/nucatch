@@ -68,7 +68,8 @@ Future<void> _sizeSurface(WidgetTester tester, double w, double h) async {
 }
 
 void main() {
-  testWidgets('C11 — tabs render real Cosmic glass track + aurora selected fill',
+  testWidgets(
+      'C11 — tabs render real Cosmic glass track + aurora selected fill',
       (tester) async {
     final key = GlobalKey();
     await _sizeSurface(tester, 320, 100);
