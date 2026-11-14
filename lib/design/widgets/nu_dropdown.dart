@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
@@ -27,13 +29,69 @@ class NuDropdown extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuDropdown for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C15 — "same chrome as C14" (glass field) + a chevron/popup — the
+  /// aurora accent here is a static 1px edge via the padding trick, since a
+  /// dropdown's "focus" (opening the popup) isn't a persistent state the
+  /// way a text field's typing-focus is.
+  Widget _buildCosmic(NuTheme theme) {
+    return Opacity(
+      opacity: onChanged == null ? 0.4 : 1,
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.all(1),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: SweepGradient(colors: [
+            theme.primary.withValues(alpha: 0.5),
+            theme.tertiary.withValues(alpha: 0.5),
+            theme.gold.withValues(alpha: 0.5),
+            theme.primary.withValues(alpha: 0.5),
+          ]),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(15),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              decoration:
+                  BoxDecoration(color: Colors.white.withValues(alpha: 0.08)),
+              child: Material(
+                type: MaterialType.transparency,
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: value,
+                    isExpanded: true,
+                    isDense: true,
+                    dropdownColor: theme.container,
+                    iconEnabledColor: theme.onSurfaceVariant,
+                    style: theme.body.copyWith(color: theme.onSurfaceVariant),
+                    onChanged: onChanged == null
+                        ? null
+                        : (v) {
+                            if (v != null) onChanged!(v);
+                          },
+                    items: [
+                      for (final o in options)
+                        DropdownMenuItem(value: o, child: Text(o)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

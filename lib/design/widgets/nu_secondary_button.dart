@@ -1,4 +1,5 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,14 +42,18 @@ class NuSecondaryButton extends StatefulWidget {
 }
 
 class _NuSecondaryButtonState extends State<NuSecondaryButton>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _pressController;
+  /// O3 — "Aurora gradient edge rotates around the capsule" (Cosmic only).
+  late final AnimationController _rotateController;
   bool get _disabled => widget.onPressed == null;
 
   @override
   void initState() {
     super.initState();
     _pressController = AnimationController(vsync: this);
+    _rotateController =
+        AnimationController(vsync: this, duration: const Duration(seconds: 6));
   }
 
   @override
@@ -63,10 +68,21 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
   @override
   void dispose() {
     _pressController.dispose();
+    _rotateController.dispose();
     super.dispose();
   }
 
   void _handleTapEnd() => _pressController.reverse();
+
+  void _syncRotate(bool reduceMotion) {
+    if (!reduceMotion && !_rotateController.isAnimating) {
+      _rotateController.repeat();
+    } else if (reduceMotion && _rotateController.isAnimating) {
+      _rotateController
+        ..stop()
+        ..value = 0;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -303,6 +319,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
     final height = NuSizes.resolve(context).buttonSecondary;
     final fontSize = height * 0.34;
     final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+    _syncRotate(MediaQuery.disableAnimationsOf(context));
 
     return Semantics(
       button: true,
@@ -322,7 +339,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: Listenable.merge([_pressController, _rotateController]),
               builder: (context, child) {
                 final pressT =
                     motion.pressCurve.transform(_pressController.value);
@@ -347,18 +364,28 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                   ],
                 );
 
+                // C06: "Same glass capsule, thinner border" — 1px aurora
+                // SweepGradient via the padding trick, same recipe as C05,
+                // plus a real BackdropFilter blur so the capsule is actual
+                // frosted glass, not just a translucent gradient fill.
+                const borderWidth = 1.0;
                 return Transform.translate(
                   offset: Offset(0, lerpDouble(0, 2, pressT)!),
                   child: Container(
                     height: height,
                     width: double.infinity,
-                    alignment: Alignment.center,
+                    padding: const EdgeInsets.all(borderWidth),
                     decoration: BoxDecoration(
-                      gradient: glassGradient,
                       borderRadius: BorderRadius.circular(height / 2),
-                      border: Border.all(
-                        color: borderColor,
-                        width: theme.outlineWidth,
+                      gradient: SweepGradient(
+                        transform: GradientRotation(
+                            _rotateController.value * 2 * math.pi),
+                        colors: [
+                          borderColor,
+                          theme.tertiary,
+                          theme.gold,
+                          borderColor,
+                        ],
                       ),
                       boxShadow: _disabled
                           ? const []
@@ -372,32 +399,61 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                             ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(height / 2),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (widget.icon != null) ...[
-                                  Icon(widget.icon,
-                                      size: widget.iconSize,
-                                      color: theme.onSurface),
-                                  const SizedBox(width: 8),
-                                ],
-                                Text(
-                                  label,
-                                  style: theme.label.copyWith(
-                                    fontSize: fontSize,
-                                    color: theme.onSurface,
-                                  ),
-                                ),
-                              ],
+                      borderRadius:
+                          BorderRadius.circular(height / 2 - borderWidth),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                              child: Container(
+                                  decoration:
+                                      BoxDecoration(gradient: glassGradient)),
                             ),
                           ),
-                        ),
+                          // O3 — "press = inner glow".
+                          if (pressT > 0)
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    gradient: RadialGradient(colors: [
+                                      theme.gold.withValues(
+                                          alpha: lerpDouble(0, 0.25, pressT)!),
+                                      theme.gold.withValues(alpha: 0),
+                                    ]),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          Center(
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (widget.icon != null) ...[
+                                      Icon(widget.icon,
+                                          size: widget.iconSize,
+                                          color: theme.onSurface),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Text(
+                                      label,
+                                      style: theme.label.copyWith(
+                                        fontSize: fontSize,
+                                        color: theme.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

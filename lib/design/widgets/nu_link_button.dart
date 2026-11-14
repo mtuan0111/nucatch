@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../layout/nu_breakpoints.dart';
@@ -58,7 +60,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return widget.variant == NuLinkButtonVariant.pill
+            ? _buildCosmicPill(context, theme)
+            : _buildCosmicText(context, theme);
       case NuThemeId.tealGlow:
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildPill(context, theme)
@@ -67,6 +71,126 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         throw UnimplementedError(
             'NuLinkButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C07 — "Text link teal with a small sparkle icon"
+  /// (`design/nucatch-component-spec.md` Theme D — Cosmic). No glass
+  /// surface needed here, just themed text + a sparkle glyph next to the
+  /// label, same tap-feedback shell as [_buildText].
+  Widget _buildCosmicText(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedOpacity(
+            opacity: _pressed ? 0.6 : 1,
+            duration: duration,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: 16, color: theme.primary),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    widget.label,
+                    style: theme.caption.copyWith(color: theme.primary),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.auto_awesome, size: 13, color: theme.gold),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Same frosted-glass-capsule recipe as [NuSecondaryButton]'s C06 build,
+  /// for the (currently unused by any caller) pill variant.
+  Widget _buildCosmicPill(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final height = NuSizes.resolve(context).buttonLink;
+    final fontSize = height * 0.38;
+    const borderWidth = 1.0;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedContainer(
+            duration: duration,
+            transform: Matrix4.translationValues(0, _pressed ? 3 : 0, 0),
+            transformAlignment: Alignment.center,
+            height: height,
+            padding: const EdgeInsets.all(borderWidth),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(height / 2),
+              gradient: SweepGradient(colors: [
+                theme.primary,
+                theme.tertiary,
+                theme.gold,
+                theme.primary,
+              ]),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(height / 2 - borderWidth),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  color: Colors.white.withValues(alpha: 0.10),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.icon != null) ...[
+                            Icon(widget.icon,
+                                size: widget.iconSize, color: theme.onSurface),
+                            const SizedBox(width: 6),
+                          ],
+                          Text(
+                            widget.label,
+                            style: theme.label.copyWith(
+                                fontSize: fontSize, color: theme.onSurface),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildPill(BuildContext context, NuTheme theme) {

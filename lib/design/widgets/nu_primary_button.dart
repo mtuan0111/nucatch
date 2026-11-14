@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -58,6 +58,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     with TickerProviderStateMixin {
   late final AnimationController _pulseController;
   late final AnimationController _pressController;
+  /// O3 — "Aurora gradient edge rotates around the capsule" (Cosmic only;
+  /// `design/nucatch-design-consistency-rules.md` Theme D animation table).
+  late final AnimationController _rotateController;
   bool _focused = false;
 
   bool get _disabled => widget.onPressed == null;
@@ -67,6 +70,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     super.initState();
     _pulseController = AnimationController(vsync: this, value: 0.5);
     _pressController = AnimationController(vsync: this);
+    _rotateController =
+        AnimationController(vsync: this, duration: const Duration(seconds: 6));
   }
 
   @override
@@ -83,6 +88,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
   void dispose() {
     _pulseController.dispose();
     _pressController.dispose();
+    _rotateController.dispose();
     super.dispose();
   }
 
@@ -94,6 +100,16 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
       _pulseController
         ..stop()
         ..value = 0.5;
+    }
+  }
+
+  void _syncRotate(bool reduceMotion) {
+    if (!reduceMotion && !_rotateController.isAnimating) {
+      _rotateController.repeat();
+    } else if (reduceMotion && _rotateController.isAnimating) {
+      _rotateController
+        ..stop()
+        ..value = 0;
     }
   }
 
@@ -441,6 +457,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     final iconSize = _iconSizeFor(height);
     final fontSize = height * 0.37;
     final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+    _syncRotate(MediaQuery.disableAnimationsOf(context));
 
     return Focus(
       focusNode: widget.focusNode,
@@ -476,8 +493,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
               padding: const EdgeInsets.all(2),
               child: RepaintBoundary(
                 child: AnimatedBuilder(
-                  animation:
-                      Listenable.merge([_pulseController, _pressController]),
+                  animation: Listenable.merge(
+                      [_pulseController, _pressController, _rotateController]),
                   builder: (context, child) {
                     final pressT =
                         motion.pressCurve.transform(_pressController.value);
@@ -489,34 +506,49 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                         lerpDouble(idleGlow, theme.glowBlurMax * 2.2, pressT)!;
                     final glowAlpha = lerpDouble(0.3, 0.75, pressT)!;
 
-                    // Deviation from a saturated cyan fill: the Cosmic
-                    // reference sheet (cosmic_screens_phone_en_v2 panel 1,
-                    // "Instant Start"; the "You Win" "Play Again") draws the
-                    // primary CTA as a muted blue-grey FROSTED pill — the
-                    // nebula read through translucent glass, not an opaque
-                    // aurora block. Sampled highlight rgb(101,132,166) → body
-                    // rgb(69,77,108); reproduced here as a translucent glass so
-                    // the background still shows through, pressed brightening
-                    // toward aurora for feedback. gradPrimary stays bright for
-                    // the other Cosmic surfaces that use it as a fill role.
-                    const heroTop = Color(0xFF8AA6C8);
-                    const heroBottom = Color(0xFF454D6C);
-                    // Component board C05: the pressed state glows violet
-                    // (theme.tertiary), not cyan — a distinct deviation from
-                    // the idle frosted-glass read, kept that way because
-                    // it's the one frame in the whole sheet drawn this
-                    // color.
+                    // Both the board (`cosmic_board_v2.jpg` C05) and the
+                    // screens montage (`cosmic_screens_phone_en_v2.jpg`
+                    // panel 1, "Instant Start") show this as a vivid,
+                    // saturated teal-to-mint glowing pill, not a muted
+                    // blue-grey frosted one — the earlier "muted FROSTED
+                    // pill" deviation (sampled rgb(101,132,166)→rgb(69,77,108))
+                    // was a misread, corrected here (Phase 2, same failure
+                    // mode already found twice elsewhere this cycle:
+                    // NuRankBadge's crown, NuScanIndicator's shape).
                     final heroGlass = LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Color.lerp(heroTop, theme.tertiary, pressT * 0.6)!
-                            .withValues(alpha: lerpDouble(0.80, 0.92, pressT)!),
-                        Color.lerp(heroBottom, theme.tertiary, pressT * 0.35)!
-                            .withValues(alpha: lerpDouble(0.82, 0.92, pressT)!),
+                        Color.lerp(theme.primary, theme.tertiary, pressT * 0.6)!
+                            .withValues(alpha: lerpDouble(0.88, 0.95, pressT)!),
+                        Color.lerp(theme.success, theme.tertiary, pressT * 0.35)!
+                            .withValues(alpha: lerpDouble(0.85, 0.95, pressT)!),
+                      ],
+                    );
+                    // O3 — "press = inner glow": a soft aurora-tinted radial
+                    // wash inside the glass, separate from the outer
+                    // BoxShadow glow and the press-dust sparkles, brightening
+                    // with press.
+                    final innerGlow = RadialGradient(
+                      colors: [
+                        theme.gold.withValues(alpha: lerpDouble(0, 0.35, pressT)!),
+                        theme.gold.withValues(alpha: 0),
                       ],
                     );
 
+                    // C05: "Frosted glass capsule ... with 1.5px aurora
+                    // border (SweepGradient teal → violet → gold)"
+                    // (`design/nucatch-component-spec.md`). Border via the
+                    // padding trick (`Border.all` can't carry a gradient):
+                    // an outer SweepGradient-filled pill inset by
+                    // `theme.outlineWidth` around the inner glass content.
+                    // The sweep's stops lerp toward `theme.tertiary` on
+                    // press, preserving the board's "pressed state glows
+                    // violet" deviation noted above instead of discarding it.
+                    final auroraEdge = Color.lerp(
+                        theme.primary, theme.tertiary, pressT)!;
+                    final auroraMid = Color.lerp(
+                        theme.gold, theme.tertiary, pressT)!;
                     return Stack(
                       clipBehavior: Clip.none,
                       alignment: Alignment.center,
@@ -526,20 +558,24 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                           child: Container(
                             height: height,
                             width: double.infinity,
+                            padding: EdgeInsets.all(theme.outlineWidth),
                             decoration: BoxDecoration(
-                              gradient: heroGlass,
                               borderRadius: BorderRadius.circular(height / 2),
-                              border: Border.all(
-                                color: Color.lerp(
-                                    theme.primary, theme.tertiary, pressT)!,
-                                width: theme.outlineWidth,
+                              gradient: SweepGradient(
+                                transform: GradientRotation(
+                                    _rotateController.value * 2 * math.pi),
+                                colors: [
+                                  auroraEdge,
+                                  theme.tertiary,
+                                  auroraMid,
+                                  auroraEdge,
+                                ],
                               ),
                               boxShadow: _disabled
                                   ? const []
                                   : [
                                       BoxShadow(
-                                        color: Color.lerp(theme.primary,
-                                                theme.tertiary, pressT)!
+                                        color: auroraEdge
                                             .withValues(alpha: glowAlpha),
                                         blurRadius: glowBlur,
                                         spreadRadius: lerpDouble(2, 6, pressT)!,
@@ -547,33 +583,55 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                                     ],
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(height / 2),
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 16),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        if (widget.icon != null) ...[
-                                          Icon(widget.icon,
-                                              size: iconSize,
-                                              color: theme.onPrimary),
-                                          const SizedBox(width: 8),
-                                        ],
-                                        Text(
-                                          label,
-                                          style: theme.label.copyWith(
-                                            fontSize: fontSize,
-                                            color: theme.onPrimary,
-                                          ),
-                                        ),
-                                      ],
+                              borderRadius:
+                                  BorderRadius.circular(height / 2 - theme.outlineWidth),
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: BackdropFilter(
+                                      filter:
+                                          ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                                      child:
+                                          Container(decoration: BoxDecoration(gradient: heroGlass)),
                                     ),
                                   ),
-                                ),
+                                  if (pressT > 0)
+                                    Positioned.fill(
+                                      child: IgnorePointer(
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                              gradient: innerGlow),
+                                        ),
+                                      ),
+                                    ),
+                                  Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            if (widget.icon != null) ...[
+                                              Icon(widget.icon,
+                                                  size: iconSize,
+                                                  color: theme.onPrimary),
+                                              const SizedBox(width: 8),
+                                            ],
+                                            Text(
+                                              label,
+                                              style: theme.label.copyWith(
+                                                fontSize: fontSize,
+                                                color: theme.onPrimary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),

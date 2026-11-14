@@ -68,17 +68,25 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     _syncSweep(reduceMotion);
     switch (theme.id) {
+      // C24 — "Pulsing star signal rings": every color this method reads
+      // (radarFillPrimary/Tertiary, radarRingPrimary/Tertiary,
+      // radarGlowPrimary/Tertiary, radarSweepPrimary/Tertiary, gold,
+      // glowGold, primary, glowPrimary) is already a theme-parameterized
+      // NuTheme field — CosmicTheme already overrides every one of them
+      // with its own distinct values (confirmed: nothing else in the
+      // codebase consumes the radar* fields, so they exist specifically
+      // for this widget). No Teal-Glow-specific literal lives in this
+      // method body, so it's shared rather than forked.
       case NuThemeId.cosmic:
-
       case NuThemeId.tealGlow:
-        return _buildTealGlow(theme);
+        return _buildShared(theme);
       default:
         throw UnimplementedError(
             'NuRadar for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow(NuTheme theme) {
+  Widget _buildShared(NuTheme theme) {
     final pink = widget.tone == NuRadarTone.tertiary;
     final fill = pink ? theme.radarFillTertiary : theme.radarFillPrimary;
     final ring = pink ? theme.radarRingTertiary : theme.radarRingPrimary;

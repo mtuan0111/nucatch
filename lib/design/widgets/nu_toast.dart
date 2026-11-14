@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -56,13 +57,52 @@ class NuToast extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuToast for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C27 — "Glass bar, teal text" (`design/nucatch-component-spec.md`
+  /// Theme D — Cosmic).
+  Widget _buildCosmic(NuTheme theme) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            border: Border(
+              top: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 18, color: theme.primary),
+                const SizedBox(width: 10),
+              ],
+              Flexible(
+                child: Text(
+                  message,
+                  style: theme.body.copyWith(color: theme.primary),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

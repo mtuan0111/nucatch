@@ -32,17 +32,19 @@ class NuScreenHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
+      // Composed entirely from NuBackButton (has its own Cosmic C02 build)
+      // + a plain theme.h1 Text — nothing Teal-Glow-specific in this method
+      // body, so both themes share it.
       case NuThemeId.cosmic:
-
       case NuThemeId.tealGlow:
-        return _buildTealGlow(context, theme);
+        return _buildShared(context, theme);
       default:
         throw UnimplementedError(
             'NuScreenHeader for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow(BuildContext context, NuTheme theme) {
+  Widget _buildShared(BuildContext context, NuTheme theme) {
     final sizes = NuSizes.resolve(context);
     return SizedBox(
       height: sizes.touch + 4,

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
@@ -28,14 +30,31 @@ class NuAnswerInput extends StatefulWidget {
 }
 
 class _NuAnswerInputState extends State<NuAnswerInput>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _cursorController;
+  /// O7 — "Correct: supernova burst" (Cosmic only; one-shot, not looping).
+  late final AnimationController _burstController;
 
   @override
   void initState() {
     super.initState();
     _cursorController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
+    _burstController = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 600));
+    if (widget.status == NuAnswerStatus.correct) {
+      _burstController.forward();
+    }
+  }
+
+  @override
+  void didUpdateWidget(NuAnswerInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.status == NuAnswerStatus.correct &&
+        oldWidget.status != NuAnswerStatus.correct &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _burstController.forward(from: 0);
+    }
   }
 
   @override
@@ -56,6 +75,7 @@ class _NuAnswerInputState extends State<NuAnswerInput>
   @override
   void dispose() {
     _cursorController.dispose();
+    _burstController.dispose();
     super.dispose();
   }
 
@@ -103,13 +123,19 @@ class _NuAnswerInputState extends State<NuAnswerInput>
     final wrong = widget.status == NuAnswerStatus.wrong;
 
     return RepaintBoundary(
-      child: AnimatedSlide(
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeOut,
-        offset: wrong ? const Offset(0, 0.08) : Offset.zero,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          // O7 — "Wrong: number dims and drifts away" — a real lateral
+          // drift (not just a small downward nudge) + a deeper fade.
+          AnimatedSlide(
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeIn,
+        offset: wrong ? const Offset(-0.22, 0.1) : Offset.zero,
         child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 500),
-          opacity: wrong ? 0.55 : 1,
+          duration: const Duration(milliseconds: 700),
+          opacity: wrong ? 0.35 : 1,
           child: TweenAnimationBuilder<double>(
             duration: const Duration(milliseconds: 450),
             curve: Curves.elasticOut,
@@ -178,6 +204,33 @@ class _NuAnswerInputState extends State<NuAnswerInput>
             ),
           ),
         ),
+      ),
+          // O7 — "Correct: supernova burst" — expanding rings + scattered
+          // sparks, one-shot (not a looping ambient effect). Positioned.fill
+          // + OverflowBox so the painter's own size never grows this
+          // widget's own layout footprint (same pattern as NuPrimaryButton's
+          // press-dust particles).
+          if (burst)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: OverflowBox(
+                  maxWidth: 260,
+                  maxHeight: 160,
+                  child: AnimatedBuilder(
+                    animation: _burstController,
+                    builder: (context, _) => CustomPaint(
+                      size: const Size(260, 140),
+                      painter: _SupernovaPainter(
+                        t: _burstController.value,
+                        color1: theme.success,
+                        color2: theme.gold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -258,4 +311,60 @@ class _NuAnswerInputState extends State<NuAnswerInput>
       ),
     );
   }
+}
+
+/// O7 — a one-shot "supernova burst": 3 expanding, fading rings + 8
+/// scattered sparks radiating outward, fixed-seed (deterministic for
+/// goldens), driven by [t] (0..1, not looping).
+class _SupernovaPainter extends CustomPainter {
+  final double t;
+  final Color color1;
+  final Color color2;
+
+  _SupernovaPainter({required this.t, required this.color1, required this.color2});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0) return;
+    final center = size.center(Offset.zero);
+    final maxRadius = size.shortestSide * 0.52;
+    final fade = (1 - t).clamp(0.0, 1.0);
+
+    for (var i = 0; i < 3; i++) {
+      final ringT = (t - i * 0.12).clamp(0.0, 1.0);
+      if (ringT <= 0) continue;
+      final radius = maxRadius * (0.25 + ringT * 0.75);
+      final ringFade = (1 - ringT) * fade;
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..color = (i.isEven ? color1 : color2).withValues(alpha: ringFade * 0.7)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3 - ringT * 2,
+      );
+    }
+
+    final rnd = math.Random(11);
+    const sparkCount = 8;
+    for (var i = 0; i < sparkCount; i++) {
+      final angle = (i / sparkCount) * 2 * math.pi + rnd.nextDouble() * 0.4;
+      final dist = maxRadius * (0.3 + t * (0.7 + rnd.nextDouble() * 0.3));
+      final pos = center + Offset(math.cos(angle) * dist, math.sin(angle) * dist);
+      final sparkLen = 10.0 * fade;
+      final dir = Offset(math.cos(angle), math.sin(angle));
+      canvas.drawLine(
+        pos - dir * sparkLen,
+        pos + dir * sparkLen,
+        Paint()
+          ..color = (i.isEven ? color2 : color1).withValues(alpha: fade * 0.85)
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SupernovaPainter oldDelegate) =>
+      oldDelegate.t != t;
 }

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -40,13 +42,49 @@ class NuTabs extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuTabs for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C11 — "Glass track; selected = aurora gradient fill, dark text"
+  /// (`design/nucatch-component-spec.md` Theme D — Cosmic).
+  Widget _buildCosmic(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            height: sizes.chip + 20,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                      child: _Tab(
+                    label: items[i],
+                    selected: i == selected,
+                    onTap: onChanged == null ? null : () => onChanged!(i),
+                  )),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {
@@ -123,6 +161,7 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
+    final cosmic = theme.id == NuThemeId.cosmic;
     return Semantics(
       button: true,
       selected: widget.selected,
@@ -148,7 +187,16 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
           child: Container(
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: widget.selected ? _gradSelected : null,
+              gradient: widget.selected
+                  ? (cosmic
+                      ? SweepGradient(colors: [
+                          theme.primary,
+                          theme.tertiary,
+                          theme.gold,
+                          theme.primary,
+                        ])
+                      : _gradSelected)
+                  : null,
               borderRadius: BorderRadius.circular(999),
               boxShadow: widget.selected
                   ? [
@@ -171,8 +219,11 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
                       fontSize: 13,
                       fontWeight:
                           widget.selected ? FontWeight.w800 : FontWeight.normal,
-                      color:
-                          widget.selected ? theme.onPrimary : theme.onSurface,
+                      // C11: "selected = ... dark text" for Cosmic, vs Teal
+                      // Glow's white onPrimary.
+                      color: widget.selected
+                          ? (cosmic ? theme.surfaceDim : theme.onPrimary)
+                          : theme.onSurface,
                     ),
                   ),
                 ),

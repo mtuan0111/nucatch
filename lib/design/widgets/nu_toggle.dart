@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../theme/nu_motion.dart';
@@ -31,13 +33,94 @@ class NuToggle extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuToggle for ${theme.id} is not implemented yet.');
     }
+  }
+
+  Widget _buildCosmic(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final switchVisual = _buildCosmicSwitchVisual(theme, duration);
+
+    return Semantics(
+      toggled: value,
+      button: true,
+      enabled: onChanged != null,
+      label: label,
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: label == null
+            ? switchVisual
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(label!, style: theme.label),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  switchVisual,
+                ],
+              ),
+      ),
+    );
+  }
+
+  /// C12 — "Glass track; thumb = glowing star orb"
+  /// (`design/nucatch-component-spec.md` Theme D — Cosmic).
+  Widget _buildCosmicSwitchVisual(NuTheme theme, Duration duration) {
+    return AnimatedContainer(
+      duration: duration,
+      width: 52,
+      height: 32,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            color: value
+                ? theme.primary.withValues(alpha: 0.35)
+                : Colors.white.withValues(alpha: 0.08),
+            child: AnimatedAlign(
+              duration: duration,
+              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: (value ? theme.gold : theme.primary)
+                          .withValues(alpha: 0.7),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {

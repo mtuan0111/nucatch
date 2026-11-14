@@ -53,7 +53,7 @@ class _NuSliderState extends State<NuSlider> {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
@@ -63,6 +63,124 @@ class _NuSliderState extends State<NuSlider> {
   }
 
   static const _thumbSize = 20.0;
+
+  /// C13 — "Thin line with constellation dots; thumb = star"
+  /// (`design/nucatch-component-spec.md` Theme D — Cosmic). No glass
+  /// surface called for here — just a thinner track, fixed dot marks along
+  /// it, and a star-shaped glowing thumb instead of Teal Glow's plain white
+  /// disc.
+  Widget _buildCosmic(NuTheme theme) {
+    final label = (widget.labelBuilder ?? (v) => v.round().toString())(
+        widget.min + _fraction * (widget.max - widget.min));
+    const trackHeight = 2.0;
+    const dotFractions = [0.0, 0.25, 0.5, 0.75, 1.0];
+
+    return Opacity(
+      opacity: _disabled ? 0.4 : 1,
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth - _thumbSize;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - _thumbSize / 2, width),
+                    onHorizontalDragUpdate: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - _thumbSize / 2, width),
+                    onHorizontalDragEnd: _disabled
+                        ? null
+                        : (_) => setState(() => _dragFraction = null),
+                    child: SizedBox(
+                      height: 44,
+                      child: Stack(
+                        alignment: Alignment.centerLeft,
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            height: trackHeight,
+                            decoration: BoxDecoration(
+                              color: theme.track,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                          FractionallySizedBox(
+                            widthFactor: _fraction,
+                            child: Container(
+                              height: trackHeight,
+                              decoration: BoxDecoration(
+                                color: theme.primary,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                          for (final f in dotFractions)
+                            Positioned(
+                              left: f * width + _thumbSize / 2 - 1.5,
+                              child: Container(
+                                width: 3,
+                                height: 3,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: theme.gold.withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ),
+                          Positioned(
+                            left: _fraction * width,
+                            child: Container(
+                              width: _thumbSize,
+                              height: _thumbSize,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: theme.gold.withValues(alpha: 0.6),
+                                    blurRadius: 8,
+                                  ),
+                                ],
+                              ),
+                              child: Icon(Icons.star,
+                                  size: _thumbSize * 0.8, color: theme.gold),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: theme.containerLow,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                    color: theme.primaryContainer.withValues(alpha: 0.6)),
+              ),
+              child: Text(
+                label,
+                style: theme.caption.copyWith(
+                  color: theme.onPrimaryContainer,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildTealGlow(NuTheme theme) {
     final label = (widget.labelBuilder ?? (v) => v.round().toString())(

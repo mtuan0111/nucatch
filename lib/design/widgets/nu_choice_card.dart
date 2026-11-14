@@ -1,4 +1,4 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,6 +41,12 @@ class _VariantLook {
   /// "level bars" instead (the difficulty variants).
   final int level;
 
+  /// C08 — "Frosted glass card ... + aurora border": true for
+  /// [_NuChoiceCardState._cosmicGlassLook] only, so [_buildTealGlow] (shared
+  /// with Teal Glow) can add a real `BackdropFilter` without affecting
+  /// Teal Glow's identical-looking opaque cards.
+  final bool backdropBlur;
+
   const _VariantLook({
     required this.gradient,
     required this.textColor,
@@ -51,6 +57,7 @@ class _VariantLook {
     required this.highlightOpacity,
     this.border,
     this.level = 0,
+    this.backdropBlur = false,
   });
 }
 
@@ -186,6 +193,7 @@ class _NuChoiceCardState extends State<NuChoiceCard>
       ],
       highlightOpacity: 0,
       border: Border.fromBorderSide(BorderSide(color: accent, width: 1.5)),
+      backdropBlur: true,
     );
   }
 
@@ -227,6 +235,9 @@ class _NuChoiceCardState extends State<NuChoiceCard>
           highlightOpacity: 0.4,
         );
       case NuChoiceCardVariant.joinRoom:
+        if (cosmic) {
+          return _cosmicGlassLook(theme, theme.tertiary, theme.glowTertiary);
+        }
         return const _VariantLook(
           gradient: LinearGradient(
             colors: [Color(0x21FFFFFF), Color(0x0DFFFFFF)],
@@ -358,6 +369,14 @@ class _NuChoiceCardState extends State<NuChoiceCard>
                       borderRadius: BorderRadius.circular(theme.radiusCard),
                       child: Stack(
                         children: [
+                          if (look.backdropBlur)
+                            Positioned.fill(
+                              child: BackdropFilter(
+                                filter:
+                                    ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                                child: const SizedBox.expand(),
+                              ),
+                            ),
                           if (look.highlightOpacity > 0)
                             Positioned(
                               top: 0,

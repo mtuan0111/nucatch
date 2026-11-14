@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
@@ -26,7 +28,7 @@ class NuGlassPanel extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
@@ -51,6 +53,39 @@ class NuGlassPanel extends StatelessWidget {
         ],
       ),
       child: child,
+    );
+  }
+
+  /// C09 — "Frosted glass panel radius 24, 1px white 12% border" (plain
+  /// white border, no aurora sweep — unlike C08's card, which does call for
+  /// one; `design/nucatch-component-spec.md` Theme D — Cosmic).
+  Widget _buildCosmic(NuTheme theme) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+        boxShadow: [
+          BoxShadow(
+            color: theme.shadowElevation,
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              gradient: theme.gradGlass,
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+              borderRadius: BorderRadius.circular(theme.radiusCard),
+            ),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }

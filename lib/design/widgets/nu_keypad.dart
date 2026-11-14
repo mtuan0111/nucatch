@@ -1,4 +1,4 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -140,31 +140,24 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
                 final glowBlur = lerpDouble(
                     theme.glowBlurMin, theme.glowBlurMax * 1.3, pressT)!;
                 final brighten = pressT * 0.18;
+                // C16: "frosted glass tile ... thin aurora edge" — the edge
+                // is a 1px SweepGradient via the padding trick (`Border.all`
+                // can't carry a gradient), brightening toward the primary
+                // hue on press same as the solid border it replaces. A real
+                // `BackdropFilter` blur sits inside the tile (perf-capped at
+                // sigma 10 — up to 11 of these render simultaneously).
                 return Container(
                   width: size,
                   height: size,
+                  padding: EdgeInsets.all(theme.outlineWidth),
                   decoration: BoxDecoration(
-                    // Component board C16: the key reads as a noticeably
-                    // lit teal-glass tile (not a near-black one with a
-                    // faint tint) — a stronger primary blend + higher alpha
-                    // than the dark-glass convention used for cards/buttons.
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color.lerp(theme.surfaceBright, theme.primary,
-                                0.32 + brighten)!
-                            .withValues(alpha: 0.75 + brighten * 0.5),
-                        Color.lerp(theme.surfaceDim, theme.primary, 0.1)!
-                            .withValues(alpha: 0.68 + brighten * 0.5),
-                      ],
-                    ),
                     borderRadius: BorderRadius.circular(theme.radiusKey),
-                    border: Border.all(
-                      color: theme.primary
-                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
-                      width: theme.outlineWidth,
-                    ),
+                    gradient: SweepGradient(colors: [
+                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      theme.tertiary,
+                      theme.gold,
+                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                    ]),
                     boxShadow: _disabled
                         ? const []
                         : [
@@ -176,10 +169,39 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
                           ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(theme.radiusKey),
+                    borderRadius: BorderRadius.circular(
+                        theme.radiusKey - theme.outlineWidth),
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
+                        Positioned.fill(
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                // Component board C16: the key reads as a
+                                // noticeably lit teal-glass tile (not a
+                                // near-black one with a faint tint) — a
+                                // stronger primary blend + higher alpha than
+                                // the dark-glass convention cards/buttons use.
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color.lerp(theme.surfaceBright,
+                                            theme.primary, 0.32 + brighten)!
+                                        .withValues(
+                                            alpha: 0.75 + brighten * 0.5),
+                                    Color.lerp(theme.surfaceDim, theme.primary,
+                                            0.1)!
+                                        .withValues(
+                                            alpha: 0.68 + brighten * 0.5),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                         if (pressT > 0)
                           Opacity(
                             opacity: (1 - pressT * 0.3) * pressT,

@@ -27,13 +27,50 @@ class NuScreenTitle extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuScreenTitle for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C03 — "H1 Lexend 600, white; optional faint star sparkle at the title
+  /// end" (`design/nucatch-component-spec.md` Theme D — Cosmic). `theme.h1`
+  /// is already Lexend 600 white — the only Cosmic-specific addition is the
+  /// trailing sparkle glyph.
+  Widget _buildCosmic(NuTheme theme) {
+    final sparkle = WidgetSpan(
+      alignment: PlaceholderAlignment.middle,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 6),
+        child: Icon(Icons.auto_awesome,
+            size: (theme.h1.fontSize ?? 28) * 0.5,
+            color: theme.gold.withValues(alpha: 0.6)),
+      ),
+    );
+    if (accentText == null) {
+      return RichText(
+        textAlign: textAlign,
+        text: TextSpan(
+          style: theme.h1,
+          children: [TextSpan(text: text), sparkle],
+        ),
+      );
+    }
+    return RichText(
+      textAlign: textAlign,
+      text: TextSpan(
+        style: theme.h1,
+        children: [
+          TextSpan(text: '$text '),
+          TextSpan(
+              text: accentText, style: theme.h1.copyWith(color: theme.primary)),
+          sparkle,
+        ],
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

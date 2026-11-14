@@ -151,6 +151,10 @@ flutter:
       fonts:
         - asset: assets/fonts/Exo_2/Exo2-VariableFont_wght.ttf
 
+    - family: Lexend
+      fonts:
+        - asset: assets/fonts/Lexend/Lexend-VariableFont_wght.ttf
+
     - family: Roboto Mono
       fonts:
         - asset: assets/fonts/Roboto_Mono/RobotoMono-VariableFont_wght.ttf

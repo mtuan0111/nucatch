@@ -1,3 +1,56 @@
+## Released on: 14/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 101          | 1                 | 2.8.15  |
+| iOS      | 100          | 1                 | 2.8.15  |
+
+### Release note:
+- General update and improvements
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.15 - 101 / 2.8.15 - 100 _ General update and improvements`
+
+#### Brief for Store's new update:
+
+_ General app updates and improvements across the platform.
+_ Bug fixes and performance enhancements.
+_ Cập nhật và cải thiện ứng dụng chung trên nền tảng.
+_ Sửa lỗi và nâng cao hiệu suất.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.15.1 --build-number=101 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.15 --build-number=100.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.15 --build-number=101 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.15 --build-number=100 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.15.1 build_number:101)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.15 build_number:100.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.15 build_number:101 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.15 build_number:100 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 07/11/2026
 ### Version:
 | Platform | Build Number | Test Build Number | Version |

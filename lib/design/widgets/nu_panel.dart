@@ -24,13 +24,58 @@ class NuPanel extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C09 — "Frosted glass panel radius 24, 1px white 12% border"
+  /// (`design/nucatch-component-spec.md` Theme D — Cosmic) — same
+  /// [LiquidGlassLens]/[NuGlassStyles.panel] mechanism Teal Glow already
+  /// uses in this file (already theme-parameterized via `theme.radiusCard`),
+  /// just the plain white border the spec calls for instead of Teal Glow's
+  /// mint-tinted one.
+  Widget _buildCosmic(NuTheme theme) {
+    return LiquidGlassLens(
+      opacity: 1,
+      style: NuGlassStyles.panel(theme: theme),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.12),
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(theme.radiusCard),
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (label != null) ...[
+                Row(
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 18, color: theme.primary),
+                      const SizedBox(width: 8),
+                    ],
+                    Text(label!, style: theme.label),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+              child,
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -29,8 +31,9 @@ class _NuBackButtonState extends State<NuBackButton> {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.tealGlow:
-      case NuThemeId.cosmic:
         return _buildTealGlow(context, theme);
+      case NuThemeId.cosmic:
+        return _buildCosmic(context, theme);
       default:
         throw UnimplementedError(
             'NuBackButton for ${theme.id} is not implemented yet.');
@@ -79,6 +82,63 @@ class _NuBackButtonState extends State<NuBackButton> {
                 ),
               ),
               child: Icon(Icons.chevron_left, color: theme.onSurface, size: 26),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C02 — "44 circle, frosted glass (BackdropFilter blur 12, white 10%),
+  /// 1px aurora gradient border" (`design/nucatch-component-spec.md`
+  /// Theme D — Cosmic, row C02). Aurora border via the padding trick (an
+  /// outer gradient-filled circle inset by 1px around an inner circle
+  /// holding the blurred glass) since `Border.all` can't carry a gradient.
+  Widget _buildCosmic(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: 'Back',
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                setState(() => _pressed = true);
+              },
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedScale(
+            scale: _pressed ? 0.9 : 1,
+            duration: duration,
+            curve: motion.pressCurve,
+            child: Container(
+              width: 44,
+              height: 44,
+              padding: const EdgeInsets.all(1),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: SweepGradient(
+                  colors: [theme.primary, theme.tertiary, theme.gold, theme.primary],
+                ),
+              ),
+              child: ClipOval(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: Container(
+                    alignment: Alignment.center,
+                    color: Colors.white.withValues(alpha: 0.10),
+                    child: Icon(Icons.chevron_left, color: theme.onSurface, size: 26),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

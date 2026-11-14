@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
@@ -28,7 +30,13 @@ class NuTextField extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _CosmicTextField(
+          controller: controller,
+          placeholder: placeholder,
+          onChanged: onChanged,
+          enabled: enabled,
+          theme: theme,
+        );
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
@@ -68,6 +76,115 @@ class NuTextField extends StatelessWidget {
               border: InputBorder.none,
               hintText: placeholder,
               hintStyle: theme.body.copyWith(color: theme.muted),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// C14/C15 — "Glass field with aurora underline on focus"
+/// (`design/nucatch-component-spec.md` Theme D — Cosmic). A private
+/// `StatefulWidget` (unlike [NuTextField]'s stateless Teal Glow path) since
+/// tracking focus for the underline needs its own [FocusNode].
+class _CosmicTextField extends StatefulWidget {
+  final TextEditingController? controller;
+  final String? placeholder;
+  final ValueChanged<String>? onChanged;
+  final bool enabled;
+  final NuTheme theme;
+
+  const _CosmicTextField({
+    required this.controller,
+    required this.placeholder,
+    required this.onChanged,
+    required this.enabled,
+    required this.theme,
+  });
+
+  @override
+  State<_CosmicTextField> createState() => _CosmicTextFieldState();
+}
+
+class _CosmicTextFieldState extends State<_CosmicTextField> {
+  final _focusNode = FocusNode();
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(() {
+      if (_focused != _focusNode.hasFocus) {
+        setState(() => _focused = _focusNode.hasFocus);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = widget.theme;
+    return Opacity(
+      opacity: widget.enabled ? 1 : 0.4,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            alignment: Alignment.centerLeft,
+            child: Stack(
+              children: [
+                Material(
+                  type: MaterialType.transparency,
+                  child: TextField(
+                    focusNode: _focusNode,
+                    controller: widget.controller,
+                    enabled: widget.enabled,
+                    onChanged: widget.onChanged,
+                    style: theme.body.copyWith(color: theme.onSurfaceVariant),
+                    cursorColor: theme.primary,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      hintText: widget.placeholder,
+                      hintStyle: theme.body.copyWith(color: theme.muted),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: AnimatedOpacity(
+                    opacity: _focused ? 1 : 0,
+                    duration: const Duration(milliseconds: 150),
+                    child: Container(
+                      height: 2,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [
+                          theme.primary,
+                          theme.tertiary,
+                          theme.gold,
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

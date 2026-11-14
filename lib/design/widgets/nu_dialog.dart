@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
@@ -50,13 +52,95 @@ class NuDialog extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuDialog for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C26 — "Glass panel with aurora border over blurred background"
+  /// (`design/nucatch-component-spec.md` Theme D — Cosmic) — distinct from
+  /// [NuPanel]'s own C09 (plain white 12% border): the dialog's own spec
+  /// row explicitly calls for the aurora sweep, so this builds its own glass
+  /// wrapper instead of delegating to [NuPanel].
+  Widget _buildCosmic(NuTheme theme) {
+    return AlertTemplate(
+      title: title,
+      showBlur: false,
+      scrimColor: Colors.black.withValues(alpha: 0.6),
+      themedChild: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Container(
+              padding: const EdgeInsets.all(1.5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(theme.radiusCard),
+                gradient: SweepGradient(colors: [
+                  theme.primary,
+                  theme.tertiary,
+                  theme.gold,
+                  theme.primary,
+                ]),
+              ),
+              child: ClipRRect(
+                borderRadius:
+                    BorderRadius.circular(theme.radiusCard - 1.5),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    color: Colors.white.withValues(alpha: 0.08),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          style: theme.h1.copyWith(
+                              fontSize: 24, decoration: TextDecoration.none),
+                          textAlign: TextAlign.center,
+                        ),
+                        if (message != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            message!,
+                            style: theme.body.copyWith(
+                                color: theme.muted,
+                                decoration: TextDecoration.none),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                        if (content != null) ...[
+                          const SizedBox(height: 16),
+                          content!,
+                        ],
+                        const SizedBox(height: 20),
+                        NuPrimaryButton(
+                            label: primaryLabel, onPressed: onPrimary),
+                        if (children != null)
+                          for (final child in children!) ...[
+                            const SizedBox(height: 10),
+                            child,
+                          ],
+                        if (secondaryLabel != null) ...[
+                          const SizedBox(height: 10),
+                          NuSecondaryButton(
+                              label: secondaryLabel!, onPressed: onSecondary),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

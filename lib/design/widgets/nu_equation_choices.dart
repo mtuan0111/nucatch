@@ -1,4 +1,4 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,7 +56,7 @@ class NuEquationChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow) {
+    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }
@@ -180,54 +180,106 @@ class _EquationButtonState extends State<_EquationButton>
                 builder: (context, child) {
                   final pressT =
                       motion.pressCurve.transform(_pressController.value);
-                  final idleGradient =
-                      highlight ? theme.gradSuccess : theme.gradKey;
-                  final idleEdge =
-                      highlight ? theme.edgeSuccess : theme.edgeKey;
-                  final gradient =
-                      Gradient.lerp(idleGradient, theme.gradKeyPressed, pressT);
-                  final edgeColor =
-                      Color.lerp(idleEdge, theme.edgeKey, pressT)!;
-                  final edgeDepth = lerpDouble(5.0, 1.0, pressT)!;
-                  final translateY = lerpDouble(0, 4, pressT)!;
-                  final scale = lerpDouble(1, 0.98, pressT)!;
-                  return Transform.translate(
-                    offset: Offset(0, translateY),
-                    child: Transform.scale(
-                      scale: scale,
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          gradient: gradient,
-                          borderRadius: BorderRadius.circular(theme.radiusCard),
-                          border: widget.isSelected && !widget.revealCorrect
-                              ? Border.all(color: theme.primary, width: 2)
-                              : null,
-                          boxShadow: [
-                            BoxShadow(
-                                offset: Offset(0, edgeDepth), color: edgeColor),
-                          ],
-                        ),
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              widget.label,
-                              textAlign: TextAlign.center,
-                              style: (widget.textStyle ?? theme.h2)
-                                  .copyWith(color: theme.onSurface),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
+                  return theme.id == NuThemeId.cosmic
+                      ? _buildCosmic(theme, pressT, highlight)
+                      : _buildTealGlow(theme, pressT, highlight);
                 },
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTealGlow(NuTheme theme, double pressT, bool highlight) {
+    final idleGradient = highlight ? theme.gradSuccess : theme.gradKey;
+    final idleEdge = highlight ? theme.edgeSuccess : theme.edgeKey;
+    final gradient = Gradient.lerp(idleGradient, theme.gradKeyPressed, pressT);
+    final edgeColor = Color.lerp(idleEdge, theme.edgeKey, pressT)!;
+    final edgeDepth = lerpDouble(5.0, 1.0, pressT)!;
+    final translateY = lerpDouble(0, 4, pressT)!;
+    final scale = lerpDouble(1, 0.98, pressT)!;
+    return Transform.translate(
+      offset: Offset(0, translateY),
+      child: Transform.scale(
+        scale: scale,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: gradient,
+            borderRadius: BorderRadius.circular(theme.radiusCard),
+            border: widget.isSelected && !widget.revealCorrect
+                ? Border.all(color: theme.primary, width: 2)
+                : null,
+            boxShadow: [
+              BoxShadow(offset: Offset(0, edgeDepth), color: edgeColor),
+            ],
+          ),
+          child: _label(theme),
+        ),
+      ),
+    );
+  }
+
+  /// No dedicated board/montage cell shows this widget in isolation — built
+  /// from the same frosted-glass-pill material language the spec uses for
+  /// other glass pills/cards (C08/C10 in
+  /// `design/nucatch-component-spec.md`'s Theme D — Cosmic table): a
+  /// `BackdropFilter` blur + white ~10% overlay + thin aurora
+  /// `SweepGradient` border via the padding trick (`Border.all` can't carry
+  /// a gradient). The correct-answer reveal swaps the border for a solid
+  /// gold ring instead of the aurora sweep, mirroring Teal Glow's
+  /// gradSuccess swap above.
+  Widget _buildCosmic(NuTheme theme, double pressT, bool highlight) {
+    final scale = lerpDouble(1, 0.98, pressT)!;
+    final selected = widget.isSelected && !widget.revealCorrect;
+    return Transform.scale(
+      scale: scale,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(1),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(theme.radiusCard),
+          gradient: highlight
+              ? LinearGradient(colors: [theme.gold, theme.gold])
+              : SweepGradient(colors: [
+                  theme.primary,
+                  theme.tertiary,
+                  theme.gold,
+                  theme.primary,
+                ]),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(theme.radiusCard - 1),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: highlight ? 0.16 : 0.10),
+                border: selected
+                    ? Border.all(color: theme.primary, width: 2)
+                    : null,
+                borderRadius: BorderRadius.circular(theme.radiusCard - 1),
+              ),
+              child: _label(theme),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _label(NuTheme theme) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Text(
+          widget.label,
+          textAlign: TextAlign.center,
+          style: (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );

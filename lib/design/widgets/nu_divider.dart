@@ -16,7 +16,7 @@ class NuDivider extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow();
       default:
@@ -27,5 +27,39 @@ class NuDivider extends StatelessWidget {
 
   Widget _buildTealGlow() {
     return Container(height: 1, color: Colors.white.withValues(alpha: 0.08));
+  }
+
+  /// C29 — "White 10% with faint star dots"
+  /// (`design/nucatch-component-spec.md` Theme D — Cosmic).
+  Widget _buildCosmic(NuTheme theme) {
+    const dotFractions = [0.15, 0.4, 0.65, 0.88];
+    return SizedBox(
+      height: 3,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(height: 1, color: Colors.white.withValues(alpha: 0.10)),
+          LayoutBuilder(
+            builder: (context, constraints) => Stack(
+              children: [
+                for (final f in dotFractions)
+                  Positioned(
+                    left: f * constraints.maxWidth - 1,
+                    top: 0,
+                    child: Container(
+                      width: 2,
+                      height: 2,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: theme.gold.withValues(alpha: 0.4),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -272,27 +272,30 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
                 ),
               ),
               SizedBox(height: w * 0.05),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.points != null) ...[
-                    Text(
-                      widget.points!,
-                      style: theme.display.copyWith(
-                        fontSize: w * 0.15,
-                        color: theme.gold,
-                        fontWeight: FontWeight.w800,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.points != null) ...[
+                      Text(
+                        widget.points!,
+                        style: theme.display.copyWith(
+                          fontSize: w * 0.15,
+                          color: theme.gold,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    if (widget.combo != null) SizedBox(width: w * 0.06),
+                      if (widget.combo != null) SizedBox(width: w * 0.06),
+                    ],
+                    if (widget.combo != null)
+                      NuChip(
+                        label: 'COMBO',
+                        value: 'x${widget.combo}',
+                        tone: NuChipTone.gold,
+                      ),
                   ],
-                  if (widget.combo != null)
-                    NuChip(
-                      label: 'COMBO',
-                      value: 'x${widget.combo}',
-                      tone: NuChipTone.gold,
-                    ),
-                ],
+                ),
               ),
             ],
           ),

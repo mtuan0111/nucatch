@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../layout/nu_breakpoints.dart';
@@ -40,7 +42,7 @@ class NuChip extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       default:
@@ -49,40 +51,108 @@ class NuChip extends StatelessWidget {
     }
   }
 
+  Widget _buildTimerCircle(NuTheme theme, double size, double fontSize) {
+    // `.nu-chip--timer`: a filled circle, no separate label/value split.
+    // Shared by both themes — the spec doesn't call for a distinct Cosmic
+    // treatment here (C19's HUD countdown is a separate component).
+    final text = value ?? label ?? '';
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const RadialGradient(
+          center: Alignment(-0.2, -0.4),
+          colors: [Color(0xFFFFF0B0), Color(0xFFE3A92C)],
+        ),
+        boxShadow: [
+          BoxShadow(color: theme.gold.withValues(alpha: 0.55), blurRadius: 14),
+        ],
+      ),
+      child: icon != null
+          ? Icon(icon, size: fontSize, color: const Color(0xFF3A2500))
+          : Text(
+              text,
+              style: theme.label.copyWith(
+                fontSize: fontSize,
+                color: const Color(0xFF3A2500),
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+    );
+  }
+
+  /// C10 — "Glass pill + tiny star icon; tone tints: gold, teal, violet"
+  /// (`design/nucatch-component-spec.md` Theme D — Cosmic). Reuses the same
+  /// per-tone [_styleFor] semantics (text/value/glow colors) Teal Glow uses
+  /// — only the pill's own surface becomes real frosted glass, and a small
+  /// star glyph is added when the caller didn't already pass an [icon].
+  Widget _buildCosmic(BuildContext context, NuTheme theme) {
+    final size = NuSizes.resolve(context).chip;
+    final fontSize = size * 0.53;
+    if (tone == NuChipTone.timer) return _buildTimerCircle(theme, size, fontSize);
+
+    final style = _styleFor(theme);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          height: size,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            border: style.borderColor != null
+                ? Border.all(color: style.borderColor!, width: style.borderWidth)
+                : null,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: style.glow != null ? [style.glow!] : null,
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon ?? Icons.auto_awesome,
+                      size: fontSize * 0.85,
+                      color: iconColor ?? style.textColor),
+                  const SizedBox(width: 6),
+                  if (label != null)
+                    Text(
+                      style.uppercase ? label!.toUpperCase() : label!,
+                      style: theme.label.copyWith(
+                        fontSize: fontSize,
+                        fontWeight: FontWeight.normal,
+                        color: style.textColor,
+                      ),
+                    ),
+                  if (label != null && value != null) const SizedBox(width: 4),
+                  if (value != null)
+                    Text(
+                      value!,
+                      style: theme.label.copyWith(
+                        fontSize: fontSize,
+                        fontWeight: FontWeight.w800,
+                        color: style.valueColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {
     final size = NuSizes.resolve(context).chip;
     final fontSize = size * 0.53; // nu.css: calc(chip * 0.53)
 
-    if (tone == NuChipTone.timer) {
-      // `.nu-chip--timer`: a filled circle, no separate label/value split.
-      final text = value ?? label ?? '';
-      return Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: const RadialGradient(
-            center: Alignment(-0.2, -0.4),
-            colors: [Color(0xFFFFF0B0), Color(0xFFE3A92C)],
-          ),
-          boxShadow: [
-            BoxShadow(
-                color: theme.gold.withValues(alpha: 0.55), blurRadius: 14),
-          ],
-        ),
-        child: icon != null
-            ? Icon(icon, size: fontSize, color: const Color(0xFF3A2500))
-            : Text(
-                text,
-                style: theme.label.copyWith(
-                  fontSize: fontSize,
-                  color: const Color(0xFF3A2500),
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-      );
-    }
+    if (tone == NuChipTone.timer) return _buildTimerCircle(theme, size, fontSize);
 
     final style = _styleFor(theme);
 

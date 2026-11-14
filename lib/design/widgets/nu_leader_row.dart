@@ -60,17 +60,23 @@ class NuLeaderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
+      // C20 — "rows = glass strips with tiny planet icon": the row's glass
+      // (LiquidGlassLens + theme.gradGlass, both already theme-parameterized)
+      // reuses NuRankBadge for ranks 1-3 — already given a real Cosmic
+      // medal build in a prior session. The row's OWN pink/blue/green
+      // ribbon/background tint is this file's own literal palette, checked
+      // against the Cosmic board's C20 cell below (not assumed) before
+      // deciding to share rather than fork this method.
       case NuThemeId.cosmic:
-
       case NuThemeId.tealGlow:
-        return _buildTealGlow(context, theme);
+        return _buildShared(context, theme);
       default:
         throw UnimplementedError(
             'NuLeaderRow for ${theme.id} is not implemented yet.');
     }
   }
 
-  Widget _buildTealGlow(BuildContext context, NuTheme theme) {
+  Widget _buildShared(BuildContext context, NuTheme theme) {
     final sizes = NuSizes.resolve(context);
     final semanticsLabel = '$rank. $player, $mode, $date, $score';
     final content =

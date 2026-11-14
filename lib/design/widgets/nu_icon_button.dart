@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -72,13 +74,85 @@ class _NuIconButtonState extends State<NuIconButton>
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+        return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuIconButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C02 — "44 circle, frosted glass (BackdropFilter blur 12, white 10%),
+  /// 1px aurora gradient border" (`design/nucatch-component-spec.md`
+  /// Theme D — Cosmic, row C02). The aurora border is a `SweepGradient`
+  /// (teal → violet → gold, per `theme.primary`/`theme.tertiary`/
+  /// `theme.gold`) applied via the padding trick, since `Border.all` can't
+  /// carry a gradient: an outer gradient-filled circle inset by 1px around
+  /// an inner circle holding the actual blurred/filled glass.
+  Widget _buildCosmic(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final size = widget.small ? sizes.iconButton : sizes.touch;
+    final iconSize = size * 0.5;
+    final color = widget.iconColor ?? theme.primary;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT = _pressController.value;
+                final scale = 1 - pressT * 0.08;
+                return Transform.scale(
+                  scale: scale,
+                  child: Container(
+                    width: size,
+                    height: size,
+                    padding: const EdgeInsets.all(1),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: SweepGradient(
+                        colors: [
+                          theme.primary,
+                          theme.tertiary,
+                          theme.gold,
+                          theme.primary,
+                        ],
+                      ),
+                    ),
+                    child: ClipOval(
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                        child: Container(
+                          alignment: Alignment.center,
+                          color: Colors.white.withValues(alpha: 0.10),
+                          child: Icon(widget.icon, size: iconSize, color: color),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {
