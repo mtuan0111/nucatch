@@ -79,6 +79,11 @@
     text-transform:uppercase; color:var(--cyan); text-decoration:none;
     background:var(--cyan-hair); border:1px solid var(--cyan-dim);
   }
+  .device-link{
+    display:inline-flex; align-items:center; padding:5px 11px; font-family:var(--font-u); font-weight:700; font-size:11px; letter-spacing:1px;
+    text-transform:uppercase; color:var(--text); text-decoration:none;
+    background:rgba(255,255,255,.03); border:1px solid var(--cyan-faint);
+  }
 
   .intro{font-size:14.5px; line-height:1.65; color:var(--text); max-width:70ch; margin:22px 0 34px; font-weight:600;}
   .intro code{font-family:ui-monospace,monospace; font-size:.85em; color:var(--cyan); background:var(--cyan-hair); border:1px solid var(--cyan-faint); padding:1px 6px;}
@@ -326,6 +331,12 @@
       </div>
       <div class="sub">// System Boot · Lock-On Interface</div>
       <a id="index-link" href="index.html">‹ All Themes</a>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <span style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);align-self:center;margin-right:2px;">Device Previews:</span>
+        <a class="device-link" href="https://claude.ai/code/artifact/c7567114-b9b1-416a-b1f8-e5dc679fc1c1">Phone</a>
+        <a class="device-link" href="https://claude.ai/code/artifact/da22b04a-703c-4edf-adac-bac68f76e4a7">Tablet</a>
+        <a class="device-link" href="https://claude.ai/code/artifact/9697f770-b52c-4f5b-9e29-96765d102ec3">iPhone</a>
+      </div>
     </div>
     <div class="masthead-meta">
       <div><b>Theme H</b> — "system boot, lock-on"</div>
