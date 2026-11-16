@@ -19,10 +19,25 @@ class NuDivider extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow();
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuDivider for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C29 — HTML `.divider`: magenta, 1px, 30% opacity, 6px glow.
+  Widget _buildNeonArcade(NuTheme theme) {
+    return Container(
+      height: 1,
+      decoration: BoxDecoration(
+        color: theme.energy.withValues(alpha: 0.3),
+        boxShadow: [
+          BoxShadow(color: theme.energy.withValues(alpha: 0.5), blurRadius: 6),
+        ],
+      ),
+    );
   }
 
   Widget _buildTealGlow() {

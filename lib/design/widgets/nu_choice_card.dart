@@ -161,10 +161,205 @@ class _NuChoiceCardState extends State<NuChoiceCard>
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme, motion);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme, motion);
       default:
         throw UnimplementedError(
             'NuChoiceCard for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C08 — "Dark fill, 2px neon outline (solo cyan, combat magenta, easy
+  /// green, medium orange, hard gold, extreme magenta...). Icon inside a
+  /// neon circle outline" (component-spec §3 Theme B C08); HTML
+  /// `.choice-card`/`.diff-tile`: transparent dark fill, no gradient, no
+  /// "candy edge" offset shadow like Teal Glow/Cosmic — just outline + bloom.
+  Widget _buildNeonArcade(NuTheme theme, NuMotion motion) {
+    final accent = _neonAccentFor(theme);
+    final sizes = NuSizes.resolve(context);
+    final tile = widget.layout == NuChoiceCardLayout.tile;
+    final compact = widget.variant != NuChoiceCardVariant.solo &&
+        widget.variant != NuChoiceCardVariant.combat &&
+        widget.variant != NuChoiceCardVariant.createRoom;
+    final minHeight = compact ? sizes.cardCompact : sizes.card;
+    final iconSize = compact ? sizes.cardCompact * 0.62 : sizes.card * 0.54;
+    final level = _neonLevelFor(widget.variant);
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.title,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final blur = lerpDouble(theme.glowBlurMin + 4,
+                    theme.glowBlurMax, pressT)!;
+                return Container(
+                  constraints: BoxConstraints(minHeight: minHeight),
+                  width: double.infinity,
+                  padding: tile
+                      ? const EdgeInsets.all(8)
+                      : const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                  decoration: BoxDecoration(
+                    color: theme.surfaceDim.withValues(alpha: 0.7),
+                    border: Border.all(color: accent, width: theme.outlineWidth),
+                    borderRadius: BorderRadius.circular(theme.radiusCard),
+                    boxShadow: _disabled
+                        ? const []
+                        : [
+                            BoxShadow(
+                                color: accent.withValues(alpha: 0.4),
+                                blurRadius: blur),
+                          ],
+                  ),
+                  child: tile
+                      ? _neonTileContent(theme, accent)
+                      : _neonRowContent(theme, accent, iconSize, level),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Color _neonAccentFor(NuTheme theme) => switch (widget.variant) {
+        NuChoiceCardVariant.solo ||
+        NuChoiceCardVariant.createRoom ||
+        NuChoiceCardVariant.pickRight =>
+          theme.primary,
+        NuChoiceCardVariant.combat || NuChoiceCardVariant.joinRoom =>
+          theme.energy,
+        NuChoiceCardVariant.easy => theme.easy,
+        NuChoiceCardVariant.medium => theme.medium,
+        NuChoiceCardVariant.hard => theme.hard,
+        NuChoiceCardVariant.extreme => theme.extreme,
+      };
+
+  int _neonLevelFor(NuChoiceCardVariant variant) => switch (variant) {
+        NuChoiceCardVariant.easy => 1,
+        NuChoiceCardVariant.medium => 2,
+        NuChoiceCardVariant.hard => 3,
+        NuChoiceCardVariant.extreme => 4,
+        _ => 0,
+      };
+
+  Widget _neonRowContent(
+      NuTheme theme, Color accent, double iconSize, int level) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: iconSize,
+          height: iconSize,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: accent, width: 1.5),
+          ),
+          child: level > 0
+              ? _neonLevelBars(accent, level)
+              : widget.icon != null
+                  ? Icon(widget.icon, color: accent, size: iconSize * 0.5)
+                  : null,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      widget.title,
+                      style:
+                          theme.h2.copyWith(fontSize: 15, color: theme.onSurface),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (widget.badge != null) ...[
+                    const SizedBox(width: 8),
+                    NuChip(label: widget.badge, tone: NuChipTone.info),
+                  ],
+                ],
+              ),
+              if (widget.description != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  widget.description!,
+                  style: theme.body.copyWith(
+                      fontSize: 12, fontWeight: FontWeight.w600, color: theme.muted),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Icon(Icons.chevron_right, color: accent.withValues(alpha: 0.7)),
+      ],
+    );
+  }
+
+  Widget _neonTileContent(NuTheme theme, Color accent) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          widget.title,
+          textAlign: TextAlign.center,
+          style: theme.h2.copyWith(fontSize: 14, letterSpacing: 0.5, color: accent),
+        ),
+        if (widget.description != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            widget.description!,
+            textAlign: TextAlign.center,
+            style: theme.body.copyWith(fontSize: 12, color: theme.muted),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _neonLevelBars(Color accent, int level) {
+    const heights = [8.0, 14.0, 20.0, 26.0];
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < 4; i++) ...[
+          if (i > 0) const SizedBox(width: 3),
+          Container(
+            width: 4,
+            height: heights[i] * 0.6,
+            decoration: BoxDecoration(
+              color: i < level ? accent : accent.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   /// Cosmic's mode cards are frosted glass over the nebula (dark translucent

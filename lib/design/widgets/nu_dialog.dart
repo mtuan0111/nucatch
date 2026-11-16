@@ -55,10 +55,84 @@ class NuDialog extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuDialog for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C26 — "Dark panel with double neon outline" (component-spec §3 Theme B
+  /// C26); HTML `.dialog-demo`: `background:rgba(11,4,32,.85)`, 1.5px cyan
+  /// border, a 1px magenta ring (`box-shadow:0 0 0 1px rgba(magenta,.4)`) +
+  /// a 24px cyan bloom — distinct from [NuPanel]'s own plain C09 border.
+  Widget _buildNeonArcade(NuTheme theme) {
+    return AlertTemplate(
+      title: title,
+      showBlur: false,
+      scrimColor: Colors.black.withValues(alpha: 0.6),
+      themedChild: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: theme.surfaceDim.withValues(alpha: 0.85),
+                border: Border.all(color: theme.primary, width: 1.5),
+                borderRadius: BorderRadius.circular(theme.radiusCard),
+                boxShadow: [
+                  BoxShadow(
+                      color: theme.energy.withValues(alpha: 0.4),
+                      spreadRadius: 1),
+                  BoxShadow(
+                      color: theme.primary.withValues(alpha: 0.3),
+                      blurRadius: theme.glowBlurMax),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: theme.h1
+                        .copyWith(fontSize: 17, decoration: TextDecoration.none),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (message != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      message!,
+                      style: theme.body.copyWith(
+                          color: theme.muted, decoration: TextDecoration.none),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  if (content != null) ...[
+                    const SizedBox(height: 16),
+                    content!,
+                  ],
+                  const SizedBox(height: 20),
+                  NuPrimaryButton(label: primaryLabel, onPressed: onPrimary),
+                  if (children != null)
+                    for (final child in children!) ...[
+                      const SizedBox(height: 10),
+                      child,
+                    ],
+                  if (secondaryLabel != null) ...[
+                    const SizedBox(height: 10),
+                    NuSecondaryButton(
+                        label: secondaryLabel!, onPressed: onSecondary),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C26 — "Glass panel with aurora border over blurred background"
