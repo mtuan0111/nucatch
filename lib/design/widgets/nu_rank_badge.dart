@@ -54,6 +54,11 @@ const _medalPalette = _RankPalette(
 const _crownStroke = Color(0xFFC88A12);
 const _medalGlyphColor = Color(0xFF7A4A00);
 
+// `cosmic_registry.html` `.rank-badge.r1`'s radial-gradient inner stop —
+// not an existing `NuTheme` role (ranks 2/3 reuse `primaryBright`/
+// `onTertiaryContainer`, which already equal their HTML stops exactly).
+const _rank1Highlight = Color(0xFFFFE98A);
+
 /// C20 — the podium rank badge: winged shield for ranks 1-3 (crown on #1,
 /// white numeral) and a winged medal (bell + ribbon glyph, no numeral) for
 /// a plain "you finished" result (`design/canvas/NuRankBadge.dc.html`).
@@ -84,13 +89,19 @@ class NuRankBadge extends StatelessWidget {
     }
   }
 
-  /// Component board C20 ("Rankings") samples a glowing circular medal with
-  /// a double-ribbon tail hanging below — not Teal Glow's winged shield, but
-  /// the same bespoke pink/blue/green per-rank palette (`_rank1Palette` etc.
-  /// — the board's medal colors match Teal Glow's exactly; only the glow
-  /// treatment is Cosmic-specific). Replaces this widget's earlier "small
-  /// planet" interpretation of signature motif 6, which the board doesn't
-  /// actually show for this component.
+  /// `design/refs/html/cosmic_registry.html` `.rank-badge`/`::after` (C20):
+  /// a radial-gradient "planet" disc — gold for #1, aurora teal for #2,
+  /// violet for #3 — with a white 40%-alpha ring tilted -20deg and
+  /// flattened to 30% height behind it (the Saturn-ring read of signature
+  /// motif 6, "Ranking: three planets on orbit lines", and
+  /// `nucatch-component-spec.md` §3 C20, "Ranks 1-3 = planets ... gold,
+  /// teal, violet"). Supersedes the earlier pink/blue/green winged-ribbon
+  /// medal, which matched `cosmic_board_v2.jpg` but not this HTML reference
+  /// (the registry's `.rank-badge` is reused verbatim, just scaled down,
+  /// for the Top Score sheet's mini leaderboard rows). `medal` (Game Over's
+  /// standalone "you finished" badge) has no dedicated reference anywhere
+  /// in the screens — it reuses rank 1's gold planet with no numeral rather
+  /// than inventing new iconography.
   Widget _buildCosmic(NuTheme theme) {
     const viewBoxHeight = 100.0;
     final label = switch (kind) {
@@ -98,6 +109,23 @@ class NuRankBadge extends StatelessWidget {
       NuRankBadgeKind.two => 'Rank 2',
       NuRankBadgeKind.three => 'Rank 3',
       NuRankBadgeKind.medal => 'Medal',
+    };
+    final (light, dark, text) = switch (kind) {
+      NuRankBadgeKind.one || NuRankBadgeKind.medal => (
+          _rank1Highlight,
+          theme.gold,
+          theme.onPrimary
+        ),
+      NuRankBadgeKind.two => (
+          theme.primaryBright,
+          theme.primary,
+          theme.onPrimary
+        ),
+      NuRankBadgeKind.three => (
+          theme.onTertiaryContainer,
+          theme.tertiary,
+          theme.onSurface
+        ),
     };
     return Semantics(
       image: true,
@@ -107,11 +135,12 @@ class NuRankBadge extends StatelessWidget {
           width: width,
           height: width * (viewBoxHeight / 100),
           child: CustomPaint(
-            painter: _CosmicMedalBadgePainter(
+            painter: _CosmicPlanetBadgePainter(
               kind: kind,
-              onSurface: theme.onSurface,
+              light: light,
+              dark: dark,
+              textColor: text,
               fontFamily: theme.h1.fontFamily,
-              glow: theme.glowPrimary,
             ),
           ),
         ),
@@ -342,107 +371,89 @@ class _RankBadgePainter extends CustomPainter {
       oldDelegate.glowTertiary != glowTertiary;
 }
 
-/// A glowing circular medal with a double-ribbon tail hanging below —
-/// component board C20 ("Rankings"), not this widget's earlier "small
-/// planet" guess at signature motif 6. Reuses the same bespoke
-/// pink/blue/green per-rank palette Teal Glow's winged shield already uses
-/// (the board's medal colors match it exactly); only the soft ambient glow
-/// behind the disc is Cosmic-specific.
-class _CosmicMedalBadgePainter extends CustomPainter {
+/// `cosmic_registry.html` `.rank-badge`/`::after`: a radial-gradient planet
+/// disc (specular highlight near the top-left over a light-to-dark base)
+/// with a white 40%-alpha ring — a circle flattened to 30% height and
+/// tilted -20deg about the disc's own center, exactly like the CSS
+/// `transform:rotate(-20deg) scaleY(.3)` — sitting behind it as the
+/// "orbit line". See [NuRankBadge._buildCosmic] for the per-rank palette.
+class _CosmicPlanetBadgePainter extends CustomPainter {
   final NuRankBadgeKind kind;
-  final Color onSurface;
+  final Color light;
+  final Color dark;
+  final Color textColor;
   final String? fontFamily;
-  final Color glow;
 
-  _CosmicMedalBadgePainter({
+  _CosmicPlanetBadgePainter({
     required this.kind,
-    required this.onSurface,
+    required this.light,
+    required this.dark,
+    required this.textColor,
     this.fontFamily,
-    required this.glow,
   });
-
-  _RankPalette get _palette => switch (kind) {
-        NuRankBadgeKind.one => _rank1Palette,
-        NuRankBadgeKind.two => _rank2Palette,
-        NuRankBadgeKind.three => _rank3Palette,
-        NuRankBadgeKind.medal => _medalPalette,
-      };
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100;
     canvas.save();
     canvas.scale(s, s);
-    const centerY = 34.0;
-    const centerX = 50.0;
-    const discR = 22.0;
-    const center = Offset(centerX, centerY);
-    final palette = _palette;
+    const center = Offset(50, 50);
+    const discR = 44.0;
+    // CSS `::after{inset:-5px}` on a 28px-radius / 56px-wide reference
+    // disc: ring radius = disc radius * (28 + 5) / 28.
+    const ringR = discR * 33 / 28;
+    // CSS `border:1px solid` on that same 56px-wide reference box.
+    const ringStrokeWidth = 100 / 56;
 
+    // Ambient glow — same recipe as the CSS `box-shadow:0 0 20px -2px`.
     canvas.drawCircle(
       center,
-      discR * 1.3,
+      discR * 1.25,
       Paint()
-        ..color = glow.withValues(alpha: 0.4)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+        ..color = dark.withValues(alpha: 0.35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
 
-    final ribbonTopY = centerY + discR * 0.85;
-    final ribbonBottomY = ribbonTopY + discR * 1.55;
-    final notchTipY = ribbonBottomY - discR * 0.35;
-    final ribbonPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [palette.wingTop, palette.wingBottom],
-      ).createShader(Rect.fromLTWH(
-          centerX - discR, ribbonTopY, discR * 2, ribbonBottomY - ribbonTopY));
-    canvas.drawPath(
-        _ribbon(centerX, ribbonTopY, ribbonBottomY, notchTipY, discR,
-            left: true),
-        ribbonPaint);
-    canvas.drawPath(
-        _ribbon(centerX, ribbonTopY, ribbonBottomY, notchTipY, discR,
-            left: false),
-        ribbonPaint);
+    // Saturn-style ring, drawn in a rotated+flattened coordinate frame so
+    // it reads as a tilted ellipse behind the disc (painted first).
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(-20 * 3.14159265358979 / 180);
+    canvas.scale(1, 0.3);
+    canvas.drawCircle(
+      Offset.zero,
+      ringR,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ringStrokeWidth
+        ..color = Colors.white.withValues(alpha: 0.4),
+    );
+    canvas.restore();
 
-    canvas.drawShadow(
-        Path()..addOval(Rect.fromCircle(center: center, radius: discR)),
-        Colors.black,
-        3,
-        false);
+    // Base radial gradient disc: light core fading to the rank's dark tone.
     canvas.drawCircle(
       center,
       discR,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [palette.shieldTop, palette.shieldBottom],
+        ..shader = RadialGradient(colors: [light, dark])
+            .createShader(Rect.fromCircle(center: center, radius: discR)),
+    );
+    // Specular highlight layered on top (CSS `at 35% 30%` on the box).
+    canvas.drawCircle(
+      center,
+      discR,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.3, -0.4),
+          radius: 0.75,
+          colors: [
+            Colors.white.withValues(alpha: 0.53),
+            Colors.white.withValues(alpha: 0),
+          ],
         ).createShader(Rect.fromCircle(center: center, radius: discR)),
     );
-    canvas.drawCircle(
-      center,
-      discR * 0.82,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.25),
-    );
-    canvas.drawCircle(
-      center,
-      discR,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..color = palette.stroke,
-    );
 
-    if (kind == NuRankBadgeKind.medal) {
-      final glyphPaint = Paint()..color = Colors.white.withValues(alpha: 0.9);
-      canvas.drawPath(_medalCupAt(center, discR), glyphPaint);
-      canvas.drawPath(_medalRibbonAt(center, discR), glyphPaint);
-    } else {
+    if (kind != NuRankBadgeKind.medal) {
       final text = switch (kind) {
         NuRankBadgeKind.one => '1',
         NuRankBadgeKind.two => '2',
@@ -454,9 +465,9 @@ class _CosmicMedalBadgePainter extends CustomPainter {
           text: text,
           style: TextStyle(
             fontFamily: fontFamily,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: 23.2,
+            color: textColor,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -468,44 +479,13 @@ class _CosmicMedalBadgePainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// One ribbon tail, fanned slightly away from center and cut with a V
-  /// notch at the bottom tip (`left` mirrors the shape across [cx]).
-  Path _ribbon(
-      double cx, double topY, double bottomY, double notchY, double discR,
-      {required bool left}) {
-    final dir = left ? -1.0 : 1.0;
-    final innerX = cx;
-    final outerTopX = cx + dir * discR * 0.22;
-    final innerBottomX = cx + dir * discR * 0.18;
-    final notchX = cx + dir * discR * 0.32;
-    final outerBottomX = cx + dir * discR * 0.62;
-    return Path()
-      ..moveTo(innerX, topY)
-      ..lineTo(outerTopX, topY)
-      ..lineTo(outerBottomX, bottomY)
-      ..lineTo(notchX, notchY)
-      ..lineTo(innerBottomX, bottomY)
-      ..close();
-  }
-
-  Path _medalCupAt(Offset c, double r) => Path()
-    ..addOval(Rect.fromCenter(
-        center: Offset(c.dx, c.dy - r * 0.15),
-        width: r * 0.7,
-        height: r * 0.5));
-
-  Path _medalRibbonAt(Offset c, double r) => Path()
-    ..addRect(Rect.fromCenter(
-        center: Offset(c.dx, c.dy + r * 0.35),
-        width: r * 0.35,
-        height: r * 0.4));
-
   @override
-  bool shouldRepaint(covariant _CosmicMedalBadgePainter oldDelegate) =>
+  bool shouldRepaint(covariant _CosmicPlanetBadgePainter oldDelegate) =>
       oldDelegate.kind != kind ||
-      oldDelegate.onSurface != onSurface ||
-      oldDelegate.fontFamily != fontFamily ||
-      oldDelegate.glow != glow;
+      oldDelegate.light != light ||
+      oldDelegate.dark != dark ||
+      oldDelegate.textColor != textColor ||
+      oldDelegate.fontFamily != fontFamily;
 }
 
 class _RankBadgePainterSvg extends CustomPainter {
