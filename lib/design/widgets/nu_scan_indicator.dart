@@ -56,10 +56,41 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuScanIndicator for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C24 — "Neon radar arcs (cyan) on the grid floor" (component-spec §3
+  /// Theme B C24); HTML `.scan`: a grid-pattern circle (not Teal/Cosmic's
+  /// crosshair+sweep+blips radar), 2 concentric cyan rings, a centered
+  /// radar icon. Motion O11 ("neon radar arcs ... 2s loop") drives a
+  /// rotating arc segment in [_NeonRadarPainter].
+  Widget _buildNeonArcade(NuTheme theme) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return SizedBox(
+            width: _size,
+            height: _size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CustomPaint(
+                  size: const Size(_size, _size),
+                  painter: _NeonRadarPainter(t: _controller.value, color: theme.primary),
+                ),
+                Icon(Icons.radar, color: theme.primary, size: 48),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 
   static const _size = 240.0;
@@ -213,5 +244,52 @@ class _RadarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RadarPainter oldDelegate) =>
+      oldDelegate.t != t || oldDelegate.color != color;
+}
+
+/// HTML `.scan`: a grid-pattern background (`repeating-linear-gradient`
+/// both axes) + 2 concentric inset rings (`::before`/`::after`), all
+/// `rgba(cyan,.12-.3)`, plus a rotating arc segment standing in for motion
+/// O11 ("neon radar arcs ... 2s loop") — the static mockup has no sweep.
+class _NeonRadarPainter extends CustomPainter {
+  final double t;
+  final Color color;
+  _NeonRadarPainter({required this.t, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final maxR = size.width / 2;
+
+    final gridPaint = Paint()
+      ..color = color.withValues(alpha: 0.12)
+      ..strokeWidth = 1;
+    final spacing = size.width / 8;
+    for (var x = 0.0; x <= size.width; x += spacing) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+    }
+    for (var y = 0.0; y <= size.height; y += spacing) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    final ringPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = color.withValues(alpha: 0.3);
+    canvas.drawCircle(center, maxR, ringPaint);
+    canvas.drawCircle(center, maxR * 0.72, ringPaint);
+    canvas.drawCircle(center, maxR * 0.44, ringPaint);
+
+    final sweepPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = color.withValues(alpha: 0.6);
+    final sweepStart = t * 2 * math.pi;
+    canvas.drawArc(Rect.fromCircle(center: center, radius: maxR * 0.72),
+        sweepStart, math.pi / 3, false, sweepPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _NeonRadarPainter oldDelegate) =>
       oldDelegate.t != t || oldDelegate.color != color;
 }

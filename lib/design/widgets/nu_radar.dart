@@ -77,8 +77,13 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       // codebase consumes the radar* fields, so they exist specifically
       // for this widget). No Teal-Glow-specific literal lives in this
       // method body, so it's shared rather than forked.
+      // Audit (theme-parity/neon-arcade): every color `_buildShared` reads
+      // is already a `NuTheme` field; Neon Arcade just needed its own
+      // radar*/glowTertiary/glowGold values (added to `neon_arcade.dart`)
+      // instead of falling through to the generic Teal-tinted defaults.
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
+      case NuThemeId.neonArcade:
         return _buildShared(theme);
       default:
         throw UnimplementedError(

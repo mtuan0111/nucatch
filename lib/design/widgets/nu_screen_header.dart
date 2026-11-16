@@ -35,8 +35,12 @@ class NuScreenHeader extends StatelessWidget {
       // Composed entirely from NuBackButton (has its own Cosmic C02 build)
       // + a plain theme.h1 Text — nothing Teal-Glow-specific in this method
       // body, so both themes share it.
+      // Audit (theme-parity/neon-arcade): composed entirely from
+      // `NuBackButton` (has its own Neon Arcade C02 build) + `theme.h1` —
+      // nothing theme-specific in this method body for Neon Arcade either.
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
+      case NuThemeId.neonArcade:
         return _buildShared(context, theme);
       default:
         throw UnimplementedError(

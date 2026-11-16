@@ -112,10 +112,55 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuVsMark for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C22 — HTML `.vs-mark`: 52×52 circle, `#140A2E` fill, 1.5px magenta
+  /// border, 16px magenta bloom, skewed Audiowide "VS" text. Motion O12
+  /// ("VS lightning strobe ... 150ms strobes") reuses [_controller]'s
+  /// flicker curve — no separate 150ms token exists, and this keyframe
+  /// already reads as a strobe at this scale.
+  Widget _buildNeonArcade(NuTheme theme) {
+    final size = widget.size;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final strobe = _flickerOpacity(_controller.value);
+            return Opacity(
+              opacity: strobe,
+              child: Container(
+                width: size,
+                height: size,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFF140A2E),
+                  border: Border.all(color: theme.energy, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(color: theme.energy.withValues(alpha: 0.7), blurRadius: 16),
+                  ],
+                ),
+                child: Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.skewX(-0.14),
+                  child: Text(
+                    'VS',
+                    style: theme.h2.copyWith(fontSize: size * (15 / 52), color: theme.onSurface),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O12 ("turn passes as a shooting star between panels,
