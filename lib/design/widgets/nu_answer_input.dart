@@ -87,10 +87,109 @@ class _NuAnswerInputState extends State<NuAnswerInput>
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuAnswerInput for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C18 — "Dark box, cyan outline. Correct: cyan fill flash. Wrong: magenta
+  /// outline + RGB-split jitter" (component-spec §3 Theme B C18); HTML
+  /// `.answer-box`: `background:rgba(11,4,32,.75)`, 2px cyan border;
+  /// correct = cyan border/fill/digits + glow; wrong = magenta border/fill/
+  /// digits with a static cyan/magenta offset-shadow standing in for the
+  /// RGB-split jitter (motion O7's shader/3-layer-text version is a bigger
+  /// lift than this resting-frame audit covers).
+  Widget _buildNeonArcade(NuTheme theme) {
+    final (Color borderColor, Color fill, Color textColor, bool strike) =
+        switch (widget.status) {
+      NuAnswerStatus.idle => (
+          theme.primary,
+          theme.surfaceDim.withValues(alpha: 0.75),
+          theme.onSurface,
+          false,
+        ),
+      NuAnswerStatus.correct => (
+          theme.primary,
+          theme.primary.withValues(alpha: 0.08),
+          theme.primary,
+          false,
+        ),
+      NuAnswerStatus.wrong => (
+          theme.energy,
+          theme.energy.withValues(alpha: 0.06),
+          theme.energy,
+          true,
+        ),
+    };
+    final wrong = widget.status == NuAnswerStatus.wrong;
+
+    return RepaintBoundary(
+      child: Container(
+        height: 110,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: fill,
+          border: Border.all(color: borderColor, width: theme.outlineWidth),
+          borderRadius: BorderRadius.circular(theme.radiusCard),
+          boxShadow: widget.status == NuAnswerStatus.correct
+              ? [
+                  BoxShadow(
+                      color: theme.primary.withValues(alpha: 0.6),
+                      blurRadius: theme.glowBlurMax * 0.75),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.value,
+              style: theme.display.copyWith(
+                fontSize: 48,
+                color: textColor,
+                shadows: wrong
+                    ? [
+                        Shadow(
+                            color: theme.primary.withValues(alpha: 0.7),
+                            offset: const Offset(-2, 0)),
+                        Shadow(
+                            color: theme.energy.withValues(alpha: 0.7),
+                            offset: const Offset(2, 0)),
+                      ]
+                    : null,
+                decoration: strike ? TextDecoration.lineThrough : null,
+                decorationColor: textColor,
+                decorationThickness: 3,
+              ),
+            ),
+            if (widget.status == NuAnswerStatus.correct) ...[
+              const SizedBox(width: 10),
+              Icon(Icons.check_circle, color: textColor, size: 28),
+            ] else if (widget.status == NuAnswerStatus.wrong) ...[
+              const SizedBox(width: 10),
+              Icon(Icons.cancel, color: textColor, size: 28),
+            ],
+            if (widget.status == NuAnswerStatus.idle)
+              AnimatedBuilder(
+                animation: _cursorController,
+                builder: (context, _) => Opacity(
+                  opacity: _cursorController.value,
+                  child: Container(
+                    width: 4,
+                    height: 44,
+                    margin: const EdgeInsets.only(left: 4),
+                    color: theme.primary,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O7 ("correct: supernova burst. wrong: number dims

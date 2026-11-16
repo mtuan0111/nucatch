@@ -78,10 +78,64 @@ class NuRankBadge extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuRankBadge for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C20 — "Neon outline trophies (1 magenta, 2 cyan, 3 green)"
+  /// (component-spec §3 Theme B C20); HTML `.rank-badge`: 50×58, radius
+  /// 12/12/20/20 (tapered shield silhouette), dark fill, 2px neon outline +
+  /// bloom, plain ordinal text ("1st"/"2nd"/"3rd") — not a winged-shield/
+  /// medal illustration like Teal Glow/Cosmic.
+  Widget _buildNeonArcade(NuTheme theme) {
+    final (Color accent, String label) = switch (kind) {
+      NuRankBadgeKind.one => (theme.energy, '1st'),
+      NuRankBadgeKind.two => (theme.primary, '2nd'),
+      NuRankBadgeKind.three => (theme.success, '3rd'),
+      NuRankBadgeKind.medal => (theme.gold, '•'),
+    };
+    final glowAlpha = switch (kind) {
+      NuRankBadgeKind.one => 0.7,
+      NuRankBadgeKind.two => 0.5,
+      NuRankBadgeKind.three => 0.4,
+      NuRankBadgeKind.medal => 0.5,
+    };
+    final blur = switch (kind) {
+      NuRankBadgeKind.one => 16.0,
+      NuRankBadgeKind.two => 12.0,
+      NuRankBadgeKind.three => 10.0,
+      NuRankBadgeKind.medal => 12.0,
+    };
+    return Semantics(
+      image: true,
+      label: label,
+      child: Container(
+        width: width,
+        height: width * (58 / 50),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: theme.surfaceDim.withValues(alpha: 0.6),
+          border: Border.all(color: accent, width: theme.outlineWidth),
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(12),
+            topRight: Radius.circular(12),
+            bottomLeft: Radius.circular(20),
+            bottomRight: Radius.circular(20),
+          ),
+          boxShadow: [
+            BoxShadow(color: accent.withValues(alpha: glowAlpha), blurRadius: blur),
+          ],
+        ),
+        child: Text(
+          label,
+          style: theme.h2.copyWith(fontSize: width * 0.24, color: accent),
+        ),
+      ),
+    );
   }
 
   /// Component board C20 ("Rankings") samples a glowing circular medal with
@@ -556,10 +610,78 @@ class NuRankRow extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuRankRow for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// HTML `.leader-row`: `rk` width22 Audiowide13 muted center; `nm` weight
+  /// 700 13; `sc` Audiowide13 gold with a 13px star icon; border-left 2px
+  /// cyan; `bg rgba(11,4,32,.5)`; radius 12.
+  Widget _buildNeonArcade(NuTheme theme) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: theme.surfaceDim.withValues(alpha: isYou ? 0.65 : 0.5),
+        border: Border(
+            left: BorderSide(
+                color: isYou ? theme.energy : theme.primary,
+                width: 2)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          _buildBadge(theme),
+          const SizedBox(width: 10),
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: theme.surfaceDim,
+            child: Text(
+              name.isNotEmpty ? name[0].toUpperCase() : '?',
+              style: theme.label.copyWith(fontSize: 13, color: theme.primary),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: theme.body
+                      .copyWith(fontWeight: FontWeight.w700, color: theme.onSurface),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(mode,
+                    style: theme.caption.copyWith(color: theme.muted),
+                    overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.star, size: 13, color: theme.gold),
+              const SizedBox(width: 5),
+              Text(
+                score,
+                style: theme.h2.copyWith(
+                  fontSize: 13,
+                  color: theme.gold,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildBadge(NuTheme theme) {
