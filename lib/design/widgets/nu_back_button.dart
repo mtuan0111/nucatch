@@ -34,10 +34,65 @@ class _NuBackButtonState extends State<NuBackButton> {
         return _buildTealGlow(context, theme);
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(context, theme);
       default:
         throw UnimplementedError(
             'NuBackButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C02 — "44, radius 12, transparent, 2px cyan outline + cyan bloom"
+  /// (component-spec §3 Theme B C02); HTML `.back-btn`: a square rounded
+  /// tile, not Teal/Cosmic's circle.
+  Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: 'Back',
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                setState(() => _pressed = true);
+              },
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedContainer(
+            duration: duration,
+            curve: motion.pressCurve,
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: theme.surfaceDim.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(theme.radiusKey),
+              border: Border.all(
+                color: _pressed ? theme.energy : theme.primary,
+                width: theme.outlineWidth,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: (_pressed ? theme.energy : theme.primary)
+                      .withValues(alpha: 0.6),
+                  blurRadius: theme.glowBlurMin,
+                ),
+              ],
+            ),
+            child: Icon(Icons.chevron_left,
+                color: _pressed ? theme.energy : theme.primary, size: 26),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {

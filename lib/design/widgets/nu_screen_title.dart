@@ -30,10 +30,36 @@ class NuScreenTitle extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuScreenTitle for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C03 — "H1 Audiowide italic, white core + cyan outer glow (2 text
+  /// shadows)" (component-spec §3 Theme B C03); HTML `.screen-title`:
+  /// `text-shadow:0 0 4px rgba(244,236,255,.9), 0 0 16px rgba(34,240,255,.6)`
+  /// — `rgba(244,236,255,*)` is `theme.onSurface` exactly.
+  Widget _buildNeonArcade(NuTheme theme) {
+    final style = theme.h1.copyWith(shadows: [
+      Shadow(color: theme.onSurface.withValues(alpha: 0.9), blurRadius: 4),
+      Shadow(color: theme.primary.withValues(alpha: 0.6), blurRadius: 16),
+    ]);
+    if (accentText == null) {
+      return Text(text, style: style, textAlign: textAlign);
+    }
+    return RichText(
+      textAlign: textAlign,
+      text: TextSpan(
+        style: style,
+        children: [
+          TextSpan(text: '$text '),
+          TextSpan(text: accentText, style: style.copyWith(color: theme.primary)),
+        ],
+      ),
+    );
   }
 
   /// C03 — "H1 Lexend 600, white; optional faint star sparkle at the title

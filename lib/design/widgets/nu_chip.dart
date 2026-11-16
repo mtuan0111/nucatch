@@ -45,11 +45,107 @@ class NuChip extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(context, theme);
       default:
         throw UnimplementedError(
             'NuChip for ${theme.id} is not implemented yet.');
     }
   }
+
+  /// C10 — "Outline pill 1px in tone color + tone glow; text same color"
+  /// (component-spec §3 Theme B C10); HTML `.chip`: transparent fill, 1px
+  /// border in tone color (muted by default), tone glow 8px/.5, Exo 2 700
+  /// 12px — no gradient fill, unlike Teal Glow/Cosmic's candy/glass pills.
+  Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
+    final size = NuSizes.resolve(context).chip;
+    final fontSize = size * 0.53;
+
+    if (tone == NuChipTone.timer) {
+      return Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: theme.surfaceDim.withValues(alpha: 0.6),
+          border: Border.all(color: theme.gold, width: theme.outlineWidth),
+          boxShadow: [
+            BoxShadow(color: theme.gold.withValues(alpha: 0.5), blurRadius: 14),
+          ],
+        ),
+        child: icon != null
+            ? Icon(icon, size: fontSize, color: theme.gold)
+            : Text(
+                value ?? label ?? '',
+                style: theme.label.copyWith(
+                  fontSize: fontSize,
+                  color: theme.gold,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+      );
+    }
+
+    final toneColor = _neonToneFor(theme);
+    return Container(
+      height: size,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        border: Border.all(color: toneColor, width: 1),
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(color: toneColor.withValues(alpha: 0.5), blurRadius: 8),
+        ],
+      ),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: fontSize, color: iconColor ?? toneColor),
+                const SizedBox(width: 6),
+              ],
+              if (label != null)
+                Text(
+                  label!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0,
+                    color: toneColor,
+                  ),
+                ),
+              if (label != null && value != null) const SizedBox(width: 4),
+              if (value != null)
+                Text(
+                  value!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0,
+                    color: toneColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Color _neonToneFor(NuTheme theme) => switch (tone) {
+        NuChipTone.neutral => theme.muted,
+        NuChipTone.primary => theme.primary,
+        NuChipTone.success => theme.success,
+        NuChipTone.tertiary => theme.energy,
+        NuChipTone.info => theme.info,
+        NuChipTone.gold => theme.gold,
+        NuChipTone.timer => theme.gold,
+      };
 
   Widget _buildTimerCircle(NuTheme theme, double size, double fontSize) {
     // `.nu-chip--timer`: a filled circle, no separate label/value split.

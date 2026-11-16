@@ -142,16 +142,13 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
 
   Widget _buildNeonArcade(
       BuildContext context, NuTheme theme, NuMotion motion) {
-    // Deviation from component-spec §3 Theme B C05 ("transparent dark fill,
-    // cyan outline") and the component board: the Home screen sheet
-    // (neon_screens_phone_en.png panel 1) and every other screen in the
-    // full sheet consistently show "Instant Start" as a SOLID bright-cyan
-    // pill with dark text, not transparent/outlined — found while running
-    // the visual-match loop against the real screens, which this task
-    // scores against. The board's magenta-outline pressed state isn't
-    // contradicted by any screen (none show a pressed frame), so that part
-    // is kept; only the idle/default fill+text treatment changes here.
-    const darkText = Color(0xFF04201F);
+    // C05 — "Transparent dark #0B0420 60% fill, 2px cyan outline radius 14,
+    // bloom 16-24; label cyan Exo 2 700 UPPER with glow. Pressed: outline ->
+    // magenta" (component-spec §3 Theme B C05); HTML `.btn-primary` (the
+    // registry + screen sheets, this audit's authoritative reference):
+    // `background:rgba(11,4,32,.55)` constant — the fill never turns solid
+    // cyan or shifts to magenta on press, only the border/text/glow do, and
+    // the shape is a full pill (`border-radius:999px`), not `radiusCard`/14.
     final height = nuIsTablet(context) ? 72.0 : 64.0;
     final label =
         theme.labelUppercase ? widget.label.toUpperCase() : widget.label;
@@ -182,7 +179,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
             opacity: _disabled ? 0.4 : 1,
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(theme.radiusButton + 2),
+                borderRadius: BorderRadius.circular(height / 2 + 2),
                 border: _focused
                     ? Border.all(color: theme.primary, width: 2)
                     : null,
@@ -204,20 +201,13 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     )!;
                     final blur =
                         lerpDouble(idleBlur, theme.glowBlurMax, pressT)!;
-                    final fillColor = Color.lerp(
-                      theme.primary.withValues(alpha: 0.92),
-                      theme.energy.withValues(alpha: 0.15),
-                      pressT,
-                    )!;
-                    final contentColor =
-                        Color.lerp(darkText, theme.primary, pressT)!;
                     return Container(
                       height: height,
                       width: double.infinity,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: fillColor,
-                        borderRadius: BorderRadius.circular(theme.radiusButton),
+                        color: theme.surfaceDim.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(height / 2),
                         border: Border.all(
                           color: glowColor,
                           width: theme.outlineWidth,
@@ -226,8 +216,15 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                             ? const []
                             : [
                                 BoxShadow(
-                                  color: glowColor.withValues(alpha: 0.55),
+                                  color: glowColor.withValues(
+                                      alpha: lerpDouble(0.7, 0.85, pressT)!),
                                   blurRadius: blur,
+                                ),
+                                BoxShadow(
+                                  color: glowColor.withValues(
+                                      alpha: lerpDouble(0.15, 0.25, pressT)!),
+                                  blurRadius: lerpDouble(10, 12, pressT)!,
+                                  blurStyle: BlurStyle.inner,
                                 ),
                               ],
                       ),
@@ -239,24 +236,12 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (widget.icon != null) ...[
-                                Icon(widget.icon,
-                                    size: 24, color: contentColor),
+                                Icon(widget.icon, size: 24, color: glowColor),
                                 const SizedBox(width: 8),
                               ],
                               Text(
                                 label,
-                                style: theme.label.copyWith(
-                                  color: contentColor,
-                                  shadows: _disabled || pressT < 0.5
-                                      ? null
-                                      : [
-                                          Shadow(
-                                            color: theme.primary
-                                                .withValues(alpha: 0.8),
-                                            blurRadius: 8,
-                                          ),
-                                        ],
-                                ),
+                                style: theme.label.copyWith(color: glowColor),
                               ),
                             ],
                           ),
