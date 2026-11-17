@@ -56,7 +56,9 @@ class NuEquationChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
+    if (theme.id != NuThemeId.tealGlow &&
+        theme.id != NuThemeId.cosmic &&
+        theme.id != NuThemeId.neonArcade) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }
@@ -180,9 +182,12 @@ class _EquationButtonState extends State<_EquationButton>
                 builder: (context, child) {
                   final pressT =
                       motion.pressCurve.transform(_pressController.value);
-                  return theme.id == NuThemeId.cosmic
-                      ? _buildCosmic(theme, pressT, highlight)
-                      : _buildTealGlow(theme, pressT, highlight);
+                  return switch (theme.id) {
+                    NuThemeId.cosmic => _buildCosmic(theme, pressT, highlight),
+                    NuThemeId.neonArcade =>
+                      _buildNeonArcade(theme, pressT, highlight),
+                    _ => _buildTealGlow(theme, pressT, highlight),
+                  };
                 },
               ),
             ),
@@ -266,6 +271,38 @@ class _EquationButtonState extends State<_EquationButton>
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// No dedicated HTML reference cell for this widget (Pick Right was never
+  /// given a mock in any theme) — built from Neon Arcade's established
+  /// key/card language (transparent dark fill, 2px neon outline, outer
+  /// bloom; no fill gradient), same "no spec, build from the catalog"
+  /// convention [_buildCosmic] above already follows.
+  Widget _buildNeonArcade(NuTheme theme, double pressT, bool highlight) {
+    final scale = lerpDouble(1, 0.98, pressT)!;
+    final selected = widget.isSelected && !widget.revealCorrect;
+    final accent =
+        highlight ? theme.gold : Color.lerp(theme.primary, theme.energy, pressT)!;
+    return Transform.scale(
+      scale: scale,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: theme.surfaceDim.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(theme.radiusCard),
+          border: Border.all(
+            color: selected ? theme.primary : accent,
+            width: selected ? 2 : theme.outlineWidth,
+          ),
+          boxShadow: [
+            BoxShadow(
+                color: accent.withValues(alpha: 0.4),
+                blurRadius: theme.glowBlurMin + 4 * pressT),
+          ],
+        ),
+        child: _label(theme),
       ),
     );
   }

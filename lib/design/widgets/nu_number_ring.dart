@@ -150,10 +150,97 @@ class _NuNumberRingState extends State<NuNumberRing>
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuNumberRing for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C17 — "Chrome digits: ShaderMask LinearGradient(white->#C9D6FF->
+  /// #7A86B8->white) + cyan glow; countdown = segmented neon arc"
+  /// (component-spec §3 Theme B C17); HTML's `stroke-dasharray:"10 6"` is a
+  /// dashed sweep, not Teal Glow's solid round-cap arc — see
+  /// [_NeonRingPainter].
+  Widget _buildNeonArcade(NuTheme theme) {
+    return Semantics(
+      container: true,
+      label: 'Number ${widget.value}',
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: AnimatedBuilder(
+            animation: Listenable.merge(
+                [_progressController, _feedbackController, _explodeController]),
+            builder: (context, _) {
+              final feedbackT = _feedbackController.value;
+              final isWrong = widget.feedback == NuRingFeedback.wrong &&
+                  _feedbackController.isAnimating;
+              final shakeX = isWrong ? _shakeOffset(feedbackT) : 0.0;
+              final explodeT = _explodeController.value;
+              final explodeScale = _explodeScale(explodeT);
+              final explodeOpacity = _explodeOpacity(explodeT);
+              return Transform.translate(
+                offset: Offset(shakeX, 0),
+                child: CustomPaint(
+                  painter: _NeonRingPainter(
+                    progress: _progressAnimation.value,
+                    wrongTint: isWrong ? (1 - feedbackT).clamp(0.0, 1.0) : 0.0,
+                    arcColor: theme.primary,
+                    errorColor: theme.energy,
+                  ),
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: Opacity(
+                        opacity: explodeOpacity,
+                        child: Transform.scale(
+                          scale: explodeScale,
+                          child: SizedBox(
+                            width: widget.size * 0.78,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: ShaderMask(
+                                blendMode: BlendMode.srcIn,
+                                shaderCallback: (bounds) => const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.white,
+                                    Color(0xFFC9D6FF),
+                                    Color(0xFF7A86B8),
+                                    Colors.white,
+                                  ],
+                                  stops: [0, 0.4, 0.6, 1],
+                                ).createShader(bounds),
+                                child: Text(
+                                  widget.value,
+                                  style: theme.display.copyWith(
+                                    fontSize: widget.size * 0.365,
+                                    decoration: TextDecoration.none,
+                                    color: Colors.white,
+                                    shadows: [
+                                      Shadow(
+                                          color: theme.primary.withValues(alpha: 0.8),
+                                          blurRadius: 10),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   /// Signature motif 5 ("numbers glow like starlight inside a planetary
@@ -599,5 +686,68 @@ class _CosmicRingPainter extends CustomPainter {
       oldDelegate.arcColor != arcColor ||
       oldDelegate.glowColor != glowColor ||
       oldDelegate.starColor != starColor ||
+      oldDelegate.errorColor != errorColor;
+}
+
+/// A dashed/segmented sweep (HTML `stroke-dasharray:"10 6"`) on a faint
+/// white track (HTML `stroke="rgba(255,255,255,.08)"`, not a themed track
+/// color) — rules §3 Theme B signature motif 5 / component-spec C17
+/// "segmented neon arc", deliberately NOT [_RingPainter]'s solid round-cap
+/// sweep.
+class _NeonRingPainter extends CustomPainter {
+  final double progress;
+  final double wrongTint;
+  final Color arcColor;
+  final Color errorColor;
+
+  _NeonRingPainter({
+    required this.progress,
+    required this.wrongTint,
+    required this.arcColor,
+    required this.errorColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.width * (96 / 230);
+    final strokeWidth = size.width * (15 / 230);
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..color = Colors.white.withValues(alpha: 0.08),
+    );
+
+    final sweep = 2 * math.pi * progress.clamp(0.0, 1.0);
+    if (sweep <= 0) return;
+    final effectiveArcColor = Color.lerp(arcColor, errorColor, wrongTint)!;
+
+    const dashDeg = 10.0, gapDeg = 6.0, periodDeg = dashDeg + gapDeg;
+    var angle = -math.pi / 2;
+    final sweepDeg = sweep * 180 / math.pi;
+    var drawnDeg = 0.0;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..color = effectiveArcColor
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    while (drawnDeg < sweepDeg) {
+      final dash = math.min(dashDeg, sweepDeg - drawnDeg);
+      canvas.drawArc(rect, angle, dash * math.pi / 180, false, paint);
+      angle += periodDeg * math.pi / 180;
+      drawnDeg += periodDeg;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _NeonRingPainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.wrongTint != wrongTint ||
+      oldDelegate.arcColor != arcColor ||
       oldDelegate.errorColor != errorColor;
 }

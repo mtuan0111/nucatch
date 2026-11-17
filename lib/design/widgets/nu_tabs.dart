@@ -45,10 +45,42 @@ class NuTabs extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(context, theme);
       default:
         throw UnimplementedError(
             'NuTabs for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C11 — HTML `.tabs`: 1px white-15% outline track (no fill); `.tab.is-
+  /// selected`: solid magenta fill, dark text, 14px magenta bloom — not a
+  /// gradient pill like Teal Glow/Cosmic.
+  Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: Container(
+        height: sizes.chip + 20,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                  child: _Tab(
+                label: items[i],
+                selected: i == selected,
+                onTap: onChanged == null ? null : () => onChanged!(i),
+              )),
+          ],
+        ),
+      ),
+    );
   }
 
   /// C11 — "Glass track; selected = aurora gradient fill, dark text"
@@ -162,6 +194,10 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     final cosmic = theme.id == NuThemeId.cosmic;
+    // Audit (theme-parity/neon-arcade): same inline per-theme flag this
+    // method already uses for Cosmic — additive only, zero behavior change
+    // for Teal Glow/Cosmic (every branch below stays gated behind `neon`).
+    final neon = theme.id == NuThemeId.neonArcade;
     return Semantics(
       button: true,
       selected: widget.selected,
@@ -187,7 +223,8 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
           child: Container(
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: widget.selected
+              color: widget.selected && neon ? theme.energy : null,
+              gradient: widget.selected && !neon
                   ? (cosmic
                       ? SweepGradient(colors: [
                           theme.primary,
@@ -201,8 +238,9 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
               boxShadow: widget.selected
                   ? [
                       BoxShadow(
-                          color: theme.glowPrimary.withValues(alpha: 0.55),
-                          blurRadius: 22),
+                          color: (neon ? theme.energy : theme.glowPrimary)
+                              .withValues(alpha: neon ? 0.8 : 0.55),
+                          blurRadius: neon ? 14 : 22),
                     ]
                   : null,
             ),
@@ -216,14 +254,22 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
                     widget.label,
                     maxLines: 1,
                     style: theme.label.copyWith(
-                      fontSize: 13,
-                      fontWeight:
-                          widget.selected ? FontWeight.w800 : FontWeight.normal,
+                      fontSize: neon ? 12 : 13,
+                      fontWeight: neon
+                          ? FontWeight.w700
+                          : (widget.selected
+                              ? FontWeight.w800
+                              : FontWeight.normal),
+                      letterSpacing: neon ? 0.4 : null,
                       // C11: "selected = ... dark text" for Cosmic, vs Teal
-                      // Glow's white onPrimary.
+                      // Glow's white onPrimary; Neon Arcade's selected tab
+                      // is `#1A0638` (`bgLight`) on solid magenta, unselected
+                      // stays muted.
                       color: widget.selected
-                          ? (cosmic ? theme.surfaceDim : theme.onPrimary)
-                          : theme.onSurface,
+                          ? (neon
+                              ? const Color(0xFF1A0638)
+                              : (cosmic ? theme.surfaceDim : theme.onPrimary))
+                          : (neon ? theme.muted : theme.onSurface),
                     ),
                   ),
                 ),
