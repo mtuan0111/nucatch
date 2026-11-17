@@ -36,10 +36,82 @@ class NuToggle extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(context, theme);
       default:
         throw UnimplementedError(
             'NuToggle for ${theme.id} is not implemented yet.');
     }
+  }
+
+  Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final switchVisual = _buildNeonSwitchVisual(theme, duration);
+
+    return Semantics(
+      toggled: value,
+      button: true,
+      enabled: onChanged != null,
+      label: label,
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: label == null
+            ? switchVisual
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(label!, style: theme.label),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  switchVisual,
+                ],
+              ),
+      ),
+    );
+  }
+
+  /// C12 — HTML `.toggle`: transparent track, 1.5px cyan outline (`off` =
+  /// white 25% outline, no glow), 16px knob (cyan filled on, white 40% off).
+  Widget _buildNeonSwitchVisual(NuTheme theme, Duration duration) {
+    return AnimatedContainer(
+      duration: duration,
+      width: 48,
+      height: 26,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: value ? theme.primary : Colors.white.withValues(alpha: 0.25),
+          width: 1.5,
+        ),
+        boxShadow: value
+            ? [BoxShadow(color: theme.primary.withValues(alpha: 0.4), blurRadius: 8)]
+            : null,
+      ),
+      child: AnimatedAlign(
+        duration: duration,
+        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: value ? theme.primary : Colors.white.withValues(alpha: 0.4),
+            boxShadow: value
+                ? [BoxShadow(color: theme.primary.withValues(alpha: 0.7), blurRadius: 6)]
+                : null,
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildCosmic(BuildContext context, NuTheme theme) {

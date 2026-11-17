@@ -56,10 +56,111 @@ class _NuSliderState extends State<NuSlider> {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuSlider for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C13 — HTML `.slider`: 2px white-10% track, cyan fill + 6px cyan glow,
+  /// a 14px cyan thumb with a 10px glow — thinner and flatter than Teal
+  /// Glow's 6px gradient track + white disc thumb.
+  Widget _buildNeonArcade(NuTheme theme) {
+    final label = (widget.labelBuilder ?? (v) => v.round().toString())(
+        widget.min + _fraction * (widget.max - widget.min));
+    const trackHeight = 2.0;
+    const thumbSize = 14.0;
+
+    return Opacity(
+      opacity: _disabled ? 0.4 : 1,
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth - thumbSize;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - thumbSize / 2, width),
+                    onHorizontalDragUpdate: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - thumbSize / 2, width),
+                    onHorizontalDragEnd: _disabled
+                        ? null
+                        : (_) => setState(() => _dragFraction = null),
+                    child: SizedBox(
+                      height: 44,
+                      child: Stack(
+                        alignment: Alignment.centerLeft,
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                              height: trackHeight,
+                              color: Colors.white.withValues(alpha: 0.2)),
+                          FractionallySizedBox(
+                            widthFactor: _fraction,
+                            child: Container(
+                              height: trackHeight,
+                              decoration: BoxDecoration(
+                                color: theme.primary,
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: theme.primary.withValues(alpha: 0.9),
+                                      blurRadius: 6),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: _fraction * width,
+                            child: Container(
+                              width: thumbSize,
+                              height: thumbSize,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: theme.primary,
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: theme.primary.withValues(alpha: 0.9),
+                                      blurRadius: 10),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: theme.surfaceDim.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: theme.primary.withValues(alpha: 0.6)),
+              ),
+              child: Text(
+                label,
+                style: theme.caption.copyWith(
+                    color: theme.primary,
+                    fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   static const _thumbSize = 20.0;

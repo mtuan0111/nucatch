@@ -115,10 +115,126 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuReward for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C25 — "Neon outline trophy over a sunset burst; line-shaped confetti"
+  /// (component-spec §3 Theme B C25); HTML `.trophy-badge`: `#140A2E` fill,
+  /// 2px magenta border, 26px magenta bloom, a gold radial halo behind it.
+  Widget _buildNeonArcade(NuTheme theme) {
+    if (widget.kind == NuRewardKind.levelUp) {
+      return _buildNeonArcadeLevelUp(theme);
+    }
+    final w = widget.width;
+    final h = w * 0.72;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          height: h,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              for (final mark in _confettiMarks)
+                Positioned(
+                  left: w * mark.left,
+                  top: h * mark.top,
+                  child: Transform.rotate(
+                    angle: mark.angleDeg * math.pi / 180,
+                    child: Container(
+                      width: w * mark.width * 2,
+                      height: w * mark.width * 0.25,
+                      color: mark.color(theme),
+                    ),
+                  ),
+                ),
+              Container(
+                width: w * 0.4,
+                height: w * 0.4,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [theme.gold.withValues(alpha: 0.35), theme.gold.withValues(alpha: 0)],
+                    stops: const [0, 0.7],
+                  ),
+                ),
+              ),
+              Container(
+                width: w * 0.4,
+                height: w * 0.4,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFF140A2E),
+                  border: Border.all(color: theme.energy, width: theme.outlineWidth),
+                  boxShadow: [
+                    BoxShadow(color: theme.energy.withValues(alpha: 0.7), blurRadius: 26),
+                  ],
+                ),
+                child: Icon(Icons.emoji_events, color: theme.energy, size: w * 0.19),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C25-B — HTML stars (cyan, reusing C19's `.stars .ico{color:cyan}`) +
+  /// `.combo-pill` (1.5px gold outline, gold text, 10px gold bloom) — the
+  /// points delta and combo multiplier are one combined pill, not Cosmic's
+  /// separate text + chip.
+  Widget _buildNeonArcadeLevelUp(NuTheme theme) {
+    final w = widget.width;
+    final comboText = [
+      if (widget.points != null) widget.points!,
+      if (widget.combo != null) 'Combo x${widget.combo}',
+    ].join(' · ');
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.star, color: theme.primary, size: w * 0.11),
+                  SizedBox(width: w * 0.04),
+                  Icon(Icons.star, color: theme.primary, size: w * 0.15),
+                  SizedBox(width: w * 0.04),
+                  Icon(Icons.star, color: theme.primary, size: w * 0.11),
+                ],
+              ),
+              if (comboText.isNotEmpty) ...[
+                SizedBox(height: w * 0.05),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: theme.gold, width: 1.5),
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(color: theme.gold.withValues(alpha: 0.5), blurRadius: 10),
+                    ],
+                  ),
+                  child: Text(
+                    comboText,
+                    style: theme.label.copyWith(
+                        fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0, color: theme.gold),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// Signature motif 8 ("win reward is a golden comet trophy") + rules §3b

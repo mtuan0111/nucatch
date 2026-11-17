@@ -60,10 +60,51 @@ class NuToast extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuToast for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C27 — HTML `.toast`: `#050112` bar, cyan top border, cyan monospace
+  /// text (a terminal readout, not Exo 2 — the literal `font-family:
+  /// ui-monospace,monospace` is the HTML's own deliberate choice here, not
+  /// a stray literal).
+  Widget _buildNeonArcade(NuTheme theme) {
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF050112),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+        border: Border(top: BorderSide(color: theme.primary, width: 1)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 16, color: theme.primary),
+            const SizedBox(width: 10),
+          ],
+          Flexible(
+            child: Text(
+              message,
+              style: TextStyle(
+                fontFamily: 'monospace',
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                color: theme.primary,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// C27 — "Glass bar, teal text" (`design/nucatch-component-spec.md`
