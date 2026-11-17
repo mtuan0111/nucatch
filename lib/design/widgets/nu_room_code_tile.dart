@@ -4,17 +4,14 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
-/// `.nu-room-tile`'s own dark-teal gradient and bottom-edge shade — not
-/// `theme.tertiary`/pink (the old, pre-`nu.css` implementation's guess);
-/// `.nu-room-tile` is a neutral gradient with no tertiary role at all. No
-/// reusable `NuTheme` slot — scoped to this one component, same "one-off
-/// literal" convention as `NuGlassPanel`/`NuChip`.
-const _tileGrad = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [Color(0xFF2C4644), Color(0xFF18302E)],
-);
-const _tileEdge = Color(0xFF0A1C1D);
+/// `design/refs/html/teal_registry.html` `.room-tile{background:#2A0E1C;
+/// border:1.5px solid rgba(250,91,147,.5); box-shadow:0 5px 0 0 #4A0D22}`
+/// — a dark plum fill with a pink (`theme.tertiary`) border, confirming
+/// the pre-`nu.css` pink guess this comment used to override; `nu.css`'s
+/// own `.nu-room-tile` is a neutral dark-teal gradient instead, but the
+/// registry (this pass's authoritative reference) wins.
+const _tileFill = Color(0xFF2A0E1C);
+const _tileEdge = Color(0xFF4A0D22);
 
 /// C23 — a single room-code digit tile (`design/canvas/NuRoomCode.dc.html`
 /// / `.nu-room-tile`): size scales with the device's key size (width =
@@ -106,13 +103,16 @@ class NuRoomCodeTile extends StatelessWidget {
       height: key,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        gradient: _tileGrad,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.outline),
-        boxShadow: const [BoxShadow(offset: Offset(0, 4), color: _tileEdge)],
+        color: _tileFill,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: theme.tertiary.withValues(alpha: 0.5),
+          width: 1.5,
+        ),
+        boxShadow: const [BoxShadow(offset: Offset(0, 5), color: _tileEdge)],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -125,13 +125,15 @@ class NuRoomCodeTile extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.2),
               ),
             ),
+            // `design/refs/html/teal_registry.html` `.room-tile{color:#fff}`
+            // — literal white, same convention as the keypad digit/VS mark.
             Text(
               digit ?? '',
               style: TextStyle(
                 fontFamily: theme.h1.fontFamily,
                 fontWeight: FontWeight.w900,
                 fontSize: key * 0.55,
-                color: theme.onSurface,
+                color: Colors.white,
               ),
             ),
           ],

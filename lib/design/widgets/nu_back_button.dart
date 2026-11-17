@@ -41,11 +41,11 @@ class _NuBackButtonState extends State<NuBackButton> {
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {
-    // Deviation from component-spec §3 Theme A text ("44 square, radius
-    // 14"): every Teal Glow reference (component board R1C2, every
-    // sub-screen panel) draws this control as a circle, not a square — built
-    // circular per rule R1 (the reference screens are the style source of
-    // truth over the recipe prose).
+    // component-spec §3 Theme A C02 ("44 square, radius 14") — confirmed by
+    // `design/refs/html/teal_registry.html` `.back-btn{border-radius:14px}`
+    // and every `teal_screens_*.html` sheet's scaled-down back control
+    // (`border-radius:8px` on a 24px box, the same ~1:3.1 ratio): a rounded
+    // square, not a circle.
     final motion = Theme.of(context).extension<NuMotion>()!;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
@@ -74,7 +74,7 @@ class _NuBackButtonState extends State<NuBackButton> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(14),
                 color: Colors.white.withValues(alpha: 0.08),
                 border: Border.all(
                   color: theme.primary.withValues(alpha: 0.2),
@@ -126,7 +126,12 @@ class _NuBackButtonState extends State<NuBackButton> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: SweepGradient(
-                  colors: [theme.primary, theme.tertiary, theme.gold, theme.primary],
+                  colors: [
+                    theme.primary,
+                    theme.tertiary,
+                    theme.gold,
+                    theme.primary
+                  ],
                 ),
               ),
               child: ClipOval(

@@ -10,19 +10,11 @@ enum NuPlayerSide { you, opponent }
 
 // One-off literals transcribed from `design/canvas/nu.css`'s `.nu-player*`/
 // `.nu-avatar*` rules — scoped to this one widget, same convention as
-// `NuChoiceCard`'s `_onTertiary`/`NuRadar`'s `_combatGlow`.
-const _youBg = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [Color(0x4D3DF5A8), Color(0x1A3DF5A8)],
-);
-const _opponentBg = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [Color(0x4DFF4D8D), Color(0x1AFF4D8D)],
-);
-const _youBorder = Color(0x803DF5A8);
-const _opponentBorder = Color(0x80FF4D8D);
+// `NuChoiceCard`'s `_onTertiary`/`NuRadar`'s `_combatGlow`. The idle
+// fill/border are overridden below per
+// `design/refs/html/teal_registry.html` `.player-panel{background:
+// rgba(77,248,169,.1); border:1px solid rgba(77,248,169,.35)}` (a flat
+// `primary`-based wash, not nu.css's `glowPrimary` gradient).
 const _youActiveBorder = Color(0xFF9FFFD6);
 const _opponentActiveBorder = Color(0xFFFFC2D6);
 const _avatarYou = RadialGradient(
@@ -212,7 +204,7 @@ class NuPlayerPanel extends StatelessWidget {
 
     final border = active
         ? (isYou ? _youActiveBorder : _opponentActiveBorder)
-        : (isYou ? _youBorder : _opponentBorder);
+        : (isYou ? theme.primary : theme.tertiary).withValues(alpha: 0.35);
     final glow =
         active ? (isYou ? theme.glowPrimary : theme.glowTertiary) : null;
     final textColor = active ? theme.onPrimary : theme.onSurface;
@@ -224,7 +216,7 @@ class NuPlayerPanel extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.all(12), // --nu-space-3
       decoration: BoxDecoration(
-        gradient: isYou ? _youBg : _opponentBg,
+        color: (isYou ? theme.primary : theme.tertiary).withValues(alpha: 0.1),
         border: Border.all(color: border, width: active ? 2 : 1),
         borderRadius: BorderRadius.circular(16),
         boxShadow:
