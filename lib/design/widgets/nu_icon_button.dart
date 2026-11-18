@@ -125,7 +125,8 @@ class _NuIconButtonState extends State<NuIconButton>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: theme.surfaceDim.withValues(alpha: 0.7),
-                      border: Border.all(color: color, width: theme.outlineWidth),
+                      border:
+                          Border.all(color: color, width: theme.outlineWidth),
                       boxShadow: [
                         BoxShadow(
                             color: color.withValues(alpha: 0.6),

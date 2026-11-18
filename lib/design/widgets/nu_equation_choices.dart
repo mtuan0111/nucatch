@@ -283,8 +283,9 @@ class _EquationButtonState extends State<_EquationButton>
   Widget _buildNeonArcade(NuTheme theme, double pressT, bool highlight) {
     final scale = lerpDouble(1, 0.98, pressT)!;
     final selected = widget.isSelected && !widget.revealCorrect;
-    final accent =
-        highlight ? theme.gold : Color.lerp(theme.primary, theme.energy, pressT)!;
+    final accent = highlight
+        ? theme.gold
+        : Color.lerp(theme.primary, theme.energy, pressT)!;
     return Transform.scale(
       scale: scale,
       child: Container(
@@ -314,7 +315,8 @@ class _EquationButtonState extends State<_EquationButton>
         child: Text(
           widget.label,
           textAlign: TextAlign.center,
-          style: (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
+          style:
+              (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),

@@ -181,7 +181,12 @@ class _NuBackButtonState extends State<NuBackButton> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: SweepGradient(
-                  colors: [theme.primary, theme.tertiary, theme.gold, theme.primary],
+                  colors: [
+                    theme.primary,
+                    theme.tertiary,
+                    theme.gold,
+                    theme.primary
+                  ],
                 ),
               ),
               child: ClipOval(

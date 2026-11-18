@@ -110,7 +110,11 @@ class NuPlayerPanel extends StatelessWidget {
         border: Border.all(color: accent, width: active ? 2 : 1.5),
         borderRadius: BorderRadius.circular(theme.radiusCard),
         boxShadow: active
-            ? [BoxShadow(color: theme.primary.withValues(alpha: 0.55), blurRadius: 18)]
+            ? [
+                BoxShadow(
+                    color: theme.primary.withValues(alpha: 0.55),
+                    blurRadius: 18)
+              ]
             : null,
       ),
       child: Column(
@@ -128,7 +132,9 @@ class NuPlayerPanel extends StatelessWidget {
                 children: [
                   Text(label,
                       style: theme.body.copyWith(
-                          fontSize: 13, fontWeight: FontWeight.w700, color: theme.onSurface)),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: theme.onSurface)),
                   const SizedBox(height: 5),
                   if (hasLevel) ...[
                     _metaRow(theme, Icons.access_time, '$levelLabel: $level',
@@ -140,16 +146,18 @@ class NuPlayerPanel extends StatelessWidget {
                     children: [
                       Icon(Icons.bar_chart, size: 14, color: theme.muted),
                       const SizedBox(width: 5),
-                      Text('$scoreLabel: ', style: _metaStyle(theme, theme.muted)),
+                      Text('$scoreLabel: ',
+                          style: _metaStyle(theme, theme.muted)),
                       Text(score,
-                          style: theme.h2.copyWith(fontSize: 18, color: theme.onSurface)),
+                          style: theme.h2
+                              .copyWith(fontSize: 18, color: theme.onSurface)),
                     ],
                   ),
                   const SizedBox(height: 5),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child:
-                        NuStars(count: stars, total: stars < 3 ? 3 : stars, size: 20),
+                    child: NuStars(
+                        count: stars, total: stars < 3 ? 3 : stars, size: 20),
                   ),
                 ],
               ),

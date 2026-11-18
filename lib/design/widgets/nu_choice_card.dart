@@ -207,8 +207,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
               builder: (context, child) {
                 final pressT =
                     motion.pressCurve.transform(_pressController.value);
-                final blur = lerpDouble(theme.glowBlurMin + 4,
-                    theme.glowBlurMax, pressT)!;
+                final blur = lerpDouble(
+                    theme.glowBlurMin + 4, theme.glowBlurMax, pressT)!;
                 return Container(
                   constraints: BoxConstraints(minHeight: minHeight),
                   width: double.infinity,
@@ -217,7 +217,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
                       : const EdgeInsets.fromLTRB(12, 12, 16, 12),
                   decoration: BoxDecoration(
                     color: theme.surfaceDim.withValues(alpha: 0.7),
-                    border: Border.all(color: accent, width: theme.outlineWidth),
+                    border:
+                        Border.all(color: accent, width: theme.outlineWidth),
                     borderRadius: BorderRadius.circular(theme.radiusCard),
                     boxShadow: _disabled
                         ? const []
@@ -244,7 +245,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
         NuChoiceCardVariant.createRoom ||
         NuChoiceCardVariant.pickRight =>
           theme.primary,
-        NuChoiceCardVariant.combat || NuChoiceCardVariant.joinRoom =>
+        NuChoiceCardVariant.combat ||
+        NuChoiceCardVariant.joinRoom =>
           theme.energy,
         NuChoiceCardVariant.easy => theme.easy,
         NuChoiceCardVariant.medium => theme.medium,
@@ -290,8 +292,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
                   Flexible(
                     child: Text(
                       widget.title,
-                      style:
-                          theme.h2.copyWith(fontSize: 15, color: theme.onSurface),
+                      style: theme.h2
+                          .copyWith(fontSize: 15, color: theme.onSurface),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -307,7 +309,9 @@ class _NuChoiceCardState extends State<NuChoiceCard>
                 Text(
                   widget.description!,
                   style: theme.body.copyWith(
-                      fontSize: 12, fontWeight: FontWeight.w600, color: theme.muted),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: theme.muted),
                 ),
               ],
             ],
@@ -327,7 +331,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
         Text(
           widget.title,
           textAlign: TextAlign.center,
-          style: theme.h2.copyWith(fontSize: 14, letterSpacing: 0.5, color: accent),
+          style: theme.h2
+              .copyWith(fontSize: 14, letterSpacing: 0.5, color: accent),
         ),
         if (widget.description != null) ...[
           const SizedBox(height: 4),

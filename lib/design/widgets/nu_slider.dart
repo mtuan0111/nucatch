@@ -113,7 +113,8 @@ class _NuSliderState extends State<NuSlider> {
                                 color: theme.primary,
                                 boxShadow: [
                                   BoxShadow(
-                                      color: theme.primary.withValues(alpha: 0.9),
+                                      color:
+                                          theme.primary.withValues(alpha: 0.9),
                                       blurRadius: 6),
                                 ],
                               ),
@@ -129,7 +130,8 @@ class _NuSliderState extends State<NuSlider> {
                                 color: theme.primary,
                                 boxShadow: [
                                   BoxShadow(
-                                      color: theme.primary.withValues(alpha: 0.9),
+                                      color:
+                                          theme.primary.withValues(alpha: 0.9),
                                       blurRadius: 10),
                                 ],
                               ),

@@ -53,7 +53,6 @@ class NuHud extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       case NuThemeId.neonArcade:
@@ -86,7 +85,8 @@ class NuHud extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
-                child: _neonStat(levelLabel, level, theme, CrossAxisAlignment.start)),
+                child: _neonStat(
+                    levelLabel, level, theme, CrossAxisAlignment.start)),
             const SizedBox(width: 12),
             Flexible(
                 key: scoreKey,
@@ -115,8 +115,9 @@ class NuHud extends StatelessWidget {
       String label, String value, NuTheme theme, CrossAxisAlignment align) {
     return FittedBox(
       fit: BoxFit.scaleDown,
-      alignment:
-          align == CrossAxisAlignment.end ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: align == CrossAxisAlignment.end
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
       child: Column(
         crossAxisAlignment: align,
         mainAxisSize: MainAxisSize.min,
@@ -124,7 +125,10 @@ class NuHud extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: theme.label.copyWith(
-                fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: theme.muted),
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+                color: theme.muted),
           ),
           Text(
             value,
@@ -132,7 +136,8 @@ class NuHud extends StatelessWidget {
               fontSize: 16,
               color: theme.primary,
               shadows: [
-                Shadow(color: theme.primary.withValues(alpha: 0.6), blurRadius: 8),
+                Shadow(
+                    color: theme.primary.withValues(alpha: 0.6), blurRadius: 8),
               ],
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

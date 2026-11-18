@@ -58,6 +58,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     with TickerProviderStateMixin {
   late final AnimationController _pulseController;
   late final AnimationController _pressController;
+
   /// O3 — "Aurora gradient edge rotates around the capsule" (Cosmic only;
   /// `design/nucatch-design-consistency-rules.md` Theme D animation table).
   late final AnimationController _rotateController;
@@ -506,7 +507,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                       colors: [
                         Color.lerp(theme.primary, theme.tertiary, pressT * 0.6)!
                             .withValues(alpha: lerpDouble(0.88, 0.95, pressT)!),
-                        Color.lerp(theme.success, theme.tertiary, pressT * 0.35)!
+                        Color.lerp(
+                                theme.success, theme.tertiary, pressT * 0.35)!
                             .withValues(alpha: lerpDouble(0.85, 0.95, pressT)!),
                       ],
                     );
@@ -516,7 +518,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     // with press.
                     final innerGlow = RadialGradient(
                       colors: [
-                        theme.gold.withValues(alpha: lerpDouble(0, 0.35, pressT)!),
+                        theme.gold
+                            .withValues(alpha: lerpDouble(0, 0.35, pressT)!),
                         theme.gold.withValues(alpha: 0),
                       ],
                     );
@@ -530,10 +533,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     // The sweep's stops lerp toward `theme.tertiary` on
                     // press, preserving the board's "pressed state glows
                     // violet" deviation noted above instead of discarding it.
-                    final auroraEdge = Color.lerp(
-                        theme.primary, theme.tertiary, pressT)!;
-                    final auroraMid = Color.lerp(
-                        theme.gold, theme.tertiary, pressT)!;
+                    final auroraEdge =
+                        Color.lerp(theme.primary, theme.tertiary, pressT)!;
+                    final auroraMid =
+                        Color.lerp(theme.gold, theme.tertiary, pressT)!;
                     return Stack(
                       clipBehavior: Clip.none,
                       alignment: Alignment.center,
@@ -560,24 +563,25 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                                   ? const []
                                   : [
                                       BoxShadow(
-                                        color: auroraEdge
-                                            .withValues(alpha: glowAlpha),
+                                        color: auroraEdge.withValues(
+                                            alpha: glowAlpha),
                                         blurRadius: glowBlur,
                                         spreadRadius: lerpDouble(2, 6, pressT)!,
                                       ),
                                     ],
                             ),
                             child: ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(height / 2 - theme.outlineWidth),
+                              borderRadius: BorderRadius.circular(
+                                  height / 2 - theme.outlineWidth),
                               child: Stack(
                                 children: [
                                   Positioned.fill(
                                     child: BackdropFilter(
-                                      filter:
-                                          ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                                      child:
-                                          Container(decoration: BoxDecoration(gradient: heroGlass)),
+                                      filter: ImageFilter.blur(
+                                          sigmaX: 14, sigmaY: 14),
+                                      child: Container(
+                                          decoration: BoxDecoration(
+                                              gradient: heroGlass)),
                                     ),
                                   ),
                                   if (pressT > 0)

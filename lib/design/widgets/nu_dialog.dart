@@ -97,8 +97,8 @@ class NuDialog extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: theme.h1
-                        .copyWith(fontSize: 17, decoration: TextDecoration.none),
+                    style: theme.h1.copyWith(
+                        fontSize: 17, decoration: TextDecoration.none),
                     textAlign: TextAlign.center,
                   ),
                   if (message != null) ...[
@@ -162,8 +162,7 @@ class NuDialog extends StatelessWidget {
                 ]),
               ),
               child: ClipRRect(
-                borderRadius:
-                    BorderRadius.circular(theme.radiusCard - 1.5),
+                borderRadius: BorderRadius.circular(theme.radiusCard - 1.5),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Container(

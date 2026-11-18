@@ -159,7 +159,10 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [theme.gold.withValues(alpha: 0.35), theme.gold.withValues(alpha: 0)],
+                    colors: [
+                      theme.gold.withValues(alpha: 0.35),
+                      theme.gold.withValues(alpha: 0)
+                    ],
                     stops: const [0, 0.7],
                   ),
                 ),
@@ -171,12 +174,16 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: const Color(0xFF140A2E),
-                  border: Border.all(color: theme.energy, width: theme.outlineWidth),
+                  border: Border.all(
+                      color: theme.energy, width: theme.outlineWidth),
                   boxShadow: [
-                    BoxShadow(color: theme.energy.withValues(alpha: 0.7), blurRadius: 26),
+                    BoxShadow(
+                        color: theme.energy.withValues(alpha: 0.7),
+                        blurRadius: 26),
                   ],
                 ),
-                child: Icon(Icons.emoji_events, color: theme.energy, size: w * 0.19),
+                child: Icon(Icons.emoji_events,
+                    color: theme.energy, size: w * 0.19),
               ),
             ],
           ),
@@ -215,18 +222,24 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
               if (comboText.isNotEmpty) ...[
                 SizedBox(height: w * 0.05),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                   decoration: BoxDecoration(
                     border: Border.all(color: theme.gold, width: 1.5),
                     borderRadius: BorderRadius.circular(999),
                     boxShadow: [
-                      BoxShadow(color: theme.gold.withValues(alpha: 0.5), blurRadius: 10),
+                      BoxShadow(
+                          color: theme.gold.withValues(alpha: 0.5),
+                          blurRadius: 10),
                     ],
                   ),
                   child: Text(
                     comboText,
                     style: theme.label.copyWith(
-                        fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0, color: theme.gold),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
+                        color: theme.gold),
                   ),
                 ),
               ],

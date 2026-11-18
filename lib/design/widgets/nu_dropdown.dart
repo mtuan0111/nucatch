@@ -64,14 +64,17 @@ class NuDropdown extends StatelessWidget {
               dropdownColor: theme.surfaceDim,
               iconEnabledColor: theme.muted,
               style: theme.body.copyWith(
-                  fontSize: 14, fontWeight: FontWeight.w600, color: theme.onSurface),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: theme.onSurface),
               onChanged: onChanged == null
                   ? null
                   : (v) {
                       if (v != null) onChanged!(v);
                     },
               items: [
-                for (final o in options) DropdownMenuItem(value: o, child: Text(o)),
+                for (final o in options)
+                  DropdownMenuItem(value: o, child: Text(o)),
               ],
             ),
           ),

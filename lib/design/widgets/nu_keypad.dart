@@ -119,7 +119,8 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
   /// `#140A2E` is a one-off literal distinct from `theme.surfaceDim`
   /// (`#0B0420`) — the HTML's exact key-tile fill, same "one-off component
   /// literal" convention as `NuChoiceCard`'s `_primaryDesc` etc.
-  Widget _buildNeonArcade(BuildContext context, NuTheme theme, NuMotion motion) {
+  Widget _buildNeonArcade(
+      BuildContext context, NuTheme theme, NuMotion motion) {
     final size = NuSizes.resolve(context).key;
     final isSubmit = widget.kind == NuKeyKind.submit;
     final (icon, aria) = _iconAndAria;
@@ -147,9 +148,13 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
                 final pressT =
                     motion.pressCurve.transform(_pressController.value);
                 final edgeColor = Color.lerp(
-                    isSubmit ? theme.energy : theme.primary, theme.energy, pressT)!;
+                    isSubmit ? theme.energy : theme.primary,
+                    theme.energy,
+                    pressT)!;
                 final contentColor = Color.lerp(
-                    isSubmit ? theme.energy : theme.onSurface, theme.energy, pressT)!;
+                    isSubmit ? theme.energy : theme.onSurface,
+                    theme.energy,
+                    pressT)!;
                 final restBlur = isSubmit ? 16.0 : 14.0;
                 final blur = lerpDouble(restBlur, 18.0, pressT)!;
                 final glowAlpha =
@@ -235,10 +240,12 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(theme.radiusKey),
                     gradient: SweepGradient(colors: [
-                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      theme.primary
+                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
                       theme.tertiary,
                       theme.gold,
-                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      theme.primary
+                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
                     ]),
                     boxShadow: _disabled
                         ? const []

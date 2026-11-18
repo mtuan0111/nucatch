@@ -61,7 +61,8 @@ class NuRoomCodeTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: theme.primary, width: theme.outlineWidth),
         boxShadow: [
-          BoxShadow(color: theme.primary.withValues(alpha: 0.5), blurRadius: 12),
+          BoxShadow(
+              color: theme.primary.withValues(alpha: 0.5), blurRadius: 12),
         ],
       ),
       child: ShaderMask(

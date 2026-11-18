@@ -93,7 +93,10 @@ class NuToggle extends StatelessWidget {
           width: 1.5,
         ),
         boxShadow: value
-            ? [BoxShadow(color: theme.primary.withValues(alpha: 0.4), blurRadius: 8)]
+            ? [
+                BoxShadow(
+                    color: theme.primary.withValues(alpha: 0.4), blurRadius: 8)
+              ]
             : null,
       ),
       child: AnimatedAlign(
@@ -106,7 +109,11 @@ class NuToggle extends StatelessWidget {
             shape: BoxShape.circle,
             color: value ? theme.primary : Colors.white.withValues(alpha: 0.4),
             boxShadow: value
-                ? [BoxShadow(color: theme.primary.withValues(alpha: 0.7), blurRadius: 6)]
+                ? [
+                    BoxShadow(
+                        color: theme.primary.withValues(alpha: 0.7),
+                        blurRadius: 6)
+                  ]
                 : null,
           ),
         ),

@@ -32,6 +32,7 @@ class NuAnswerInput extends StatefulWidget {
 class _NuAnswerInputState extends State<NuAnswerInput>
     with TickerProviderStateMixin {
   late final AnimationController _cursorController;
+
   /// O7 — "Correct: supernova burst" (Cosmic only; one-shot, not looping).
   late final AnimationController _burstController;
 
@@ -229,81 +230,82 @@ class _NuAnswerInputState extends State<NuAnswerInput>
           // O7 — "Wrong: number dims and drifts away" — a real lateral
           // drift (not just a small downward nudge) + a deeper fade.
           AnimatedSlide(
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeIn,
-        offset: wrong ? const Offset(-0.22, 0.1) : Offset.zero,
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 700),
-          opacity: wrong ? 0.35 : 1,
-          child: TweenAnimationBuilder<double>(
-            duration: const Duration(milliseconds: 450),
-            curve: Curves.elasticOut,
-            tween: Tween(begin: burst ? 0.7 : 1.0, end: 1.0),
-            builder: (context, scale, child) =>
-                Transform.scale(scale: scale, child: child),
-            child: Container(
-              height: 110,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    theme.surfaceBright.withValues(alpha: 0.55),
-                    theme.surfaceDim.withValues(alpha: 0.65),
-                  ],
-                ),
-                border: Border.all(color: accent, width: 2),
-                borderRadius: BorderRadius.circular(theme.radiusCard),
-                boxShadow: glowColor == Colors.transparent
-                    ? null
-                    : [
-                        BoxShadow(
-                            color: glowColor.withValues(alpha: 0.6),
-                            blurRadius: 24,
-                            spreadRadius: 2),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.easeIn,
+            offset: wrong ? const Offset(-0.22, 0.1) : Offset.zero,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 700),
+              opacity: wrong ? 0.35 : 1,
+              child: TweenAnimationBuilder<double>(
+                duration: const Duration(milliseconds: 450),
+                curve: Curves.elasticOut,
+                tween: Tween(begin: burst ? 0.7 : 1.0, end: 1.0),
+                builder: (context, scale, child) =>
+                    Transform.scale(scale: scale, child: child),
+                child: Container(
+                  height: 110,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        theme.surfaceBright.withValues(alpha: 0.55),
+                        theme.surfaceDim.withValues(alpha: 0.65),
                       ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget.value,
-                    style: theme.display.copyWith(
-                      fontSize: 48,
-                      color: textColor,
-                      decoration: strike ? TextDecoration.lineThrough : null,
-                      decorationColor: textColor,
-                      decorationThickness: 3,
                     ),
+                    border: Border.all(color: accent, width: 2),
+                    borderRadius: BorderRadius.circular(theme.radiusCard),
+                    boxShadow: glowColor == Colors.transparent
+                        ? null
+                        : [
+                            BoxShadow(
+                                color: glowColor.withValues(alpha: 0.6),
+                                blurRadius: 24,
+                                spreadRadius: 2),
+                          ],
                   ),
-                  if (widget.status == NuAnswerStatus.correct) ...[
-                    const SizedBox(width: 10),
-                    Icon(Icons.check_circle, color: textColor, size: 28),
-                  ] else if (widget.status == NuAnswerStatus.wrong) ...[
-                    const SizedBox(width: 10),
-                    Icon(Icons.cancel, color: textColor, size: 28),
-                  ],
-                  if (widget.status == NuAnswerStatus.idle)
-                    AnimatedBuilder(
-                      animation: _cursorController,
-                      builder: (context, _) => Opacity(
-                        opacity: _cursorController.value,
-                        child: Container(
-                          width: 4,
-                          height: 44,
-                          margin: const EdgeInsets.only(left: 4),
-                          color: theme.primary,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        widget.value,
+                        style: theme.display.copyWith(
+                          fontSize: 48,
+                          color: textColor,
+                          decoration:
+                              strike ? TextDecoration.lineThrough : null,
+                          decorationColor: textColor,
+                          decorationThickness: 3,
                         ),
                       ),
-                    ),
-                ],
+                      if (widget.status == NuAnswerStatus.correct) ...[
+                        const SizedBox(width: 10),
+                        Icon(Icons.check_circle, color: textColor, size: 28),
+                      ] else if (widget.status == NuAnswerStatus.wrong) ...[
+                        const SizedBox(width: 10),
+                        Icon(Icons.cancel, color: textColor, size: 28),
+                      ],
+                      if (widget.status == NuAnswerStatus.idle)
+                        AnimatedBuilder(
+                          animation: _cursorController,
+                          builder: (context, _) => Opacity(
+                            opacity: _cursorController.value,
+                            child: Container(
+                              width: 4,
+                              height: 44,
+                              margin: const EdgeInsets.only(left: 4),
+                              color: theme.primary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
           // O7 — "Correct: supernova burst" — expanding rings + scattered
           // sparks, one-shot (not a looping ambient effect). Positioned.fill
           // + OverflowBox so the painter's own size never grows this
@@ -420,7 +422,8 @@ class _SupernovaPainter extends CustomPainter {
   final Color color1;
   final Color color2;
 
-  _SupernovaPainter({required this.t, required this.color1, required this.color2});
+  _SupernovaPainter(
+      {required this.t, required this.color1, required this.color2});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -438,7 +441,8 @@ class _SupernovaPainter extends CustomPainter {
         center,
         radius,
         Paint()
-          ..color = (i.isEven ? color1 : color2).withValues(alpha: ringFade * 0.7)
+          ..color =
+              (i.isEven ? color1 : color2).withValues(alpha: ringFade * 0.7)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3 - ringT * 2,
       );
@@ -449,7 +453,8 @@ class _SupernovaPainter extends CustomPainter {
     for (var i = 0; i < sparkCount; i++) {
       final angle = (i / sparkCount) * 2 * math.pi + rnd.nextDouble() * 0.4;
       final dist = maxRadius * (0.3 + t * (0.7 + rnd.nextDouble() * 0.3));
-      final pos = center + Offset(math.cos(angle) * dist, math.sin(angle) * dist);
+      final pos =
+          center + Offset(math.cos(angle) * dist, math.sin(angle) * dist);
       final sparkLen = 10.0 * fade;
       final dir = Offset(math.cos(angle), math.sin(angle));
       canvas.drawLine(

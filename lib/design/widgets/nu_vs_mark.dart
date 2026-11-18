@@ -144,7 +144,9 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
                   color: const Color(0xFF140A2E),
                   border: Border.all(color: theme.energy, width: 1.5),
                   boxShadow: [
-                    BoxShadow(color: theme.energy.withValues(alpha: 0.7), blurRadius: 16),
+                    BoxShadow(
+                        color: theme.energy.withValues(alpha: 0.7),
+                        blurRadius: 16),
                   ],
                 ),
                 child: Transform(
@@ -152,7 +154,8 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
                   transform: Matrix4.skewX(-0.14),
                   child: Text(
                     'VS',
-                    style: theme.h2.copyWith(fontSize: size * (15 / 52), color: theme.onSurface),
+                    style: theme.h2.copyWith(
+                        fontSize: size * (15 / 52), color: theme.onSurface),
                   ),
                 ),
               ),

@@ -203,7 +203,8 @@ class _NuNumberRingState extends State<NuNumberRing>
                               fit: BoxFit.scaleDown,
                               child: ShaderMask(
                                 blendMode: BlendMode.srcIn,
-                                shaderCallback: (bounds) => const LinearGradient(
+                                shaderCallback: (bounds) =>
+                                    const LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
@@ -222,7 +223,8 @@ class _NuNumberRingState extends State<NuNumberRing>
                                     color: Colors.white,
                                     shadows: [
                                       Shadow(
-                                          color: theme.primary.withValues(alpha: 0.8),
+                                          color: theme.primary
+                                              .withValues(alpha: 0.8),
                                           blurRadius: 10),
                                     ],
                                   ),

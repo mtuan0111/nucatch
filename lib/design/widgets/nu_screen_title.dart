@@ -56,7 +56,8 @@ class NuScreenTitle extends StatelessWidget {
         style: style,
         children: [
           TextSpan(text: '$text '),
-          TextSpan(text: accentText, style: style.copyWith(color: theme.primary)),
+          TextSpan(
+              text: accentText, style: style.copyWith(color: theme.primary)),
         ],
       ),
     );

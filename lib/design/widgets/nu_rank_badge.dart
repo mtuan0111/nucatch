@@ -127,7 +127,8 @@ class NuRankBadge extends StatelessWidget {
             bottomRight: Radius.circular(20),
           ),
           boxShadow: [
-            BoxShadow(color: accent.withValues(alpha: glowAlpha), blurRadius: blur),
+            BoxShadow(
+                color: accent.withValues(alpha: glowAlpha), blurRadius: blur),
           ],
         ),
         child: Text(
@@ -629,8 +630,7 @@ class NuRankRow extends StatelessWidget {
         color: theme.surfaceDim.withValues(alpha: isYou ? 0.65 : 0.5),
         border: Border(
             left: BorderSide(
-                color: isYou ? theme.energy : theme.primary,
-                width: 2)),
+                color: isYou ? theme.energy : theme.primary, width: 2)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -653,8 +653,8 @@ class NuRankRow extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  style: theme.body
-                      .copyWith(fontWeight: FontWeight.w700, color: theme.onSurface),
+                  style: theme.body.copyWith(
+                      fontWeight: FontWeight.w700, color: theme.onSurface),
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(mode,

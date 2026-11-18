@@ -169,8 +169,8 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                           ],
                           Text(
                             label,
-                            style:
-                                theme.label.copyWith(fontSize: 14, color: borderColor),
+                            style: theme.label
+                                .copyWith(fontSize: 14, color: borderColor),
                           ),
                         ],
                       ),

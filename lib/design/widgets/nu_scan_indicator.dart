@@ -82,7 +82,8 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
               children: [
                 CustomPaint(
                   size: const Size(_size, _size),
-                  painter: _NeonRadarPainter(t: _controller.value, color: theme.primary),
+                  painter: _NeonRadarPainter(
+                      t: _controller.value, color: theme.primary),
                 ),
                 Icon(Icons.radar, color: theme.primary, size: 48),
               ],

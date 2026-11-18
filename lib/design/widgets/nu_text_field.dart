@@ -68,7 +68,9 @@ class NuTextField extends StatelessWidget {
             enabled: enabled,
             onChanged: onChanged,
             style: theme.body.copyWith(
-                fontSize: 14, fontWeight: FontWeight.w600, color: theme.onSurface),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: theme.onSurface),
             cursorColor: theme.primary,
             decoration: InputDecoration(
               isDense: true,

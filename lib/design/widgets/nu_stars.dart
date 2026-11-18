@@ -70,7 +70,9 @@ class NuStars extends StatelessWidget {
               Icon(
                 i < count ? icon : emptyIcon,
                 size: size,
-                color: i < count ? filledColor : Colors.white.withValues(alpha: 0.18),
+                color: i < count
+                    ? filledColor
+                    : Colors.white.withValues(alpha: 0.18),
               ),
             ],
           ],
@@ -106,7 +108,10 @@ class NuStars extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: i < count
-                          ? [theme.tertiary, theme.tertiary.withValues(alpha: 0.4)]
+                          ? [
+                              theme.tertiary,
+                              theme.tertiary.withValues(alpha: 0.4)
+                            ]
                           : [theme.empty, theme.empty.withValues(alpha: 0.3)],
                     ),
                     boxShadow: i < count
