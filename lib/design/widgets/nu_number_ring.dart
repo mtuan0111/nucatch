@@ -304,11 +304,14 @@ class _NuNumberRingState extends State<NuNumberRing>
                                   // round(size * 0.365)`.
                                   fontSize: widget.size * 0.365,
                                   decoration: TextDecoration.none,
+                                  // `design/refs/html/teal_registry.html`
+                                  // `.countdown .num{text-shadow:0 0 18px
+                                  // rgba(61,245,168,.55)}`.
                                   shadows: [
                                     Shadow(
                                       color: theme.glowPrimary
-                                          .withValues(alpha: 0.7),
-                                      blurRadius: 22,
+                                          .withValues(alpha: 0.55),
+                                      blurRadius: 18,
                                     ),
                                   ],
                                 ),

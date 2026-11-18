@@ -106,32 +106,30 @@ class NuToast extends StatelessWidget {
   }
 
   Widget _buildTealGlow(NuTheme theme) {
-    // Deviation from component-spec §3 Theme A C27 text ("mint 90% bar,
-    // dark text"): the design artifact's own live-rendered Component Board
-    // shows this as a dark bar, not a bright solid-mint one — built to
-    // match the board (more authoritative, a real rendered stylesheet
-    // rather than AI-image interpretation; a near-opaque mint background
-    // would also be an unusually bright, hard-to-read-repeatedly treatment
-    // for a status bar a player sees often).
+    // component-spec §3 Theme A C27 ("mint 90% bar, dark text"), confirmed
+    // by `design/refs/html/teal_registry.html` `.toast{
+    // background:rgba(77,248,169,.92); color:#05302A}` — `--primary` at
+    // 92% alpha with `--on-primary` text, not the dark `containerHigh` bar
+    // this used to render.
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: 44),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: theme.containerHigh,
+        color: theme.primary.withValues(alpha: 0.92),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: theme.primary),
+            Icon(icon, size: 18, color: theme.onPrimary),
             const SizedBox(width: 10),
           ],
           Flexible(
             child: Text(
               message,
-              style: theme.body.copyWith(color: theme.onSurface),
+              style: theme.body.copyWith(color: theme.onPrimary),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

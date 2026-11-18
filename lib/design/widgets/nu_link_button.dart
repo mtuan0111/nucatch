@@ -10,11 +10,12 @@ import '../theme/nu_theme_id.dart';
 /// `design/canvas/NuLinkButton.dc.html` `variant` prop.
 enum NuLinkButtonVariant { pill, text }
 
-/// nu.css `.nu-btn--link`'s decorative border
-/// (`border: 1px solid rgba(120, 220, 210, 0.35)`) — a one-off wash that
-/// doesn't match any existing [NuTheme] color closely enough to reuse, and
-/// is only ever drawn here, so it isn't worth promoting to a theme field.
-const _linkPillBorder = Color(0x5978DCD2);
+/// `design/refs/html/teal_registry.html` `.btn-link{border:1px solid
+/// var(--outline-soft)}` = `rgba(255,255,255,.2)` — a one-off wash that
+/// doesn't match any existing [NuTheme] color field exactly (`outline` is
+/// `.28`, `outlineVariant` is `.14`) closely enough to reuse, and is only
+/// ever drawn here, so it isn't worth promoting to a theme field.
+const _linkPillBorder = Color(0x33FFFFFF);
 
 /// C07 — a small pill text link (component-spec §2/§3 C07, e.g. "Difficulty
 /// Setting", "Main Menu", "Check for Updates");
@@ -199,9 +200,13 @@ class _NuLinkButtonState extends State<NuLinkButton> {
     final duration = reduceMotion ? Duration.zero : motion.press;
     final height = NuSizes.resolve(context).buttonLink;
     final fontSize = height * 0.38; // nu.css: calc(button-link * 0.38)
-    // `--md-sys-color-on-secondary` is `#FFFFFF` — identical to `onSurface`
-    // post step-1 correction, so no dedicated theme field is needed.
-    final onLink = theme.onSurface;
+    // `design/refs/html/teal_registry.html` `.btn-link{
+    // background:var(--glass-fill); border:1px solid var(--outline-soft);
+    // color:var(--on-surface-variant); font-weight:700; font-style:italic}`
+    // `.btn-link .ico{color:var(--primary-bright)}` — a flat glass pill, not
+    // the raised `gradLink`/`edgeLink` candy-button recipe (that belongs to
+    // C06 secondary buttons, not this link pill).
+    final onLink = theme.onSurfaceVariant;
 
     return Semantics(
       button: true,
@@ -221,15 +226,12 @@ class _NuLinkButtonState extends State<NuLinkButton> {
             height: height,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              gradient: theme.gradLink,
+              color: Colors.white.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(height / 2),
               border: Border.all(
                 color: _linkPillBorder,
                 width: theme.outlineWidth > 0 ? theme.outlineWidth : 1,
               ),
-              boxShadow: [
-                BoxShadow(offset: const Offset(0, 4), color: theme.edgeLink),
-              ],
             ),
             child: Center(
               child: FittedBox(
@@ -238,13 +240,17 @@ class _NuLinkButtonState extends State<NuLinkButton> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (widget.icon != null) ...[
-                      Icon(widget.icon, size: widget.iconSize, color: onLink),
+                      Icon(widget.icon,
+                          size: widget.iconSize, color: theme.primaryBright),
                       const SizedBox(width: 6),
                     ],
                     Text(
                       widget.label,
-                      style: theme.label
-                          .copyWith(fontSize: fontSize, color: onLink),
+                      style: theme.label.copyWith(
+                        fontSize: fontSize,
+                        color: onLink,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ],
                 ),

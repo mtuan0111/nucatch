@@ -11,7 +11,12 @@ const _mint = Color(0xFF4DF8A9);
 const _lime = Color(0xFFC6FF3D);
 const _gold = Color(0xFFFFC83D);
 const _pink = Color(0xFFFA5B93);
-const _textPrimary = Color(0xFFFFFFFF);
+// `design/refs/html/teal_registry.html` `:root{--on-surface:#EFFFF8}` — a
+// hair off pure white (nu.css's own `--md-sys-color-on-surface` is
+// `#FFFFFF`; the registry built for this audit resolves it slightly
+// mint-tinted instead). The registry is this pass's authoritative visual
+// reference, so this follows it exactly rather than nu.css.
+const _textPrimary = Color(0xFFEFFFF8);
 const _textMuted = Color(0xFF9CC7BC);
 
 // Material 3 roles + nu-extensions, transcribed verbatim from
@@ -105,17 +110,25 @@ const _gradKeyFn = LinearGradient(
   end: Alignment.bottomCenter,
   colors: [Color(0xFF4C9C8C), Color(0xFF3B8676)],
 );
+// `design/refs/html/teal_registry.html` `.key.k-submit{background:
+// linear-gradient(180deg,#C6FF3D,#7FD61A)}` — lime, matching
+// `design/nucatch-component-spec.md` §3 Theme A C16 ("Submit key lime
+// #C6FF3D→#7FD61A"). nu.css's own `--nu-grad-success` is a green 3-stop
+// recipe instead; the registry (this pass's authoritative reference) and
+// the written spec agree with each other over nu.css here.
 const _gradSuccess = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
-  colors: [Color(0xFF4FAF5A), Color(0xFF3B9646), Color(0xFF2A7733)],
-  stops: [0, 0.4, 1],
+  colors: [Color(0xFFC6FF3D), Color(0xFF7FD61A)],
 );
+// `design/refs/html/teal_registry.html` `.choice-card.c-combat{background:
+// linear-gradient(135deg,#FF7AA8,#C81E5B)}` — a 2-stop diagonal gradient;
+// nu.css's `--nu-grad-combat` is a 3-stop 180deg recipe with different
+// colors instead (same registry-over-nu.css precedent as `_gradSuccess`).
 const _gradCombat = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [Color(0xFFFF7FAA), Color(0xFFEE3E7E), Color(0xFFD42F6C)],
-  stops: [0, 0.45, 1],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFFFF7AA8), Color(0xFFC81E5B)],
 );
 const _gradEasy = LinearGradient(
   begin: Alignment.topCenter,

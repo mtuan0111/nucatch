@@ -63,7 +63,10 @@ class _VariantLook {
 
 // One-off literals transcribed from `design/canvas/nu.css` — colors scoped
 // to exactly one variant each, not reusable `NuTheme` roles.
-const _onTertiary = Color(0xFF2A0212); // --md-sys-color-on-tertiary
+// `design/refs/html/teal_registry.html` `.choice-card.c-combat{color:#fff}`
+// — white, not nu.css's `--md-sys-color-on-tertiary` (#2A0212); the
+// registry (this pass's authoritative reference) overrides nu.css here.
+const _onTertiary = Color(0xFFFFFFFF);
 const _onSecondaryContainer = Color(0xFFDDF6F2);
 const _primaryDesc = Color(0xFF0A4436);
 const _primaryIconBg = Color(0xFF1E8A63);
@@ -75,10 +78,14 @@ const _outlineTertiaryBorder = Color(0x8CFF4D8D);
 const _outlineTertiaryShadow1 = Color(0xFF1C0910);
 const _outlineTertiaryShadow2 = Color(0x40FF4D8D);
 const _barOffColor = Color(0x2E000000);
-const _easyText = Color(0xFF10261A);
-const _mediumText = Color(0xFF062C2A);
-const _hardText = Color(0xFF2B1700);
-const _extremeText = Color(0xFF2A0212);
+// `design/refs/html/teal_registry.html` `.diff-easy/.diff-medium/
+// .diff-hard/.diff-extreme{color:...}` — nu.css's `.nu-card--easy` etc.
+// use a different (darker) shade of each; the registry wins per the same
+// precedent as `_onTertiary` above.
+const _easyText = Color(0xFF0B3A06);
+const _mediumText = Color(0xFF04302C);
+const _hardText = Color(0xFF3A2400);
+const _extremeText = Color(0xFF3A0318);
 const _difficultyIconBg = Color(0x52FFFFFF);
 
 /// C08 — a big tappable mode/difficulty/combat-lobby card
@@ -362,11 +369,17 @@ class _NuChoiceCardState extends State<NuChoiceCard>
                     decoration: BoxDecoration(
                       gradient: look.gradient,
                       border: look.border,
-                      borderRadius: BorderRadius.circular(theme.radiusCard),
+                      // `design/refs/html/teal_registry.html`
+                      // `.choice-card{border-radius:24px}` — `radiusButton`
+                      // (24), not `radiusCard` (28).
+                      borderRadius: BorderRadius.circular(theme.radiusButton),
                       boxShadow: _disabled ? const [] : look.shadow,
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(theme.radiusCard),
+                      // `design/refs/html/teal_registry.html`
+                      // `.choice-card{border-radius:24px}` — `radiusButton`
+                      // (24), not `radiusCard` (28).
+                      borderRadius: BorderRadius.circular(theme.radiusButton),
                       child: Stack(
                         children: [
                           if (look.backdropBlur)

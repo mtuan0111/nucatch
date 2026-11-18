@@ -22,24 +22,29 @@ class _RankPalette {
 
 // Exact gradient stops transcribed from `NuRankBadge.dc.html`'s inline SVG
 // `<linearGradient>`s — a bespoke per-rank palette, not derived from
-// `NuTheme` roles.
+// `NuTheme` roles. Shield fill (the badge's dominant area) corrected to
+// `design/refs/html/teal_registry.html`'s `.rank-badge.r1/r2/r3` gradients
+// (gold / blue / mint, matching `design/nucatch-component-spec.md` §3
+// Theme A C20 "winged circular badges (gold/blue/mint)") — the previous
+// values (pink r1, olive-green r3) were a different color family entirely.
+// Wing/stroke accents are left as-is (no registry reference for them).
 const _rank1Palette = _RankPalette(
-  shieldTop: Color(0xFFFF8DB5),
-  shieldBottom: Color(0xFFD42F6C),
+  shieldTop: Color(0xFFFFE28A),
+  shieldBottom: Color(0xFFFFC83D),
   wingTop: Color(0xFFFFB0CC),
   wingBottom: Color(0xFFE84784),
   stroke: Color(0xFFFFD3E2),
 );
 const _rank2Palette = _RankPalette(
-  shieldTop: Color(0xFF8FB4FF),
-  shieldBottom: Color(0xFF3B5FC0),
+  shieldTop: Color(0xFF9FD0F5),
+  shieldBottom: Color(0xFF4A77CC),
   wingTop: Color(0xFFA9C6FF),
   wingBottom: Color(0xFF4A77CC),
   stroke: Color(0xFFDCE7FF),
 );
 const _rank3Palette = _RankPalette(
-  shieldTop: Color(0xFF9FDA8A),
-  shieldBottom: Color(0xFF4E8E43),
+  shieldTop: Color(0xFF8BFFC9),
+  shieldBottom: Color(0xFF4DF8A9),
   wingTop: Color(0xFF8CCB7A),
   wingBottom: Color(0xFF3F7A38),
   stroke: Color(0xFFE2F7DA),
@@ -53,6 +58,11 @@ const _medalPalette = _RankPalette(
 );
 const _crownStroke = Color(0xFFC88A12);
 const _medalGlyphColor = Color(0xFF7A4A00);
+// `design/refs/html/teal_registry.html` `.rank-badge{color:#1B2A20}` (r2
+// overrides to `#0E1B33`, a nearly-identical dark shade) — the numeral is
+// dark-on-light, not `theme.onSurface` (light-on-dark, correct everywhere
+// else but wrong against this badge's bright shield fill).
+const _rankNumeralColor = Color(0xFF1B2A20);
 
 // `cosmic_registry.html` `.rank-badge.r1`'s radial-gradient inner stop —
 // not an existing `NuTheme` role (ranks 2/3 reuse `primaryBright`/
@@ -166,7 +176,7 @@ class NuRankBadge extends StatelessWidget {
           child: CustomPaint(
               painter: _RankBadgePainter(
             kind: kind,
-            onSurface: theme.onSurface,
+            onSurface: _rankNumeralColor,
             fontFamily: theme.h1.fontFamily,
             gold: theme.gold,
             glowTertiary: theme.glowTertiary,
