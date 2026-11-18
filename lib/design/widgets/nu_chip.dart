@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/canvas/NuChip.dc.html` `tone` prop.
 enum NuChipTone { neutral, primary, success, tertiary, info, gold, timer }
@@ -45,10 +46,85 @@ class NuChip extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuChip for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C10 — "Small pixel tag, 1px outline" (`design/nucatch-component-spec.md`
+  /// Theme E C10). Square (no notch — only buttons get the stepped-corner
+  /// treatment per C02/C05/C06/C08), flat fill, thin 1px hard border; reuses
+  /// [_styleFor]'s per-tone text/value color semantics.
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final size = NuSizes.resolve(context).chip;
+    final fontSize = size * 0.53;
+    if (tone == NuChipTone.timer) {
+      return Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: theme.gold,
+          border: Border.all(color: theme.outline, width: 1),
+        ),
+        child: icon != null
+            ? Icon(icon,
+                size: fontSize,
+                color: retroPixelOnColor(theme, theme.secondary))
+            : Text(
+                value ?? label ?? '',
+                style: theme.label.copyWith(
+                  fontSize: fontSize,
+                  color: retroPixelOnColor(theme, theme.secondary),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+      );
+    }
+
+    final style = _styleFor(theme);
+    return PixelChrome(
+      fill: style.background ?? theme.container,
+      outline: theme.outline,
+      outlineWidth: 1,
+      notch: 0,
+      shadowDepth: 0,
+      bevel: false,
+      height: size,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: fontSize, color: iconColor ?? style.textColor),
+            const SizedBox(width: 6),
+          ],
+          if (label != null)
+            Text(
+              style.uppercase ? label!.toUpperCase() : label!,
+              style: theme.label.copyWith(
+                fontSize: fontSize,
+                fontWeight: FontWeight.normal,
+                color: style.textColor,
+              ),
+            ),
+          if (label != null && value != null) const SizedBox(width: 4),
+          if (value != null)
+            Text(
+              value!,
+              style: theme.label.copyWith(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w800,
+                color: style.valueColor,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _buildTimerCircle(NuTheme theme, double size, double fontSize) {
@@ -91,7 +167,8 @@ class NuChip extends StatelessWidget {
   Widget _buildCosmic(BuildContext context, NuTheme theme) {
     final size = NuSizes.resolve(context).chip;
     final fontSize = size * 0.53;
-    if (tone == NuChipTone.timer) return _buildTimerCircle(theme, size, fontSize);
+    if (tone == NuChipTone.timer)
+      return _buildTimerCircle(theme, size, fontSize);
 
     final style = _styleFor(theme);
     return ClipRRect(

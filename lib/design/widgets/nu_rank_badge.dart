@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/canvas/NuRankBadge.dc.html` `rank` prop — `medal` is the
 /// generic "you finished" badge Game Over uses (not a leaderboard
@@ -93,10 +94,74 @@ class NuRankBadge extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuRankBadge for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C20 — "pixel medals for 1-3" (`design/nucatch-component-spec.md`
+  /// Theme E C20) — a flat square medal (gold/sky/orange per rank) with a
+  /// hard black outline and a blocky ribbon tail, instead of the winged
+  /// shield's curved gradient paths.
+  Widget _buildRetroPixel(NuTheme theme) {
+    final label = switch (kind) {
+      NuRankBadgeKind.one => 'Rank 1',
+      NuRankBadgeKind.two => 'Rank 2',
+      NuRankBadgeKind.three => 'Rank 3',
+      NuRankBadgeKind.medal => 'Medal',
+    };
+    final fill = switch (kind) {
+      NuRankBadgeKind.one => theme.gold,
+      NuRankBadgeKind.two => theme.tertiary,
+      NuRankBadgeKind.three => theme.secondary,
+      NuRankBadgeKind.medal => theme.gold,
+    };
+    final onFill = retroPixelOnColor(theme, fill);
+    final text = switch (kind) {
+      NuRankBadgeKind.one => '1',
+      NuRankBadgeKind.two => '2',
+      NuRankBadgeKind.three => '3',
+      NuRankBadgeKind.medal => '',
+    };
+
+    return Semantics(
+      image: true,
+      label: label,
+      child: SizedBox(
+        width: width,
+        height: width * 1.2,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PixelChrome(
+              fill: fill,
+              outline: theme.outline,
+              outlineWidth: theme.outlineWidth,
+              notch: 0,
+              shadowDepth: 0,
+              bevel: false,
+              width: width,
+              height: width,
+              child: kind == NuRankBadgeKind.medal
+                  ? Icon(Icons.star, color: onFill, size: width * 0.5)
+                  : Text(
+                      text,
+                      style: TextStyle(
+                        fontFamily: theme.h1.fontFamily,
+                        fontWeight: FontWeight.w800,
+                        fontSize: width * 0.5,
+                        color: onFill,
+                      ),
+                    ),
+            ),
+            Container(width: width * 0.5, height: width * 0.2, color: fill),
+          ],
+        ),
+      ),
+    );
   }
 
   /// `design/refs/html/cosmic_registry.html` `.rank-badge`/`::after` (C20):
@@ -546,10 +611,70 @@ class NuRankRow extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuRankRow for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Flat square row chrome — same C09-family dark-panel-with-outline
+  /// convention [NuPanel]/[NuLeaderRow] use, square avatar instead of
+  /// [CircleAvatar].
+  Widget _buildRetroPixel(NuTheme theme) {
+    return PixelChrome(
+      fill: theme.container,
+      outline: isYou ? theme.primary : theme.outline,
+      outlineWidth: isYou ? theme.outlineWidth + 1 : theme.outlineWidth,
+      notch: 0,
+      shadowDepth: 0,
+      bevel: false,
+      height: 58,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
+        children: [
+          _buildBadge(theme),
+          const SizedBox(width: 10),
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            color: theme.primary,
+            child: Text(
+              name.isNotEmpty ? name[0].toUpperCase() : '?',
+              style: theme.label.copyWith(
+                  fontSize: 13, color: retroPixelOnColor(theme, theme.primary)),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: theme.body.copyWith(
+                      color: theme.primary, fontWeight: FontWeight.w800),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(mode,
+                    style: theme.caption, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            score,
+            style: theme.h2.copyWith(
+              color: theme.primary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildBadge(NuTheme theme) {

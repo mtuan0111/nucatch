@@ -8,6 +8,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C06 — a secondary action (Start, Top Score, Settings, About, Exit).
 /// `design/nucatch-component-spec.md` §2/§3 C06;
@@ -96,10 +97,78 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
         return _buildCosmic(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuSecondaryButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C06 — "Same shape [as C05]; colors cycle lime / orange / sky / red"
+  /// (`design/nucatch-component-spec.md` Theme E C06). No per-instance color
+  /// prop exists on [NuSecondaryButton] (unlike [NuChoiceCard]'s `variant`),
+  /// so this always renders the orange tile — the registry's secondary rows
+  /// (Start / Top Score / Settings / About / Exit) are consistently orange,
+  /// reserving lime for the primary CTA and sky/red for difficulty/combat.
+  Widget _buildRetroPixel(
+      BuildContext context, NuTheme theme, NuMotion motion) {
+    final height = NuSizes.resolve(context).buttonSecondary;
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+    final fill = theme.secondary;
+    final onFill = retroPixelOnColor(theme, fill);
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: label,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressed = _pressController.value > 0.5;
+                return PixelChrome(
+                  fill: fill,
+                  outline: theme.outline,
+                  outlineWidth: theme.outlineWidth,
+                  shadowDepth: theme.edgeShadowDepth,
+                  pressed: pressed,
+                  height: height,
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.icon != null) ...[
+                          Icon(widget.icon,
+                              size: widget.iconSize, color: onFill),
+                          const SizedBox(width: 8),
+                        ],
+                        Text(label, style: theme.label.copyWith(color: onFill)),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildNeonArcade(NuTheme theme, NuMotion motion) {

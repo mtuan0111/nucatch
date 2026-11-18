@@ -38,10 +38,48 @@ class NuStars extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuStars for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C19 — "stars = pixel stars; hearts = pixel hearts (8×8 scaled x4)"
+  /// (`design/nucatch-component-spec.md` Theme E C19) — a flat 8×8 bitmap
+  /// glyph ([_PixelGlyphPainter]) instead of Material's smooth
+  /// `Icons.star`/`Icons.favorite`, matching Theme Lock E's "no smooth
+  /// gradients or glows".
+  Widget _buildRetroPixel(NuTheme theme) {
+    final filledColor = color ?? theme.gold;
+    final gap = (size / 7).roundToDouble();
+    final label =
+        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
+
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              SizedBox(
+                width: size,
+                height: size,
+                child: CustomPaint(
+                  painter: _PixelGlyphPainter(
+                    heart: shape == NuStarsShape.heart,
+                    color: i < count ? filledColor : theme.empty,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   /// C19 — "stars = 4-point sparkles; hearts = violet glowing orbs"
@@ -71,7 +109,10 @@ class NuStars extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: i < count
-                          ? [theme.tertiary, theme.tertiary.withValues(alpha: 0.4)]
+                          ? [
+                              theme.tertiary,
+                              theme.tertiary.withValues(alpha: 0.4)
+                            ]
                           : [theme.empty, theme.empty.withValues(alpha: 0.3)],
                     ),
                     boxShadow: i < count
@@ -123,4 +164,55 @@ class NuStars extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A flat 8×8 bitmap star/heart for [NuStars]'s Retro Pixel row — `1` cells
+/// painted [color], `0` cells left transparent.
+class _PixelGlyphPainter extends CustomPainter {
+  final bool heart;
+  final Color color;
+
+  const _PixelGlyphPainter({required this.heart, required this.color});
+
+  static const _star = [
+    [0, 0, 0, 1, 1, 0, 0, 0],
+    [0, 0, 0, 1, 1, 0, 0, 0],
+    [0, 0, 1, 1, 1, 1, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 1, 1, 1, 1, 1, 1, 0],
+    [0, 1, 1, 0, 0, 1, 1, 0],
+    [1, 1, 0, 0, 0, 0, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+  ];
+
+  static const _heart = [
+    [0, 1, 1, 0, 0, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 1, 1, 1, 1, 1, 1, 0],
+    [0, 0, 1, 1, 1, 1, 0, 0],
+    [0, 0, 0, 1, 1, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final grid = heart ? _heart : _star;
+    final cell = size.width / grid.length;
+    final paint = Paint()..color = color;
+    for (var row = 0; row < grid.length; row++) {
+      for (var col = 0; col < grid[row].length; col++) {
+        if (grid[row][col] == 0) continue;
+        canvas.drawRect(
+          Rect.fromLTWH(col * cell, row * cell, cell, cell),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PixelGlyphPainter oldDelegate) =>
+      oldDelegate.heart != heart || oldDelegate.color != color;
 }

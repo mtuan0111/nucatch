@@ -7,6 +7,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_glass_styles.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 import 'nu_rank_badge.dart';
 
 /// Base `.nu-rank-row` outline — `rgba(255,255,255,.18)`, overridden per
@@ -70,10 +71,99 @@ class NuLeaderRow extends StatelessWidget {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
         return _buildShared(context, theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuLeaderRow for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C20 — "Terminal-style high-score table; pixel medals for 1-3"
+  /// (`design/nucatch-component-spec.md` Theme E C20). Flat square panel
+  /// instead of the glass podium card — [NuRankBadge] supplies its own
+  /// retroPixel medal look for ranks 1-3.
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final semanticsLabel = '$rank. $player, $mode, $date, $score';
+    final isPodium = rank <= 3;
+    final kind = switch (rank) {
+      1 => NuRankBadgeKind.one,
+      2 => NuRankBadgeKind.two,
+      _ => NuRankBadgeKind.three,
+    };
+
+    return Semantics(
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: PixelChrome(
+          fill: theme.container,
+          outline: isYou ? theme.primary : theme.outline,
+          outlineWidth: isYou ? theme.outlineWidth + 1 : theme.outlineWidth,
+          notch: 0,
+          shadowDepth: 0,
+          bevel: false,
+          height: isPodium ? sizes.podium : sizes.row,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: [
+              if (isPodium)
+                // NuRankBadge's own height (width * 1.2, including its
+                // ribbon tail) can exceed this row's fixed height on
+                // compact device sizes — FittedBox scales it down to fit
+                // instead of overflowing the Row vertically.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: NuRankBadge(kind: kind, width: badgeWidth),
+                )
+              else
+                Container(
+                  width: sizes.row * 0.66,
+                  height: sizes.row * 0.66,
+                  alignment: Alignment.center,
+                  color: theme.primary,
+                  child: Text('$rank',
+                      style: theme.label.copyWith(
+                          fontSize: 14,
+                          color: retroPixelOnColor(theme, theme.primary))),
+                ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      player,
+                      style:
+                          theme.label.copyWith(fontWeight: FontWeight.normal),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (mode.isNotEmpty || date.isNotEmpty)
+                      Text(
+                        date.isEmpty ? mode : '$mode · $date',
+                        style:
+                            theme.caption.copyWith(fontSize: sizes.bodySmall),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+              Text(
+                score,
+                style: theme.label.copyWith(
+                  color: theme.primary,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildShared(BuildContext context, NuTheme theme) {

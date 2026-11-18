@@ -6,6 +6,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/canvas/NuLinkButton.dc.html` `variant` prop.
 enum NuLinkButtonVariant { pill, text }
@@ -68,10 +69,104 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildPill(context, theme)
             : _buildText(context, theme);
+      case NuThemeId.retroPixel:
+        return widget.variant == NuLinkButtonVariant.pill
+            ? _buildRetroPixelPill(context, theme)
+            : _buildRetroPixelText(context, theme);
       default:
         throw UnimplementedError(
             'NuLinkButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C07 — "Text only, pixel underline" (`design/nucatch-component-spec.md`
+  /// Theme E C07) — same tap-feedback shell as [_buildText], themed colors.
+  Widget _buildRetroPixelText(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedOpacity(
+            opacity: _pressed ? 0.6 : 1,
+            duration: duration,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: 16, color: theme.primary),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    widget.label,
+                    style: theme.caption.copyWith(
+                      color: theme.primary,
+                      decoration: TextDecoration.underline,
+                      decorationColor: theme.primary,
+                      decorationStyle: TextDecorationStyle.dashed,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRetroPixelPill(BuildContext context, NuTheme theme) {
+    final height = NuSizes.resolve(context).buttonLink;
+    final fill = theme.container;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: PixelChrome(
+            fill: fill,
+            outline: theme.outline,
+            outlineWidth: theme.outlineWidth,
+            shadowDepth: theme.edgeShadowDepth,
+            pressed: _pressed,
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.icon != null) ...[
+                  Icon(widget.icon,
+                      size: widget.iconSize, color: theme.primary),
+                  const SizedBox(width: 6),
+                ],
+                Text(widget.label,
+                    style: theme.label.copyWith(color: theme.primary)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C07 — "Text link teal with a small sparkle icon"

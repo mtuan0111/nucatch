@@ -8,6 +8,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/canvas/NuPrimaryButton.dc.html` `size` prop — `auto` resolves
 /// through [NuSizes.buttonPrimary] (device-dependent); the other three are
@@ -58,6 +59,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     with TickerProviderStateMixin {
   late final AnimationController _pulseController;
   late final AnimationController _pressController;
+
   /// O3 — "Aurora gradient edge rotates around the capsule" (Cosmic only;
   /// `design/nucatch-design-consistency-rules.md` Theme D animation table).
   late final AnimationController _rotateController;
@@ -134,10 +136,106 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         return _buildCosmic(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuPrimaryButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C05 — "Stepped-corner rectangle, lime fill, 2px black outline, 2px
+  /// top/left light bevel, 2px bottom/right dark bevel, hard shadow(4,4)
+  /// black. Label Press Start 2P 14 black + blinking ▶. Pressed = translate
+  /// (4,4), shadow 0" (`design/nucatch-component-spec.md` Theme E C05).
+  /// Press is a 1-frame decoration swap, not an eased animation (rules §3b
+  /// Theme E O5) — [PixelChrome] just reads a boolean off [_pressController].
+  Widget _buildRetroPixel(
+      BuildContext context, NuTheme theme, NuMotion motion) {
+    final sizes = NuSizes.resolve(context);
+    final height = _heightFor(sizes);
+    final label =
+        theme.labelUppercase ? widget.label.toUpperCase() : widget.label;
+    final onFill = retroPixelOnColor(theme, theme.primary);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    return Focus(
+      focusNode: widget.focusNode,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      onKeyEvent: (node, event) {
+        if (_disabled) return KeyEventResult.ignored;
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.space)) {
+          widget.onPressed!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Semantics(
+        button: true,
+        enabled: !_disabled,
+        label: label,
+        child: GestureDetector(
+          onTapDown: _disabled ? null : _handleTapDown,
+          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTap: _disabled ? null : widget.onPressed,
+          child: Opacity(
+            opacity: _disabled ? 0.4 : 1,
+            child: Container(
+              decoration: BoxDecoration(
+                border: _focused
+                    ? Border.all(color: theme.primary, width: 2)
+                    : null,
+              ),
+              padding: const EdgeInsets.all(2),
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _pressController,
+                  builder: (context, child) {
+                    final pressed = _pressController.value > 0.5;
+                    return PixelChrome(
+                      fill: theme.primary,
+                      outline: theme.outline,
+                      outlineWidth: theme.outlineWidth,
+                      shadowDepth: theme.edgeShadowDepth,
+                      pressed: pressed,
+                      height: height,
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (widget.icon != null) ...[
+                              Icon(widget.icon, size: 22, color: onFill),
+                              const SizedBox(width: 8),
+                            ],
+                            Text(label,
+                                style: theme.label.copyWith(color: onFill)),
+                            if (widget.pulse && !_disabled) ...[
+                              const SizedBox(width: 8),
+                              PixelBlink(
+                                period: motion.ctaPulse,
+                                enabled: !reduceMotion,
+                                child: Icon(Icons.play_arrow,
+                                    size: 16, color: onFill),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildNeonArcade(
@@ -521,7 +619,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                       colors: [
                         Color.lerp(theme.primary, theme.tertiary, pressT * 0.6)!
                             .withValues(alpha: lerpDouble(0.88, 0.95, pressT)!),
-                        Color.lerp(theme.success, theme.tertiary, pressT * 0.35)!
+                        Color.lerp(
+                                theme.success, theme.tertiary, pressT * 0.35)!
                             .withValues(alpha: lerpDouble(0.85, 0.95, pressT)!),
                       ],
                     );
@@ -531,7 +630,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     // with press.
                     final innerGlow = RadialGradient(
                       colors: [
-                        theme.gold.withValues(alpha: lerpDouble(0, 0.35, pressT)!),
+                        theme.gold
+                            .withValues(alpha: lerpDouble(0, 0.35, pressT)!),
                         theme.gold.withValues(alpha: 0),
                       ],
                     );
@@ -545,10 +645,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     // The sweep's stops lerp toward `theme.tertiary` on
                     // press, preserving the board's "pressed state glows
                     // violet" deviation noted above instead of discarding it.
-                    final auroraEdge = Color.lerp(
-                        theme.primary, theme.tertiary, pressT)!;
-                    final auroraMid = Color.lerp(
-                        theme.gold, theme.tertiary, pressT)!;
+                    final auroraEdge =
+                        Color.lerp(theme.primary, theme.tertiary, pressT)!;
+                    final auroraMid =
+                        Color.lerp(theme.gold, theme.tertiary, pressT)!;
                     return Stack(
                       clipBehavior: Clip.none,
                       alignment: Alignment.center,
@@ -575,24 +675,25 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                                   ? const []
                                   : [
                                       BoxShadow(
-                                        color: auroraEdge
-                                            .withValues(alpha: glowAlpha),
+                                        color: auroraEdge.withValues(
+                                            alpha: glowAlpha),
                                         blurRadius: glowBlur,
                                         spreadRadius: lerpDouble(2, 6, pressT)!,
                                       ),
                                     ],
                             ),
                             child: ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(height / 2 - theme.outlineWidth),
+                              borderRadius: BorderRadius.circular(
+                                  height / 2 - theme.outlineWidth),
                               child: Stack(
                                 children: [
                                   Positioned.fill(
                                     child: BackdropFilter(
-                                      filter:
-                                          ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                                      child:
-                                          Container(decoration: BoxDecoration(gradient: heroGlass)),
+                                      filter: ImageFilter.blur(
+                                          sigmaX: 14, sigmaY: 14),
+                                      child: Container(
+                                          decoration: BoxDecoration(
+                                              gradient: heroGlass)),
                                     ),
                                   ),
                                   if (pressT > 0)

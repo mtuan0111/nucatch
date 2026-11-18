@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/refs/html/teal_registry.html` `.room-tile{background:#2A0E1C;
 /// border:1.5px solid rgba(250,91,147,.5); box-shadow:0 5px 0 0 #4A0D22}`
@@ -36,10 +37,37 @@ class NuRoomCodeTile extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuRoomCodeTile for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C23 — "Pixel tile with blocky digit"
+  /// (`design/nucatch-component-spec.md` Theme E C23).
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final key = NuSizes.resolve(context).key;
+    return PixelChrome(
+      fill: Colors.black,
+      outline: theme.primary,
+      outlineWidth: theme.outlineWidth,
+      notch: 0,
+      shadowDepth: 0,
+      bevel: false,
+      width: key * 0.82,
+      height: key,
+      child: Text(
+        digit ?? '',
+        style: TextStyle(
+          fontFamily: theme.h1.fontFamily,
+          fontWeight: FontWeight.w900,
+          fontSize: key * 0.55,
+          color: theme.primary,
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O11 ("code digits fade in as stars") — a frosted

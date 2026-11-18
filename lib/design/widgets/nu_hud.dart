@@ -53,7 +53,7 @@ class NuHud extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
+      case NuThemeId.retroPixel:
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       default:

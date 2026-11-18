@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// Three equation-choice pills for Pick Right mode — the player reads
 /// [equations] and taps the one that answers the question. No
@@ -56,7 +57,9 @@ class NuEquationChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
+    if (theme.id != NuThemeId.tealGlow &&
+        theme.id != NuThemeId.cosmic &&
+        theme.id != NuThemeId.retroPixel) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }
@@ -180,6 +183,10 @@ class _EquationButtonState extends State<_EquationButton>
                 builder: (context, child) {
                   final pressT =
                       motion.pressCurve.transform(_pressController.value);
+                  if (theme.id == NuThemeId.retroPixel) {
+                    return _buildRetroPixel(
+                        theme, _pressController.value > 0.5, highlight);
+                  }
                   return theme.id == NuThemeId.cosmic
                       ? _buildCosmic(theme, pressT, highlight)
                       : _buildTealGlow(theme, pressT, highlight);
@@ -270,6 +277,39 @@ class _EquationButtonState extends State<_EquationButton>
     );
   }
 
+  /// No dedicated board/montage cell shows this widget either (same gap as
+  /// Cosmic's build above) — reuses the C16 key chrome (flat dark panel,
+  /// lime fill + bevel on the revealed-correct pick) instead of a new
+  /// recipe, same reasoning Cosmic applied with its own glass-pill
+  /// convention.
+  Widget _buildRetroPixel(NuTheme theme, bool pressed, bool highlight) {
+    final selected = widget.isSelected && !widget.revealCorrect;
+    final fill = highlight ? theme.primary : theme.container;
+    final onFill =
+        highlight ? retroPixelOnColor(theme, theme.primary) : theme.primary;
+    return PixelChrome(
+      fill: fill,
+      outline: selected ? theme.primary : theme.outline,
+      outlineWidth: selected ? theme.outlineWidth + 1 : theme.outlineWidth,
+      notch: 0,
+      shadowDepth: theme.edgeShadowDepth,
+      pressed: pressed,
+      width: double.infinity,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            widget.label,
+            textAlign: TextAlign.center,
+            style: (widget.textStyle ?? theme.h2).copyWith(color: onFill),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _label(NuTheme theme) {
     return Center(
       child: Padding(
@@ -277,7 +317,8 @@ class _EquationButtonState extends State<_EquationButton>
         child: Text(
           widget.label,
           textAlign: TextAlign.center,
-          style: (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
+          style:
+              (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),

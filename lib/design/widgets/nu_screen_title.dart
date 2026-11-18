@@ -30,6 +30,12 @@ class NuScreenTitle extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        // C03 — "H1 Press Start 2P 18-20, lime, 2px black drop shadow
+        // (offset 2,2, no blur)" (`design/nucatch-component-spec.md` Theme E
+        // C03). `theme.h1` already carries that hard shadow + color, so
+        // this is the same plain-text build as Teal Glow.
+        return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuScreenTitle for ${theme.id} is not implemented yet.');

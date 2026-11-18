@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C14 — a single-line text input (component-spec §2/§3 C14: "white 8%
 /// fill, radius 16, 1px mint 20% border, placeholder `#7FA79D`").
@@ -39,10 +40,53 @@ class NuTextField extends StatelessWidget {
         );
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuTextField for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C14 — "Black field, lime pixel border, blinking block cursor"
+  /// (`design/nucatch-component-spec.md` Theme E C14/C15). The "blinking
+  /// block" cursor is the native [TextField] caret widened/squared off via
+  /// `cursorWidth`/`cursorRadius` — it already blinks on its own, so no
+  /// extra [PixelBlink] wiring is needed here.
+  Widget _buildRetroPixel(NuTheme theme) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: PixelChrome(
+        fill: Colors.black,
+        outline: theme.primary,
+        outlineWidth: theme.outlineWidth,
+        notch: 0,
+        shadowDepth: 0,
+        bevel: false,
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.centerLeft,
+        child: Material(
+          type: MaterialType.transparency,
+          child: TextField(
+            controller: controller,
+            enabled: enabled,
+            onChanged: onChanged,
+            style: theme.body.copyWith(color: theme.primary),
+            cursorColor: theme.primary,
+            cursorWidth: 3,
+            cursorRadius: Radius.zero,
+            decoration: InputDecoration(
+              isDense: true,
+              isCollapsed: true,
+              border: InputBorder.none,
+              hintText: placeholder,
+              hintStyle: theme.body.copyWith(color: theme.muted),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

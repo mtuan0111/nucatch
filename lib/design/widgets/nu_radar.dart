@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/canvas/NuRadar.dc.html` `tone` prop.
 enum NuRadarTone { primary, tertiary }
@@ -80,10 +81,97 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
         return _buildShared(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuRadar for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C24 — "pixel radar rings" (`design/nucatch-component-spec.md` Theme E
+  /// C24) — concentric square outlines (no blur/glow) and a stepped
+  /// rotating wedge (4 positions, [StepCurve]) instead of the smooth
+  /// `SweepGradient`, matching Theme Lock E's "no smooth gradients or
+  /// glows, perfectly aligned pixels".
+  Widget _buildRetroPixel(NuTheme theme) {
+    final pink = widget.tone == NuRadarTone.tertiary;
+    final ring = pink ? theme.radarRingTertiary : theme.radarRingPrimary;
+    final fill = pink ? theme.radarFillTertiary : theme.radarFillPrimary;
+    final size = widget.size / 1.2;
+    const stepCurve = StepCurve(4);
+
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(color: fill, width: size, height: size),
+            for (final inset in [0.0, 0.14, 0.28, 0.42])
+              Positioned(
+                left: size * inset,
+                right: size * inset,
+                top: size * inset,
+                bottom: size * inset,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(border: Border.all(color: ring)),
+                ),
+              ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: size * 0.50,
+              child: Container(height: 2, color: ring),
+            ),
+            Positioned(
+              top: 0,
+              bottom: 0,
+              left: size * 0.50,
+              child: Container(width: 2, color: ring),
+            ),
+            AnimatedBuilder(
+              animation: _sweepController,
+              builder: (context, child) {
+                final step = stepCurve.transform(_sweepController.value);
+                final quadrant = (step * 4).round() % 4;
+                const alignments = [
+                  Alignment.topRight,
+                  Alignment.bottomRight,
+                  Alignment.bottomLeft,
+                  Alignment.topLeft,
+                ];
+                return Align(
+                  alignment: alignments[quadrant],
+                  child: Container(
+                    width: size / 2,
+                    height: size / 2,
+                    color: ring.withValues(alpha: 0.35),
+                  ),
+                );
+              },
+            ),
+            Positioned.fill(
+              child: Align(
+                alignment: const Alignment(-0.56, -0.60),
+                child: Container(
+                    width: size * 0.06, height: size * 0.06, color: theme.gold),
+              ),
+            ),
+            Positioned.fill(
+              child: Align(
+                alignment: const Alignment(0.56, 0.60),
+                child: Container(
+                    width: size * 0.06,
+                    height: size * 0.06,
+                    color: theme.primary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildShared(NuTheme theme) {

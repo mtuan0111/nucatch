@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'nu_chip.dart';
 import 'nu_stars.dart';
+import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/canvas/NuPlayerPanel.dc.html` `side` prop.
 enum NuPlayerSide { you, opponent }
@@ -77,10 +79,124 @@ class NuPlayerPanel extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuPlayerPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C21 — "1P orange panel vs 2P sky pixel panels, pixel borders; active =
+  /// blinking border" (`design/nucatch-component-spec.md` Theme E C21).
+  /// [PixelBlink] drives a second, brighter border overlay only while
+  /// [active] — the base panel stays put, matching O12's "panels flash on
+  /// turn change" (a hard on/off toggle, not a fade/glow breathe).
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final isYou = side == NuPlayerSide.you;
+    final hasLevel = level.isNotEmpty;
+    final showTurn = isYou && active;
+    final fill = isYou ? theme.secondary : theme.tertiary;
+    final onFill = retroPixelOnColor(theme, fill);
+
+    return Stack(
+      children: [
+        PixelChrome(
+          fill: fill,
+          outline: theme.outline,
+          outlineWidth: theme.outlineWidth,
+          notch: 0,
+          shadowDepth: 0,
+          bevel: false,
+          height: height,
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment:
+                isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: isYou
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        label,
+                        style: theme.h2.copyWith(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: onFill),
+                      ),
+                      const SizedBox(height: 5),
+                      if (hasLevel) ...[
+                        _metaRow(theme, Icons.access_time,
+                            '$levelLabel: $level', onFill),
+                        const SizedBox(height: 5),
+                      ],
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.bar_chart, size: 14, color: onFill),
+                          const SizedBox(width: 5),
+                          Text('$scoreLabel: ',
+                              style: _metaStyle(theme, onFill)),
+                          Text(score,
+                              style: _metaStyle(theme, onFill)
+                                  .copyWith(fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: NuStars(
+                          count: stars,
+                          total: stars < 3 ? 3 : stars,
+                          size: 20,
+                          color: onFill,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (showTurn)
+                NuChip(
+                    label: turnLabel,
+                    tone: NuChipTone.success,
+                    icon: Icons.bolt)
+              else
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  color: Colors.black26,
+                  child: Icon(Icons.person, size: 20, color: onFill),
+                ),
+            ],
+          ),
+        ),
+        if (active)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: PixelBlink(
+                period: motion.ctaPulse,
+                enabled: !reduceMotion,
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: theme.primary, width: 3),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 
   /// Cosmic's duel panels are frosted glass over the nebula (dark translucent

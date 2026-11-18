@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C02 — the 44x44 icon-only "back" control shown on every sub-screen.
 /// `design/nucatch-component-spec.md` §2/§3 C02.
@@ -34,10 +35,49 @@ class _NuBackButtonState extends State<NuBackButton> {
         return _buildTealGlow(context, theme);
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuBackButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C02 — "44 square, stepped corners (4px notches), 2px black outline,
+  /// lime fill, black arrow pixel icon" (`design/nucatch-component-spec.md`
+  /// Theme E C02). Press = bevel invert + shadow off (O5), not a scale.
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final onFill = retroPixelOnColor(theme, theme.primary);
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: 'Back',
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                setState(() => _pressed = true);
+              },
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: PixelChrome(
+            fill: theme.primary,
+            outline: theme.outline,
+            outlineWidth: theme.outlineWidth,
+            shadowDepth: theme.edgeShadowDepth,
+            pressed: _pressed,
+            width: 44,
+            height: 44,
+            child: Icon(Icons.chevron_left, color: onFill, size: 26),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {

@@ -5,6 +5,7 @@ import 'package:skeleton_core/skeleton_core.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 import 'nu_panel.dart';
 import 'nu_primary_button.dart';
 import 'nu_secondary_button.dart';
@@ -55,10 +56,93 @@ class NuDialog extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuDialog for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C26 — "Pixel window with title bar (classic RPG dialog box)"
+  /// (`design/nucatch-component-spec.md` Theme E C26). A lime title-bar
+  /// strip (black text, matching the C05 pairing) on top of the same C09
+  /// dark panel chrome, instead of [NuPanel]'s own plain title text —
+  /// deliberately builds its own chrome rather than delegating to [NuPanel]
+  /// so the title bar can sit flush with zero inset, same reasoning as
+  /// Cosmic's dedicated aurora-bordered build above.
+  Widget _buildRetroPixel(NuTheme theme) {
+    final onTitleBar = retroPixelOnColor(theme, theme.primary);
+    return AlertTemplate(
+      title: title,
+      showBlur: false,
+      scrimColor: Colors.black.withValues(alpha: 0.6),
+      themedChild: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: PixelChrome(
+              fill: theme.container,
+              outline: theme.outline,
+              outlineWidth: theme.outlineWidth,
+              notch: 0,
+              shadowDepth: theme.edgeShadowDepth,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    color: theme.primary,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    child: Text(
+                      title,
+                      style: theme.label.copyWith(color: onTitleBar),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (message != null) ...[
+                          Text(
+                            message!,
+                            style: theme.body.copyWith(
+                                color: theme.muted,
+                                decoration: TextDecoration.none),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                        if (content != null) ...[
+                          const SizedBox(height: 16),
+                          content!,
+                        ],
+                        const SizedBox(height: 20),
+                        NuPrimaryButton(
+                            label: primaryLabel, onPressed: onPrimary),
+                        if (children != null)
+                          for (final child in children!) ...[
+                            const SizedBox(height: 10),
+                            child,
+                          ],
+                        if (secondaryLabel != null) ...[
+                          const SizedBox(height: 10),
+                          NuSecondaryButton(
+                              label: secondaryLabel!, onPressed: onSecondary),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C26 — "Glass panel with aurora border over blurred background"
@@ -88,8 +172,7 @@ class NuDialog extends StatelessWidget {
                 ]),
               ),
               child: ClipRRect(
-                borderRadius:
-                    BorderRadius.circular(theme.radiusCard - 1.5),
+                borderRadius: BorderRadius.circular(theme.radiusCard - 1.5),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Container(

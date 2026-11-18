@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C13 — a draggable value slider (component-spec §2/§3 C13: "Track white
 /// 10% 6px; active mint->lime gradient; thumb white 20 with mint glow;
@@ -56,10 +57,80 @@ class _NuSliderState extends State<NuSlider> {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuSlider for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C13 — "Segmented pixel bar (10 blocks)"
+  /// (`design/nucatch-component-spec.md` Theme E C13) — [PixelSegmentedBar]
+  /// instead of a continuous track + round thumb; tapping/dragging still
+  /// reports a continuous [_fraction], just rendered in 10 discrete blocks.
+  Widget _buildRetroPixel(NuTheme theme) {
+    final label = (widget.labelBuilder ?? (v) => v.round().toString())(
+        widget.min + _fraction * (widget.max - widget.min));
+
+    return Opacity(
+      opacity: _disabled ? 0.4 : 1,
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx, constraints.maxWidth),
+                    onHorizontalDragUpdate: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx, constraints.maxWidth),
+                    onHorizontalDragEnd: _disabled
+                        ? null
+                        : (_) => setState(() => _dragFraction = null),
+                    child: SizedBox(
+                      height: 44,
+                      child: Center(
+                        child: PixelSegmentedBar(
+                          value: _fraction,
+                          onColor: theme.primary,
+                          offColor: theme.container,
+                          height: 16,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 10),
+            PixelChrome(
+              fill: Colors.black,
+              outline: theme.primary,
+              outlineWidth: 1,
+              notch: 0,
+              shadowDepth: 0,
+              bevel: false,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              child: Text(
+                label,
+                style: theme.caption.copyWith(
+                  color: theme.primary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   static const _thumbSize = 20.0;

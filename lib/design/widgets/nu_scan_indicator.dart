@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C24 — the Bluetooth-lobby radar/scanning animation (component-spec
 /// §2/§3 C24: "Pink radar: concentric rings + `SweepGradient` sweep +
@@ -56,10 +58,112 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuScanIndicator for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C24 — "'SEARCHING' + blinking dots, pixel radar rings"
+  /// (`design/nucatch-component-spec.md` Theme E C24) — square concentric
+  /// rings + a stepped rotating quadrant highlight (rules §3b Theme E O11
+  /// "stepped", [StepCurve]) instead of the smooth `SweepGradient`, square
+  /// blips, and a flat bluetooth tile; "SEARCHING" label blinks its
+  /// trailing dots via [PixelBlink].
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    const stepCurve = StepCurve(4);
+
+    return RepaintBoundary(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final quadrant =
+                  (stepCurve.transform(_controller.value) * 4).round() % 4;
+              const alignments = [
+                Alignment.topRight,
+                Alignment.bottomRight,
+                Alignment.bottomLeft,
+                Alignment.topLeft,
+              ];
+              return SizedBox(
+                width: _size,
+                height: _size,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    for (var i = 1; i <= 4; i++)
+                      Positioned(
+                        left: _size / 2 - (_size / 2) * i / 4,
+                        right: _size / 2 - (_size / 2) * i / 4,
+                        top: _size / 2 - (_size / 2) * i / 4,
+                        bottom: _size / 2 - (_size / 2) * i / 4,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                              border: Border.all(
+                                  color: theme.primary.withValues(alpha: 0.5))),
+                        ),
+                      ),
+                    Align(
+                      alignment: alignments[quadrant],
+                      child: Container(
+                        width: _size / 2,
+                        height: _size / 2,
+                        color: theme.primary.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    for (final blip in const [
+                      Alignment(-0.5, -0.3),
+                      Alignment(0.6, -0.5),
+                      Alignment(-0.4, 0.6),
+                      Alignment(0.5, 0.5),
+                    ])
+                      Align(
+                        alignment: blip,
+                        child: Container(
+                            width: 8, height: 8, color: theme.secondary),
+                      ),
+                    PixelChrome(
+                      fill: theme.primary,
+                      outline: theme.outline,
+                      outlineWidth: theme.outlineWidth,
+                      notch: 0,
+                      shadowDepth: 0,
+                      bevel: false,
+                      width: 56,
+                      height: 56,
+                      child: Icon(Icons.bluetooth,
+                          color: retroPixelOnColor(theme, theme.primary),
+                          size: 28),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('SEARCHING',
+                  style: theme.label.copyWith(color: theme.primary)),
+              PixelBlink(
+                period: motion.ctaPulse,
+                enabled: !reduceMotion,
+                child: Text('...',
+                    style: theme.label.copyWith(color: theme.primary)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   static const _size = 240.0;

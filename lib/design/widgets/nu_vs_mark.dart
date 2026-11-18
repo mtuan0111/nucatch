@@ -3,8 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `--nu-grad-vs` — scoped to this one widget, no other consumer.
 const _gradVs = LinearGradient(
@@ -112,10 +114,56 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuVsMark for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C22 — "'VS' pixel text with pixel lightning"
+  /// (`design/nucatch-component-spec.md` Theme E C22) — flat lime text with
+  /// a hard black outline instead of the gradient-filled/glow text the
+  /// other themes use; the blink is a hard on/off (rules §3b Theme E O12
+  /// "panels flash on turn change") via [PixelBlink] instead of the eased
+  /// `nuFlicker` curve.
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final size = widget.size;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: PixelBlink(
+          period: motion.ctaPulse,
+          enabled: !reduceMotion,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CustomPaint(
+                  size: Size(size, size),
+                  painter: _BoltPainter(color: theme.secondary),
+                ),
+                PixelOutlinedText(
+                  text: 'VS',
+                  style: TextStyle(
+                    fontFamily: theme.h1.fontFamily,
+                    fontWeight: FontWeight.w700,
+                    fontSize: size * 40 / 84,
+                    height: 1,
+                    color: theme.primary,
+                  ),
+                  outlineColor: Colors.black,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O12 ("turn passes as a shooting star between panels,
@@ -249,6 +297,13 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
 /// painter's actual size — same raw-SVG-coordinates + `canvas.scale(s,s)`
 /// technique as `NuRankBadge`'s shield painter.
 class _BoltPainter extends CustomPainter {
+  /// Defaults to Teal Glow's own [_boltColor] literal; [NuVsMark]'s
+  /// retroPixel build passes `theme.secondary` instead (a flat pixel-art
+  /// fill, no gradient).
+  final Color color;
+
+  _BoltPainter({this.color = _boltColor});
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 90;
@@ -261,11 +316,12 @@ class _BoltPainter extends CustomPainter {
       ..relativeLineTo(24, -46) // l24-46 -> (60, 38)
       ..lineTo(48, 38) // H48, same y
       ..close();
-    canvas.drawPath(path, Paint()..color = _boltColor);
+    canvas.drawPath(path, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(covariant _BoltPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _BoltPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 /// A small star + fading tail sweeping diagonally behind the "VS" text,

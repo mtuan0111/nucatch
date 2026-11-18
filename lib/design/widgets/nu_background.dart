@@ -6,6 +6,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C01 — the full-screen gradient/motif/ambient layer every screen sits on.
 /// `design/nucatch-component-spec.md` §2/§3 C01.
@@ -69,10 +70,54 @@ class _NuBackgroundState extends State<NuBackground>
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuBackground for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C01 — "pixel starfield, dithered gradients" (rules §3 Theme E bg row;
+  /// §3b O1: "pixel stars blink; slow 1px-step parallax, 12 fps stepping").
+  /// [PixelStarfieldPainter] draws whole-pixel stars + the dithered
+  /// checkerboard band in one pass; `t` is quantized to 12 steps/cycle
+  /// before driving the scroll offset so the drift jumps frame-to-frame
+  /// instead of easing (Theme Lock E: "no smooth gradients").
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(gradient: theme.background),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) {
+                  final steps = (_controller.value * 12).floor() / 12;
+                  return CustomPaint(
+                    painter: PixelStarfieldPainter(
+                      starColor: theme.onSurface,
+                      ditherColor: theme.containerHigh,
+                      scrollSteps: steps * 120,
+                    ),
+                  );
+                },
+              ),
+            ),
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O1 ("3-layer parallax starfield; nebula drifts; stars

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// One-shot visual feedback [NuNumberRing] plays when it changes from
 /// [none] to [correct]/[wrong] (`design/HANDOFF_teal_glow.md` step 4: "a
@@ -150,10 +151,101 @@ class _NuNumberRingState extends State<NuNumberRing>
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuNumberRing for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C17 — "Big blocky digits (Press Start 2P 56), lime with black outline;
+  /// countdown = segmented block bar" (`design/nucatch-component-spec.md`
+  /// Theme E C17) — a square pixel panel instead of Teal Glow/Cosmic's
+  /// circular ring, with [PixelSegmentedBar] standing in for the arc.
+  /// Reuses the same progress/feedback/explode controllers the shared
+  /// state already drives; only the painted shape differs.
+  Widget _buildRetroPixel(NuTheme theme) {
+    return Semantics(
+      container: true,
+      label: 'Number ${widget.value}',
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([
+              _progressController,
+              _feedbackController,
+              _explodeController,
+            ]),
+            builder: (context, _) {
+              final feedbackT = _feedbackController.value;
+              final isWrong = widget.feedback == NuRingFeedback.wrong &&
+                  _feedbackController.isAnimating;
+              final shakeX = isWrong ? _shakeOffset(feedbackT) : 0.0;
+              final explodeT = _explodeController.value;
+              final explodeScale = _explodeScale(explodeT);
+              final explodeOpacity = _explodeOpacity(explodeT);
+              final barColor =
+                  Color.lerp(theme.primary, theme.error, isWrong ? 1 : 0)!;
+              return Transform.translate(
+                offset: Offset(shakeX, 0),
+                child: PixelChrome(
+                  fill: theme.container,
+                  outline: theme.outline,
+                  outlineWidth: theme.outlineWidth,
+                  notch: 0,
+                  shadowDepth: 0,
+                  bevel: false,
+                  width: widget.size,
+                  height: widget.size,
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Center(
+                          child: ExcludeSemantics(
+                            child: Opacity(
+                              opacity: explodeOpacity,
+                              child: Transform.scale(
+                                scale: explodeScale,
+                                child: SizedBox(
+                                  width: widget.size * 0.78,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: PixelOutlinedText(
+                                      text: widget.value,
+                                      style: theme.display.copyWith(
+                                        fontSize: widget.size * 0.365,
+                                        decoration: TextDecoration.none,
+                                      ),
+                                      outlineColor: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      PixelSegmentedBar(
+                        value: _progressAnimation.value,
+                        onColor: barColor,
+                        offColor: theme.containerHigh,
+                        height: 8,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   /// Signature motif 5 ("numbers glow like starlight inside a planetary

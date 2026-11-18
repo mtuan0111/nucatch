@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/nucatch-component-spec.md` §2 C18: "typed digits + cursor;
 /// status: idle, correct, wrong".
@@ -88,10 +89,103 @@ class _NuAnswerInputState extends State<NuAnswerInput>
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuAnswerInput for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C18 — "Black box, lime border. Correct: coin sparkle sprite. Wrong:
+  /// red flash frames" (`design/nucatch-component-spec.md` Theme E C18).
+  /// Reuses [_burstController] (driven the same way as Cosmic's supernova)
+  /// for the correct sparkle burst via [PixelSquareParticlesPainter].
+  Widget _buildRetroPixel(NuTheme theme) {
+    final (Color border, Color textColor, bool strike) =
+        switch (widget.status) {
+      NuAnswerStatus.idle => (theme.primary, theme.primary, false),
+      NuAnswerStatus.correct => (theme.primary, theme.primary, false),
+      NuAnswerStatus.wrong => (theme.error, theme.error, true),
+    };
+    final burst = widget.status == NuAnswerStatus.correct;
+
+    return RepaintBoundary(
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          PixelChrome(
+            fill: Colors.black,
+            outline: border,
+            outlineWidth: theme.outlineWidth,
+            notch: 0,
+            shadowDepth: 0,
+            bevel: false,
+            height: 110,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PixelOutlinedText(
+                  text: widget.value,
+                  style: theme.display.copyWith(
+                    fontSize: 48,
+                    color: textColor,
+                    decoration: strike ? TextDecoration.lineThrough : null,
+                    decorationColor: textColor,
+                    decorationThickness: 3,
+                  ),
+                  outlineColor: Colors.black,
+                ),
+                if (widget.status == NuAnswerStatus.correct) ...[
+                  const SizedBox(width: 10),
+                  Icon(Icons.check_circle, color: textColor, size: 28),
+                ] else if (widget.status == NuAnswerStatus.wrong) ...[
+                  const SizedBox(width: 10),
+                  Icon(Icons.cancel, color: textColor, size: 28),
+                ],
+                if (widget.status == NuAnswerStatus.idle)
+                  AnimatedBuilder(
+                    animation: _cursorController,
+                    builder: (context, _) => Opacity(
+                      opacity: _cursorController.value < 0.5 ? 0 : 1,
+                      child: Container(
+                        width: 6,
+                        height: 44,
+                        margin: const EdgeInsets.only(left: 4),
+                        color: theme.primary,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (burst)
+            // Unlike Cosmic's expanding supernova rings, this burst never
+            // needs to paint past the box's own bounds — a plain
+            // `Positioned.fill` + `CustomPaint` sized to whatever the Stack
+            // gives it, no `OverflowBox` override. (`OverflowBox` with a
+            // literal `maxWidth` smaller than the ambient tight width — as
+            // this answer box reliably is on a real gameplay screen — would
+            // build an invalid `BoxConstraints(minWidth > maxWidth)`.)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _burstController,
+                  builder: (context, _) => CustomPaint(
+                    painter: PixelSquareParticlesPainter(
+                      colors: [theme.primary, theme.secondary],
+                      progress: _burstController.value,
+                      count: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   /// Rules §3b object O7 ("correct: supernova burst. wrong: number dims

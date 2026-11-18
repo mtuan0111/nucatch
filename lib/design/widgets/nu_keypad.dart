@@ -7,6 +7,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/canvas/NuKeypad.dc.html` `layout` prop.
 enum NuKeypadLayout { grid, left, right }
@@ -99,10 +100,80 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
         return _buildCosmic(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuKey for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C16 — "64 pixel key with bevel, lime fill (submit), dark #1F3A26 fill
+  /// for digits with lime digit text" (`design/nucatch-component-spec.md`
+  /// Theme E C16). Press = "bevel inverts (no scale) + 'blip' sound" (rules
+  /// §3b Theme E O5) — [PixelChrome]'s `pressed` flag swaps the shadow/
+  /// translate in one frame, no [Transform.scale].
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final size = NuSizes.resolve(context).key;
+    final isAction =
+        widget.kind == NuKeyKind.pause || widget.kind == NuKeyKind.submit;
+    final isFn =
+        widget.kind == NuKeyKind.shuffle || widget.kind == NuKeyKind.menu;
+    final fill = (isAction || isFn) ? theme.primary : theme.container;
+    final onFill = (isAction || isFn)
+        ? retroPixelOnColor(theme, theme.primary)
+        : theme.primary;
+    final (icon, aria) = _iconAndAria;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label ?? aria,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressed = _pressController.value > 0.5;
+                return PixelChrome(
+                  fill: fill,
+                  outline: theme.outline,
+                  outlineWidth: theme.outlineWidth,
+                  notch: 0,
+                  shadowDepth: theme.edgeShadowDepth,
+                  pressed: pressed,
+                  width: size,
+                  height: size,
+                  child: _buildRetroPixelContent(theme, size, icon, onFill),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRetroPixelContent(
+      NuTheme theme, double size, IconData? icon, Color color) {
+    if (icon != null) {
+      return Icon(icon, color: color, size: widget.iconSize);
+    }
+    return Text(
+      widget.label ?? '',
+      style: theme.display.copyWith(fontSize: size * 0.48, color: color),
+    );
   }
 
   /// Signature motif 4 ("keys are frosted glass tiles with a thin aurora
@@ -153,10 +224,12 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(theme.radiusKey),
                     gradient: SweepGradient(colors: [
-                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      theme.primary
+                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
                       theme.tertiary,
                       theme.gold,
-                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      theme.primary
+                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
                     ]),
                     boxShadow: _disabled
                         ? const []
