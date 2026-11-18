@@ -56,7 +56,9 @@ class NuEquationChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
+    if (theme.id != NuThemeId.tealGlow &&
+        theme.id != NuThemeId.cosmic &&
+        theme.id != NuThemeId.boldSwiss) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }
@@ -180,9 +182,12 @@ class _EquationButtonState extends State<_EquationButton>
                 builder: (context, child) {
                   final pressT =
                       motion.pressCurve.transform(_pressController.value);
-                  return theme.id == NuThemeId.cosmic
-                      ? _buildCosmic(theme, pressT, highlight)
-                      : _buildTealGlow(theme, pressT, highlight);
+                  return switch (theme.id) {
+                    NuThemeId.cosmic => _buildCosmic(theme, pressT, highlight),
+                    NuThemeId.boldSwiss =>
+                      _buildBoldSwiss(theme, pressT, highlight),
+                    _ => _buildTealGlow(theme, pressT, highlight),
+                  };
                 },
               ),
             ),
@@ -270,6 +275,45 @@ class _EquationButtonState extends State<_EquationButton>
     );
   }
 
+  /// No dedicated board/montage cell for this component (same gap Teal
+  /// Glow/Cosmic's own docs note) — built from this theme's own key
+  /// convention instead: C16's "outline only, no fill" at rest + O5's
+  /// "key inverts colors (flat), returns" on press, with the `revealCorrect`
+  /// highlight using a flat [NuTheme.success] fill (no gradient/blur).
+  Widget _buildBoldSwiss(NuTheme theme, double pressT, bool highlight) {
+    final selected = widget.isSelected && !widget.revealCorrect;
+    final fillColor = highlight
+        ? theme.success
+        : Color.lerp(Colors.transparent, theme.onSurface, pressT)!;
+    final borderColor = highlight ? theme.success : theme.onSurface;
+    final textColor = highlight
+        ? theme.onSurface
+        : Color.lerp(theme.onSurface, theme.surface, pressT)!;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: fillColor,
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+        border: Border.all(
+          color: borderColor,
+          width: selected ? 2 : theme.outlineWidth,
+        ),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            widget.label,
+            textAlign: TextAlign.center,
+            style: (widget.textStyle ?? theme.h2).copyWith(color: textColor),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _label(NuTheme theme) {
     return Center(
       child: Padding(
@@ -277,7 +321,8 @@ class _EquationButtonState extends State<_EquationButton>
         child: Text(
           widget.label,
           textAlign: TextAlign.center,
-          style: (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
+          style:
+              (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),

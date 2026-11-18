@@ -31,10 +31,28 @@ class NuGlassPanel extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuGlassPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// No glass surfaces in Bold Swiss (Theme Lock F: "no gradients, no
+  /// glows") — mirrors C09's "flat block with 1px rule top and bottom, no
+  /// fill change" (component-spec §3 Theme F) rather than a translucent fill.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        border: Border.symmetric(
+          horizontal:
+              BorderSide(color: theme.onSurface.withValues(alpha: 0.15)),
+        ),
+      ),
+      child: child,
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

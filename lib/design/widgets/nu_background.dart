@@ -69,10 +69,49 @@ class _NuBackgroundState extends State<NuBackground>
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuBackground for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C01 — "Flat fill ... + 1px grid rules 8%" (component-spec §3 Theme F).
+  /// `theme.background` is the flat dark fill (see `bold_swiss.dart`'s
+  /// header doc for the known per-screen dark/light alternation gap this
+  /// can't close). O1 — "Static; thin grid rules draw in once on enter" —
+  /// rendered fully drawn (no one-shot animation): [NuBackground]'s shared
+  /// lifecycle only exposes a continuously-*repeating* controller, and a
+  /// true one-shot draw-in would need changing that shared, theme-agnostic
+  /// code, which is out of this guardline. No ambient particle loop either
+  /// (`NuMotion.ambientParticles` is 0) — the controller still ticks (shared
+  /// code starts it whenever animations aren't reduced) but this painter
+  /// ignores its value, so nothing animates.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(gradient: theme.background),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: CustomPaint(
+                painter: _BoldSwissGridPainter(color: theme.onSurface),
+              ),
+            ),
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O1 ("3-layer parallax starfield; nebula drifts; stars
@@ -496,4 +535,28 @@ class _CosmicBackgroundPainter extends CustomPainter {
       oldDelegate.auroraColor != auroraColor ||
       oldDelegate.nebulaPrimary != nebulaPrimary ||
       oldDelegate.nebulaTertiary != nebulaTertiary;
+}
+
+/// `swiss_registry.html` `.grid-rules`: a 64px repeating 1px line grid at
+/// 8% opacity (rules §3b Theme F O1 "thin grid rules").
+class _BoldSwissGridPainter extends CustomPainter {
+  final Color color;
+  const _BoldSwissGridPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.08)
+      ..strokeWidth = 1;
+    for (double x = 0; x <= size.width; x += 64) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (double y = 0; y <= size.height; y += 64) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BoldSwissGridPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

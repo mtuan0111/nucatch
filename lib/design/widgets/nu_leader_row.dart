@@ -70,10 +70,95 @@ class NuLeaderRow extends StatelessWidget {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
         return _buildShared(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuLeaderRow for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C20 — "Giant 1/2/3 numerals with separate score column, thin rules
+  /// between rows. Rank and score must never merge" (component-spec §3
+  /// Theme F — the explicit fix for the master's "2 915" merged-digits
+  /// issue). A completely different structure from the other themes' winged
+  /// podium card: plain typographic row, no badge/ribbon/glow.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    final semanticsLabel = '$rank. $player, $mode, $date, $score';
+    final rankColor = switch (rank) {
+      1 => theme.error,
+      2 => theme.info,
+      3 => theme.success,
+      _ => theme.onSurface,
+    };
+    return Semantics(
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            border: Border(
+                top:
+                    BorderSide(color: theme.onSurface.withValues(alpha: 0.15))),
+            color: isYou ? theme.primary.withValues(alpha: 0.08) : null,
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 44,
+                child: Text(
+                  '$rank',
+                  style: theme.display.copyWith(
+                    fontSize: 30,
+                    decoration: TextDecoration.none,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(player,
+                        style: theme.body.copyWith(fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis),
+                    if (mode.isNotEmpty || date.isNotEmpty)
+                      Text(date.isEmpty ? mode : '$mode · $date',
+                          style: theme.caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Rank and score are always two distinct widgets in the same
+              // Row — never string-concatenated — so they can never merge.
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  color: rank <= 3 ? rankColor : Colors.transparent,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  score,
+                  style: theme.h2.copyWith(
+                    fontSize: 16,
+                    color: rank <= 3
+                        ? (rank == 3 ? theme.surfaceDim : Colors.white)
+                        : theme.onSurface,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildShared(BuildContext context, NuTheme theme) {

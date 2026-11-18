@@ -39,10 +39,33 @@ class NuRoomCodeTile extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(context, theme);
       default:
         throw UnimplementedError(
             'NuRoomCodeTile for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C23 — "Black tile, white giant digit" (component-spec §3 Theme F) —
+  /// a flat solid-black square, no gradient/border/shadow.
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
+    final key = NuSizes.resolve(context).key;
+    return Container(
+      width: key * 0.82,
+      height: key,
+      alignment: Alignment.center,
+      color: Colors.black,
+      child: Text(
+        digit ?? '',
+        style: TextStyle(
+          fontFamily: theme.h1.fontFamily,
+          fontWeight: FontWeight.w800,
+          fontSize: key * 0.55,
+          color: theme.onSurface,
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O11 ("code digits fade in as stars") — a frosted

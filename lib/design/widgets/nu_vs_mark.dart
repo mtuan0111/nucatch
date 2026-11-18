@@ -112,10 +112,31 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuVsMark for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C22 — "'VS' Inter Tight 800 italic, orange" (component-spec §3 Theme
+  /// F) — plain static text, no glow/bolt/flicker (`swiss_registry.html`
+  /// `.vs-mark`: no animation declared at all).
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return ExcludeSemantics(
+      child: Text(
+        'VS',
+        style: TextStyle(
+          fontFamily: theme.h1.fontFamily,
+          fontWeight: FontWeight.w800,
+          fontStyle: FontStyle.italic,
+          fontSize: widget.size * 22 / 84,
+          height: 1,
+          color: theme.secondary,
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O12 ("turn passes as a shooting star between panels,

@@ -80,6 +80,14 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
         return _buildShared(theme);
+      case NuThemeId.boldSwiss:
+        // No radar motif in Bold Swiss: its C24 cell is a looping progress
+        // bar + "Searching" label (`NuScanIndicator`'s own boldSwiss
+        // build), not a background radar flourish, and this widget's
+        // glow/ring recipe would violate "no gradients, no glows" (Theme
+        // Lock F) anyway. Purely decorative (`ExcludeSemantics`) — an empty
+        // box is a faithful "no additional decoration" render, not a bug.
+        return const SizedBox.shrink();
       default:
         throw UnimplementedError(
             'NuRadar for ${theme.id} is not implemented yet.');

@@ -38,10 +38,53 @@ class NuStars extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuStars for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C19 — "stars = filled squares ■■□; hearts = solid circles"
+  /// (`design/nucatch-component-spec.md` Theme F — Bold Swiss; this exact
+  /// geometric-shape note was already resolved once against an earlier
+  /// AI-generated board image that showed literal star/heart icons — the
+  /// written spec wins, and the current `swiss_registry.html` C19 cell
+  /// confirms it: "squares = stars, circles = hearts"). Flat fills, no
+  /// gradient/glow — unfilled slots are a hollow outline at [NuTheme.empty].
+  Widget _buildBoldSwiss(NuTheme theme) {
+    final filledColor = color ?? theme.gold;
+    final gap = (size / 7).roundToDouble();
+    final label =
+        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
+
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              Container(
+                width: size * 0.62,
+                height: size * 0.62,
+                decoration: BoxDecoration(
+                  shape: shape == NuStarsShape.heart
+                      ? BoxShape.circle
+                      : BoxShape.rectangle,
+                  color: i < count ? filledColor : Colors.transparent,
+                  border: i < count
+                      ? null
+                      : Border.all(color: theme.empty, width: 1.5),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   /// C19 — "stars = 4-point sparkles; hearts = violet glowing orbs"
@@ -71,7 +114,10 @@ class NuStars extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: i < count
-                          ? [theme.tertiary, theme.tertiary.withValues(alpha: 0.4)]
+                          ? [
+                              theme.tertiary,
+                              theme.tertiary.withValues(alpha: 0.4)
+                            ]
                           : [theme.empty, theme.empty.withValues(alpha: 0.3)],
                     ),
                     boxShadow: i < count

@@ -96,10 +96,89 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
         return _buildCosmic(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuSecondaryButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C06 — "Flat outline bar 1.5px in text color, radius 16" (component-spec
+  /// §3 Theme F). Same flat wipe-on-press language as C05 (O3), just
+  /// outlined instead of filled at rest.
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme, NuMotion motion) {
+    final height = NuSizes.resolve(context).buttonSecondary;
+    final fontSize = height * 0.34;
+    // See `nu_primary_button.dart`'s identical comment — "Label sentence
+    // case" is a fixed theme rule, so this keys off `theme.labelUppercase`
+    // rather than `widget.caps` (the `_buildNeonArcade` precedent below).
+    final label =
+        theme.labelUppercase ? widget.label.toUpperCase() : widget.label;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: label,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT = _pressController.value;
+                final fillColor =
+                    Color.lerp(Colors.transparent, theme.onSurface, pressT)!;
+                final textColor =
+                    Color.lerp(theme.onSurface, theme.surface, pressT)!;
+                return Container(
+                  height: height,
+                  width: double.infinity,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: fillColor,
+                    borderRadius: BorderRadius.circular(height / 2),
+                    border: Border.all(
+                        color: theme.onSurface, width: theme.outlineWidth),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.icon != null) ...[
+                            Icon(widget.icon,
+                                size: widget.iconSize, color: textColor),
+                            const SizedBox(width: 8),
+                          ],
+                          Text(
+                            label,
+                            style: theme.label
+                                .copyWith(fontSize: fontSize, color: textColor),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildNeonArcade(NuTheme theme, NuMotion motion) {

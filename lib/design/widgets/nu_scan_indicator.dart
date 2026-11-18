@@ -56,10 +56,55 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuScanIndicator for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C24 — "Thick looping progress bar + 'Searching' label" (component-spec
+  /// §3 Theme F) — no radar circle/Bluetooth badge at all, a structurally
+  /// different look from every other theme's C24.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final t = _controller.value;
+          // A short filled segment sweeping left->right, looping — "thick
+          // looping progress bar".
+          final start = (t * 1.3 - 0.3).clamp(0.0, 1.0);
+          final end = (t * 1.3).clamp(0.0, 1.0);
+          return SizedBox(
+            width: 240,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 8,
+                  width: double.infinity,
+                  color: theme.track,
+                  child: Stack(
+                    children: [
+                      FractionallySizedBox(
+                        alignment: Alignment((start + end) - 1, 0),
+                        widthFactor: (end - start).clamp(0.02, 1.0),
+                        child: Container(color: theme.primary),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text('Searching…',
+                    style: theme.label.copyWith(color: theme.onSurface)),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 
   static const _size = 240.0;

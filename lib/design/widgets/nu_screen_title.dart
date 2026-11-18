@@ -30,6 +30,8 @@ class NuScreenTitle extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildTealGlow(theme); // tokens suffice: plain theme.h1 text.
       default:
         throw UnimplementedError(
             'NuScreenTitle for ${theme.id} is not implemented yet.');

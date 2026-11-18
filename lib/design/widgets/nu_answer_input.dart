@@ -32,6 +32,7 @@ class NuAnswerInput extends StatefulWidget {
 class _NuAnswerInputState extends State<NuAnswerInput>
     with TickerProviderStateMixin {
   late final AnimationController _cursorController;
+
   /// O7 — "Correct: supernova burst" (Cosmic only; one-shot, not looping).
   late final AnimationController _burstController;
 
@@ -50,9 +51,18 @@ class _NuAnswerInputState extends State<NuAnswerInput>
   @override
   void didUpdateWidget(NuAnswerInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.status == NuAnswerStatus.correct &&
-        oldWidget.status != NuAnswerStatus.correct &&
-        !MediaQuery.disableAnimationsOf(context)) {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    final isBoldSwiss =
+        Theme.of(context).extension<NuTheme>()!.id == NuThemeId.boldSwiss;
+    // Bold Swiss (O7) plays this same one-shot burst timeline on *both*
+    // transitions — "correct: background flips yellow for one beat" and
+    // "wrong: duplicate layer jitters" — where every other theme only
+    // triggers it entering `correct` (Cosmic's supernova; Teal Glow never
+    // reads it at all).
+    final triggers = widget.status == NuAnswerStatus.correct ||
+        (isBoldSwiss && widget.status == NuAnswerStatus.wrong);
+    final wasIdle = oldWidget.status != widget.status;
+    if (triggers && wasIdle) {
       _burstController.forward(from: 0);
     }
   }
@@ -87,10 +97,130 @@ class _NuAnswerInputState extends State<NuAnswerInput>
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuAnswerInput for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C18 — "Giant digits, no box. Correct: background flips yellow for one
+  /// beat. Wrong: duplicate layer jitters" (component-spec §3 Theme F;
+  /// `swiss_registry.html` `.answer`: bracket-wrapped giant digits + a
+  /// small uppercase status caption underneath, no card chrome at rest) —
+  /// deliberately NOT Teal Glow/Cosmic's tinted/glass box: no fill, no
+  /// border at idle. [_burstController] (0..1, one-shot per
+  /// [didUpdateWidget]) drives both one-beat effects here.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    final (Color digitColor, String suffix, String statusLabel) =
+        switch (widget.status) {
+      NuAnswerStatus.idle => (theme.onSurface, '', 'Idle'),
+      NuAnswerStatus.correct => (theme.success, '', 'Correct'),
+      NuAnswerStatus.wrong => (theme.error, '×', 'Wrong'),
+    };
+
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_cursorController, _burstController]),
+        builder: (context, _) {
+          final burstT = _burstController.value;
+          final fading = (1 - burstT).clamp(0.0, 1.0);
+          final isWrong = widget.status == NuAnswerStatus.wrong;
+          final isCorrect = widget.status == NuAnswerStatus.correct;
+          // O7 "wrong: duplicate layer jitters ±6px" — a damped sine shake
+          // on a ghost copy of the digits, same misregistration language
+          // `NuNumberRing`'s countdown uses elsewhere in this theme.
+          final jitterX =
+              isWrong ? math.sin(fading * math.pi * 6) * 6 * fading : 0.0;
+          return Container(
+            height: 110,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            alignment: Alignment.center,
+            // O7 "correct: background flips to yellow for 1 beat".
+            color: isCorrect
+                ? theme.primary.withValues(alpha: fading * 0.85)
+                : Colors.transparent,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (isWrong && fading > 0.01)
+                      Transform.translate(
+                        offset: Offset(jitterX, 0),
+                        child: Text(
+                          '[${widget.value}$suffix]',
+                          style: theme.display.copyWith(
+                            fontSize: 48,
+                            decoration: TextDecoration.none,
+                            color:
+                                theme.secondary.withValues(alpha: fading * 0.7),
+                          ),
+                        ),
+                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '[',
+                          style: theme.display.copyWith(
+                            fontSize: 48,
+                            decoration: TextDecoration.none,
+                            color: theme.onSurface.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        Text(
+                          '${widget.value}$suffix',
+                          style: theme.display.copyWith(
+                            fontSize: 48,
+                            decoration: TextDecoration.none,
+                            color: digitColor,
+                          ),
+                        ),
+                        Text(
+                          ']',
+                          style: theme.display.copyWith(
+                            fontSize: 48,
+                            decoration: TextDecoration.none,
+                            color: theme.onSurface.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        if (widget.status == NuAnswerStatus.idle)
+                          AnimatedBuilder(
+                            animation: _cursorController,
+                            builder: (context, _) => Opacity(
+                              opacity: _cursorController.value,
+                              child: Container(
+                                width: 4,
+                                height: 44,
+                                margin: const EdgeInsets.only(left: 4),
+                                color: theme.primary,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  statusLabel.toUpperCase(),
+                  style: theme.caption.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                    color: theme.onSurface.withValues(alpha: 0.55),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 
   /// Rules §3b object O7 ("correct: supernova burst. wrong: number dims
@@ -130,81 +260,82 @@ class _NuAnswerInputState extends State<NuAnswerInput>
           // O7 — "Wrong: number dims and drifts away" — a real lateral
           // drift (not just a small downward nudge) + a deeper fade.
           AnimatedSlide(
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeIn,
-        offset: wrong ? const Offset(-0.22, 0.1) : Offset.zero,
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 700),
-          opacity: wrong ? 0.35 : 1,
-          child: TweenAnimationBuilder<double>(
-            duration: const Duration(milliseconds: 450),
-            curve: Curves.elasticOut,
-            tween: Tween(begin: burst ? 0.7 : 1.0, end: 1.0),
-            builder: (context, scale, child) =>
-                Transform.scale(scale: scale, child: child),
-            child: Container(
-              height: 110,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    theme.surfaceBright.withValues(alpha: 0.55),
-                    theme.surfaceDim.withValues(alpha: 0.65),
-                  ],
-                ),
-                border: Border.all(color: accent, width: 2),
-                borderRadius: BorderRadius.circular(theme.radiusCard),
-                boxShadow: glowColor == Colors.transparent
-                    ? null
-                    : [
-                        BoxShadow(
-                            color: glowColor.withValues(alpha: 0.6),
-                            blurRadius: 24,
-                            spreadRadius: 2),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.easeIn,
+            offset: wrong ? const Offset(-0.22, 0.1) : Offset.zero,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 700),
+              opacity: wrong ? 0.35 : 1,
+              child: TweenAnimationBuilder<double>(
+                duration: const Duration(milliseconds: 450),
+                curve: Curves.elasticOut,
+                tween: Tween(begin: burst ? 0.7 : 1.0, end: 1.0),
+                builder: (context, scale, child) =>
+                    Transform.scale(scale: scale, child: child),
+                child: Container(
+                  height: 110,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        theme.surfaceBright.withValues(alpha: 0.55),
+                        theme.surfaceDim.withValues(alpha: 0.65),
                       ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget.value,
-                    style: theme.display.copyWith(
-                      fontSize: 48,
-                      color: textColor,
-                      decoration: strike ? TextDecoration.lineThrough : null,
-                      decorationColor: textColor,
-                      decorationThickness: 3,
                     ),
+                    border: Border.all(color: accent, width: 2),
+                    borderRadius: BorderRadius.circular(theme.radiusCard),
+                    boxShadow: glowColor == Colors.transparent
+                        ? null
+                        : [
+                            BoxShadow(
+                                color: glowColor.withValues(alpha: 0.6),
+                                blurRadius: 24,
+                                spreadRadius: 2),
+                          ],
                   ),
-                  if (widget.status == NuAnswerStatus.correct) ...[
-                    const SizedBox(width: 10),
-                    Icon(Icons.check_circle, color: textColor, size: 28),
-                  ] else if (widget.status == NuAnswerStatus.wrong) ...[
-                    const SizedBox(width: 10),
-                    Icon(Icons.cancel, color: textColor, size: 28),
-                  ],
-                  if (widget.status == NuAnswerStatus.idle)
-                    AnimatedBuilder(
-                      animation: _cursorController,
-                      builder: (context, _) => Opacity(
-                        opacity: _cursorController.value,
-                        child: Container(
-                          width: 4,
-                          height: 44,
-                          margin: const EdgeInsets.only(left: 4),
-                          color: theme.primary,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        widget.value,
+                        style: theme.display.copyWith(
+                          fontSize: 48,
+                          color: textColor,
+                          decoration:
+                              strike ? TextDecoration.lineThrough : null,
+                          decorationColor: textColor,
+                          decorationThickness: 3,
                         ),
                       ),
-                    ),
-                ],
+                      if (widget.status == NuAnswerStatus.correct) ...[
+                        const SizedBox(width: 10),
+                        Icon(Icons.check_circle, color: textColor, size: 28),
+                      ] else if (widget.status == NuAnswerStatus.wrong) ...[
+                        const SizedBox(width: 10),
+                        Icon(Icons.cancel, color: textColor, size: 28),
+                      ],
+                      if (widget.status == NuAnswerStatus.idle)
+                        AnimatedBuilder(
+                          animation: _cursorController,
+                          builder: (context, _) => Opacity(
+                            opacity: _cursorController.value,
+                            child: Container(
+                              width: 4,
+                              height: 44,
+                              margin: const EdgeInsets.only(left: 4),
+                              color: theme.primary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
           // O7 — "Correct: supernova burst" — expanding rings + scattered
           // sparks, one-shot (not a looping ambient effect). Positioned.fill
           // + OverflowBox so the painter's own size never grows this
@@ -321,7 +452,8 @@ class _SupernovaPainter extends CustomPainter {
   final Color color1;
   final Color color2;
 
-  _SupernovaPainter({required this.t, required this.color1, required this.color2});
+  _SupernovaPainter(
+      {required this.t, required this.color1, required this.color2});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -339,7 +471,8 @@ class _SupernovaPainter extends CustomPainter {
         center,
         radius,
         Paint()
-          ..color = (i.isEven ? color1 : color2).withValues(alpha: ringFade * 0.7)
+          ..color =
+              (i.isEven ? color1 : color2).withValues(alpha: ringFade * 0.7)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3 - ringT * 2,
       );
@@ -350,7 +483,8 @@ class _SupernovaPainter extends CustomPainter {
     for (var i = 0; i < sparkCount; i++) {
       final angle = (i / sparkCount) * 2 * math.pi + rnd.nextDouble() * 0.4;
       final dist = maxRadius * (0.3 + t * (0.7 + rnd.nextDouble() * 0.3));
-      final pos = center + Offset(math.cos(angle) * dist, math.sin(angle) * dist);
+      final pos =
+          center + Offset(math.cos(angle) * dist, math.sin(angle) * dist);
       final sparkLen = 10.0 * fade;
       final dir = Offset(math.cos(angle), math.sin(angle));
       canvas.drawLine(

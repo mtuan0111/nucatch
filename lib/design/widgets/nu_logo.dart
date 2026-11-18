@@ -102,10 +102,29 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss();
       default:
         throw UnimplementedError(
             'NuLogo for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// No dedicated component-spec row for the logo mark itself — Bold
+  /// Swiss's Theme Lock ("no gradients, no glows") rules out the halo
+  /// Teal Glow/Cosmic wrap it in, so this is just the shared asset, flat,
+  /// regardless of [NuLogo.glow].
+  Widget _buildBoldSwiss() {
+    final path = widget.variant == NuLogoVariant.mark
+        ? 'assets/images/nucatch-mark.png'
+        : 'assets/images/nucatch-logo.png';
+    return Image.asset(
+      path,
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      semanticLabel: 'nuCatch – Catch the numbers',
+    );
   }
 
   /// Signature motif 1 ("logo is the nuCatch wordmark orbited by a ring of

@@ -85,10 +85,118 @@ class NuPlayerPanel extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuPlayerPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C21 — "Flat blocks: you = yellow, opponent = black; active = orange
+  /// left bar 8px" (component-spec §3 Theme F; `swiss_registry.html`
+  /// `.player-panel`/`.vp`: flat fill, no border/glow, an `::before` 8px
+  /// left bar in `--electric` only when `.active`). The opponent block is
+  /// deliberately the same flat black as the dark-zone screen it sits on
+  /// (confirmed by both registry files, not a contrast bug) — the panel
+  /// reads as negative space, with the "you" block and the active bar as
+  /// the only accents.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    final isYou = side == NuPlayerSide.you;
+    final hasLevel = level.isNotEmpty;
+    final showTurn = isYou && active;
+    final bg = isYou ? theme.primary : theme.surface;
+    final textColor = isYou ? theme.onPrimary : theme.onSurface;
+    final metaColor = isYou
+        ? theme.onPrimary.withValues(alpha: 0.75)
+        : theme.onSurfaceVariant;
+
+    return Container(
+      height: height,
+      clipBehavior: Clip.hardEdge,
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
+      child: Stack(
+        children: [
+          if (active)
+            Positioned(
+              left: isYou ? 0 : null,
+              right: isYou ? null : 0,
+              top: 0,
+              bottom: 0,
+              child: Container(width: 8, color: theme.secondary),
+            ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+                isYou && active ? 20 : 12, 12, isYou || !active ? 12 : 20, 12),
+            child: Column(
+              crossAxisAlignment:
+                  isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: isYou
+                          ? CrossAxisAlignment.start
+                          : CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          label,
+                          style: theme.h2.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: textColor),
+                        ),
+                        const SizedBox(height: 5),
+                        if (hasLevel) ...[
+                          Text('$levelLabel: $level',
+                              style: theme.caption.copyWith(color: metaColor)),
+                          const SizedBox(height: 5),
+                        ],
+                        Text(
+                          '$scoreLabel: ',
+                          style: theme.caption.copyWith(color: metaColor),
+                        ),
+                        Text(score,
+                            style: theme.display.copyWith(
+                                fontSize: 26,
+                                decoration: TextDecoration.none,
+                                color: textColor)),
+                        const SizedBox(height: 5),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: NuStars(
+                            count: stars,
+                            total: stars < 3 ? 3 : stars,
+                            size: 20,
+                            color: textColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (showTurn)
+                  NuChip(label: turnLabel, tone: NuChipTone.success)
+                else
+                  Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: textColor, width: 1.5),
+                    ),
+                    child: Icon(Icons.person, size: 20, color: textColor),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Cosmic's duel panels are frosted glass over the nebula (dark translucent

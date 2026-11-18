@@ -60,10 +60,40 @@ class NuToast extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuToast for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C27 — "Full-width black bar with yellow text" (component-spec §3
+  /// Theme F).
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      color: Colors.black,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 18, color: theme.primary),
+            const SizedBox(width: 10),
+          ],
+          Flexible(
+            child: Text(
+              message,
+              style: theme.body.copyWith(color: theme.primary),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// C27 — "Glass bar, teal text" (`design/nucatch-component-spec.md`
