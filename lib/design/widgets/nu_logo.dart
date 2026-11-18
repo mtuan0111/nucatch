@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `design/canvas/NuLogo.dc.html` `variant` prop.
 enum NuLogoVariant { full, mark }
@@ -102,10 +103,56 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuLogo for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Signature motif 1 — "blocky pixel nuCatch with a pixel mascot catching
+  /// a digit" (rules §3 Theme E). No Retro Pixel logo asset exists yet (the
+  /// guardline forbids adding one to `assets/`), so — same workaround as
+  /// [_buildNeonArcade] above — this is a procedural placeholder: a
+  /// [PixelOutlinedText] wordmark plus a small blocky sprite painted from a
+  /// fixed pixel grid, standing in for the real artwork.
+  Widget _buildRetroPixel(NuTheme theme) {
+    final wordmark = PixelOutlinedText(
+      text: 'NUCATCH',
+      style: theme.h1.copyWith(fontSize: widget.size * 0.22),
+      outlineColor: Colors.black,
+      outlineWidth: widget.size * 0.03,
+    );
+    if (widget.variant == NuLogoVariant.mark) {
+      return SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: CustomPaint(
+          painter: _PixelMascotPainter(
+            bodyColor: theme.primary,
+            accentColor: theme.secondary,
+          ),
+        ),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: widget.size * 0.6,
+          height: widget.size * 0.6,
+          child: CustomPaint(
+            painter: _PixelMascotPainter(
+              bodyColor: theme.primary,
+              accentColor: theme.secondary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        wordmark,
+      ],
+    );
   }
 
   /// Signature motif 1 ("logo is the nuCatch wordmark orbited by a ring of
@@ -351,4 +398,56 @@ class _StarDigitOrbitPainter extends CustomPainter {
       oldDelegate.starColor != starColor ||
       oldDelegate.goldColor != goldColor ||
       oldDelegate.fontFamily != fontFamily;
+}
+
+/// A small blocky creature "catching a digit" (signature motif 1, Theme E),
+/// drawn from a fixed 12×12 pixel grid since no Retro Pixel logo asset
+/// exists yet (see [_NuLogoState._buildRetroPixel]). `0` = empty, `1` =
+/// [bodyColor], `2` = [accentColor] (the "caught" digit tile), `3` = black
+/// outline pixel.
+class _PixelMascotPainter extends CustomPainter {
+  final Color bodyColor;
+  final Color accentColor;
+
+  _PixelMascotPainter({required this.bodyColor, required this.accentColor});
+
+  static const _grid = [
+    [0, 0, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0],
+    [0, 3, 1, 1, 1, 1, 1, 3, 0, 0, 2, 2],
+    [3, 1, 1, 3, 1, 1, 1, 1, 3, 2, 2, 2],
+    [3, 1, 3, 1, 1, 3, 1, 1, 1, 2, 2, 0],
+    [3, 1, 1, 1, 1, 1, 1, 1, 3, 0, 0, 0],
+    [0, 3, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0],
+    [0, 3, 1, 1, 1, 1, 1, 3, 0, 0, 0, 0],
+    [0, 0, 3, 1, 1, 1, 3, 0, 0, 0, 0, 0],
+    [0, 3, 1, 0, 0, 1, 3, 0, 0, 0, 0, 0],
+    [3, 1, 1, 0, 0, 1, 1, 3, 0, 0, 0, 0],
+    [3, 3, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cell = math.min(size.width, size.height) / _grid.length;
+    for (var row = 0; row < _grid.length; row++) {
+      for (var col = 0; col < _grid[row].length; col++) {
+        final v = _grid[row][col];
+        if (v == 0) continue;
+        final color = switch (v) {
+          2 => accentColor,
+          3 => Colors.black,
+          _ => bodyColor,
+        };
+        canvas.drawRect(
+          Rect.fromLTWH(col * cell, row * cell, cell, cell),
+          Paint()..color = color,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PixelMascotPainter oldDelegate) =>
+      oldDelegate.bodyColor != bodyColor ||
+      oldDelegate.accentColor != accentColor;
 }

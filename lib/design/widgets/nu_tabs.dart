@@ -7,6 +7,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `.nu-tab.is-selected`'s own gradient — a one-off 2-stop mint distinct
 /// from [NuTheme.gradPrimary] (which is 3-stop), no shared slot.
@@ -45,10 +46,45 @@ class NuTabs extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuTabs for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C11 — "Pixel buttons row; selected = lime fill, others dark"
+  /// (`design/nucatch-component-spec.md` Theme E C11). Flat square track,
+  /// no blur/border-radius; [_Tab] itself has its own retroPixel branch for
+  /// the per-segment fill/text color.
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: PixelChrome(
+        fill: theme.container,
+        outline: theme.outline,
+        outlineWidth: theme.outlineWidth,
+        notch: 0,
+        shadowDepth: 0,
+        bevel: false,
+        height: sizes.chip + 20,
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                  child: _Tab(
+                label: items[i],
+                selected: i == selected,
+                onTap: onChanged == null ? null : () => onChanged!(i),
+              )),
+          ],
+        ),
+      ),
+    );
   }
 
   /// C11 — "Glass track; selected = aurora gradient fill, dark text"
@@ -162,6 +198,49 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     final cosmic = theme.id == NuThemeId.cosmic;
+    final retro = theme.id == NuThemeId.retroPixel;
+
+    if (retro) {
+      // C11 — "selected = lime fill, others dark" — flat, square, no glow.
+      final onFill = retroPixelOnColor(theme, theme.primary);
+      return Semantics(
+        button: true,
+        selected: widget.selected,
+        label: widget.label,
+        child: GestureDetector(
+          onTapDown: widget.onTap == null
+              ? null
+              : (_) {
+                  HapticFeedback.selectionClick();
+                  _pressController.forward();
+                },
+          onTapUp:
+              widget.onTap == null ? null : (_) => _pressController.reverse(),
+          onTapCancel:
+              widget.onTap == null ? null : () => _pressController.reverse(),
+          onTap: widget.onTap,
+          child: Container(
+            alignment: Alignment.center,
+            color: widget.selected ? theme.primary : Colors.transparent,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  style: theme.label.copyWith(
+                    fontSize: 13,
+                    color: widget.selected ? onFill : theme.muted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Semantics(
       button: true,
       selected: widget.selected,

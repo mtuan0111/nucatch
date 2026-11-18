@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C15 — a single-select dropdown (component-spec §2/§3 C15: same chrome
 /// as C14 "white 8% fill, radius 16, 1px mint 20% border" plus a chevron +
@@ -32,10 +33,52 @@ class NuDropdown extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuDropdown for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Same flat chrome as [NuTextField]'s C14/C15 row — "black field, lime
+  /// pixel border".
+  Widget _buildRetroPixel(NuTheme theme) {
+    return Opacity(
+      opacity: onChanged == null ? 0.4 : 1,
+      child: PixelChrome(
+        fill: Colors.black,
+        outline: theme.primary,
+        outlineWidth: theme.outlineWidth,
+        notch: 0,
+        shadowDepth: 0,
+        bevel: false,
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Material(
+          type: MaterialType.transparency,
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: true,
+              isDense: true,
+              dropdownColor: theme.container,
+              iconEnabledColor: theme.primary,
+              style: theme.body.copyWith(color: theme.primary),
+              onChanged: onChanged == null
+                  ? null
+                  : (v) {
+                      if (v != null) onChanged!(v);
+                    },
+              items: [
+                for (final o in options)
+                  DropdownMenuItem(value: o, child: Text(o)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C15 — "same chrome as C14" (glass field) + a chevron/popup — the

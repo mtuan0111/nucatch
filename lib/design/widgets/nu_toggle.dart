@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C12 — an on/off switch (component-spec §2/§3 C12: "52x32", e.g.
 /// "Vibrate", "Show only my scores").
@@ -36,10 +37,64 @@ class NuToggle extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuToggle for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C12 — "2-state pixel switch (ON/OFF text)"
+  /// (`design/nucatch-component-spec.md` Theme E C12). Flat two-state block
+  /// instead of a sliding thumb — the decoration itself swaps (O5-style "1
+  /// frame" invert), not an [AnimatedAlign] thumb.
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final onFill = retroPixelOnColor(theme, theme.primary);
+    final switchVisual = PixelChrome(
+      fill: value ? theme.primary : theme.container,
+      outline: theme.outline,
+      outlineWidth: theme.outlineWidth,
+      notch: 0,
+      shadowDepth: 0,
+      bevel: false,
+      width: 60,
+      height: 32,
+      child: Text(
+        value ? 'ON' : 'OFF',
+        style: theme.label.copyWith(
+          fontSize: 12,
+          color: value ? onFill : theme.muted,
+        ),
+      ),
+    );
+
+    return Semantics(
+      toggled: value,
+      button: true,
+      enabled: onChanged != null,
+      label: label,
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: label == null
+            ? switchVisual
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(label!, style: theme.label),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  switchVisual,
+                ],
+              ),
+      ),
+    );
   }
 
   Widget _buildCosmic(BuildContext context, NuTheme theme) {

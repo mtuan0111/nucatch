@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C29 — a thin full-width rule (component-spec §2/§3 C29: "white 8% 1px").
 ///
@@ -19,10 +20,24 @@ class NuDivider extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow();
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuDivider for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C29 — "Dashed pixel line 2px" (`design/nucatch-component-spec.md`
+  /// Theme E C29).
+  Widget _buildRetroPixel(NuTheme theme) {
+    return SizedBox(
+      height: 2,
+      width: double.infinity,
+      child: CustomPaint(
+        painter: PixelDashPainter(color: theme.muted.withValues(alpha: 0.5)),
+      ),
+    );
   }
 
   Widget _buildTealGlow() {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// `.nu-glass` — the translucent surface every glass card sits on (Game
 /// Over's score/player panels, toasts, rank rows): [NuTheme.gradGlass] fill,
@@ -31,10 +32,27 @@ class NuGlassPanel extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuGlassPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Same flat dark-panel-with-lime-outline chrome as [NuPanel]'s C09 row
+  /// — Theme E has no "glass" surface, so this doesn't add its own blur.
+  Widget _buildRetroPixel(NuTheme theme) {
+    return PixelChrome(
+      fill: theme.container,
+      outline: theme.primary,
+      outlineWidth: theme.outlineWidth,
+      notch: 0,
+      shadowDepth: 0,
+      bevel: false,
+      padding: padding,
+      child: child,
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

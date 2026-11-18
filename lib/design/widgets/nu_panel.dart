@@ -4,6 +4,7 @@ import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import '../theme/nu_glass_styles.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// C09 — a section container: optional header row (icon + label) + child
 /// (component-spec §2/§3 C09, e.g. Settings sections, About, the Game Over
@@ -27,10 +28,49 @@ class NuPanel extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C09 — "Dark pixel panel #132619, 2px lime outline"
+  /// (`design/nucatch-component-spec.md` Theme E C09). Flat, no glass/blur
+  /// — Theme Lock E forbids gradients/glows, so this skips the
+  /// [LiquidGlassLens] wrapper the other two themes use.
+  Widget _buildRetroPixel(NuTheme theme) {
+    return PixelChrome(
+      fill: theme.container,
+      outline: theme.primary,
+      outlineWidth: theme.outlineWidth,
+      notch: 0,
+      shadowDepth: 0,
+      bevel: false,
+      padding: const EdgeInsets.all(16),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (label != null) ...[
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: theme.primary),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(label!, style: theme.label),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            child,
+          ],
+        ),
+      ),
+    );
   }
 
   /// C09 — "Frosted glass panel radius 24, 1px white 12% border"

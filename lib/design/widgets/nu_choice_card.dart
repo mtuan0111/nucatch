@@ -7,6 +7,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 import 'nu_chip.dart';
 
 /// `design/canvas/NuChoiceCard.dc.html` `variant` prop.
@@ -161,10 +162,132 @@ class _NuChoiceCardState extends State<NuChoiceCard>
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme, motion);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme, motion);
       default:
         throw UnimplementedError(
             'NuChoiceCard for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C08 — "Pixel panel (stepped corners, bevel) in variant color;
+  /// pixel-art icon 32×32; solo '1P', combat '2P' badge"
+  /// (`design/nucatch-component-spec.md` Theme E C08). Flat per-variant
+  /// fill (no gradient — Theme Lock E forbids it) reusing [theme.easy]/
+  /// [medium]/[hard]/[extreme] for the difficulty cards and
+  /// primary/secondary/tertiary for the mode cards; the icon tile, level
+  /// bars, title/desc layout are the same presentational helpers Teal Glow
+  /// uses ([_rowContent]/[_tileContent]/[_iconTile]/[_levelBars] take only
+  /// theme + look, no per-theme branch inside).
+  _VariantLook _retroPixelLookFor(NuTheme theme) {
+    Color fillFor() {
+      switch (widget.variant) {
+        case NuChoiceCardVariant.solo:
+          return theme.primary;
+        case NuChoiceCardVariant.combat:
+        case NuChoiceCardVariant.createRoom:
+          return theme.secondary;
+        case NuChoiceCardVariant.joinRoom:
+        case NuChoiceCardVariant.pickRight:
+          return theme.tertiary;
+        case NuChoiceCardVariant.easy:
+          return theme.easy;
+        case NuChoiceCardVariant.medium:
+          return theme.medium;
+        case NuChoiceCardVariant.hard:
+          return theme.hard;
+        case NuChoiceCardVariant.extreme:
+          return theme.extreme;
+      }
+    }
+
+    final fill = fillFor();
+    final onFill = retroPixelOnColor(theme, fill);
+    const level = {
+      NuChoiceCardVariant.easy: 1,
+      NuChoiceCardVariant.medium: 2,
+      NuChoiceCardVariant.hard: 3,
+      NuChoiceCardVariant.extreme: 4,
+    };
+    return _VariantLook(
+      gradient: LinearGradient(colors: [fill, fill]),
+      textColor: onFill,
+      iconBg: Colors.black.withValues(alpha: 0.18),
+      iconColor: onFill,
+      shadow: const [],
+      highlightOpacity: 0,
+      level: level[widget.variant] ?? 0,
+    );
+  }
+
+  Widget _buildRetroPixel(NuTheme theme, NuMotion motion) {
+    final look = _retroPixelLookFor(theme);
+    final sizes = NuSizes.resolve(context);
+    final tile = widget.layout == NuChoiceCardLayout.tile;
+    final compact = widget.variant != NuChoiceCardVariant.solo &&
+        widget.variant != NuChoiceCardVariant.combat &&
+        widget.variant != NuChoiceCardVariant.createRoom;
+    final minHeight = compact ? sizes.cardCompact : sizes.card;
+    final iconSize = compact ? sizes.cardCompact * 0.62 : sizes.card * 0.54;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.title,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressed = _pressController.value > 0.5;
+                return PixelChrome(
+                  fill: (look.gradient as LinearGradient).colors.first,
+                  outline: theme.outline,
+                  outlineWidth: theme.outlineWidth,
+                  shadowDepth: theme.edgeShadowDepth,
+                  pressed: pressed,
+                  width: double.infinity,
+                  constraints: BoxConstraints(minHeight: minHeight),
+                  padding: tile
+                      ? const EdgeInsets.all(8)
+                      : const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                  child: Stack(
+                    children: [
+                      if (widget.index != null && !tile)
+                        Positioned(
+                          right: 44,
+                          top: -6,
+                          child: Text(
+                            widget.index!.toString().padLeft(2, '0'),
+                            style: theme.display.copyWith(
+                              fontSize: sizes.cardCompact * 0.8,
+                              color: look.textColor.withValues(alpha: 0.18),
+                            ),
+                          ),
+                        ),
+                      tile
+                          ? _tileContent(theme, look)
+                          : _rowContent(theme, sizes, look, iconSize),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// Cosmic's mode cards are frosted glass over the nebula (dark translucent

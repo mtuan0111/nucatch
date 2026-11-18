@@ -7,6 +7,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// A round "glass" icon button (`design/canvas/nu.css` `.nu-icon-button`,
 /// e.g. Home's footer "Restart tour" / landscape-wide "Language" buttons).
@@ -77,10 +78,60 @@ class _NuIconButtonState extends State<NuIconButton>
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(context, theme);
       default:
         throw UnimplementedError(
             'NuIconButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Same pixel chrome as [NuBackButton]'s C02 — a square notched tile
+  /// instead of Teal Glow/Cosmic's circle, per Theme Lock E ("no smooth
+  /// gradients or glows", square stepped corners everywhere).
+  Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final size = widget.small ? sizes.iconButton : sizes.touch;
+    final iconSize = size * 0.5;
+    final color = widget.iconColor ?? theme.primary;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressed = _pressController.value > 0.5;
+                return PixelChrome(
+                  fill: theme.container,
+                  outline: theme.outline,
+                  outlineWidth: theme.outlineWidth,
+                  shadowDepth: theme.edgeShadowDepth,
+                  pressed: pressed,
+                  width: size,
+                  height: size,
+                  child: Icon(widget.icon, size: iconSize, color: color),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C02 — "44 circle, frosted glass (BackdropFilter blur 12, white 10%),

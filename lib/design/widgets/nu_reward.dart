@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 import 'nu_chip.dart';
 
 /// `design/canvas/NuReward.dc.html` `kind` prop.
@@ -115,10 +116,124 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.retroPixel:
+        return _buildRetroPixel(theme);
       default:
         throw UnimplementedError(
             'NuReward for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C25 — "Pixel trophy + sparkle sprites + pixel confetti"
+  /// (`design/nucatch-component-spec.md` Theme E C25). A flat square
+  /// trophy tile (no rays/blur/comet) + [PixelSquareParticlesPainter]
+  /// standing in for the confetti marks. FONT/SPRITE DEVIATION (flagged):
+  /// the trophy glyph is still a Material `Icons.emoji_events` — no pixel
+  /// sprite asset exists yet and a hand-authored one is out of scope for
+  /// this pass; the square chrome/confetti around it are fully on-theme.
+  Widget _buildRetroPixel(NuTheme theme) {
+    if (widget.kind == NuRewardKind.levelUp) {
+      return _buildRetroPixelLevelUp(theme);
+    }
+    final w = widget.width;
+    final h = w * 0.72;
+
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          height: h,
+          child: AnimatedBuilder(
+            animation: _flyInController,
+            builder: (context, _) {
+              final progress = _flyInController.value;
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  CustomPaint(
+                    size: Size(w, h),
+                    painter: PixelSquareParticlesPainter(
+                      colors: [theme.gold, theme.primary, theme.secondary],
+                      progress: progress == 0 ? 1 : progress,
+                      count: 20,
+                    ),
+                  ),
+                  PixelChrome(
+                    fill: theme.gold,
+                    outline: theme.outline,
+                    outlineWidth: theme.outlineWidth,
+                    notch: 0,
+                    shadowDepth: theme.edgeShadowDepth,
+                    width: w * 0.5,
+                    height: w * 0.5,
+                    child: Icon(
+                      Icons.emoji_events,
+                      size: w * 0.3,
+                      color: retroPixelOnColor(theme, theme.gold),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRetroPixelLevelUp(NuTheme theme) {
+    final w = widget.width;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: w * 0.42,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(Icons.star, color: theme.gold, size: w * 0.2),
+                    SizedBox(width: w * 0.03),
+                    Icon(Icons.star, color: theme.gold, size: w * 0.3),
+                    SizedBox(width: w * 0.03),
+                    Icon(Icons.star, color: theme.gold, size: w * 0.2),
+                  ],
+                ),
+              ),
+              SizedBox(height: w * 0.05),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.points != null) ...[
+                      Text(
+                        widget.points!,
+                        style: theme.display.copyWith(
+                          fontSize: w * 0.15,
+                          color: theme.gold,
+                        ),
+                      ),
+                      if (widget.combo != null) SizedBox(width: w * 0.06),
+                    ],
+                    if (widget.combo != null)
+                      NuChip(
+                        label: 'COMBO',
+                        value: 'x${widget.combo}',
+                        tone: NuChipTone.gold,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// Signature motif 8 ("win reward is a golden comet trophy") + rules §3b

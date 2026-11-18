@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/retro_pixel.dart';
 
 /// nu.css `--nu-grad-progress` — a one-off 2-stop vertical gradient for the
 /// player's progress or turn timer fill.
@@ -72,9 +73,14 @@ class NuProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
+    if (theme.id != NuThemeId.tealGlow &&
+        theme.id != NuThemeId.cosmic &&
+        theme.id != NuThemeId.retroPixel) {
       throw UnimplementedError(
           'NuProgressBar for ${theme.id} is not implemented yet.');
+    }
+    if (theme.id == NuThemeId.retroPixel) {
+      return _buildRetroPixel(theme);
     }
 
     final sizes = NuSizes.resolve(context);
@@ -201,5 +207,74 @@ class NuProgressBar extends StatelessWidget {
       );
     }
     return bar;
+  }
+
+  /// C19 — "progress = block bar" (`design/nucatch-component-spec.md`
+  /// Theme E C19) — [PixelSegmentedBar] instead of a continuous fill;
+  /// the split (you/opponent) variant lights its first `youFlex` blocks
+  /// lime and the rest sky, so the two segments still read distinctly.
+  Widget _buildRetroPixel(NuTheme theme) {
+    final hasOpponent = opponentProgress != null && opponentProgress! > 0;
+    final bar = hasOpponent
+        ? _SplitSegmentedBar(
+            you: progress.clamp(0.0, 1.0),
+            opponent: (opponentProgress ?? 0.0).clamp(0.0, 1.0),
+            youColor: theme.primary,
+            opponentColor: theme.tertiary,
+            offColor: theme.container,
+            height: height ?? 12,
+          )
+        : PixelSegmentedBar(
+            value: progress,
+            onColor: theme.primary,
+            offColor: theme.container,
+            height: height ?? 12,
+          );
+
+    if (semanticsLabel != null) {
+      return Semantics(label: semanticsLabel, child: bar);
+    }
+    return bar;
+  }
+}
+
+class _SplitSegmentedBar extends StatelessWidget {
+  final double you;
+  final double opponent;
+  final Color youColor;
+  final Color opponentColor;
+  final Color offColor;
+  final double height;
+  static const segments = 10;
+
+  const _SplitSegmentedBar({
+    required this.you,
+    required this.opponent,
+    required this.youColor,
+    required this.opponentColor,
+    required this.offColor,
+    required this.height,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final youLit = (you.clamp(0.0, 1.0) * segments).round();
+    final oppLit = (opponent.clamp(0.0, 1.0) * segments).round();
+    return Row(
+      children: List.generate(segments, (i) {
+        final color = i < youLit
+            ? youColor
+            : i < youLit + oppLit
+                ? opponentColor
+                : offColor;
+        return Expanded(
+          child: Container(
+            margin: EdgeInsets.only(right: i == segments - 1 ? 0 : 2),
+            height: height,
+            color: color,
+          ),
+        );
+      }),
+    );
   }
 }
