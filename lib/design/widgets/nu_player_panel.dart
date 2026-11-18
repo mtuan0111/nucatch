@@ -85,10 +85,135 @@ class NuPlayerPanel extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuPlayerPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C21 — "You = mint clay panel, opponent = coral clay panel; active =
+  /// raised + brighter" (`design/nucatch-component-spec.md` Theme C — Clay
+  /// Toy); registry CSS `.player-panel`/`.player-panel.opp`/
+  /// `.player-panel.active` — flat mint-light/peach-coral fill (no border,
+  /// no glow), dark-brown text on both sides (not Teal Glow's
+  /// white-when-active), raised via `translateY(-3px)` + a deeper shadow
+  /// when active, and a butter "Your turn" pill with the registry's own
+  /// one-off `#5A3D05` text (no matching [NuChipTone], so built inline
+  /// rather than through [NuChip]).
+  Widget _buildClayToy(NuTheme theme) {
+    const turnTextColor = Color(0xFF5A3D05);
+    final isYou = side == NuPlayerSide.you;
+    final hasLevel = level.isNotEmpty;
+    final showTurn = isYou && active;
+    final fill = isYou ? theme.primaryContainer : theme.tertiaryContainer;
+    final textColor = theme.onSurface;
+    final metaColor = theme.muted;
+
+    return Transform.translate(
+      offset: Offset(0, active ? -3 : 0),
+      child: Container(
+        height: height,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              offset: Offset(0, active ? 10 : 6),
+              blurRadius: active ? 18 : 12,
+              spreadRadius: active ? -5 : -4,
+              color: theme.onSurface.withValues(alpha: active ? 0.32 : 0.22),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment:
+              isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment:
+                      isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      label,
+                      style: theme.h2.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: textColor),
+                    ),
+                    const SizedBox(height: 5),
+                    if (hasLevel) ...[
+                      _metaRow(theme, Icons.access_time, '$levelLabel: $level',
+                          metaColor),
+                      const SizedBox(height: 5),
+                    ],
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.bar_chart, size: 14, color: metaColor),
+                        const SizedBox(width: 5),
+                        Text('$scoreLabel: ',
+                            style: _metaStyle(theme, metaColor)),
+                        Text(score,
+                            style: _metaStyle(theme, textColor)
+                                .copyWith(fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: NuStars(
+                        count: stars,
+                        total: stars < 3 ? 3 : stars,
+                        size: 20,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (showTurn)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: theme.energy,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.bolt, size: 11, color: turnTextColor),
+                    const SizedBox(width: 3),
+                    Text(turnLabel,
+                        style: theme.caption.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: turnTextColor)),
+                  ],
+                ),
+              )
+            else
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.55),
+                ),
+                child: Icon(Icons.person, size: 20, color: theme.onSurface),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Cosmic's duel panels are frosted glass over the nebula (dark translucent

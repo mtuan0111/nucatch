@@ -51,12 +51,21 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
   /// star... 500ms") — separate from [_controller] (Teal Glow's flicker).
   late final AnimationController _starController;
 
+  /// Clay Toy's idle bounce loop (rules §3b Theme C O12 "VS bounces | T7 |
+  /// 300ms") — a gentle continuous squash/stretch, same family as every
+  /// other Clay idle-jelly motion (O3), on its own controller since the
+  /// 300ms period doesn't match Teal Glow's 1200ms flicker or Cosmic's
+  /// 500ms star sweep.
+  late final AnimationController _bounceController;
+
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: _flickerDuration);
     _starController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 500));
+    _bounceController = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 300));
   }
 
   void _syncFlicker(bool reduceMotion) {
@@ -79,10 +88,21 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
     }
   }
 
+  void _syncBounce(bool reduceMotion) {
+    if (!reduceMotion && !_bounceController.isAnimating) {
+      _bounceController.repeat(reverse: true);
+    } else if (reduceMotion && _bounceController.isAnimating) {
+      _bounceController
+        ..stop()
+        ..value = 0;
+    }
+  }
+
   @override
   void dispose() {
     _controller.dispose();
     _starController.dispose();
+    _bounceController.dispose();
     super.dispose();
   }
 
@@ -112,10 +132,74 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        _syncBounce(reduceMotion);
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuVsMark for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C22 — "'VS' chunky clay letters with a small clay lightning"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.vs-mark`/`.vs-mark .bolt` — a flat clay-cream disc (not a gradient
+  /// text treatment like Teal Glow/Cosmic) with a small butter-rim bolt
+  /// badge at the top-right, idle-bouncing per rules §3b Theme C O12.
+  Widget _buildClayToy(NuTheme theme) {
+    final size = widget.size;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _bounceController,
+          builder: (context, child) {
+            final bounce = Curves.easeInOut.transform(_bounceController.value);
+            final scale = 1 - 0.05 * bounce;
+            return Transform.scale(scale: scale, child: child);
+          },
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.container,
+                    boxShadow: [
+                      BoxShadow(
+                        offset: const Offset(0, 6),
+                        blurRadius: 12,
+                        spreadRadius: -3,
+                        color: theme.onSurface.withValues(alpha: 0.3),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  'VS',
+                  style: TextStyle(
+                    fontFamily: theme.h1.fontFamily,
+                    fontWeight: FontWeight.bold,
+                    fontSize: size * 16 / 58,
+                    height: 1,
+                    color: theme.onSurface,
+                  ),
+                ),
+                Positioned(
+                  top: -size * 10 / 58,
+                  right: -size * 6 / 58,
+                  child:
+                      Icon(Icons.bolt, size: size * 18 / 58, color: theme.gold),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O12 ("turn passes as a shooting star between panels,

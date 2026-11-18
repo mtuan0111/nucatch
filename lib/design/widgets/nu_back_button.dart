@@ -34,10 +34,98 @@ class _NuBackButtonState extends State<NuBackButton> {
         return _buildTealGlow(context, theme);
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuBackButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C02 — "48 circle, cream clay: fill `#FFEFD6`, outer shadow (0,6) blur
+  /// 12 brown 15%, inner highlight top-left (white 60% radial)"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy). Registry CSS
+  /// `.back-btn` wins on the discrete shadow alpha (`rgba(59,47,42,.25)`,
+  /// not the prose's 15%) and the squash-on-press look follows rules §3b
+  /// Theme C O3 ("press = squash") rather than Teal Glow's uniform scale.
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final scaleX = _pressed ? 1.06 : 1.0;
+    final scaleY = _pressed ? 0.92 : 1.0;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: 'Back',
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                setState(() => _pressed = true);
+              },
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedScale(
+            scale: 1,
+            duration: Duration.zero,
+            child: AnimatedContainer(
+              duration: duration,
+              curve: motion.pressCurve,
+              transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
+              transformAlignment: Alignment.center,
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.container,
+                boxShadow: [
+                  BoxShadow(
+                    offset: const Offset(0, 6),
+                    blurRadius: 12,
+                    spreadRadius: -3,
+                    color: theme.onSurface.withValues(alpha: 0.25),
+                  ),
+                ],
+              ),
+              child: ClipOval(
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: 3,
+                      left: 3,
+                      right: 3,
+                      height: 48 * 0.42,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            center: const Alignment(-0.4, -0.8),
+                            radius: 1.3,
+                            colors: [
+                              Colors.white.withValues(alpha: 0.6),
+                              Colors.white.withValues(alpha: 0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Center(
+                      child: Icon(Icons.chevron_left,
+                          color: theme.onSurface, size: 26),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {
@@ -126,7 +214,12 @@ class _NuBackButtonState extends State<NuBackButton> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: SweepGradient(
-                  colors: [theme.primary, theme.tertiary, theme.gold, theme.primary],
+                  colors: [
+                    theme.primary,
+                    theme.tertiary,
+                    theme.gold,
+                    theme.primary
+                  ],
                 ),
               ),
               child: ClipOval(

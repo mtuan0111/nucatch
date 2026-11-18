@@ -30,10 +30,35 @@ class NuScreenTitle extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuScreenTitle for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C03 — "H1 Fredoka 700 `#3B2F2A`" (`design/nucatch-component-spec.md`
+  /// Theme C — Clay Toy). `theme.h1` already carries Fredoka 700 in the
+  /// text color; registry CSS `.screen-title .accent{color:var(--coral-
+  /// rim)}` is the one addition — the accent word uses [NuTheme.error]
+  /// (Clay Toy's `error` token is bound to `--coral-rim`, see
+  /// `clay_toy.dart`), not [NuTheme.primary] like Teal Glow's mint accent.
+  Widget _buildClayToy(NuTheme theme) {
+    if (accentText == null) {
+      return Text(text, style: theme.h1, textAlign: textAlign);
+    }
+    return RichText(
+      textAlign: textAlign,
+      text: TextSpan(
+        style: theme.h1,
+        children: [
+          TextSpan(text: '$text '),
+          TextSpan(
+              text: accentText, style: theme.h1.copyWith(color: theme.error)),
+        ],
+      ),
+    );
   }
 
   /// C03 — "H1 Lexend 600, white; optional faint star sparkle at the title

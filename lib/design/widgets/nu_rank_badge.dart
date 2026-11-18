@@ -78,10 +78,95 @@ class NuRankBadge extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuRankBadge for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C20 — "Clay podium blocks (gold `#FFD66B`, silver lilac, bronze peach)
+  /// with numerals; gold clay crown on #1" (`design/nucatch-component-spec.md`
+  /// Theme C — Clay Toy); registry CSS `.rank-badge`/`.rank-badge.r1/.r2/.r3`
+  /// — a flat colored rounded-rect tile (top corners rounded more than the
+  /// bottom), not a winged shield/medal. `medal` (the generic "you
+  /// finished" kind — no registry row of its own) reuses rank 1's butter
+  /// tile with a trophy glyph instead of a numeral.
+  Widget _buildClayToy(NuTheme theme) {
+    final label = switch (kind) {
+      NuRankBadgeKind.one => 'Rank 1',
+      NuRankBadgeKind.two => 'Rank 2',
+      NuRankBadgeKind.three => 'Rank 3',
+      NuRankBadgeKind.medal => 'Medal',
+    };
+    final fill = switch (kind) {
+      NuRankBadgeKind.one || NuRankBadgeKind.medal => theme.medium, // butter
+      NuRankBadgeKind.two => theme.extreme, // lilac
+      NuRankBadgeKind.three => theme.secondaryContainer, // peach
+    };
+    final num = switch (kind) {
+      NuRankBadgeKind.one => '1',
+      NuRankBadgeKind.two => '2',
+      NuRankBadgeKind.three => '3',
+      NuRankBadgeKind.medal => '',
+    };
+    final hasCrown =
+        kind == NuRankBadgeKind.one || kind == NuRankBadgeKind.medal;
+    return Semantics(
+      image: true,
+      label: label,
+      child: SizedBox(
+        width: width,
+        height: width * 1.0,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: width,
+              height: width,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(width * 0.28),
+                  topRight: Radius.circular(width * 0.28),
+                  bottomLeft: Radius.circular(width * 0.16),
+                  bottomRight: Radius.circular(width * 0.16),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    offset: const Offset(0, 6),
+                    blurRadius: 12,
+                    spreadRadius: -3,
+                    color: theme.onSurface.withValues(alpha: 0.3),
+                  ),
+                ],
+              ),
+              child: kind == NuRankBadgeKind.medal
+                  ? Icon(Icons.emoji_events,
+                      size: width * 0.5, color: theme.onSurface)
+                  : Text(
+                      num,
+                      style: TextStyle(
+                        fontFamily: theme.h1.fontFamily,
+                        fontWeight: FontWeight.bold,
+                        fontSize: width * 0.4,
+                        color: theme.onSurface,
+                      ),
+                    ),
+            ),
+            if (hasCrown)
+              Positioned(
+                top: -width * 0.22,
+                child: Icon(Icons.workspace_premium,
+                    size: width * 0.3, color: theme.gold),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Component board C20 ("Rankings") samples a glowing circular medal with
@@ -556,10 +641,67 @@ class NuRankRow extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuRankRow for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C20 — flat cream clay row (registry `.ts-row`/`.leader-row` — no
+  /// bespoke per-theme row for this unused-today widget, so it follows
+  /// [NuLeaderRow]'s clay recipe for consistency). Dead code today (no
+  /// caller in `lib/`), kept functional rather than left throwing so a
+  /// future caller isn't greeted by an `UnimplementedError`.
+  Widget _buildClayToy(NuTheme theme) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isYou ? theme.primaryContainer : theme.container,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          _buildBadge(theme),
+          const SizedBox(width: 10),
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: theme.primary.withValues(alpha: 0.35),
+            child: Text(
+              name.isNotEmpty ? name[0].toUpperCase() : '?',
+              style: theme.label.copyWith(fontSize: 13, color: theme.onSurface),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: theme.body.copyWith(
+                      fontWeight: FontWeight.bold, color: theme.onSurface),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(mode,
+                    style: theme.caption, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            score,
+            style: theme.h2.copyWith(
+              color: theme.gold,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildBadge(NuTheme theme) {

@@ -67,10 +67,86 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildPill(context, theme)
             : _buildText(context, theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuLinkButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C07 — "Small cream clay pill with brown text"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.btn-link` defines exactly one look (cream `#FFEFD6` pill, soft drop
+  /// shadow, coral-rim icon) — unlike Teal Glow, Clay Toy has no separate
+  /// bare-text variant, so both [NuLinkButtonVariant] values render this
+  /// same pill.
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final height = NuSizes.resolve(context).buttonLink;
+    final fontSize = height * 0.36;
+    final scaleX = _pressed ? 1.04 : 1.0;
+    final scaleY = _pressed ? 0.92 : 1.0;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedContainer(
+            duration: duration,
+            curve: motion.pressCurve,
+            transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
+            transformAlignment: Alignment.center,
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: theme.container,
+              borderRadius: BorderRadius.circular(height / 2),
+              boxShadow: [
+                BoxShadow(
+                  offset: const Offset(0, 3),
+                  blurRadius: 6,
+                  spreadRadius: -2,
+                  color: theme.onSurface.withValues(alpha: 0.2),
+                ),
+              ],
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.icon != null) ...[
+                      Icon(widget.icon,
+                          size: widget.iconSize, color: theme.error),
+                      const SizedBox(width: 8),
+                    ],
+                    Text(
+                      widget.label,
+                      style: theme.label.copyWith(
+                        fontSize: fontSize,
+                        fontWeight: FontWeight.w600,
+                        color: theme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C07 — "Text link teal with a small sparkle icon"

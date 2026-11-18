@@ -31,10 +31,36 @@ class NuGlassPanel extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuGlassPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C09 — "Cream clay slab radius 28, soft shadow, no border"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy). Bypasses
+  /// [NuTheme.gradGlass] entirely (per `clay_toy.dart`'s own doc comment on
+  /// that field) in favor of a flat matte clay fill — Clay Toy's theme
+  /// lock has no glass surface anywhere.
+  Widget _buildClayToy(NuTheme theme) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: theme.container,
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+        boxShadow: [
+          BoxShadow(
+            offset: const Offset(0, 6),
+            blurRadius: 14,
+            spreadRadius: -5,
+            color: theme.onSurface.withValues(alpha: 0.22),
+          ),
+        ],
+      ),
+      child: child,
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

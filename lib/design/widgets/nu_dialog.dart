@@ -55,10 +55,85 @@ class NuDialog extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuDialog for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C26 — "Cream clay slab, radius 32, soft big shadow, scrim cream 50%"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.dialog-demo` — radius 32 (not [NuPanel]'s generic 28, so this builds
+  /// its own slab rather than delegating to [NuPanel] like [_buildTealGlow]
+  /// does), no border, and a cream (`theme.surface`) scrim instead of Teal
+  /// Glow/Cosmic's black 60%.
+  Widget _buildClayToy(NuTheme theme) {
+    return AlertTemplate(
+      title: title,
+      showBlur: false,
+      scrimColor: theme.surface.withValues(alpha: 0.5),
+      themedChild: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: theme.container,
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: [
+                  BoxShadow(
+                    offset: const Offset(0, 20),
+                    blurRadius: 36,
+                    spreadRadius: -14,
+                    color: theme.onSurface.withValues(alpha: 0.4),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: theme.h1.copyWith(
+                        fontSize: 24, decoration: TextDecoration.none),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (message != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      message!,
+                      style: theme.body.copyWith(
+                          color: theme.muted, decoration: TextDecoration.none),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  if (content != null) ...[
+                    const SizedBox(height: 16),
+                    content!,
+                  ],
+                  const SizedBox(height: 20),
+                  NuPrimaryButton(label: primaryLabel, onPressed: onPrimary),
+                  if (children != null)
+                    for (final child in children!) ...[
+                      const SizedBox(height: 10),
+                      child,
+                    ],
+                  if (secondaryLabel != null) ...[
+                    const SizedBox(height: 10),
+                    NuSecondaryButton(
+                        label: secondaryLabel!, onPressed: onSecondary),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C26 — "Glass panel with aurora border over blurred background"
@@ -88,8 +163,7 @@ class NuDialog extends StatelessWidget {
                 ]),
               ),
               child: ClipRRect(
-                borderRadius:
-                    BorderRadius.circular(theme.radiusCard - 1.5),
+                borderRadius: BorderRadius.circular(theme.radiusCard - 1.5),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Container(

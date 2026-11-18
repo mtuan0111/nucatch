@@ -38,10 +38,46 @@ class NuStars extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuStars for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C19 — "stars = clay stars; hearts = coral clay hearts"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.stars .ico`/`.hearts .ico` — filled stars use `theme.gold` (bound to
+  /// `--butter-rim`), filled hearts use `theme.secondary` (`--coral`), both
+  /// flat (no glow), empty slots use `theme.empty` (already the registry's
+  /// exact `rgba(59,47,42,.15)`).
+  Widget _buildClayToy(NuTheme theme) {
+    final filledColor =
+        color ?? (shape == NuStarsShape.heart ? theme.secondary : theme.gold);
+    final icon = shape == NuStarsShape.heart ? Icons.favorite : Icons.star;
+    final gap = (size / 7).roundToDouble();
+    final label =
+        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
+
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              Icon(
+                icon,
+                size: size,
+                color: i < count ? filledColor : theme.empty,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   /// C19 — "stars = 4-point sparkles; hearts = violet glowing orbs"
@@ -71,7 +107,10 @@ class NuStars extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: i < count
-                          ? [theme.tertiary, theme.tertiary.withValues(alpha: 0.4)]
+                          ? [
+                              theme.tertiary,
+                              theme.tertiary.withValues(alpha: 0.4)
+                            ]
                           : [theme.empty, theme.empty.withValues(alpha: 0.3)],
                     ),
                     boxShadow: i < count

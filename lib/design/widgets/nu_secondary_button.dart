@@ -96,10 +96,149 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
         return _buildCosmic(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuSecondaryButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Component-spec §3 Theme C C06: "Pastel clay pills: coral, butter,
+  /// lilac, peach, same construction, h 52" — [NuSecondaryButton] has no
+  /// per-instance color variant param (Teal Glow and Cosmic both render
+  /// every secondary button in one fixed color too), so this uses the
+  /// registry's first-listed/most common instance (`Start` = coral,
+  /// `theme.secondary`/`edgeSecondary`) for all of them — a flagged,
+  /// accepted deviation from the registry's 3-color variety, not a missing
+  /// feature (adding a color-variant param is a widget-API change outside
+  /// this pass's guardline).
+  Widget _buildClayToy(BuildContext context, NuTheme theme, NuMotion motion) {
+    final height = NuSizes.resolve(context).buttonSecondary;
+    final fontSize = height * 0.34;
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+    const darkBrownTextShadow = Color(0x803B2212);
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: label,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final scaleX = lerpDouble(1.0, 1.05, pressT)!;
+                final scaleY = lerpDouble(1.0, 0.92, pressT)!;
+                return Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
+                  child: Container(
+                    height: height,
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: theme.secondary,
+                      borderRadius: BorderRadius.circular(height / 2),
+                      border: Border.all(
+                        color: theme.edgeSecondary,
+                        width: theme.outlineWidth,
+                      ),
+                      boxShadow: _disabled
+                          ? const []
+                          : [
+                              BoxShadow(
+                                offset: Offset(0, theme.edgeShadowDepth * 0.5),
+                                blurRadius: 12,
+                                spreadRadius: -2,
+                                color:
+                                    theme.edgeSecondary.withValues(alpha: 0.4),
+                              ),
+                            ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(height / 2),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 3,
+                            left: 3,
+                            right: 3,
+                            height: height * 0.42,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(height / 2 - 3),
+                                  bottom: Radius.circular(height),
+                                ),
+                                gradient: RadialGradient(
+                                  center: const Alignment(-0.5, -0.9),
+                                  radius: 1.3,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.4),
+                                    Colors.white.withValues(alpha: 0),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Center(
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (widget.icon != null) ...[
+                                      Icon(widget.icon,
+                                          size: widget.iconSize,
+                                          color: Colors.white),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Text(
+                                      label,
+                                      style: theme.label.copyWith(
+                                        fontSize: fontSize,
+                                        color: Colors.white,
+                                        shadows: const [
+                                          Shadow(
+                                            color: darkBrownTextShadow,
+                                            offset: Offset(0, 1),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildNeonArcade(NuTheme theme, NuMotion motion) {

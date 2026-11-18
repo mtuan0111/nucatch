@@ -32,10 +32,65 @@ class NuDropdown extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuDropdown for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C14/C15 — "Inset clay field (inner shadow: dark bottom-right, light
+  /// top-left)" (`design/nucatch-component-spec.md` Theme C — Clay Toy) —
+  /// same recessed-groove approximation as [NuTextField]'s clay branch
+  /// (registry CSS `.dropdown` shares `.text-field`'s exact rule block).
+  Widget _buildClayToy(NuTheme theme) {
+    return Opacity(
+      opacity: onChanged == null ? 0.4 : 1,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: theme.surface,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: theme.onSurface.withValues(alpha: 0.14),
+              blurRadius: 5,
+              offset: const Offset(2, 2),
+            ),
+            const BoxShadow(
+              color: Color(0xB3FFFFFF),
+              blurRadius: 5,
+              offset: Offset(-2, -2),
+            ),
+          ],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: true,
+              isDense: true,
+              dropdownColor: theme.container,
+              iconEnabledColor: theme.muted,
+              style: theme.body.copyWith(
+                  color: theme.onSurface, fontWeight: FontWeight.w600),
+              onChanged: onChanged == null
+                  ? null
+                  : (v) {
+                      if (v != null) onChanged!(v);
+                    },
+              items: [
+                for (final o in options)
+                  DropdownMenuItem(value: o, child: Text(o)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C15 — "same chrome as C14" (glass field) + a chevron/popup — the

@@ -34,6 +34,12 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    // Rules §3b Theme C O11 ("Clay radar = bouncing dots ... 1.2s loop") —
+    // a shorter loop than Teal Glow/Cosmic's 2.4s sweep.
+    _controller.duration = theme.id == NuThemeId.clayToy
+        ? const Duration(milliseconds: 1200)
+        : const Duration(milliseconds: 2400);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (reduceMotion) {
       if (_controller.isAnimating) _controller.stop();
@@ -56,6 +62,8 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuScanIndicator for ${theme.id} is not implemented yet.');
@@ -63,6 +71,76 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
   }
 
   static const _size = 240.0;
+
+  /// C24 — "Bouncing clay dots + clay signal arcs"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.scan`/`.scan .dot`/`.scan .ico` — a much smaller flat coral-tint
+  /// disc (116px, scaled up here to this widget's shared 240px footprint)
+  /// with 3 bouncing coral dots around a coral-rim Bluetooth glyph —
+  /// deliberately NOT Teal Glow/Cosmic's rings + crosshair + sweep
+  /// (rules §3b Theme C O11 only calls for bouncing dots, no sweep wedge).
+  Widget _buildClayToy(NuTheme theme) {
+    const discSize = _size * (116 / 240);
+    const dotPositions = [
+      Alignment(0, -0.69), // d1: top:18px of 116 → ~ -0.69
+      Alignment(-0.38, 0.59), // d2: bottom:24px, left:28px
+      Alignment(0.38, 0.59), // d3: bottom:24px, right:28px
+    ];
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return SizedBox(
+            width: _size,
+            height: _size,
+            child: Center(
+              child: SizedBox(
+                width: discSize,
+                height: discSize,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(0xFFFFE4DC),
+                      ),
+                    ),
+                    Icon(Icons.bluetooth, color: theme.error, size: 24),
+                    for (var i = 0; i < dotPositions.length; i++)
+                      Align(
+                        alignment: dotPositions[i],
+                        child: Builder(builder: (context) {
+                          final phase = i / dotPositions.length;
+                          final bounce = (0.5 +
+                                  0.5 *
+                                      math.sin((_controller.value + phase) *
+                                          2 *
+                                          math.pi))
+                              .clamp(0.0, 1.0);
+                          final scale = 0.7 + 0.5 * bounce;
+                          return Transform.scale(
+                            scale: scale,
+                            child: Container(
+                              width: discSize * (9 / 116),
+                              height: discSize * (9 / 116),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: theme.secondary,
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   /// Component board C23-24 samples the same crosshair-ring-and-sweep radar
   /// Teal Glow already builds (rings + crosshair + rotating `SweepGradient`

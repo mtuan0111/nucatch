@@ -56,7 +56,9 @@ class NuEquationChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
+    if (theme.id != NuThemeId.tealGlow &&
+        theme.id != NuThemeId.cosmic &&
+        theme.id != NuThemeId.clayToy) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }
@@ -180,9 +182,13 @@ class _EquationButtonState extends State<_EquationButton>
                 builder: (context, child) {
                   final pressT =
                       motion.pressCurve.transform(_pressController.value);
-                  return theme.id == NuThemeId.cosmic
-                      ? _buildCosmic(theme, pressT, highlight)
-                      : _buildTealGlow(theme, pressT, highlight);
+                  if (theme.id == NuThemeId.cosmic) {
+                    return _buildCosmic(theme, pressT, highlight);
+                  }
+                  if (theme.id == NuThemeId.clayToy) {
+                    return _buildClayToy(theme, pressT, highlight);
+                  }
+                  return _buildTealGlow(theme, pressT, highlight);
                 },
               ),
             ),
@@ -217,6 +223,83 @@ class _EquationButtonState extends State<_EquationButton>
             ],
           ),
           child: _label(theme),
+        ),
+      ),
+    );
+  }
+
+  /// No dedicated board/montage cell shows this widget in isolation either
+  /// for Clay Toy — built from the same flat clay-tile recipe
+  /// [NuKey]'s digit/action keys use (mint-light idle, coral when the
+  /// correct answer is revealed, matching [NuKeypad]'s action-key coral),
+  /// with the shared radial corner highlight instead of Teal Glow's top
+  /// shine strip, and a 2px mint ring standing in for the selected state
+  /// (Clay Toy's theme lock has no borders elsewhere, but a visible
+  /// selection affordance is still needed here).
+  Widget _buildClayToy(NuTheme theme, double pressT, bool highlight) {
+    final selected = widget.isSelected && !widget.revealCorrect;
+    final fill = highlight ? theme.secondary : theme.primaryContainer;
+    final scaleX = lerpDouble(1, 1.02, pressT)!;
+    final scaleY = lerpDouble(1, 0.95, pressT)!;
+    return Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(theme.radiusCard),
+          border: selected ? Border.all(color: theme.primary, width: 2) : null,
+          boxShadow: [
+            BoxShadow(
+              offset: const Offset(0, 6),
+              blurRadius: 12,
+              spreadRadius: -3,
+              color: theme.onSurface.withValues(alpha: 0.25),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(theme.radiusCard),
+          child: Stack(
+            children: [
+              Positioned(
+                top: 3,
+                left: 3,
+                right: 3,
+                height: 18,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(-0.5, -0.9),
+                      radius: 1.3,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.45),
+                        Colors.white.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    widget.label,
+                    textAlign: TextAlign.center,
+                    style: (widget.textStyle ?? theme.h2).copyWith(
+                      // Registry `.key.k-submit{color:#fff}` — white text
+                      // on the coral reveal fill, dark brown otherwise
+                      // (unlike [_label]'s always-`onSurface` default).
+                      color: highlight ? theme.onPrimary : theme.onSurface,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -277,7 +360,8 @@ class _EquationButtonState extends State<_EquationButton>
         child: Text(
           widget.label,
           textAlign: TextAlign.center,
-          style: (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
+          style:
+              (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),

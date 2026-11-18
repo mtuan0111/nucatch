@@ -39,6 +39,8 @@ class NuTextField extends StatelessWidget {
         );
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuTextField for ${theme.id} is not implemented yet.');
@@ -69,6 +71,61 @@ class NuTextField extends StatelessWidget {
             enabled: enabled,
             onChanged: onChanged,
             style: theme.body.copyWith(color: theme.onSurfaceVariant),
+            cursorColor: theme.primary,
+            decoration: InputDecoration(
+              isDense: true,
+              isCollapsed: true,
+              border: InputBorder.none,
+              hintText: placeholder,
+              hintStyle: theme.body.copyWith(color: theme.muted),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C14/C15 — "Inset clay field (inner shadow: dark bottom-right, light
+  /// top-left)" (`design/nucatch-component-spec.md` Theme C — Clay Toy);
+  /// registry CSS `.text-field` uses a true CSS `inset` double box-shadow,
+  /// which `BoxDecoration.boxShadow` can't express — approximated here with
+  /// the same dark-bottom-right/light-top-left pair drawn as regular
+  /// (outward) shadows. Since the field's own fill equals the page
+  /// background (`theme.surface`, registry `background:var(--bg)`), the
+  /// outward blur reads as a recessed groove rather than a bleeding edge —
+  /// a flagged, accepted deviation from the exact CSS mechanism, not a
+  /// visibly different look.
+  Widget _buildClayToy(NuTheme theme) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: theme.surface,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: theme.onSurface.withValues(alpha: 0.14),
+              blurRadius: 5,
+              offset: const Offset(2, 2),
+            ),
+            const BoxShadow(
+              color: Color(0xB3FFFFFF),
+              blurRadius: 5,
+              offset: Offset(-2, -2),
+            ),
+          ],
+        ),
+        alignment: Alignment.centerLeft,
+        child: Material(
+          type: MaterialType.transparency,
+          child: TextField(
+            controller: controller,
+            enabled: enabled,
+            onChanged: onChanged,
+            style: theme.body
+                .copyWith(color: theme.onSurface, fontWeight: FontWeight.w600),
             cursorColor: theme.primary,
             decoration: InputDecoration(
               isDense: true,

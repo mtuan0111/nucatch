@@ -19,10 +19,28 @@ class NuDivider extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow();
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuDivider for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C29 — "Dotted brown 15%" (`design/nucatch-component-spec.md` Theme C
+  /// — Clay Toy); registry CSS `.divider{border-top:2px dotted
+  /// rgba(59,47,42,.15)}` — a 2px dotted rule, not Teal Glow's solid 1px.
+  Widget _buildClayToy(NuTheme theme) {
+    return SizedBox(
+      height: 2,
+      child: LayoutBuilder(
+        builder: (context, constraints) => CustomPaint(
+          size: Size(constraints.maxWidth, 2),
+          painter: _DottedLinePainter(
+              color: theme.onSurface.withValues(alpha: 0.15)),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow() {
@@ -62,4 +80,30 @@ class NuDivider extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DottedLinePainter extends CustomPainter {
+  final Color color;
+
+  _DottedLinePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    const dash = 4.0;
+    const gap = 5.0;
+    var x = 0.0;
+    final y = size.height / 2;
+    while (x < size.width) {
+      canvas.drawLine(Offset(x, y), Offset(x + dash, y), paint);
+      x += dash + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DottedLinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

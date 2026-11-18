@@ -92,7 +92,7 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
     if (!_flyInStarted && !reduceMotion) {
       _flyInStarted = true;
       final theme = Theme.of(context).extension<NuTheme>()!;
-      if (theme.id == NuThemeId.cosmic) {
+      if (theme.id == NuThemeId.cosmic || theme.id == NuThemeId.clayToy) {
         final motion = Theme.of(context).extension<NuMotion>()!;
         _flyInController.duration = motion.reward;
         _flyInController.forward(from: 0);
@@ -115,10 +115,123 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuReward for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C25 — "Clay trophy, clay confetti, tiny digit characters with eyes"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.trophy-badge`/`.trophy-badge .eyes` — the "characters with eyes"
+  /// motif turns out to be two tiny dark dots painted directly on the
+  /// trophy badge itself, not a separate Rive character (no T8 asset
+  /// needed, unlike [NuLogo]'s/[NuAnswerInput]'s flagged deviations for
+  /// that same motif elsewhere). `kind: levelUp` reuses this same look —
+  /// Clay's registry has no dedicated level-up cell, matching Teal Glow's
+  /// own current scope (levelUp is Cosmic-only there too).
+  Widget _buildClayToy(NuTheme theme) {
+    final w = widget.width;
+    final badgeSize = w * (94 / 220);
+    const trophyGlyphColor = Color(0xFF6B4A05);
+
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          height: w * 0.72,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_controller, _flyInController]),
+            builder: (context, _) {
+              final flyT = Curves.elasticOut.transform(_flyInController.value);
+              final dustT = _controller.value;
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  for (final mark in _confettiMarks)
+                    Positioned(
+                      left: w * mark.left,
+                      top: w * 0.72 * mark.top,
+                      child: Opacity(
+                        opacity: flyT.clamp(0.0, 1.0) *
+                            (0.5 +
+                                0.5 *
+                                    math.sin(
+                                        (dustT + mark.left) * 2 * math.pi)),
+                        child: Transform.rotate(
+                          angle: mark.angleDeg * math.pi / 180,
+                          child: Container(
+                            width: w * mark.width,
+                            height: w * 0.72 * mark.height,
+                            decoration: BoxDecoration(
+                              color: mark.color(theme),
+                              shape: mark.circle
+                                  ? BoxShape.circle
+                                  : BoxShape.rectangle,
+                              borderRadius:
+                                  mark.circle ? null : BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Transform.scale(
+                    scale: flyT,
+                    child: Container(
+                      width: badgeSize,
+                      height: badgeSize,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: theme.energy,
+                        boxShadow: [
+                          BoxShadow(
+                            offset: const Offset(0, 10),
+                            blurRadius: 18,
+                            spreadRadius: -5,
+                            color: theme.gold.withValues(alpha: 0.5),
+                          ),
+                        ],
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Icon(Icons.emoji_events,
+                              size: badgeSize * (42 / 94),
+                              color: trophyGlyphColor),
+                          Positioned(
+                            top: badgeSize * (30 / 94),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (var i = 0; i < 2; i++) ...[
+                                  if (i > 0)
+                                    SizedBox(width: badgeSize * (12 / 94)),
+                                  Container(
+                                    width: badgeSize * (5 / 94),
+                                    height: badgeSize * (5 / 94),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: trophyGlyphColor,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   /// Signature motif 8 ("win reward is a golden comet trophy") + rules §3b

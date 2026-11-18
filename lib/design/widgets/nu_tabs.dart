@@ -45,10 +45,43 @@ class NuTabs extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuTabs for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C11 — "Clay track; selected = raised mint clay segment"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.tabs`/`.tab`/`.tab.is-selected` — a deeper-cream track (no border),
+  /// flat mint fill on the selected segment (handled in [_Tab]).
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: Container(
+        height: sizes.chip + 20,
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(
+          color: theme.track,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                  child: _Tab(
+                label: items[i],
+                selected: i == selected,
+                onTap: onChanged == null ? null : () => onChanged!(i),
+              )),
+          ],
+        ),
+      ),
+    );
   }
 
   /// C11 — "Glass track; selected = aurora gradient fill, dark text"
@@ -162,6 +195,7 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     final cosmic = theme.id == NuThemeId.cosmic;
+    final clay = theme.id == NuThemeId.clayToy;
     return Semantics(
       button: true,
       selected: widget.selected,
@@ -187,7 +221,12 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
           child: Container(
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: widget.selected
+              // Clay Toy: "raised mint clay segment" (registry
+              // `.tab.is-selected{background:var(--mint)}`) — a flat fill,
+              // not a gradient, with its own soft drop shadow below instead
+              // of the gradient themes' glow.
+              color: widget.selected && clay ? theme.primary : null,
+              gradient: widget.selected && !clay
                   ? (cosmic
                       ? SweepGradient(colors: [
                           theme.primary,
@@ -199,11 +238,20 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
                   : null,
               borderRadius: BorderRadius.circular(999),
               boxShadow: widget.selected
-                  ? [
-                      BoxShadow(
-                          color: theme.glowPrimary.withValues(alpha: 0.55),
-                          blurRadius: 22),
-                    ]
+                  ? (clay
+                      ? [
+                          BoxShadow(
+                            offset: const Offset(0, 4),
+                            blurRadius: 8,
+                            spreadRadius: -2,
+                            color: theme.edgePrimary.withValues(alpha: 0.5),
+                          ),
+                        ]
+                      : [
+                          BoxShadow(
+                              color: theme.glowPrimary.withValues(alpha: 0.55),
+                              blurRadius: 22),
+                        ])
                   : null,
             ),
             child: ClipRRect(
@@ -217,13 +265,24 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
                     maxLines: 1,
                     style: theme.label.copyWith(
                       fontSize: 13,
-                      fontWeight:
-                          widget.selected ? FontWeight.w800 : FontWeight.normal,
-                      // C11: "selected = ... dark text" for Cosmic, vs Teal
-                      // Glow's white onPrimary.
+                      fontWeight: widget.selected
+                          ? (clay ? FontWeight.w600 : FontWeight.w800)
+                          : FontWeight.normal,
+                      // C11: "selected = ... dark text" for Cosmic, white
+                      // for Teal Glow and Clay Toy (registry
+                      // `.tab.is-selected{color:#fff}`); unselected is
+                      // `theme.muted` for Clay (registry `.tab{color:var
+                      // (--muted)}`) vs `theme.onSurface` elsewhere.
                       color: widget.selected
                           ? (cosmic ? theme.surfaceDim : theme.onPrimary)
-                          : theme.onSurface,
+                          : (clay ? theme.muted : theme.onSurface),
+                      shadows: widget.selected && clay
+                          ? const [
+                              Shadow(
+                                  color: Color(0x663B2212),
+                                  offset: Offset(0, 1)),
+                            ]
+                          : null,
                     ),
                   ),
                 ),

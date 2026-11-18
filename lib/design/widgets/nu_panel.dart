@@ -27,10 +27,57 @@ class NuPanel extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C09 — "Cream clay slab radius 28, soft shadow, no border"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.panel-demo` — a flat matte fill, deliberately NOT the
+  /// [LiquidGlassLens]/frosted-glass recipe Teal Glow and Cosmic both use
+  /// (Clay Toy has no glass surface anywhere, per the theme lock), so this
+  /// skips it entirely in favor of a plain `Container`.
+  Widget _buildClayToy(NuTheme theme) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.container,
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+        boxShadow: [
+          BoxShadow(
+            offset: const Offset(0, 6),
+            blurRadius: 14,
+            spreadRadius: -5,
+            color: theme.onSurface.withValues(alpha: 0.22),
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (label != null) ...[
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: theme.error),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(label!, style: theme.label.copyWith(color: theme.error)),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            child,
+          ],
+        ),
+      ),
+    );
   }
 
   /// C09 — "Frosted glass panel radius 24, 1px white 12% border"

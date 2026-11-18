@@ -60,10 +60,54 @@ class NuToast extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuToast for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C27 — "Mint clay bubble at the bottom"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.toast` — a fully rounded mint pill (not just a top-radius bar like
+  /// Teal Glow/Cosmic), centered, max width 320, soft mint-tinted shadow.
+  Widget _buildClayToy(NuTheme theme) {
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 46, maxWidth: 320),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          color: theme.primary,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: [
+            BoxShadow(
+              offset: const Offset(0, 6),
+              blurRadius: 12,
+              spreadRadius: -3,
+              color: theme.edgePrimary.withValues(alpha: 0.4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 18, color: theme.onSurface),
+              const SizedBox(width: 10),
+            ],
+            Flexible(
+              child: Text(
+                message,
+                style: theme.label.copyWith(color: theme.onSurface),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// C27 — "Glass bar, teal text" (`design/nucatch-component-spec.md`
