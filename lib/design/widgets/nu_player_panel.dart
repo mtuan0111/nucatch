@@ -85,6 +85,8 @@ class NuPlayerPanel extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuPlayerPanel for ${theme.id} is not implemented yet.');
@@ -311,6 +313,101 @@ class NuPlayerPanel extends StatelessWidget {
                       ? const Color(0xFFE6FFF5)
                       : const Color(0xFFFFF0F5)),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// C21 — "You = cyan frame, opponent = amber frame; active = brighter +
+  /// 'ACTIVE' micro-tag" (`design/nucatch-component-spec.md` Theme H).
+  /// Registry `.player-panel`/`.player-panel.opp` (cyan vs amber
+  /// fill+border, no `.chamf` — a flat rectangle) + `.mlbl` ("ACTIVE") top-
+  /// right micro-label, cyan, only shown on the active panel.
+  Widget _buildHoloHud(NuTheme theme) {
+    final isYou = side == NuPlayerSide.you;
+    final hasLevel = level.isNotEmpty;
+    final showTurn = isYou && active;
+    final accent = isYou ? theme.primary : theme.tertiary;
+    final fillAlpha = active ? 0.1 : 0.05;
+
+    return Container(
+      height: height,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: fillAlpha),
+        border: Border.all(color: accent, width: active ? 1.5 : 1),
+      ),
+      child: Stack(
+        children: [
+          if (active)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Text(
+                'ACTIVE',
+                style: theme.caption.copyWith(fontSize: 8, letterSpacing: 1),
+              ),
+            ),
+          Column(
+            crossAxisAlignment:
+                isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: isYou
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        label,
+                        style: theme.body.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 5),
+                      if (hasLevel) ...[
+                        Text('$levelLabel: $level', style: theme.caption),
+                        const SizedBox(height: 5),
+                      ],
+                      Text(
+                        score,
+                        style: theme.display
+                            .copyWith(fontSize: 20, color: theme.onSurface),
+                      ),
+                      const SizedBox(height: 5),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: NuStars(
+                          count: stars,
+                          total: stars < 3 ? 3 : stars,
+                          size: 18,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (showTurn)
+                NuChip(
+                  label: turnLabel,
+                  tone: NuChipTone.success,
+                  icon: Icons.bolt,
+                )
+              else
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    border: Border.all(color: accent, width: 1),
+                  ),
+                  child: Icon(Icons.person, size: 18, color: accent),
+                ),
+            ],
+          ),
         ],
       ),
     );

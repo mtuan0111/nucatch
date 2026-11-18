@@ -7,6 +7,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_glass_styles.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/holo_hud.dart';
 import 'nu_rank_badge.dart';
 
 /// Base `.nu-rank-row` outline — `rgba(255,255,255,.18)`, overridden per
@@ -70,6 +71,8 @@ class NuLeaderRow extends StatelessWidget {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
         return _buildShared(context, theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme);
       default:
         throw UnimplementedError(
             'NuLeaderRow for ${theme.id} is not implemented yet.');
@@ -100,6 +103,125 @@ class NuLeaderRow extends StatelessWidget {
                 )
               : content,
         ),
+      ),
+    );
+  }
+
+  /// C20 — "Radar chevrons for ranks; #1 white-gold; rows = chamfered
+  /// strips with data columns" (`design/nucatch-component-spec.md` Theme
+  /// H). Registry's "Rank Badges & Row" group shows a plain `.rank-row` of
+  /// 3 hex badges (no podium-card background) plus one `.leader-row` for
+  /// rank 4+ — this keeps the same podium/plain two-layout composition as
+  /// Teal Glow (component-spec C20's shared anatomy) but with Holo's
+  /// flat chamfered-panel + accent-border look instead of a glass/gradient
+  /// card, since no board cell shows a tinted podium background.
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final semanticsLabel = '$rank. $player, $mode, $date, $score';
+    final content =
+        rank <= 3 ? _holoPodium(theme, sizes) : _holoPlain(theme, sizes);
+
+    return Semantics(
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: isYou
+            ? Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: theme.primary, width: 1.5),
+                ),
+                child: content,
+              )
+            : content,
+      ),
+    );
+  }
+
+  Widget _holoPodium(NuTheme theme, NuSizes sizes) {
+    final kind = switch (rank) {
+      1 => NuRankBadgeKind.one,
+      2 => NuRankBadgeKind.two,
+      _ => NuRankBadgeKind.three,
+    };
+    final accent = rank == 1 ? theme.gold : theme.primary;
+    final showMode = sizes.podium >= 76 && mode.isNotEmpty;
+    final scoreSize = sizes.podium >= 76 ? 22.0 : 18.0;
+    return Container(
+      height: sizes.podium,
+      padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
+      decoration: ShapeDecoration(
+        color: accent.withValues(alpha: 0.06),
+        shape: holoChamfer(theme.radiusCard,
+            color: accent, width: theme.outlineWidth),
+      ),
+      child: Row(
+        children: [
+          NuRankBadge(kind: kind, width: badgeWidth * 0.6),
+          const SizedBox(width: 12),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    score,
+                    style: theme.display
+                        .copyWith(fontSize: scoreSize, color: accent),
+                  ),
+                  Text(
+                    player,
+                    style: theme.body.copyWith(fontWeight: FontWeight.w700),
+                    maxLines: 1,
+                  ),
+                  if (showMode)
+                    Text(
+                      date.isEmpty ? mode : '$mode · $date',
+                      style: theme.caption,
+                      maxLines: 1,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _holoPlain(NuTheme theme, NuSizes sizes) {
+    return Container(
+      height: sizes.row,
+      padding: const EdgeInsets.fromLTRB(14, 0, 16, 0),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        border: Border.all(color: theme.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 24,
+            child: Text(
+              '$rank',
+              textAlign: TextAlign.center,
+              style: theme.display.copyWith(fontSize: 13, color: theme.muted),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              player,
+              style: theme.body.copyWith(fontWeight: FontWeight.w700),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Text(
+            score,
+            style: theme.display.copyWith(fontSize: 13, color: theme.primary),
+          ),
+        ],
       ),
     );
   }

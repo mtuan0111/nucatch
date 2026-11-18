@@ -79,6 +79,7 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       // method body, so it's shared rather than forked.
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
+      case NuThemeId.holoHud:
         return _buildShared(theme);
       default:
         throw UnimplementedError(

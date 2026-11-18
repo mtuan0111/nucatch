@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// Three equation-choice pills for Pick Right mode — the player reads
 /// [equations] and taps the one that answers the question. No
@@ -56,7 +57,9 @@ class NuEquationChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
+    if (theme.id != NuThemeId.tealGlow &&
+        theme.id != NuThemeId.cosmic &&
+        theme.id != NuThemeId.holoHud) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }
@@ -180,9 +183,13 @@ class _EquationButtonState extends State<_EquationButton>
                 builder: (context, child) {
                   final pressT =
                       motion.pressCurve.transform(_pressController.value);
-                  return theme.id == NuThemeId.cosmic
-                      ? _buildCosmic(theme, pressT, highlight)
-                      : _buildTealGlow(theme, pressT, highlight);
+                  if (theme.id == NuThemeId.cosmic) {
+                    return _buildCosmic(theme, pressT, highlight);
+                  }
+                  if (theme.id == NuThemeId.holoHud) {
+                    return _buildHoloHud(theme, pressT, highlight);
+                  }
+                  return _buildTealGlow(theme, pressT, highlight);
                 },
               ),
             ),
@@ -270,6 +277,35 @@ class _EquationButtonState extends State<_EquationButton>
     );
   }
 
+  /// No dedicated board/montage cell for this widget (same gap Cosmic's
+  /// build notes). Built from Holo HUD's own chamfer+outline recipe: a flat
+  /// cyan-hair panel, selected = brighter cyan border, correct-reveal =
+  /// success-green border/fill — the same family [NuChoiceCard]'s mode
+  /// cards and [NuAnswerInput]'s correct state already use.
+  Widget _buildHoloHud(NuTheme theme, double pressT, bool highlight) {
+    final selected = widget.isSelected && !widget.revealCorrect;
+    final borderColor = highlight
+        ? theme.success
+        : selected
+            ? theme.onPrimary
+            : theme.outline;
+    final fillAlpha = lerpDouble(0.05, 0.14, pressT)!;
+    final fillColor = highlight ? theme.success : theme.primary;
+    final scale = lerpDouble(1, 0.98, pressT)!;
+    return Transform.scale(
+      scale: scale,
+      child: Container(
+        width: double.infinity,
+        decoration: ShapeDecoration(
+          color: fillColor.withValues(alpha: highlight ? 0.12 : fillAlpha),
+          shape: holoChamfer(theme.radiusCard,
+              color: borderColor, width: theme.outlineWidth),
+        ),
+        child: _label(theme),
+      ),
+    );
+  }
+
   Widget _label(NuTheme theme) {
     return Center(
       child: Padding(
@@ -277,7 +313,8 @@ class _EquationButtonState extends State<_EquationButton>
         child: Text(
           widget.label,
           textAlign: TextAlign.center,
-          style: (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
+          style:
+              (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),

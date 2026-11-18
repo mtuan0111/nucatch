@@ -45,6 +45,8 @@ class NuChip extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme);
       default:
         throw UnimplementedError(
             'NuChip for ${theme.id} is not implemented yet.');
@@ -91,7 +93,8 @@ class NuChip extends StatelessWidget {
   Widget _buildCosmic(BuildContext context, NuTheme theme) {
     final size = NuSizes.resolve(context).chip;
     final fontSize = size * 0.53;
-    if (tone == NuChipTone.timer) return _buildTimerCircle(theme, size, fontSize);
+    if (tone == NuChipTone.timer)
+      return _buildTimerCircle(theme, size, fontSize);
 
     final style = _styleFor(theme);
     return ClipRRect(
@@ -205,6 +208,110 @@ class NuChip extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// C10 — "Small chamfered tag, tone border + tone text"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry markup
+  /// (`.chip` — no `.chamf` class, no `border-radius`) contradicts "chamfered"
+  /// here: the rendered board shows a plain sharp-cornered rectangle, which
+  /// wins per R1 (rendered board over recipe prose).
+  ///
+  /// Tone→color: the registry's C10 samples are neutral/primary/gold/
+  /// "danger" (red), but [NuChipTone] has no `danger` value — the real
+  /// `NuPlayerPanel` "Your turn" chip (the only non-catalog caller of a
+  /// non-neutral/primary/gold tone) passes [NuChipTone.success]. Mapped to
+  /// red here to match what the registry actually renders for that chip,
+  /// not the tone name's literal "success" connotation.
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    final size = NuSizes.resolve(context).chip;
+    final fontSize = size * 0.53;
+    if (tone == NuChipTone.timer)
+      return _buildTimerCircle(theme, size, fontSize);
+
+    final style = _holoStyleFor(theme);
+    return Container(
+      height: size,
+      padding: const EdgeInsets.symmetric(horizontal: 11),
+      decoration: BoxDecoration(
+        color: theme.container,
+        border:
+            Border.all(color: style.borderColor!, width: theme.outlineWidth),
+      ),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: fontSize, color: iconColor ?? style.textColor),
+                const SizedBox(width: 6),
+              ],
+              if (label != null)
+                Text(
+                  label!.toUpperCase(),
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    letterSpacing: 0.5,
+                    color: style.textColor,
+                  ),
+                ),
+              if (label != null && value != null) const SizedBox(width: 4),
+              if (value != null)
+                Text(
+                  value!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    letterSpacing: 0.5,
+                    color: style.valueColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  _NuChipStyle _holoStyleFor(NuTheme theme) {
+    switch (tone) {
+      case NuChipTone.neutral:
+        return _NuChipStyle(
+          borderColor: theme.outlineVariant,
+          textColor: theme.onSurface,
+          valueColor: theme.onSurface,
+        );
+      case NuChipTone.primary:
+      case NuChipTone.info:
+        return _NuChipStyle(
+          borderColor: theme.outline,
+          textColor: theme.primary,
+          valueColor: theme.primary,
+        );
+      case NuChipTone.gold:
+        return _NuChipStyle(
+          borderColor: theme.gold,
+          textColor: theme.gold,
+          valueColor: theme.gold,
+        );
+      case NuChipTone.tertiary:
+        return _NuChipStyle(
+          borderColor: theme.tertiary,
+          textColor: theme.tertiary,
+          valueColor: theme.tertiary,
+        );
+      case NuChipTone.success:
+        // See doc comment on `_buildHoloHud` — mapped to red to match the
+        // registry's "Your turn" sample, not a literal success-green.
+        return _NuChipStyle(
+          borderColor: theme.error,
+          textColor: theme.error,
+          valueColor: theme.error,
+        );
+      case NuChipTone.timer:
+        throw StateError('handled above');
+    }
   }
 
   _NuChipStyle _styleFor(NuTheme theme) {

@@ -30,6 +30,8 @@ class NuScreenTitle extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuScreenTitle for ${theme.id} is not implemented yet.');
@@ -85,6 +87,44 @@ class NuScreenTitle extends StatelessWidget {
           TextSpan(text: '$text '),
           TextSpan(
               text: accentText, style: theme.h1.copyWith(color: theme.primary)),
+        ],
+      ),
+    );
+  }
+
+  /// C03 — "H1 Orbitron 22 UPPER, white with cyan glow; small '//' prefix
+  /// tick allowed" (`design/nucatch-component-spec.md` Theme H). Registry
+  /// board (`.screen-title .tick{color:cyan}` + text-shadow glow) literally
+  /// shows the "//" tick on every sub-screen title, so it's rendered
+  /// unconditionally here, not an optional prop.
+  Widget _buildHoloHud(NuTheme theme) {
+    final glow = theme.h1.copyWith(
+      color: theme.onSurface,
+      shadows: [Shadow(color: theme.outline, blurRadius: 10)],
+    );
+    final tick = TextSpan(
+      text: '// ',
+      style: glow.copyWith(color: theme.primary, shadows: const []),
+    );
+    if (accentText == null) {
+      return RichText(
+        textAlign: textAlign,
+        text: TextSpan(
+          style: glow,
+          children: [tick, TextSpan(text: text.toUpperCase())],
+        ),
+      );
+    }
+    return RichText(
+      textAlign: textAlign,
+      text: TextSpan(
+        style: glow,
+        children: [
+          tick,
+          TextSpan(text: '${text.toUpperCase()} '),
+          TextSpan(
+              text: accentText!.toUpperCase(),
+              style: glow.copyWith(color: theme.primary)),
         ],
       ),
     );

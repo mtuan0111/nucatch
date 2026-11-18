@@ -7,6 +7,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// `design/canvas/NuKeypad.dc.html` `layout` prop.
 enum NuKeypadLayout { grid, left, right }
@@ -99,6 +100,8 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
         return _buildCosmic(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuKey for ${theme.id} is not implemented yet.');
@@ -153,10 +156,12 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(theme.radiusKey),
                     gradient: SweepGradient(colors: [
-                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      theme.primary
+                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
                       theme.tertiary,
                       theme.gold,
-                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      theme.primary
+                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
                     ]),
                     boxShadow: _disabled
                         ? const []
@@ -326,6 +331,78 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
                       ),
                     ),
                   ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C16 — "64 chamfered dark panel #071628, 1px cyan border, bracket
+  /// corners, Orbitron 26 white. Submit = cyan filled. Pressed = flash +
+  /// bracket pulse" (`design/nucatch-component-spec.md` Theme H). Registry
+  /// `.key.chamf-sm.chamf` has no `.brk` wrapper — brackets are matched to
+  /// the rendered board instead (R1: only `NuPrimaryButton`'s swatch
+  /// actually draws them), so this key has none.
+  Widget _buildHoloHud(BuildContext context, NuTheme theme, NuMotion motion) {
+    final size = NuSizes.resolve(context).key;
+    final isSubmit = widget.kind == NuKeyKind.submit;
+    final (icon, aria) = _iconAndAria;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label ?? aria,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.3 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final idleFill = isSubmit
+                    ? theme.primary.withValues(alpha: 0.3)
+                    : const Color(0xFF071628);
+                final pressedFill = theme.primary.withValues(alpha: 0.35);
+                final fill = Color.lerp(idleFill, pressedFill, pressT)!;
+                final contentColor = isSubmit ? theme.onPrimary : theme.primary;
+                return Container(
+                  width: size,
+                  height: size,
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(
+                    color: fill,
+                    shape: holoChamfer(theme.radiusKey,
+                        color: theme.outline, width: theme.outlineWidth),
+                    shadows: pressT > 0
+                        ? [
+                            BoxShadow(
+                              color: theme.outline,
+                              blurRadius: lerpDouble(0, 16, pressT)!,
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: icon != null
+                      ? Icon(icon, color: contentColor, size: widget.iconSize)
+                      : Text(
+                          widget.label ?? '',
+                          style: theme.display.copyWith(
+                              fontSize: size * 0.48, color: contentColor),
+                        ),
                 );
               },
             ),

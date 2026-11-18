@@ -39,6 +39,8 @@ class NuTextField extends StatelessWidget {
         );
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuTextField for ${theme.id} is not implemented yet.');
@@ -76,6 +78,47 @@ class NuTextField extends StatelessWidget {
               border: InputBorder.none,
               hintText: placeholder,
               hintStyle: theme.body.copyWith(color: theme.muted),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C14/C15 — "Chamfered field, cyan underline, monospace caret"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.text-field`
+  /// has no fill/border/radius at all — just a 1.5px cyan bottom border and
+  /// a monospace value ("Anonymous") — the "chamfered" prose isn't backed
+  /// by the rendered board (R1, board over prose).
+  Widget _buildHoloHud(NuTheme theme) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.only(bottom: 6),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: theme.primary, width: 1.5)),
+        ),
+        alignment: Alignment.centerLeft,
+        child: Material(
+          type: MaterialType.transparency,
+          child: TextField(
+            controller: controller,
+            enabled: enabled,
+            onChanged: onChanged,
+            style: theme.body.copyWith(
+              fontFamily: 'monospace',
+              fontSize: 13,
+              color: theme.onSurface,
+            ),
+            cursorColor: theme.primary,
+            decoration: InputDecoration(
+              isDense: true,
+              isCollapsed: true,
+              border: InputBorder.none,
+              hintText: placeholder,
+              hintStyle: theme.body.copyWith(
+                  fontFamily: 'monospace', fontSize: 13, color: theme.muted),
             ),
           ),
         ),

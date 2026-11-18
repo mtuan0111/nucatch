@@ -6,6 +6,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// `design/canvas/NuLinkButton.dc.html` `variant` prop.
 enum NuLinkButtonVariant { pill, text }
@@ -67,6 +68,10 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildPill(context, theme)
             : _buildText(context, theme);
+      case NuThemeId.holoHud:
+        return widget.variant == NuLinkButtonVariant.pill
+            ? _buildHoloHudPill(context, theme)
+            : _buildHoloHudText(context, theme);
       default:
         throw UnimplementedError(
             'NuLinkButton for ${theme.id} is not implemented yet.');
@@ -315,6 +320,116 @@ class _NuLinkButtonState extends State<NuLinkButton> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C07 — "Rajdhani caps text with a '›' chevron, cyan"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry markup
+  /// (`<a class="btn-link">Difficulty Setting ›</a>`) trails the chevron
+  /// after the label, not before.
+  Widget _buildHoloHudText(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedOpacity(
+            opacity: _pressed ? 0.6 : 1,
+            duration: duration,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: 16, color: theme.primary),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    widget.label.toUpperCase(),
+                    style: theme.caption.copyWith(
+                      fontFamily: theme.label.fontFamily,
+                      fontWeight: theme.label.fontWeight,
+                      color: theme.primary,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text('›',
+                      style: theme.caption.copyWith(color: theme.primary)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// No registry evidence of a distinct Holo HUD pill chrome for this
+  /// (unused by any current caller) variant — reuses `NuSecondaryButton`'s
+  /// chamfer/outline recipe at the link height so it doesn't throw.
+  Widget _buildHoloHudPill(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final height = NuSizes.resolve(context).buttonLink;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedContainer(
+            duration: duration,
+            transform: Matrix4.translationValues(0, _pressed ? 2 : 0, 0),
+            transformAlignment: Alignment.center,
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: ShapeDecoration(
+              color: theme.primary.withValues(alpha: 0.06),
+              shape: holoChamfer(theme.radiusKey,
+                  color: theme.outline, width: theme.outlineWidth),
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.icon != null) ...[
+                      Icon(widget.icon,
+                          size: widget.iconSize, color: theme.primary),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(
+                      widget.label.toUpperCase(),
+                      style: theme.label.copyWith(fontSize: 13),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

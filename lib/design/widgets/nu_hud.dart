@@ -6,6 +6,8 @@ import '../theme/nu_theme_id.dart';
 import 'nu_progress_bar.dart';
 import 'nu_stars.dart';
 
+const _holoSegments = 10;
+
 /// C19 — the top bar during Gameplay/Duel: an optional level-progress bar,
 /// level + score, and an optional stars/hearts row
 /// (`design/canvas/NuHud.dc.html` / `design/canvas/Gameplay.dc.html`).
@@ -53,9 +55,10 @@ class NuHud extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
       case NuThemeId.cosmic:
-
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme);
       default:
         throw UnimplementedError(
             'NuHud for ${theme.id} is not implemented yet.');
@@ -101,6 +104,119 @@ class NuHud extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ],
+    );
+  }
+
+  /// C19 — "Level/Score as HUD readouts (micro-label + Orbitron value);
+  /// progress = segmented meter; stars = HUD pips; hearts = shield pips
+  /// (cyan, red when lost)" (`design/nucatch-component-spec.md` Theme H).
+  /// Registry `.pips .ico` (stars, filled) is cyan; `.pips.shield .ico`
+  /// (hearts, filled) is red — both empty states fall to the same muted
+  /// gray, matched literally (R1) rather than the prose's "red when lost".
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+                child:
+                    _holoPill(levelLabel, level, theme, Alignment.centerLeft)),
+            const SizedBox(width: 12),
+            Flexible(
+                key: scoreKey,
+                child:
+                    _holoPill(scoreLabel, score, theme, Alignment.centerRight)),
+          ],
+        ),
+        if (progress != null) ...[
+          const SizedBox(height: 10),
+          _holoSegMeter(progress!, theme, key: progressBarKey),
+        ],
+        if (stars != null) ...[
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _holoPips(
+                  Icons.star, stars!, stars! < 3 ? 3 : stars!, theme.primary,
+                  key: starsKey),
+              _holoPips(
+                  Icons.shield, stars!, stars! < 3 ? 3 : stars!, theme.error),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _holoPill(String label, String value, NuTheme theme, Alignment align) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: align,
+      child: Column(
+        crossAxisAlignment: align == Alignment.centerLeft
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: theme.caption.copyWith(
+                fontSize: 9.5, letterSpacing: 1.5, color: theme.muted),
+          ),
+          Text(
+            value,
+            style: theme.h2.copyWith(
+              fontSize: 16,
+              color: theme.primary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _holoSegMeter(double progress, NuTheme theme, {Key? key}) {
+    final onCount = (progress.clamp(0.0, 1.0) * _holoSegments).round();
+    return Semantics(
+      key: key,
+      label: 'Level progress',
+      child: Row(
+        children: [
+          for (var i = 0; i < _holoSegments; i++) ...[
+            if (i > 0) const SizedBox(width: 2),
+            Expanded(
+              child: Container(
+                height: 8,
+                color: i < onCount
+                    ? theme.primary
+                    : Colors.white.withValues(alpha: 0.08),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _holoPips(IconData icon, int count, int total, Color onColor,
+      {Key? key}) {
+    return Row(
+      key: key,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < total; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Icon(icon,
+              size: 15,
+              color:
+                  i < count ? onColor : Colors.white.withValues(alpha: 0.15)),
         ],
       ],
     );
