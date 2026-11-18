@@ -22,6 +22,8 @@ class NuDivider extends StatelessWidget {
         return _buildTealGlow();
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuDivider for ${theme.id} is not implemented yet.');
@@ -38,6 +40,11 @@ class NuDivider extends StatelessWidget {
         painter: PixelDashPainter(color: theme.muted.withValues(alpha: 0.5)),
       ),
     );
+  }
+
+  /// C29 — "1px rule in text color 15%" (component-spec §3 Theme F).
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Container(height: 1, color: theme.onSurface.withValues(alpha: 0.15));
   }
 
   Widget _buildTealGlow() {

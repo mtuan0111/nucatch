@@ -80,6 +80,8 @@ class _NuIconButtonState extends State<NuIconButton>
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(context, theme);
       default:
         throw UnimplementedError(
             'NuIconButton for ${theme.id} is not implemented yet.');
@@ -125,6 +127,58 @@ class _NuIconButtonState extends State<NuIconButton>
                   width: size,
                   height: size,
                   child: Icon(widget.icon, size: iconSize, color: color),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// No dedicated spec row for the generic round icon button beyond C02's
+  /// back-button treatment (component-spec §3 Theme F) — mirrored here:
+  /// flat, 1.5px outline in text color, no fill/glow at rest.
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final size = widget.small ? sizes.iconButton : sizes.touch;
+    final iconSize = size * 0.5;
+    final color = widget.iconColor ?? theme.onSurface;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT = _pressController.value;
+                return Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color:
+                        Color.lerp(Colors.transparent, theme.onSurface, pressT),
+                    border: Border.all(
+                        color: theme.onSurface, width: theme.outlineWidth),
+                  ),
+                  child: Icon(widget.icon,
+                      size: iconSize,
+                      color: Color.lerp(color, theme.surface, pressT)),
                 );
               },
             ),

@@ -59,6 +59,8 @@ class _NuSliderState extends State<NuSlider> {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuSlider for ${theme.id} is not implemented yet.');
@@ -125,6 +127,79 @@ class _NuSliderState extends State<NuSlider> {
                   color: theme.primary,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C13 — "Thick 6px bar, yellow fill, numeric value at the end in Inter
+  /// Tight"; thumb per C12's "square-ish thumb" cross-reference
+  /// (component-spec §3 Theme F).
+  Widget _buildBoldSwiss(NuTheme theme) {
+    final label = (widget.labelBuilder ?? (v) => v.round().toString())(
+        widget.min + _fraction * (widget.max - widget.min));
+
+    return Opacity(
+      opacity: _disabled ? 0.4 : 1,
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth - _thumbSize;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - _thumbSize / 2, width),
+                    onHorizontalDragUpdate: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - _thumbSize / 2, width),
+                    onHorizontalDragEnd: _disabled
+                        ? null
+                        : (_) => setState(() => _dragFraction = null),
+                    child: SizedBox(
+                      height: 44,
+                      child: Stack(
+                        alignment: Alignment.centerLeft,
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(height: 6, color: theme.track),
+                          FractionallySizedBox(
+                            widthFactor: _fraction,
+                            child: Container(height: 6, color: theme.primary),
+                          ),
+                          Positioned(
+                            left: _fraction * width,
+                            child: Container(
+                              width: _thumbSize,
+                              height: _thumbSize,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(3),
+                                color: theme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style: theme.h2.copyWith(
+                fontSize: 16,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],

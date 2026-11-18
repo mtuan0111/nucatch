@@ -102,6 +102,8 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
         return _buildTealGlow(context, theme, motion);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuKey for ${theme.id} is not implemented yet.');
@@ -173,6 +175,79 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
     return Text(
       widget.label ?? '',
       style: theme.display.copyWith(fontSize: size * 0.48, color: color),
+    );
+  }
+
+  /// C16 — "64 flat rounded rect radius 14: dark theme = outline white
+  /// 1.5px, white digit ... Submit = yellow" (component-spec §3 Theme F;
+  /// `swiss_registry.html` `.key`/`.k-submit`/`.is-pressed`: outline-only
+  /// at rest, flat signal fill while pressed (O5 "key inverts colors
+  /// (flat)"), and the submit key is unconditionally signal-filled, not
+  /// just on press — the registry shows no distinct look for fn (shuffle)
+  /// vs. the plain pause/menu action keys, so both stay outline-only.
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme, NuMotion motion) {
+    final size = NuSizes.resolve(context).key;
+    final (icon, aria) = _iconAndAria;
+    final isSubmit = widget.kind == NuKeyKind.submit;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label ?? aria,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.3 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final filled = isSubmit || pressT > 0;
+                final fillColor = isSubmit
+                    ? theme.primary
+                    : Color.lerp(Colors.transparent, theme.primary, pressT)!;
+                final borderColor = isSubmit
+                    ? theme.primary
+                    : Color.lerp(theme.onSurface, theme.primary, pressT)!;
+                final contentColor = isSubmit
+                    ? theme.onPrimary
+                    : Color.lerp(theme.onSurface, theme.onPrimary, pressT)!;
+                return Container(
+                  width: size,
+                  height: size,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: filled ? fillColor : Colors.transparent,
+                    borderRadius: BorderRadius.circular(theme.radiusKey),
+                    border: Border.all(
+                        color: borderColor, width: theme.outlineWidth),
+                  ),
+                  child: icon != null
+                      ? Icon(icon, color: contentColor, size: widget.iconSize)
+                      : Text(
+                          widget.label ?? '',
+                          style: theme.display.copyWith(
+                            fontSize: size * 0.4,
+                            decoration: TextDecoration.none,
+                            color: contentColor,
+                          ),
+                        ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
     );
   }
 

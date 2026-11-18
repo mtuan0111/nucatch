@@ -39,6 +39,8 @@ class NuToggle extends StatelessWidget {
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(context, theme);
       default:
         throw UnimplementedError(
             'NuToggle for ${theme.id} is not implemented yet.');
@@ -93,6 +95,66 @@ class NuToggle extends StatelessWidget {
                   switchVisual,
                 ],
               ),
+      ),
+    );
+  }
+
+  /// C12 — "Flat track, square-ish thumb" (component-spec §3 Theme F).
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final switchVisual = _buildBoldSwissSwitchVisual(theme, duration);
+
+    return Semantics(
+      toggled: value,
+      button: true,
+      enabled: onChanged != null,
+      label: label,
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: label == null
+            ? switchVisual
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(label!, style: theme.label),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  switchVisual,
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildBoldSwissSwitchVisual(NuTheme theme, Duration duration) {
+    return AnimatedContainer(
+      duration: duration,
+      width: 48,
+      height: 28,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: value ? theme.primary : theme.track,
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: AnimatedAlign(
+        duration: duration,
+        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(2),
+            color: value ? theme.onPrimary : theme.onSurface,
+          ),
+        ),
       ),
     );
   }

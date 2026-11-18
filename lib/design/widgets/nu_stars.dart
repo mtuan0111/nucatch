@@ -40,6 +40,8 @@ class NuStars extends StatelessWidget {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuStars for ${theme.id} is not implemented yet.');
@@ -73,6 +75,47 @@ class NuStars extends StatelessWidget {
                     heart: shape == NuStarsShape.heart,
                     color: i < count ? filledColor : theme.empty,
                   ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C19 — "stars = filled squares ■■□; hearts = solid circles"
+  /// (`design/nucatch-component-spec.md` Theme F — Bold Swiss; this exact
+  /// geometric-shape note was already resolved once against an earlier
+  /// AI-generated board image that showed literal star/heart icons — the
+  /// written spec wins, and the current `swiss_registry.html` C19 cell
+  /// confirms it: "squares = stars, circles = hearts"). Flat fills, no
+  /// gradient/glow — unfilled slots are a hollow outline at [NuTheme.empty].
+  Widget _buildBoldSwiss(NuTheme theme) {
+    final filledColor = color ?? theme.gold;
+    final gap = (size / 7).roundToDouble();
+    final label =
+        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
+
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              Container(
+                width: size * 0.62,
+                height: size * 0.62,
+                decoration: BoxDecoration(
+                  shape: shape == NuStarsShape.heart
+                      ? BoxShape.circle
+                      : BoxShape.rectangle,
+                  color: i < count ? filledColor : Colors.transparent,
+                  border: i < count
+                      ? null
+                      : Border.all(color: theme.empty, width: 1.5),
                 ),
               ),
             ],

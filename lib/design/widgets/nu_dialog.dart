@@ -58,6 +58,8 @@ class NuDialog extends StatelessWidget {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuDialog for ${theme.id} is not implemented yet.');
@@ -136,6 +138,68 @@ class NuDialog extends StatelessWidget {
                       ],
                     ),
                   ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C26 — "Flat panel, hard edges, scrim 80%" (component-spec §3 Theme F).
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return AlertTemplate(
+      title: title,
+      showBlur: false,
+      scrimColor: Colors.black.withValues(alpha: 0.8),
+      themedChild: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: theme.surface,
+                border: Border.all(
+                    color: theme.onSurface, width: theme.outlineWidth),
+                borderRadius: BorderRadius.circular(theme.radiusCard),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: theme.h1.copyWith(
+                        fontSize: 24, decoration: TextDecoration.none),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (message != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      message!,
+                      style: theme.body.copyWith(
+                          color: theme.muted, decoration: TextDecoration.none),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  if (content != null) ...[
+                    const SizedBox(height: 16),
+                    content!,
+                  ],
+                  const SizedBox(height: 20),
+                  NuPrimaryButton(label: primaryLabel, onPressed: onPrimary),
+                  if (children != null)
+                    for (final child in children!) ...[
+                      const SizedBox(height: 10),
+                      child,
+                    ],
+                  if (secondaryLabel != null) ...[
+                    const SizedBox(height: 10),
+                    NuSecondaryButton(
+                        label: secondaryLabel!, onPressed: onSecondary),
+                  ],
                 ],
               ),
             ),

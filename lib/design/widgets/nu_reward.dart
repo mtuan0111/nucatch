@@ -93,7 +93,11 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
     if (!_flyInStarted && !reduceMotion) {
       _flyInStarted = true;
       final theme = Theme.of(context).extension<NuTheme>()!;
-      if (theme.id == NuThemeId.cosmic) {
+      // Cosmic's comet-trophy fly-in (O13) and Bold Swiss's level-up
+      // sliding bars (component-spec C25 "3 flat yellow bars sliding in")
+      // both play this same one-shot controller on mount — Teal Glow's
+      // `_buildTealGlow` never reads it at all.
+      if (theme.id == NuThemeId.cosmic || theme.id == NuThemeId.boldSwiss) {
         final motion = Theme.of(context).extension<NuMotion>()!;
         _flyInController.duration = motion.reward;
         _flyInController.forward(from: 0);
@@ -118,6 +122,8 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuReward for ${theme.id} is not implemented yet.');
@@ -230,6 +236,114 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C25 — "Big flat trophy glyph + giant score; no confetti (use 3 flat
+  /// yellow bars sliding in)" (component-spec §3 Theme F;
+  /// `swiss_registry.html` "Win Reward Display"/"Level-Up FX": the win
+  /// glyph is just a flat trophy icon in `--electric` — the surrounding
+  /// "You Win!"/score text is the caller's own job, same as Teal
+  /// Glow/Cosmic's `_build*` (see `nu_you_win_screen.dart`) — and level-up
+  /// is 3 flat `--signal` stars + 3 sliding bars (replacing every other
+  /// theme's confetti marks) + a [NuChip] combo pill.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    if (widget.kind == NuRewardKind.levelUp) {
+      return _buildBoldSwissLevelUp(theme);
+    }
+    final w = widget.width;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: w,
+        height: w * 0.72,
+        child: Center(
+          child:
+              Icon(Icons.emoji_events, color: theme.secondary, size: w * 0.29),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBoldSwissLevelUp(NuTheme theme) {
+    final w = widget.width;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          child: AnimatedBuilder(
+            animation: _flyInController,
+            builder: (context, _) {
+              final slideT =
+                  Curves.easeOutExpo.transform(_flyInController.value);
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(Icons.star, color: theme.primary, size: w * 0.18),
+                      SizedBox(width: w * 0.03),
+                      Icon(Icons.star, color: theme.primary, size: w * 0.24),
+                      SizedBox(width: w * 0.03),
+                      Icon(Icons.star, color: theme.primary, size: w * 0.18),
+                    ],
+                  ),
+                  SizedBox(height: w * 0.04),
+                  // "3 flat yellow bars sliding in" — each slides in from
+                  // the left on a staggered delay, standing in for the
+                  // confetti marks other themes use.
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) SizedBox(height: w * 0.02),
+                    Builder(builder: (context) {
+                      final delay = i * 0.15;
+                      final barT =
+                          ((slideT - delay) / (1 - delay)).clamp(0.0, 1.0);
+                      return Opacity(
+                        opacity: barT,
+                        child: Transform.translate(
+                          offset: Offset(w * 0.25 * (1 - barT), 0),
+                          child: Container(
+                            width: w * 0.16,
+                            height: w * 0.045,
+                            color: theme.primary,
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                  SizedBox(height: w * 0.05),
+                  if (widget.points != null || widget.combo != null)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.points != null) ...[
+                            Text(
+                              widget.points!,
+                              style: theme.display.copyWith(
+                                fontSize: w * 0.15,
+                                decoration: TextDecoration.none,
+                              ),
+                            ),
+                            if (widget.combo != null) SizedBox(width: w * 0.06),
+                          ],
+                          if (widget.combo != null)
+                            NuChip(
+                              label: 'COMBO',
+                              value: 'x${widget.combo}',
+                              tone: NuChipTone.gold,
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),

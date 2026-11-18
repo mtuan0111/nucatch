@@ -75,12 +75,16 @@ class NuProgressBar extends StatelessWidget {
     final theme = Theme.of(context).extension<NuTheme>()!;
     if (theme.id != NuThemeId.tealGlow &&
         theme.id != NuThemeId.cosmic &&
-        theme.id != NuThemeId.retroPixel) {
+        theme.id != NuThemeId.retroPixel &&
+        theme.id != NuThemeId.boldSwiss) {
       throw UnimplementedError(
           'NuProgressBar for ${theme.id} is not implemented yet.');
     }
     if (theme.id == NuThemeId.retroPixel) {
       return _buildRetroPixel(theme);
+    }
+    if (theme.id == NuThemeId.boldSwiss) {
+      return _buildBoldSwiss(context, theme);
     }
 
     final sizes = NuSizes.resolve(context);
@@ -231,6 +235,65 @@ class NuProgressBar extends StatelessWidget {
             height: height ?? 12,
           );
 
+    if (semanticsLabel != null) {
+      return Semantics(label: semanticsLabel, child: bar);
+    }
+    return bar;
+  }
+
+  /// C19 — "progress = 6px solid bar" (component-spec §3 Theme F) —
+  /// `swiss_registry.html` `.bar6`: flat rectangle (no radius), no
+  /// gradient/glow/comet-head. Split (Combat Duel timer) uses the flat
+  /// signal/electric pair the rest of Bold Swiss reserves for you/combat.
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final barHeight = height ?? sizes.progress;
+    final hasOpponent = opponentProgress != null && opponentProgress! > 0;
+    final youClamped = progress.clamp(0.0, 1.0);
+    final opponentClamped = (opponentProgress ?? 0.0).clamp(0.0, 1.0);
+
+    Widget content;
+    if (!hasOpponent) {
+      content = FractionallySizedBox(
+        alignment: Alignment.centerLeft,
+        widthFactor: youClamped,
+        child: youClamped > 0
+            ? ColoredBox(color: theme.primary)
+            : const SizedBox.shrink(),
+      );
+    } else {
+      final youFlex = (youClamped * 1000).round();
+      final oppFlex = (opponentClamped * 1000).round();
+      final emptyFlex = (1000 - youFlex - oppFlex).clamp(0, 1000);
+      content = Row(
+        children: [
+          if (youFlex > 0)
+            Expanded(
+              flex: youFlex.clamp(1, 1000),
+              child: ColoredBox(color: theme.primary),
+            ),
+          if (oppFlex > 0)
+            Expanded(
+              flex: oppFlex.clamp(1, 1000),
+              child: ColoredBox(color: theme.secondary),
+            ),
+          if (emptyFlex > 0)
+            Expanded(
+                flex: emptyFlex.clamp(1, 1000), child: const SizedBox.shrink()),
+        ],
+      );
+    }
+
+    // `Container.decoration` (not `color:`) is required here — this is the
+    // one case where `clipBehavior` needs a decoration to clip against.
+    final bar = RepaintBoundary(
+      child: Container(
+        height: barHeight,
+        clipBehavior: Clip.hardEdge,
+        decoration: BoxDecoration(color: theme.track),
+        child: content,
+      ),
+    );
     if (semanticsLabel != null) {
       return Semantics(label: semanticsLabel, child: bar);
     }

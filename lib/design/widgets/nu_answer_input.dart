@@ -52,9 +52,18 @@ class _NuAnswerInputState extends State<NuAnswerInput>
   @override
   void didUpdateWidget(NuAnswerInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.status == NuAnswerStatus.correct &&
-        oldWidget.status != NuAnswerStatus.correct &&
-        !MediaQuery.disableAnimationsOf(context)) {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    final isBoldSwiss =
+        Theme.of(context).extension<NuTheme>()!.id == NuThemeId.boldSwiss;
+    // Bold Swiss (O7) plays this same one-shot burst timeline on *both*
+    // transitions — "correct: background flips yellow for one beat" and
+    // "wrong: duplicate layer jitters" — where every other theme only
+    // triggers it entering `correct` (Cosmic's supernova; Teal Glow never
+    // reads it at all).
+    final triggers = widget.status == NuAnswerStatus.correct ||
+        (isBoldSwiss && widget.status == NuAnswerStatus.wrong);
+    final wasIdle = oldWidget.status != widget.status;
+    if (triggers && wasIdle) {
       _burstController.forward(from: 0);
     }
   }
@@ -91,6 +100,8 @@ class _NuAnswerInputState extends State<NuAnswerInput>
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuAnswerInput for ${theme.id} is not implemented yet.');
@@ -184,6 +195,124 @@ class _NuAnswerInputState extends State<NuAnswerInput>
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// C18 — "Giant digits, no box. Correct: background flips yellow for one
+  /// beat. Wrong: duplicate layer jitters" (component-spec §3 Theme F;
+  /// `swiss_registry.html` `.answer`: bracket-wrapped giant digits + a
+  /// small uppercase status caption underneath, no card chrome at rest) —
+  /// deliberately NOT Teal Glow/Cosmic's tinted/glass box: no fill, no
+  /// border at idle. [_burstController] (0..1, one-shot per
+  /// [didUpdateWidget]) drives both one-beat effects here.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    final (Color digitColor, String suffix, String statusLabel) =
+        switch (widget.status) {
+      NuAnswerStatus.idle => (theme.onSurface, '', 'Idle'),
+      NuAnswerStatus.correct => (theme.success, '', 'Correct'),
+      NuAnswerStatus.wrong => (theme.error, '×', 'Wrong'),
+    };
+
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_cursorController, _burstController]),
+        builder: (context, _) {
+          final burstT = _burstController.value;
+          final fading = (1 - burstT).clamp(0.0, 1.0);
+          final isWrong = widget.status == NuAnswerStatus.wrong;
+          final isCorrect = widget.status == NuAnswerStatus.correct;
+          // O7 "wrong: duplicate layer jitters ±6px" — a damped sine shake
+          // on a ghost copy of the digits, same misregistration language
+          // `NuNumberRing`'s countdown uses elsewhere in this theme.
+          final jitterX =
+              isWrong ? math.sin(fading * math.pi * 6) * 6 * fading : 0.0;
+          return Container(
+            height: 110,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            alignment: Alignment.center,
+            // O7 "correct: background flips to yellow for 1 beat".
+            color: isCorrect
+                ? theme.primary.withValues(alpha: fading * 0.85)
+                : Colors.transparent,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (isWrong && fading > 0.01)
+                      Transform.translate(
+                        offset: Offset(jitterX, 0),
+                        child: Text(
+                          '[${widget.value}$suffix]',
+                          style: theme.display.copyWith(
+                            fontSize: 48,
+                            decoration: TextDecoration.none,
+                            color:
+                                theme.secondary.withValues(alpha: fading * 0.7),
+                          ),
+                        ),
+                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '[',
+                          style: theme.display.copyWith(
+                            fontSize: 48,
+                            decoration: TextDecoration.none,
+                            color: theme.onSurface.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        Text(
+                          '${widget.value}$suffix',
+                          style: theme.display.copyWith(
+                            fontSize: 48,
+                            decoration: TextDecoration.none,
+                            color: digitColor,
+                          ),
+                        ),
+                        Text(
+                          ']',
+                          style: theme.display.copyWith(
+                            fontSize: 48,
+                            decoration: TextDecoration.none,
+                            color: theme.onSurface.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        if (widget.status == NuAnswerStatus.idle)
+                          AnimatedBuilder(
+                            animation: _cursorController,
+                            builder: (context, _) => Opacity(
+                              opacity: _cursorController.value,
+                              child: Container(
+                                width: 4,
+                                height: 44,
+                                margin: const EdgeInsets.only(left: 4),
+                                color: theme.primary,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  statusLabel.toUpperCase(),
+                  style: theme.caption.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                    color: theme.onSurface.withValues(alpha: 0.55),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

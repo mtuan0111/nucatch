@@ -48,6 +48,8 @@ class NuChip extends StatelessWidget {
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(context, theme);
       default:
         throw UnimplementedError(
             'NuChip for ${theme.id} is not implemented yet.');
@@ -123,6 +125,75 @@ class NuChip extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// C10 — "Flat rectangle tag radius 6, yellow or black" (component-spec
+  /// §3 Theme F). Flat solid fill per [_styleFor]'s already-themed
+  /// background, no gradient/glow/border.
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
+    final size = NuSizes.resolve(context).chip;
+    final fontSize = size * 0.53;
+    if (tone == NuChipTone.timer) {
+      return Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+            color: theme.primary, borderRadius: BorderRadius.circular(6)),
+        child: icon != null
+            ? Icon(icon, size: fontSize, color: theme.onPrimary)
+            : Text(
+                value ?? label ?? '',
+                style: theme.label.copyWith(
+                  fontSize: fontSize,
+                  color: theme.onPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+      );
+    }
+
+    final style = _styleFor(theme);
+    final bg = style.gradient != null
+        ? (style.gradient as LinearGradient).colors.last
+        : (style.background ?? theme.onSurface);
+    return Container(
+      height: size,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration:
+          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: fontSize, color: iconColor ?? style.textColor),
+                const SizedBox(width: 6),
+              ],
+              if (label != null)
+                Text(
+                  label!,
+                  style: theme.label
+                      .copyWith(fontSize: fontSize, color: style.textColor),
+                ),
+              if (label != null && value != null) const SizedBox(width: 4),
+              if (value != null)
+                Text(
+                  value!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w800,
+                    color: style.valueColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -73,6 +73,10 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildRetroPixelPill(context, theme)
             : _buildRetroPixelText(context, theme);
+      case NuThemeId.boldSwiss:
+        return widget.variant == NuLinkButtonVariant.pill
+            ? _buildBoldSwissPill(context, theme)
+            : _buildBoldSwissText(context, theme);
       default:
         throw UnimplementedError(
             'NuLinkButton for ${theme.id} is not implemented yet.');
@@ -162,6 +166,113 @@ class _NuLinkButtonState extends State<NuLinkButton> {
                 Text(widget.label,
                     style: theme.label.copyWith(color: theme.primary)),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C07 — "Underlined Inter 500" (component-spec §3 Theme F) — plain
+  /// underlined ink-colored text, no accent tint.
+  Widget _buildBoldSwissText(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedOpacity(
+            opacity: _pressed ? 0.6 : 1,
+            duration: duration,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: 16, color: theme.onSurface),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    widget.label,
+                    style: theme.caption.copyWith(
+                      color: theme.onSurface,
+                      decoration: TextDecoration.underline,
+                      decorationColor: theme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// No dedicated Bold Swiss spec row for the pill variant (unused by any
+  /// current caller) — same flat outline bar C06 defines, just link-sized.
+  Widget _buildBoldSwissPill(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final height = NuSizes.resolve(context).buttonLink;
+    final fontSize = height * 0.38;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedContainer(
+            duration: duration,
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: _pressed ? theme.onSurface : Colors.transparent,
+              borderRadius: BorderRadius.circular(height / 2),
+              border:
+                  Border.all(color: theme.onSurface, width: theme.outlineWidth),
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.icon != null) ...[
+                      Icon(widget.icon,
+                          size: widget.iconSize,
+                          color: _pressed ? theme.surface : theme.onSurface),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(
+                      widget.label,
+                      style: theme.label.copyWith(
+                        fontSize: fontSize,
+                        color: _pressed ? theme.surface : theme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

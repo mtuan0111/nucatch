@@ -42,6 +42,8 @@ class NuTextField extends StatelessWidget {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuTextField for ${theme.id} is not implemented yet.');
@@ -76,6 +78,40 @@ class NuTextField extends StatelessWidget {
             cursorColor: theme.primary,
             cursorWidth: 3,
             cursorRadius: Radius.zero,
+            decoration: InputDecoration(
+              isDense: true,
+              isCollapsed: true,
+              border: InputBorder.none,
+              hintText: placeholder,
+              hintStyle: theme.body.copyWith(color: theme.muted),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C14/C15 — "Bottom border only 1.5px" (component-spec §3 Theme F).
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          border: Border(
+              bottom: BorderSide(
+                  color: theme.onSurface, width: theme.outlineWidth)),
+        ),
+        alignment: Alignment.centerLeft,
+        child: Material(
+          type: MaterialType.transparency,
+          child: TextField(
+            controller: controller,
+            enabled: enabled,
+            onChanged: onChanged,
+            style: theme.body.copyWith(color: theme.onSurface),
+            cursorColor: theme.primary,
             decoration: InputDecoration(
               isDense: true,
               isCollapsed: true,

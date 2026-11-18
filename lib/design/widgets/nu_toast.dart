@@ -62,6 +62,8 @@ class NuToast extends StatelessWidget {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuToast for ${theme.id} is not implemented yet.');
@@ -81,6 +83,34 @@ class NuToast extends StatelessWidget {
         color: Colors.black,
         border: Border(top: BorderSide(color: theme.primary, width: 2)),
       ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 18, color: theme.primary),
+            const SizedBox(width: 10),
+          ],
+          Flexible(
+            child: Text(
+              message,
+              style: theme.body.copyWith(color: theme.primary),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// C27 — "Full-width black bar with yellow text" (component-spec §3
+  /// Theme F).
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      color: Colors.black,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

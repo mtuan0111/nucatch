@@ -36,6 +36,8 @@ class NuScreenTitle extends StatelessWidget {
         // C03). `theme.h1` already carries that hard shadow + color, so
         // this is the same plain-text build as Teal Glow.
         return _buildTealGlow(theme);
+      case NuThemeId.boldSwiss:
+        return _buildTealGlow(theme); // tokens suffice: plain theme.h1 text.
       default:
         throw UnimplementedError(
             'NuScreenTitle for ${theme.id} is not implemented yet.');

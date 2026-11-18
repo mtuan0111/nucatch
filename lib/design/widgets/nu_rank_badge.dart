@@ -96,6 +96,8 @@ class NuRankBadge extends StatelessWidget {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuRankBadge for ${theme.id} is not implemented yet.');
@@ -160,6 +162,60 @@ class NuRankBadge extends StatelessWidget {
             Container(width: width * 0.5, height: width * 0.2, color: fill),
           ],
         ),
+      ),
+    );
+  }
+
+  /// No dedicated board cell for this exact badge in Bold Swiss (the
+  /// podium rank list itself goes through [NuLeaderRow]'s own flat
+  /// typographic C20 build, per its header doc — giant numerals, no
+  /// badge/ribbon/glow); this is the smaller "you finished" medal
+  /// [NuGameOverScreen] still composes beside the player-info text, built
+  /// flat and geometric to match: a solid rounded square, no gradient,
+  /// shadow or wings, using the same rank-color convention [NuLeaderRow]
+  /// already uses (1 = error, 2 = info, 3 = success) and a solid medal
+  /// glyph (C28 "solid geometric icons") for the plain `medal` kind.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    final label = switch (kind) {
+      NuRankBadgeKind.one => 'Rank 1',
+      NuRankBadgeKind.two => 'Rank 2',
+      NuRankBadgeKind.three => 'Rank 3',
+      NuRankBadgeKind.medal => 'Medal',
+    };
+    final fill = switch (kind) {
+      NuRankBadgeKind.one => theme.error,
+      NuRankBadgeKind.two => theme.info,
+      NuRankBadgeKind.three => theme.success,
+      NuRankBadgeKind.medal => theme.primary,
+    };
+    final content = kind == NuRankBadgeKind.medal
+        ? Icon(Icons.military_tech, color: theme.onSurface, size: width * 0.5)
+        : Text(
+            switch (kind) {
+              NuRankBadgeKind.one => '1',
+              NuRankBadgeKind.two => '2',
+              NuRankBadgeKind.three => '3',
+              NuRankBadgeKind.medal => '',
+            },
+            style: TextStyle(
+              fontFamily: theme.h1.fontFamily,
+              fontWeight: FontWeight.w800,
+              fontSize: width * 0.44,
+              color: Colors.white,
+            ),
+          );
+    return Semantics(
+      image: true,
+      label: label,
+      child: Container(
+        width: width,
+        height: width,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(theme.radiusKey),
+        ),
+        child: content,
       ),
     );
   }
@@ -613,6 +669,8 @@ class NuRankRow extends StatelessWidget {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuRankRow for ${theme.id} is not implemented yet.');
@@ -669,6 +727,53 @@ class NuRankRow extends StatelessWidget {
             score,
             style: theme.h2.copyWith(
               color: theme.primary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// [NuRankRow] has no production caller ([NuLeaderRow] is what
+  /// `nu_top_score_screen.dart`/`nu_top_score_detail_screen.dart` actually
+  /// use) — implemented here for catalog completeness with the same flat,
+  /// no-glow language as every other Bold Swiss row: a thin top rule, no
+  /// card fill, [NuRankBadge]'s own flat badge.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(
+            top: BorderSide(color: theme.onSurface.withValues(alpha: 0.15))),
+        color: isYou ? theme.primary.withValues(alpha: 0.08) : null,
+      ),
+      child: Row(
+        children: [
+          _buildBadge(theme),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: theme.body.copyWith(fontWeight: FontWeight.w800),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(mode,
+                    style: theme.caption, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            score,
+            style: theme.display.copyWith(
+              fontSize: 18,
+              decoration: TextDecoration.none,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

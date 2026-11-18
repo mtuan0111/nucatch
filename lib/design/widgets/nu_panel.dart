@@ -30,6 +30,8 @@ class NuPanel extends StatelessWidget {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuPanel for ${theme.id} is not implemented yet.');
@@ -49,6 +51,41 @@ class NuPanel extends StatelessWidget {
       shadowDepth: 0,
       bevel: false,
       padding: const EdgeInsets.all(16),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (label != null) ...[
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: theme.primary),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(label!, style: theme.label),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C09 — "Flat block with 1px rule top and bottom, no fill change"
+  /// (component-spec §3 Theme F).
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.symmetric(
+          horizontal:
+              BorderSide(color: theme.onSurface.withValues(alpha: 0.15)),
+        ),
+      ),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

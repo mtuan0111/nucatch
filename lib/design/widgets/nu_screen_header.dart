@@ -38,6 +38,7 @@ class NuScreenHeader extends StatelessWidget {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
       case NuThemeId.retroPixel:
+      case NuThemeId.boldSwiss:
         return _buildShared(context, theme);
       default:
         throw UnimplementedError(

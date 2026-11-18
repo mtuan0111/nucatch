@@ -37,6 +37,8 @@ class _NuBackButtonState extends State<NuBackButton> {
         return _buildCosmic(context, theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(context, theme);
       default:
         throw UnimplementedError(
             'NuBackButton for ${theme.id} is not implemented yet.');
@@ -74,6 +76,47 @@ class _NuBackButtonState extends State<NuBackButton> {
             width: 44,
             height: 44,
             child: Icon(Icons.chevron_left, color: onFill, size: 26),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C02 — "44 square, radius 12, 1.5px outline in text color, arrow icon"
+  /// (component-spec §3 Theme F).
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: 'Back',
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                setState(() => _pressed = true);
+              },
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedContainer(
+            duration: duration,
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: _pressed ? theme.onSurface : Colors.transparent,
+              border:
+                  Border.all(color: theme.onSurface, width: theme.outlineWidth),
+            ),
+            child: Icon(Icons.arrow_back,
+                color: _pressed ? theme.surface : theme.onSurface, size: 22),
           ),
         ),
       ),

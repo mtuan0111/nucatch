@@ -89,6 +89,27 @@ const _hardText = Color(0xFF3A2400);
 const _extremeText = Color(0xFF3A0318);
 const _difficultyIconBg = Color(0x52FFFFFF);
 
+// Bold Swiss per-variant text colors, transcribed from
+// `swiss_registry.html`'s `.choice-card.*`/`.diff-*` rules — same one-off
+// "file-scoped literal" convention as `_easyText` etc. above, not reusable
+// `NuTheme` roles (bold_swiss.dart keeps its own private copies for its own
+// token fields; this file needs them again for this widget's own look-up).
+const _swissOnSignal = Color(0xFF15130A);
+const _swissOnElectric = Color(0xFF1A0800);
+const _swissOnGo = Color(0xFF06230F);
+const _swissOnStop = Color(0xFF200302);
+
+/// Bold Swiss's own minimal per-variant look — just a flat fill/text pair
+/// (optionally outline-only), unlike [_VariantLook]'s gradient/shadow/glass
+/// fields that don't apply to this theme's flat language at all.
+class _BoldSwissLook {
+  final Color fill;
+  final Color text;
+  final bool outline;
+  const _BoldSwissLook(
+      {required this.fill, required this.text, this.outline = false});
+}
+
 /// C08 — a big tappable mode/difficulty/combat-lobby card
 /// (`design/canvas/NuChoiceCard.dc.html`): icon tile or difficulty "level
 /// bars", title (+ optional small info badge), optional description,
@@ -171,6 +192,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
         return _buildTealGlow(theme, motion);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme, motion);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme, motion);
       default:
         throw UnimplementedError(
             'NuChoiceCard for ${theme.id} is not implemented yet.');
@@ -449,6 +472,214 @@ class _NuChoiceCardState extends State<NuChoiceCard>
           level: 4,
         );
     }
+  }
+
+  _BoldSwissLook _boldSwissLookFor(NuTheme theme) {
+    switch (widget.variant) {
+      case NuChoiceCardVariant.solo:
+        return _BoldSwissLook(
+            fill: theme.primary, text: theme.onPrimary, outline: false);
+      case NuChoiceCardVariant.combat:
+        return _BoldSwissLook(
+            fill: theme.secondary, text: _swissOnElectric, outline: false);
+      case NuChoiceCardVariant.joinRoom:
+        return _BoldSwissLook(
+            fill: theme.primary, text: theme.onPrimary, outline: false);
+      // `swiss_screens_phone.html`'s "Create Room"/Pick Right cards use a
+      // flat black fill on a light-zone screen (`#111`/`#F4F1EA`) — on this
+      // theme's fixed dark-zone render (see `bold_swiss.dart`'s header
+      // doc), a literal black-on-black fill would be invisible, so these
+      // get the theme's outline treatment instead (same chrome C06's
+      // secondary button uses), staying flat/no-gradient either way.
+      case NuChoiceCardVariant.createRoom:
+      case NuChoiceCardVariant.pickRight:
+        return _BoldSwissLook(
+            fill: Colors.transparent, text: theme.onSurface, outline: true);
+      case NuChoiceCardVariant.easy:
+        return _BoldSwissLook(fill: theme.easy, text: _swissOnGo);
+      case NuChoiceCardVariant.medium:
+        return _BoldSwissLook(fill: theme.medium, text: _swissOnSignal);
+      case NuChoiceCardVariant.hard:
+        return _BoldSwissLook(fill: theme.hard, text: _swissOnElectric);
+      case NuChoiceCardVariant.extreme:
+        return _BoldSwissLook(fill: theme.extreme, text: _swissOnStop);
+    }
+  }
+
+  /// C08 — "Flat block, radius 16; solo = yellow, combat = orange;
+  /// difficulty = numbered blocks '01-05' with a giant faded number; no
+  /// gradients" (component-spec §3 Theme F; `swiss_registry.html`
+  /// `.choice-card`/`.diff-tile`). The difficulty variants drop the
+  /// icon/chevron entirely in favor of a centered title + a giant faded
+  /// index number bleeding off the bottom-right corner, in both `row` and
+  /// `tile` layout (the registry's own 2×2 grid is `tile`; `row` only
+  /// differs by adding the optional description line underneath).
+  Widget _buildBoldSwiss(NuTheme theme, NuMotion motion) {
+    final look = _boldSwissLookFor(theme);
+    final sizes = NuSizes.resolve(context);
+    final isDifficulty = switch (widget.variant) {
+      NuChoiceCardVariant.easy ||
+      NuChoiceCardVariant.medium ||
+      NuChoiceCardVariant.hard ||
+      NuChoiceCardVariant.extreme =>
+        true,
+      _ => false,
+    };
+    final tile = widget.layout == NuChoiceCardLayout.tile;
+    final compact = widget.variant != NuChoiceCardVariant.solo &&
+        widget.variant != NuChoiceCardVariant.combat &&
+        widget.variant != NuChoiceCardVariant.createRoom;
+    final minHeight = compact ? sizes.cardCompact : sizes.card;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.title,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final fillColor = look.outline
+                    ? Color.lerp(Colors.transparent, theme.onSurface, pressT)!
+                    : Color.lerp(look.fill, theme.surface, pressT * 0.25)!;
+                final textColor = look.outline
+                    ? Color.lerp(look.text, theme.surface, pressT)!
+                    : look.text;
+                return Container(
+                  constraints: BoxConstraints(minHeight: minHeight),
+                  width: double.infinity,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: fillColor,
+                    border: look.outline
+                        ? Border.all(
+                            color: theme.onSurface, width: theme.outlineWidth)
+                        : null,
+                    borderRadius: BorderRadius.circular(theme.radiusCard),
+                  ),
+                  child: Stack(
+                    children: [
+                      if (isDifficulty)
+                        Positioned(
+                          right: -4,
+                          bottom: -16,
+                          child: Text(
+                            (widget.index ?? 1).toString().padLeft(2, '0'),
+                            style: theme.display.copyWith(
+                              fontSize: minHeight * 0.95,
+                              decoration: TextDecoration.none,
+                              color: textColor.withValues(alpha: 0.22),
+                            ),
+                          ),
+                        ),
+                      Padding(
+                        padding: tile
+                            ? const EdgeInsets.all(12)
+                            : const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                        child: isDifficulty
+                            ? Center(
+                                child: Text(
+                                  widget.title,
+                                  textAlign: TextAlign.center,
+                                  style: theme.h2.copyWith(color: textColor),
+                                ),
+                              )
+                            : tile
+                                ? _boldSwissTileContent(theme, textColor)
+                                : _boldSwissRowContent(theme, textColor),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _boldSwissRowContent(NuTheme theme, Color textColor) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        if (widget.icon != null) ...[
+          Icon(widget.icon, color: textColor, size: 28),
+          const SizedBox(width: 14),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      widget.title,
+                      style: theme.h2.copyWith(color: textColor),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (widget.badge != null) ...[
+                    const SizedBox(width: 8),
+                    NuChip(label: widget.badge, tone: NuChipTone.info),
+                  ],
+                ],
+              ),
+              if (widget.description != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  widget.description!,
+                  style: theme.body
+                      .copyWith(color: textColor.withValues(alpha: 0.85)),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Icon(Icons.chevron_right, color: textColor.withValues(alpha: 0.6)),
+      ],
+    );
+  }
+
+  Widget _boldSwissTileContent(NuTheme theme, Color textColor) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          widget.title,
+          textAlign: TextAlign.center,
+          style: theme.h2.copyWith(color: textColor),
+        ),
+        if (widget.description != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            widget.description!,
+            textAlign: TextAlign.center,
+            style:
+                theme.body.copyWith(color: textColor.withValues(alpha: 0.85)),
+          ),
+        ],
+      ],
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme, NuMotion motion) {

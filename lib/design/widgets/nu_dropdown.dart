@@ -35,6 +35,8 @@ class NuDropdown extends StatelessWidget {
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuDropdown for ${theme.id} is not implemented yet.');
@@ -65,6 +67,45 @@ class NuDropdown extends StatelessWidget {
               dropdownColor: theme.container,
               iconEnabledColor: theme.primary,
               style: theme.body.copyWith(color: theme.primary),
+              onChanged: onChanged == null
+                  ? null
+                  : (v) {
+                      if (v != null) onChanged!(v);
+                    },
+              items: [
+                for (final o in options)
+                  DropdownMenuItem(value: o, child: Text(o)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C14/C15 — "Bottom border only 1.5px" (component-spec §3 Theme F) — no
+  /// fill, no top/side borders, flat chevron chrome from `DropdownButton`.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Opacity(
+      opacity: onChanged == null ? 0.4 : 1,
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          border: Border(
+              bottom: BorderSide(
+                  color: theme.onSurface, width: theme.outlineWidth)),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: true,
+              isDense: true,
+              dropdownColor: theme.container,
+              iconEnabledColor: theme.onSurface,
+              style: theme.body.copyWith(color: theme.onSurface),
               onChanged: onChanged == null
                   ? null
                   : (v) {

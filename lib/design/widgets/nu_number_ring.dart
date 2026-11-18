@@ -153,6 +153,8 @@ class _NuNumberRingState extends State<NuNumberRing>
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(theme);
       default:
         throw UnimplementedError(
             'NuNumberRing for ${theme.id} is not implemented yet.');
@@ -242,6 +244,114 @@ class _NuNumberRingState extends State<NuNumberRing>
                 ),
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C17 — "Giant Inter Tight 800 (120 phone) with an offset duplicate
+  /// layer (+4,+4) in orange at 70% (misregistration); countdown = thick
+  /// shrinking bar under it" (component-spec §3 Theme F;
+  /// `swiss_registry.html` `.mis`/`.countdown .bar`) — a structurally
+  /// different look from every other theme's circular ring: no disc, no
+  /// arc, no orbit motif at all (`NuMotion.ambientParticles` is 0 for this
+  /// theme). Reuses the shared progress/feedback/explode controllers
+  /// (theme-agnostic timers already driven in [build]/[didUpdateWidget])
+  /// for O6/O7's "slams in"/"flips yellow"/"jitters" one-beat effects —
+  /// only the paint differs.
+  Widget _buildBoldSwiss(NuTheme theme) {
+    return Semantics(
+      container: true,
+      label: 'Number ${widget.value}',
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AnimatedBuilder(
+                animation: Listenable.merge([
+                  _progressController,
+                  _feedbackController,
+                  _explodeController,
+                ]),
+                builder: (context, _) {
+                  final feedbackT = _feedbackController.value;
+                  final isWrong = widget.feedback == NuRingFeedback.wrong &&
+                      _feedbackController.isAnimating;
+                  final jitterX = isWrong ? _shakeOffset(feedbackT) : 0.0;
+                  // O7 "correct: background flips to yellow for 1 beat" —
+                  // reuses the explode timeline's own fade-out curve.
+                  final explodeT = _explodeController.value;
+                  final isCorrect = widget.feedback == NuRingFeedback.correct;
+                  final flashOpacity = isCorrect
+                      ? (1 -
+                              Curves.easeIn
+                                  .transform(explodeT.clamp(0.0, 1.0))) *
+                          0.85
+                      : 0.0;
+                  final fontSize = widget.size * 0.56;
+                  return Container(
+                    width: widget.size * 0.92,
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    color: flashOpacity > 0
+                        ? theme.primary.withValues(alpha: flashOpacity)
+                        : Colors.transparent,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // `.mis .ghost`: offset (+4,+4), electric @ 70%,
+                            // behind the real layer — jitters on `wrong`.
+                            Transform.translate(
+                              offset: Offset(4 + jitterX, 4),
+                              child: Text(
+                                widget.value,
+                                style: theme.display.copyWith(
+                                  fontSize: fontSize,
+                                  decoration: TextDecoration.none,
+                                  color: Color.lerp(theme.secondary,
+                                          theme.error, isWrong ? feedbackT : 0)!
+                                      .withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ),
+                            Text(
+                              widget.value,
+                              style: theme.display.copyWith(
+                                fontSize: fontSize,
+                                decoration: TextDecoration.none,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        // `.countdown .bar .fill` — a thick flat bar, no
+                        // radius/glow, shrinking as `progress` drains.
+                        SizedBox(
+                          width: widget.size * 0.78,
+                          height: 8,
+                          child: Stack(
+                            children: [
+                              ColoredBox(color: theme.track),
+                              FractionallySizedBox(
+                                widthFactor:
+                                    _progressAnimation.value.clamp(0.0, 1.0),
+                                child: ColoredBox(color: theme.primary),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ),

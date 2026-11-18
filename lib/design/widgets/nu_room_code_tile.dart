@@ -39,6 +39,8 @@ class NuRoomCodeTile extends StatelessWidget {
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(context, theme);
       default:
         throw UnimplementedError(
             'NuRoomCodeTile for ${theme.id} is not implemented yet.');
@@ -65,6 +67,27 @@ class NuRoomCodeTile extends StatelessWidget {
           fontWeight: FontWeight.w900,
           fontSize: key * 0.55,
           color: theme.primary,
+        ),
+      ),
+    );
+  }
+
+  /// C23 — "Black tile, white giant digit" (component-spec §3 Theme F) —
+  /// a flat solid-black square, no gradient/border/shadow.
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
+    final key = NuSizes.resolve(context).key;
+    return Container(
+      width: key * 0.82,
+      height: key,
+      alignment: Alignment.center,
+      color: Colors.black,
+      child: Text(
+        digit ?? '',
+        style: TextStyle(
+          fontFamily: theme.h1.fontFamily,
+          fontWeight: FontWeight.w800,
+          fontSize: key * 0.55,
+          color: theme.onSurface,
         ),
       ),
     );

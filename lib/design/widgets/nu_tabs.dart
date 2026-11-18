@@ -48,6 +48,8 @@ class NuTabs extends StatelessWidget {
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme);
+      case NuThemeId.boldSwiss:
+        return _buildBoldSwiss(context, theme);
       default:
         throw UnimplementedError(
             'NuTabs for ${theme.id} is not implemented yet.');
@@ -83,6 +85,29 @@ class NuTabs extends StatelessWidget {
               )),
           ],
         ),
+      ),
+    );
+  }
+
+  /// C11 — "Text tabs with a thick 3px yellow underline on the selected
+  /// one" (component-spec §3 Theme F) — no pill/track chrome at all, unlike
+  /// Teal Glow/Cosmic.
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Expanded(
+              child: _BoldSwissTab(
+                label: items[i],
+                selected: i == selected,
+                onTap: onChanged == null ? null : () => onChanged!(i),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -153,6 +178,55 @@ class NuTabs extends StatelessWidget {
                 onTap: onChanged == null ? null : () => onChanged!(i),
               )),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// C11 — Bold Swiss's own tab: plain label text + a thick 3px bottom
+/// underline that only appears when selected, no pill/glass chrome.
+class _BoldSwissTab extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  const _BoldSwissTab(
+      {required this.label, required this.selected, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: selected ? theme.primary : Colors.transparent,
+                width: 3,
+              ),
+            ),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: theme.label.copyWith(
+                fontSize: 14,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                color: theme.onSurface,
+              ),
+            ),
+          ),
         ),
       ),
     );
