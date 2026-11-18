@@ -187,8 +187,7 @@ class NuChip extends StatelessWidget {
   Widget _buildCosmic(BuildContext context, NuTheme theme) {
     final size = NuSizes.resolve(context).chip;
     final fontSize = size * 0.53;
-    if (tone == NuChipTone.timer)
-      return _buildTimerCircle(theme, size, fontSize);
+    if (tone == NuChipTone.timer) return _buildTimerCircle(theme, size, fontSize);
 
     final style = _styleFor(theme);
     return ClipRRect(
