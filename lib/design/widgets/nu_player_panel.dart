@@ -83,12 +83,119 @@ class NuPlayerPanel extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuPlayerPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C21 — "You = blue-pen box, opponent = red-pen box; active = double
+  /// outline + 'your turn!' handwritten arrow" (component-spec §3 Theme
+  /// G). Registry `.player-panel`/`.opp`: pale-tint fill, colored ink
+  /// border; `.active` swaps the single ink shadow for a double offset
+  /// (ink then accent) instead of widening the border.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    final isYou = side == NuPlayerSide.you;
+    final hasLevel = level.isNotEmpty;
+    final showTurn = isYou && active;
+    final accent = isYou ? theme.primary : theme.tertiary;
+    final fill = isYou ? theme.primaryContainer : theme.tertiaryContainer;
+
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: fill,
+        border: Border.all(color: accent, width: theme.outlineWidth),
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+        boxShadow: [
+          BoxShadow(
+            offset: Offset(theme.edgeShadowDepth, theme.edgeShadowDepth),
+            color: theme.outline,
+          ),
+          if (active)
+            BoxShadow(
+              offset: Offset(
+                  theme.edgeShadowDepth * 1.7, theme.edgeShadowDepth * 1.7),
+              color: accent,
+            ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment:
+            isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    label,
+                    style: theme.h2.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: theme.onSurface),
+                  ),
+                  const SizedBox(height: 5),
+                  if (hasLevel) ...[
+                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
+                        theme.muted),
+                    const SizedBox(height: 5),
+                  ],
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.bar_chart, size: 14, color: theme.muted),
+                      const SizedBox(width: 5),
+                      Text('$scoreLabel: ',
+                          style: _metaStyle(theme, theme.muted)),
+                      Text(score,
+                          style: _metaStyle(theme, theme.onSurface)
+                              .copyWith(fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: NuStars(
+                      count: stars,
+                      total: stars < 3 ? 3 : stars,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (showTurn)
+            // Registry `.turn-chip`: plain small blue caption text, not a
+            // filled/outlined pill — unlike every other theme's `NuChip`
+            // here.
+            Text(turnLabel, style: theme.caption.copyWith(color: theme.primary))
+          else
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.surfaceBright,
+                border: Border.all(color: accent, width: 2),
+              ),
+              child: Icon(Icons.person, size: 20, color: accent),
+            ),
+        ],
+      ),
+    );
   }
 
   /// Cosmic's duel panels are frosted glass over the nebula (dark translucent

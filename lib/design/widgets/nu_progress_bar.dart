@@ -72,9 +72,14 @@ class NuProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
+    if (theme.id != NuThemeId.tealGlow &&
+        theme.id != NuThemeId.cosmic &&
+        theme.id != NuThemeId.doodleNotebook) {
       throw UnimplementedError(
           'NuProgressBar for ${theme.id} is not implemented yet.');
+    }
+    if (theme.id == NuThemeId.doodleNotebook) {
+      return _buildDoodleNotebook(context, theme);
     }
 
     final sizes = NuSizes.resolve(context);
@@ -202,4 +207,99 @@ class NuProgressBar extends StatelessWidget {
     }
     return bar;
   }
+
+  /// C19 — "progress = hand-drawn bar with hatch fill" (component-spec §3
+  /// Theme G). A flat ink-outlined track; the filled portion is a
+  /// diagonal-hatch texture in ballpoint blue (you) / red pen (opponent)
+  /// instead of a glossy gradient — matching the registry's `.progress
+  /// .fill{background-image:repeating-linear-gradient(45deg, var(--blue)
+  /// 0 4px, #6E95FF 4px 8px);}`.
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final barHeight = height ?? sizes.progress;
+    final hasOpponent = opponentProgress != null && opponentProgress! > 0;
+    final youClamped = progress.clamp(0.0, 1.0);
+    final opponentClamped = (opponentProgress ?? 0.0).clamp(0.0, 1.0);
+
+    Widget hatchFill(double widthFactor, Color color) => FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          widthFactor: widthFactor,
+          child: widthFactor > 0
+              ? CustomPaint(painter: _DoodleHatchFillPainter(color: color))
+              : const SizedBox.shrink(),
+        );
+
+    final content = !hasOpponent
+        ? hatchFill(youClamped, theme.primary)
+        : Row(
+            children: [
+              if (youClamped > 0)
+                Expanded(
+                  flex: (youClamped * 1000).round().clamp(1, 1000),
+                  child: CustomPaint(
+                      painter: _DoodleHatchFillPainter(color: theme.primary)),
+                ),
+              if (opponentClamped > 0)
+                Expanded(
+                  flex: (opponentClamped * 1000).round().clamp(1, 1000),
+                  child: CustomPaint(
+                      painter: _DoodleHatchFillPainter(color: theme.tertiary)),
+                ),
+              if ((1000 -
+                          (youClamped * 1000).round() -
+                          (opponentClamped * 1000).round())
+                      .clamp(0, 1000) >
+                  0)
+                Expanded(
+                  flex: (1000 -
+                          (youClamped * 1000).round() -
+                          (opponentClamped * 1000).round())
+                      .clamp(1, 1000),
+                  child: const SizedBox.shrink(),
+                ),
+            ],
+          );
+
+    final bar = Container(
+      height: barHeight,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: theme.surfaceBright,
+        border: Border.all(color: theme.outline, width: theme.outlineWidth),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: content,
+    );
+
+    if (semanticsLabel != null) {
+      return Semantics(label: semanticsLabel, child: bar);
+    }
+    return bar;
+  }
+}
+
+/// A 45° diagonal two-tone hatch fill — registry `.progress .fill`'s
+/// `repeating-linear-gradient(45deg, color 0 4px, lighter 4px 8px)`.
+class _DoodleHatchFillPainter extends CustomPainter {
+  final Color color;
+  const _DoodleHatchFillPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = color);
+    final light = Color.lerp(color, Colors.white, 0.35)!;
+    final paint = Paint()
+      ..color = light
+      ..strokeWidth = 4;
+    const period = 8.0;
+    final diag = size.width + size.height;
+    for (double d = -size.height; d < diag; d += period) {
+      canvas.drawLine(
+          Offset(d, 0), Offset(d - size.height, size.height), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleHatchFillPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

@@ -69,10 +69,47 @@ class _NuBackgroundState extends State<NuBackground>
         return _buildCosmic(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme);
       default:
         throw UnimplementedError(
             'NuBackground for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C01 — "cream paper + light-blue grid + red margin line + spiral holes
+  /// on the left edge" (`design/nucatch-component-spec.md` Theme G — Doodle
+  /// Notebook). The grid/margin/holes are painted structurally (CSS
+  /// `repeating-linear-gradient`s + a radial-dot column in the registry) —
+  /// a flat background `Gradient` alone can't draw repeating hairlines.
+  /// The margin rule + spiral holes are tablet-only, matching the
+  /// registry's own `@media (max-width:900px){ display:none }` — on a
+  /// narrow phone column they'd eat into the limited content width.
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final tablet = nuIsTablet(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(gradient: theme.background),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: CustomPaint(
+                painter: _DoodleBackgroundPainter(showMargin: tablet),
+              ),
+            ),
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O1 ("3-layer parallax starfield; nebula drifts; stars
@@ -371,6 +408,54 @@ class _TealGlowBackgroundPainter extends CustomPainter {
       oldDelegate.color != color ||
       oldDelegate.particleCount != particleCount ||
       oldDelegate.fontFamily != fontFamily;
+}
+
+/// C01 — notebook paper: a light-blue 8px-period grid, a red margin rule at
+/// x=72 and a column of spiral-binder holes along the left edge (registry
+/// `body{background-image: repeating-linear-gradient(...)}` +
+/// `body::before`/`body::after`). One-off literals scoped to this one
+/// widget (same convention as `NuChip`'s outline colors) — not stored on
+/// `NuTheme` since nothing else paints with them.
+class _DoodleBackgroundPainter extends CustomPainter {
+  static const _gridBlue = Color(0xFFD6E4F5);
+  static const _marginRed = Color(0xFFF28B82);
+  static const _holeColor = Color(0xFFCFCABD);
+
+  final bool showMargin;
+
+  _DoodleBackgroundPainter({required this.showMargin});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const period = 28.0;
+    final gridPaint = Paint()
+      ..color = _gridBlue
+      ..strokeWidth = 1;
+    for (double y = period; y < size.height; y += period) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+    for (double x = period; x < size.width; x += period) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+    }
+
+    if (!showMargin) return;
+
+    canvas.drawRect(
+      const Rect.fromLTWH(72, 0, 2, double.infinity)
+          .intersect(Rect.fromLTWH(0, 0, size.width, size.height)),
+      Paint()..color = _marginRed.withValues(alpha: 0.6),
+    );
+
+    const holeSpacing = 46.0;
+    final holePaint = Paint()..color = _holeColor.withValues(alpha: 0.7);
+    for (double y = holeSpacing / 2; y < size.height; y += holeSpacing) {
+      canvas.drawCircle(const Offset(28, 0).translate(0, y), 5, holePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleBackgroundPainter oldDelegate) =>
+      oldDelegate.showMargin != showMargin;
 }
 
 /// 3-layer parallax starfield with random twinkle (rules §3b Theme D O1).

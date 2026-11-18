@@ -30,12 +30,51 @@ class NuDropdown extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuDropdown for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C15 — "same chrome as C14" (component-spec §3 Theme G): a dashed ink
+  /// baseline, no fill/box.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return Opacity(
+      opacity: onChanged == null ? 0.4 : 1,
+      child: CustomPaint(
+        foregroundPainter: _DoodleDashedUnderlinePainter(color: theme.outline),
+        child: Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Material(
+            type: MaterialType.transparency,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: value,
+                isExpanded: true,
+                isDense: true,
+                dropdownColor: theme.surface,
+                iconEnabledColor: theme.onSurface,
+                style: theme.body.copyWith(color: theme.onSurface),
+                onChanged: onChanged == null
+                    ? null
+                    : (v) {
+                        if (v != null) onChanged!(v);
+                      },
+                items: [
+                  for (final o in options)
+                    DropdownMenuItem(value: o, child: Text(o)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C15 — "same chrome as C14" (glass field) + a chevron/popup — the
@@ -136,4 +175,31 @@ class NuDropdown extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A 2px dashed rule along the bottom edge — same technique as
+/// `nu_text_field.dart`'s own copy (duplicated, not shared, so neither
+/// widget's doodle branch depends on the other's file).
+class _DoodleDashedUnderlinePainter extends CustomPainter {
+  final Color color;
+  const _DoodleDashedUnderlinePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const dashWidth = 6.0;
+    const gapWidth = 4.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    var x = 0.0;
+    final y = size.height - 1;
+    while (x < size.width) {
+      canvas.drawLine(Offset(x, y), Offset(x + dashWidth, y), paint);
+      x += dashWidth + gapWidth;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleDashedUnderlinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

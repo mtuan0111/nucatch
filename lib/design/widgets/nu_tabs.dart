@@ -43,12 +43,53 @@ class NuTabs extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       default:
         throw UnimplementedError(
             'NuTabs for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C11 — "Hand-drawn tabs; selected = highlighter fill" (component-spec
+  /// §3 Theme G). Built as its own [_DoodleTab] rather than reusing the
+  /// shared [_Tab] (whose selected fill is a hardcoded mint/aurora gradient
+  /// for the other two themes — not a token this theme should read).
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: Container(
+        height: sizes.chip + 20,
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: theme.surface,
+          border: Border.all(color: theme.outline, width: theme.outlineWidth),
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: [
+            BoxShadow(
+              offset: Offset(theme.edgeShadowDepth, theme.edgeShadowDepth),
+              color: theme.outline,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                child: _DoodleTab(
+                  label: items[i],
+                  selected: i == selected,
+                  onTap: onChanged == null ? null : () => onChanged!(i),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// C11 — "Glass track; selected = aurora gradient fill, dark text"
@@ -225,6 +266,99 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
                           ? (cosmic ? theme.surfaceDim : theme.onPrimary)
                           : theme.onSurface,
                     ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Doodle's own C11 segment — highlighter-yellow fill when selected, paper
+/// otherwise, ink label text (never the shared `_Tab`'s white/dark-text
+/// pairing or its mint/aurora gradients).
+class _DoodleTab extends StatefulWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  const _DoodleTab({required this.label, required this.selected, this.onTap});
+
+  @override
+  State<_DoodleTab> createState() => _DoodleTabState();
+}
+
+class _DoodleTabState extends State<_DoodleTab>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pressController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    _pressController
+      ..duration = motion.press
+      ..reverseDuration = motion.release;
+  }
+
+  @override
+  void dispose() {
+    _pressController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: widget.onTap == null
+            ? null
+            : (_) {
+                HapticFeedback.selectionClick();
+                _pressController.forward();
+              },
+        onTapUp:
+            widget.onTap == null ? null : (_) => _pressController.reverse(),
+        onTapCancel:
+            widget.onTap == null ? null : () => _pressController.reverse(),
+        onTap: widget.onTap,
+        child: AnimatedBuilder(
+          animation: _pressController,
+          builder: (context, child) {
+            final scale = 1 - 0.04 * _pressController.value;
+            return Transform.scale(scale: scale, child: child);
+          },
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: widget.selected ? theme.gold : Colors.transparent,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  style: theme.label.copyWith(
+                    fontSize: 13,
+                    fontWeight:
+                        widget.selected ? FontWeight.w700 : FontWeight.normal,
+                    color: theme.onSurface,
                   ),
                 ),
               ),

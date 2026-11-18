@@ -76,12 +76,73 @@ class NuRankBadge extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuRankBadge for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C20 — "Doodled medals 1-3 (gold/silver/bronze crayon fill) with star
+  /// scribbles" (component-spec §3 Theme G). Registry `.rank-badge`: a
+  /// dome-topped, flat-bottomed "bullet" badge (`border-radius:50% 50%
+  /// 14% 14% / 60% 60% 10% 10%`) in the rank's crayon fill, "1st"/"2nd"/
+  /// "3rd" text, and a small star glyph on #1 only — not the winged-
+  /// shield/crown silhouette the glossy themes use, and not a circular
+  /// medal+ribbon (an earlier, un-sourced guess at "star scribbles" this
+  /// corrects to match the registry's actual markup).
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    final (label, text, fill) = switch (kind) {
+      NuRankBadgeKind.one => ('Rank 1', '1st', const Color(0xFFFFD43B)),
+      NuRankBadgeKind.two => ('Rank 2', '2nd', _r2Fill),
+      NuRankBadgeKind.three => ('Rank 3', '3rd', _r3Fill),
+      NuRankBadgeKind.medal => ('Medal', '', const Color(0xFFEAF1FF)),
+    };
+    final height = width * 56 / 48;
+    return Semantics(
+      image: true,
+      label: label,
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: fill,
+                border:
+                    Border.all(color: theme.outline, width: theme.outlineWidth),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.elliptical(width * 0.5, height * 0.6),
+                  topRight: Radius.elliptical(width * 0.5, height * 0.6),
+                  bottomLeft: Radius.elliptical(width * 0.14, height * 0.1),
+                  bottomRight: Radius.elliptical(width * 0.14, height * 0.1),
+                ),
+              ),
+              child: Text(
+                text,
+                style: theme.display.copyWith(
+                  fontSize: width * 0.3,
+                  color: theme.onSurface,
+                ),
+              ),
+            ),
+            if (kind == NuRankBadgeKind.one)
+              Positioned(
+                top: -width * 0.08,
+                right: -width * 0.06,
+                child: Icon(Icons.star, color: theme.gold, size: width * 0.28),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Component board C20 ("Rankings") samples a glowing circular medal with
@@ -508,6 +569,13 @@ class _CosmicMedalBadgePainter extends CustomPainter {
       oldDelegate.glow != glow;
 }
 
+/// Registry `.rank-badge`'s own per-rank crayon fills (`r1` highlighter
+/// yellow is inlined at the call site via `theme.gold`'s literal hex;
+/// `r2`/`r3` have no theme slot — one-off literals, same convention as the
+/// Teal Glow/Cosmic SVG palettes above).
+const _r2Fill = Color(0xFFDCE2EC);
+const _r3Fill = Color(0xFFF3CBA1);
+
 class _RankBadgePainterSvg extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -554,12 +622,87 @@ class NuRankRow extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuRankRow for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C20 row — flat paper row with a dashed-ink bottom rule and a pale
+  /// yellow wash when [isYou] (component-spec §3 Theme G), instead of
+  /// [_buildTealGlow]/[_buildCosmic]'s glass/tint fills.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    final kind = switch (rank) {
+      1 => NuRankBadgeKind.one,
+      2 => NuRankBadgeKind.two,
+      3 => NuRankBadgeKind.three,
+      _ => null,
+    };
+    return Container(
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isYou ? theme.gold.withValues(alpha: 0.3) : null,
+        border: Border(bottom: BorderSide(color: theme.outline, width: 2)),
+      ),
+      child: Row(
+        children: [
+          if (kind != null)
+            NuRankBadge(kind: kind, width: 32)
+          else
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: theme.surface,
+                border: Border.all(color: theme.outline, width: 1.6),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text('$rank',
+                  style: theme.display
+                      .copyWith(fontSize: 16, color: theme.onSurface)),
+            ),
+          const SizedBox(width: 10),
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: theme.primaryContainer,
+            child: Text(
+              name.isNotEmpty ? name[0].toUpperCase() : '?',
+              style: theme.label.copyWith(fontSize: 13, color: theme.onSurface),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  style: theme.body.copyWith(fontWeight: FontWeight.w700),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(mode,
+                    style: theme.caption, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            score,
+            style: theme.display.copyWith(
+              fontSize: 20,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildBadge(NuTheme theme) {

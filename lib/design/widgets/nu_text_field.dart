@@ -37,12 +37,49 @@ class NuTextField extends StatelessWidget {
           enabled: enabled,
           theme: theme,
         );
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuTextField for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C14 — "Dashed handwriting baseline, placeholder in pencil grey"
+  /// (component-spec §3 Theme G). Registry `.text-field`: no fill/box at
+  /// all, just a 2px ink dashed rule under the text — the opposite of the
+  /// other themes' filled/bordered field chrome.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: CustomPaint(
+        foregroundPainter: _DoodleDashedUnderlinePainter(color: theme.outline),
+        child: Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          alignment: Alignment.centerLeft,
+          child: Material(
+            type: MaterialType.transparency,
+            child: TextField(
+              controller: controller,
+              enabled: enabled,
+              onChanged: onChanged,
+              style: theme.body.copyWith(color: theme.onSurface),
+              cursorColor: theme.primary,
+              decoration: InputDecoration(
+                isDense: true,
+                isCollapsed: true,
+                border: InputBorder.none,
+                hintText: placeholder,
+                hintStyle: theme.body.copyWith(color: theme.muted),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {
@@ -191,4 +228,31 @@ class _CosmicTextFieldState extends State<_CosmicTextField> {
       ),
     );
   }
+}
+
+/// A 2px dashed rule along the bottom edge — `.text-field`/`.dropdown`'s
+/// `border-bottom: 2px dashed var(--ink)`, which Flutter's `Border` can't
+/// express directly.
+class _DoodleDashedUnderlinePainter extends CustomPainter {
+  final Color color;
+  const _DoodleDashedUnderlinePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const dashWidth = 6.0;
+    const gapWidth = 4.0;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    var x = 0.0;
+    final y = size.height - 1;
+    while (x < size.width) {
+      canvas.drawLine(Offset(x, y), Offset(x + dashWidth, y), paint);
+      x += dashWidth + gapWidth;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleDashedUnderlinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

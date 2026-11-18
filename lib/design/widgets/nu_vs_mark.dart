@@ -110,12 +110,66 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
       case NuThemeId.cosmic:
         _syncStar(reduceMotion);
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuVsMark for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Signature motif 7 ("combat accent: red-pen boxes + doodled lightning
+  /// VS") + rules §3b O12 ("lightning VS doodle redraws... 400ms") —
+  /// registry `.vs-mark`: red-pen "VS" in the display font with a small
+  /// ink-stroked highlighter-yellow bolt above it, no glow/flicker (Theme
+  /// Lock: no glow anywhere). The redraw motif is a tiny continuous
+  /// "boil" wiggle (rules O1) reusing [_controller], which already ticks
+  /// continuously regardless of theme.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    final size = widget.size;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            // 8 discrete steps/loop ("stepped" boil, not a smooth ease).
+            final step = (_controller.value * 8).floor() / 8;
+            final angle = math.sin(step * 2 * math.pi) * 0.025;
+            return Transform.rotate(
+              angle: angle,
+              child: SizedBox(
+                width: size,
+                height: size,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      top: size * 0.08,
+                      child: Icon(Icons.bolt,
+                          size: size * 0.26,
+                          color: theme.gold,
+                          shadows: [Shadow(color: theme.outline)]),
+                    ),
+                    Text(
+                      'VS',
+                      style: TextStyle(
+                        fontFamily: theme.display.fontFamily,
+                        fontWeight: FontWeight.w700,
+                        fontSize: size * 40 / 84,
+                        height: 1,
+                        color: theme.tertiary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   /// Rules §3b object O12 ("turn passes as a shooting star between panels,

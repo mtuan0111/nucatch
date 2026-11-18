@@ -58,6 +58,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     with TickerProviderStateMixin {
   late final AnimationController _pulseController;
   late final AnimationController _pressController;
+
   /// O3 — "Aurora gradient edge rotates around the capsule" (Cosmic only;
   /// `design/nucatch-design-consistency-rules.md` Theme D animation table).
   late final AnimationController _rotateController;
@@ -132,12 +133,151 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         return _buildNeonArcade(context, theme, motion);
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme, motion);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuPrimaryButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C05 — "Wobbly rounded-rect ink outline + highlighter fill (slightly
+  /// offset, rough edges); text ink. Offset ink 'shadow' line (3,3)"
+  /// (component-spec §3 Theme G). Registry `.btn-primary`'s own wobble is
+  /// an elliptical/asymmetric `border-radius` per corner, not a jittered
+  /// path — ported the same way here (same convention
+  /// `doodle_notebook.dart`'s `radiusButton` doc comment documents for
+  /// every other wobble shape in this theme). Press = ink squiggle hatch +
+  /// slight settle, no gradient/glow pulse (Theme Lock: "no gradients").
+  Widget _buildDoodleNotebook(
+      BuildContext context, NuTheme theme, NuMotion motion) {
+    final sizes = NuSizes.resolve(context);
+    final height = _heightFor(sizes);
+    final iconSize = _iconSizeFor(height);
+    final fontSize = height * 0.37;
+    final label =
+        theme.labelUppercase ? widget.label.toUpperCase() : widget.label;
+
+    return Focus(
+      focusNode: widget.focusNode,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      onKeyEvent: (node, event) {
+        if (_disabled) return KeyEventResult.ignored;
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.space)) {
+          widget.onPressed!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Semantics(
+        button: true,
+        enabled: !_disabled,
+        label: label,
+        child: GestureDetector(
+          onTapDown: _disabled ? null : _handleTapDown,
+          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTap: _disabled ? null : widget.onPressed,
+          child: Opacity(
+            opacity: _disabled ? 0.4 : 1,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(height / 2 + 2),
+                border: _focused
+                    ? Border.all(color: theme.primary, width: 2)
+                    : null,
+              ),
+              padding: const EdgeInsets.all(2),
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _pressController,
+                  builder: (context, child) {
+                    final pressT =
+                        motion.pressCurve.transform(_pressController.value);
+                    final translate = lerpDouble(0, 2, pressT)!;
+                    final shadowOffset =
+                        lerpDouble(theme.edgeShadowDepth, 1, pressT)!;
+                    return Transform.translate(
+                      offset: Offset(translate, translate),
+                      child: Container(
+                        height: height,
+                        width: double.infinity,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: theme.gradPrimary,
+                          borderRadius: BorderRadius.only(
+                            topLeft: const Radius.circular(26),
+                            topRight: Radius.elliptical(225, 20),
+                            bottomRight: const Radius.circular(20),
+                            bottomLeft: Radius.elliptical(255, 24),
+                          ),
+                          border: Border.all(
+                              color: theme.edgePrimary,
+                              width: theme.outlineWidth),
+                          boxShadow: _disabled
+                              ? const []
+                              : [
+                                  BoxShadow(
+                                    offset: Offset(shadowOffset, shadowOffset),
+                                    color: theme.edgePrimary,
+                                  ),
+                                ],
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            if (pressT > 0)
+                              Positioned.fill(
+                                child: ClipRect(
+                                  child: CustomPaint(
+                                    painter: _DoodleHatchPainter(
+                                      color: theme.outline
+                                          .withValues(alpha: 0.18 * pressT),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (widget.icon != null) ...[
+                                      Icon(widget.icon,
+                                          size: iconSize,
+                                          color: theme.onPrimary),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Text(
+                                      label,
+                                      style: theme.label.copyWith(
+                                        fontSize: fontSize,
+                                        color: theme.onPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildNeonArcade(
@@ -521,7 +661,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                       colors: [
                         Color.lerp(theme.primary, theme.tertiary, pressT * 0.6)!
                             .withValues(alpha: lerpDouble(0.88, 0.95, pressT)!),
-                        Color.lerp(theme.success, theme.tertiary, pressT * 0.35)!
+                        Color.lerp(
+                                theme.success, theme.tertiary, pressT * 0.35)!
                             .withValues(alpha: lerpDouble(0.85, 0.95, pressT)!),
                       ],
                     );
@@ -531,7 +672,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     // with press.
                     final innerGlow = RadialGradient(
                       colors: [
-                        theme.gold.withValues(alpha: lerpDouble(0, 0.35, pressT)!),
+                        theme.gold
+                            .withValues(alpha: lerpDouble(0, 0.35, pressT)!),
                         theme.gold.withValues(alpha: 0),
                       ],
                     );
@@ -545,10 +687,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     // The sweep's stops lerp toward `theme.tertiary` on
                     // press, preserving the board's "pressed state glows
                     // violet" deviation noted above instead of discarding it.
-                    final auroraEdge = Color.lerp(
-                        theme.primary, theme.tertiary, pressT)!;
-                    final auroraMid = Color.lerp(
-                        theme.gold, theme.tertiary, pressT)!;
+                    final auroraEdge =
+                        Color.lerp(theme.primary, theme.tertiary, pressT)!;
+                    final auroraMid =
+                        Color.lerp(theme.gold, theme.tertiary, pressT)!;
                     return Stack(
                       clipBehavior: Clip.none,
                       alignment: Alignment.center,
@@ -575,24 +717,25 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                                   ? const []
                                   : [
                                       BoxShadow(
-                                        color: auroraEdge
-                                            .withValues(alpha: glowAlpha),
+                                        color: auroraEdge.withValues(
+                                            alpha: glowAlpha),
                                         blurRadius: glowBlur,
                                         spreadRadius: lerpDouble(2, 6, pressT)!,
                                       ),
                                     ],
                             ),
                             child: ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(height / 2 - theme.outlineWidth),
+                              borderRadius: BorderRadius.circular(
+                                  height / 2 - theme.outlineWidth),
                               child: Stack(
                                 children: [
                                   Positioned.fill(
                                     child: BackdropFilter(
-                                      filter:
-                                          ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                                      child:
-                                          Container(decoration: BoxDecoration(gradient: heroGlass)),
+                                      filter: ImageFilter.blur(
+                                          sigmaX: 14, sigmaY: 14),
+                                      child: Container(
+                                          decoration: BoxDecoration(
+                                              gradient: heroGlass)),
                                     ),
                                   ),
                                   if (pressT > 0)
@@ -758,4 +901,33 @@ class _PressDustPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PressDustPainter oldDelegate) =>
       oldDelegate.color1 != color1 || oldDelegate.color2 != color2;
+}
+
+/// A 45°-diagonal scribble-hatch overlay — Doodle's press feedback inside a
+/// button/key (registry `.btn-primary`/`.key.is-pressed`'s own
+/// `repeating-linear-gradient(45deg, …)` texture), drawn as a
+/// `CustomPainter` instead of a CSS repeating gradient.
+class _DoodleHatchPainter extends CustomPainter {
+  final Color color;
+  const _DoodleHatchPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    const period = 6.0;
+    final diag = size.width + size.height;
+    for (double d = -size.height; d < diag; d += period) {
+      canvas.drawLine(
+        Offset(d, 0),
+        Offset(d - size.height, size.height),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleHatchPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

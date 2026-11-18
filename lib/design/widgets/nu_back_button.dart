@@ -34,10 +34,75 @@ class _NuBackButtonState extends State<NuBackButton> {
         return _buildTealGlow(context, theme);
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme);
       default:
         throw UnimplementedError(
             'NuBackButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C02 — "Hand-drawn circle (wobbly path) with a doodled <- arrow"
+  /// (component-spec §3 Theme G). Registry `.back-btn`: paper-card fill,
+  /// 2px ink border, slightly irregular circle (mixed per-corner radii
+  /// stand in for the registry's `50% 46% 50% 48%` wobble — same
+  /// "asymmetric radius, not jittered path" convention `doodle_notebook.dart`
+  /// documents for `radiusButton`), hard ink offset shadow. Icon shape is a
+  /// plain Material chevron, not the registry's own hand-drawn SVG stroke
+  /// (same accepted simplification `NuKey`/`NuChip` icons use elsewhere).
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: 'Back',
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                setState(() => _pressed = true);
+              },
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedScale(
+            scale: _pressed ? 0.9 : 1,
+            duration: duration,
+            curve: motion.pressCurve,
+            child: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(17),
+                  bottomRight: Radius.circular(20),
+                  bottomLeft: Radius.circular(18),
+                ),
+                color: theme.surface,
+                border:
+                    Border.all(color: theme.outline, width: theme.outlineWidth),
+                boxShadow: [
+                  BoxShadow(
+                    offset:
+                        Offset(theme.edgeShadowDepth, theme.edgeShadowDepth),
+                    color: theme.outline,
+                  ),
+                ],
+              ),
+              child: Icon(Icons.arrow_back, color: theme.onSurface, size: 20),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {
@@ -126,7 +191,12 @@ class _NuBackButtonState extends State<NuBackButton> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: SweepGradient(
-                  colors: [theme.primary, theme.tertiary, theme.gold, theme.primary],
+                  colors: [
+                    theme.primary,
+                    theme.tertiary,
+                    theme.gold,
+                    theme.primary
+                  ],
                 ),
               ),
               child: ClipOval(

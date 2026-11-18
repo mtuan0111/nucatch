@@ -92,7 +92,11 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
     if (!_flyInStarted && !reduceMotion) {
       _flyInStarted = true;
       final theme = Theme.of(context).extension<NuTheme>()!;
-      if (theme.id == NuThemeId.cosmic) {
+      // Doodle's own fly-in is the sticker "slap on" (scale + rotate, O13)
+      // built in `_buildDoodleNotebook` below — reuses this controller the
+      // same way Cosmic's comet does, just with a different shape on top.
+      if (theme.id == NuThemeId.cosmic ||
+          theme.id == NuThemeId.doodleNotebook) {
         final motion = Theme.of(context).extension<NuMotion>()!;
         _flyInController.duration = motion.reward;
         _flyInController.forward(from: 0);
@@ -113,12 +117,149 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuReward for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Signature motif 8 ("doodled trophy with confetti scribbles and a
+  /// gold sticker star") + rules §3b O13 ("sticker star slaps on (scale +
+  /// rotate), confetti scribbles draw outward | 600ms"). Registry
+  /// `.sticker`: highlighter-yellow disc, white 3px ring, an ink ring +
+  /// hard offset shadow (`box-shadow:0 0 0 2px ink, 3px 3px 0 0 ink40%`) —
+  /// a real sticker look, not [NuTrophySvg]'s shared SVG silhouette.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    if (widget.kind == NuRewardKind.levelUp) {
+      return _buildDoodleLevelUp(theme);
+    }
+    final w = widget.width;
+    final stickerSize = w * 0.32;
+
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _flyInController,
+          builder: (context, _) {
+            final t = Curves.easeOutBack.transform(_flyInController.value);
+            return SizedBox(
+              width: w,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: stickerSize * 1.5,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CustomPaint(
+                          size: Size(stickerSize * 1.5, stickerSize * 1.5),
+                          painter: _DoodleConfettiPainter(
+                            t: t,
+                            gold: theme.gold,
+                            blue: theme.primary,
+                            red: theme.tertiary,
+                            green: theme.success,
+                          ),
+                        ),
+                        Transform.scale(
+                          scale: 0.6 + 0.4 * t,
+                          child: Transform.rotate(
+                            angle: (1 - t) * -0.4,
+                            child: Container(
+                              width: stickerSize,
+                              height: stickerSize,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: theme.gold,
+                                border:
+                                    Border.all(color: Colors.white, width: 3),
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: theme.outline, spreadRadius: 2),
+                                  BoxShadow(
+                                    offset: Offset(theme.edgeShadowDepth,
+                                        theme.edgeShadowDepth),
+                                    color: theme.outline.withValues(alpha: 0.4),
+                                  ),
+                                ],
+                              ),
+                              child: Icon(Icons.emoji_events,
+                                  size: stickerSize * 0.5,
+                                  color: theme.outline),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// `kind: levelUp` — three star doodles (center biggest) + handwritten
+  /// points delta + a "COMBO x{n}" sticky-pill, no fly-in motion (same
+  /// scope as Cosmic's own level-up build).
+  Widget _buildDoodleLevelUp(NuTheme theme) {
+    final w = widget.width;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: w,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.star, color: theme.gold, size: w * 0.22),
+                  SizedBox(width: w * 0.03),
+                  Icon(Icons.star, color: theme.gold, size: w * 0.34),
+                  SizedBox(width: w * 0.03),
+                  Icon(Icons.star, color: theme.gold, size: w * 0.22),
+                ],
+              ),
+              SizedBox(height: w * 0.05),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.points != null) ...[
+                      Text(
+                        widget.points!,
+                        style: theme.display.copyWith(
+                          fontSize: w * 0.15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (widget.combo != null) SizedBox(width: w * 0.06),
+                    ],
+                    if (widget.combo != null)
+                      NuChip(
+                        label: 'COMBO',
+                        value: 'x${widget.combo}',
+                        tone: NuChipTone.gold,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   /// Signature motif 8 ("win reward is a golden comet trophy") + rules §3b
@@ -608,4 +749,54 @@ class _CometPainter extends CustomPainter {
       oldDelegate.radius != radius ||
       oldDelegate.gold != gold ||
       oldDelegate.auroraBright != auroraBright;
+}
+
+/// Confetti scribbles drawn radiating outward from the sticker (component
+/// spec "confetti scribbles") as [t] (the sticker's own scale-in fraction,
+/// 0..1) advances — short straight strokes in alternating theme colors,
+/// fixed-seed positions, growing length and fading alpha as the sticker
+/// settles (rules §3b O13 "confetti scribbles draw outward").
+class _DoodleConfettiPainter extends CustomPainter {
+  final double t;
+  final Color gold;
+  final Color blue;
+  final Color red;
+  final Color green;
+
+  _DoodleConfettiPainter({
+    required this.t,
+    required this.gold,
+    required this.blue,
+    required this.red,
+    required this.green,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0) return;
+    final center = size.center(Offset.zero);
+    final maxR = size.shortestSide * 0.5;
+    final colors = [gold, blue, red, green];
+    final rnd = math.Random(5); // fixed seed: deterministic for goldens
+    const count = 8;
+    for (var i = 0; i < count; i++) {
+      final angle = (i / count) * 2 * math.pi + rnd.nextDouble() * 0.3;
+      final dist = maxR * (0.65 + rnd.nextDouble() * 0.35) * t;
+      final dir = Offset(math.cos(angle), math.sin(angle));
+      final start = center + dir * dist * 0.55;
+      final end = center + dir * dist;
+      canvas.drawLine(
+        start,
+        end,
+        Paint()
+          ..color = colors[i % colors.length].withValues(alpha: t)
+          ..strokeWidth = 2.2
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleConfettiPainter oldDelegate) =>
+      oldDelegate.t != t;
 }

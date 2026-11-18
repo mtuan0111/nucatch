@@ -29,12 +29,35 @@ class NuGlassPanel extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuGlassPanel for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// No blur/glass anywhere in this theme (Theme Lock: "no gradients") —
+  /// a flat paper-card panel with a hard ink offset shadow instead of
+  /// [NuTheme.gradGlass]'s frosted look.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        gradient: theme.gradGlass,
+        border: Border.all(color: theme.outline, width: theme.outlineWidth),
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+        boxShadow: [
+          BoxShadow(
+            offset: Offset(theme.edgeShadowDepth, theme.edgeShadowDepth),
+            color: theme.outline,
+          ),
+        ],
+      ),
+      child: child,
+    );
   }
 
   Widget _buildTealGlow(NuTheme theme) {

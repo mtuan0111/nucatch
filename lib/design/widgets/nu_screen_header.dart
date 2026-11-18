@@ -4,6 +4,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import 'nu_back_button.dart';
+import 'nu_screen_title.dart';
 
 /// C02/C03 — the shared sub-screen header: a back button on the left, a
 /// centered title, and an optional trailing slot
@@ -38,10 +39,43 @@ class NuScreenHeader extends StatelessWidget {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
         return _buildShared(context, theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme);
       default:
         throw UnimplementedError(
             'NuScreenHeader for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// Unlike [_buildShared] (a plain `theme.h1` [Text]), Doodle's title needs
+  /// [NuScreenTitle]'s own blue + scribbled-underline treatment (C03) to
+  /// match the registry's "Back & Title" cell — so this builds its own
+  /// layout instead of falling into the generic shared path.
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return SizedBox(
+      height: sizes.touch + 4,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: NuBackButton(
+              onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: sizes.touch + 12),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: NuScreenTitle(title, textAlign: TextAlign.center),
+            ),
+          ),
+          if (trailing != null)
+            Align(alignment: Alignment.centerRight, child: trailing!),
+        ],
+      ),
+    );
   }
 
   Widget _buildShared(BuildContext context, NuTheme theme) {

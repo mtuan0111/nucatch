@@ -53,12 +53,118 @@ class NuDialog extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuDialog for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C26 — "Torn-paper card with tape on top" (component-spec §3 Theme G).
+  /// Registry `.dialog-demo`: paper-card fill, ink border, mixed top/bottom
+  /// radius, hard ink offset shadow, and a semi-opaque rotated "tape strip"
+  /// straddling the top edge (`::before`) — distinct enough from [NuPanel]'s
+  /// plain C09 look that this builds its own wrapper instead of delegating.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return AlertTemplate(
+      title: title,
+      showBlur: false,
+      scrimColor: Colors.black.withValues(alpha: 0.6),
+      themedChild: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: theme.surface,
+                    border: Border.all(
+                        color: theme.outline, width: theme.outlineWidth),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(4),
+                      topRight: Radius.circular(4),
+                      bottomLeft: Radius.circular(16),
+                      bottomRight: Radius.circular(16),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        offset: Offset(
+                            theme.edgeShadowDepth, theme.edgeShadowDepth),
+                        color: theme.outline,
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.h1.copyWith(
+                            fontSize: 24, decoration: TextDecoration.none),
+                        textAlign: TextAlign.center,
+                      ),
+                      if (message != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          message!,
+                          style: theme.body.copyWith(
+                              color: theme.muted,
+                              decoration: TextDecoration.none),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                      if (content != null) ...[
+                        const SizedBox(height: 16),
+                        content!,
+                      ],
+                      const SizedBox(height: 20),
+                      NuPrimaryButton(
+                          label: primaryLabel, onPressed: onPrimary),
+                      if (children != null)
+                        for (final child in children!) ...[
+                          const SizedBox(height: 10),
+                          child,
+                        ],
+                      if (secondaryLabel != null) ...[
+                        const SizedBox(height: 10),
+                        NuSecondaryButton(
+                            label: secondaryLabel!, onPressed: onSecondary),
+                      ],
+                    ],
+                  ),
+                ),
+                Positioned(
+                  top: -9,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Transform.rotate(
+                      angle: -2 * 3.14159265 / 180,
+                      child: Container(
+                        width: 50,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          color: theme.surfaceBright.withValues(alpha: 0.7),
+                          border: Border.all(
+                              color: theme.outline.withValues(alpha: 0.35)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C26 — "Glass panel with aurora border over blurred background"
@@ -88,8 +194,7 @@ class NuDialog extends StatelessWidget {
                 ]),
               ),
               child: ClipRRect(
-                borderRadius:
-                    BorderRadius.circular(theme.radiusCard - 1.5),
+                borderRadius: BorderRadius.circular(theme.radiusCard - 1.5),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Container(

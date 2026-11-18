@@ -97,12 +97,133 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme, motion);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuKey for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C16 — "hand-drawn square (wobble), paper fill... Submit = green
+  /// check box. Pressed = hatch scribble inside" (component-spec §3 Theme
+  /// G). Registry `.key`: paper-card fill, ink border, asymmetric
+  /// per-corner radius, hard ink offset shadow; `.is-pressed` adds a
+  /// diagonal hatch texture + settles the shadow instead of translating
+  /// down + scaling like the glossy themes; `.is-disabled` gets a
+  /// lighter pencil-grey hatch instead of just dimming.
+  Widget _buildDoodleNotebook(
+      BuildContext context, NuTheme theme, NuMotion motion) {
+    final size = NuSizes.resolve(context).key;
+    final isAction = widget.kind == NuKeyKind.submit;
+    final (icon, aria) = _iconAndAria;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label ?? aria,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled && !widget.dimmed ? 0.45 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final translate = lerpDouble(0, 1, pressT)!;
+                final shadowOffset = lerpDouble(2.5, 1, pressT)!;
+                final submitFill = isAction
+                    ? Color.lerp(theme.surface, theme.success, 0.16)
+                    : theme.surface;
+                final submitBorder = isAction ? theme.success : theme.outline;
+                return Transform.translate(
+                  offset: Offset(translate, translate),
+                  child: Container(
+                    width: size,
+                    height: size,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: submitFill,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(16),
+                        topRight: Radius.circular(18),
+                        bottomRight: Radius.circular(15),
+                        bottomLeft: Radius.circular(17),
+                      ),
+                      border: Border.all(
+                          color: submitBorder, width: theme.outlineWidth),
+                      boxShadow: [
+                        BoxShadow(
+                          offset: Offset(shadowOffset, shadowOffset),
+                          color: theme.outline,
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(16),
+                        topRight: Radius.circular(18),
+                        bottomRight: Radius.circular(15),
+                        bottomLeft: Radius.circular(17),
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (pressT > 0)
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _DoodleHatchPainter(
+                                  color: theme.outline
+                                      .withValues(alpha: 0.18 * pressT),
+                                ),
+                              ),
+                            )
+                          else if (_disabled && !widget.dimmed)
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _DoodleHatchPainter(
+                                  color: theme.muted.withValues(alpha: 0.3),
+                                  period: 9,
+                                  strokeWidth: 1,
+                                ),
+                              ),
+                            ),
+                          _buildDoodleContent(theme, size, icon,
+                              isAction ? theme.success : theme.onSurface),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDoodleContent(
+      NuTheme theme, double size, IconData? icon, Color color) {
+    if (icon != null) {
+      return Icon(icon, color: color, size: widget.iconSize);
+    }
+    return Text(
+      widget.label ?? '',
+      style: theme.display.copyWith(fontSize: size * 0.48, color: color),
+    );
   }
 
   /// Signature motif 4 ("keys are frosted glass tiles with a thin aurora
@@ -153,10 +274,12 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(theme.radiusKey),
                     gradient: SweepGradient(colors: [
-                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      theme.primary
+                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
                       theme.tertiary,
                       theme.gold,
-                      theme.primary.withValues(alpha: lerpDouble(0.55, 1, pressT)!),
+                      theme.primary
+                          .withValues(alpha: lerpDouble(0.55, 1, pressT)!),
                     ]),
                     boxShadow: _disabled
                         ? const []
@@ -351,6 +474,44 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
           theme.display.copyWith(fontSize: size * 0.48, color: theme.onSurface),
     );
   }
+}
+
+/// A 45°-diagonal scribble-hatch overlay — Doodle's key press feedback
+/// (registry `.key.is-pressed`/`.is-disabled`'s own `repeating-linear-
+/// gradient(45deg, …)` textures). Duplicated from `nu_primary_button.dart`'s
+/// own copy (not imported — each doodle branch file is self-contained) with
+/// a configurable period/width so the disabled variant can use the
+/// registry's wider, thinner pencil-grey pattern.
+class _DoodleHatchPainter extends CustomPainter {
+  final Color color;
+  final double period;
+  final double strokeWidth;
+  const _DoodleHatchPainter({
+    required this.color,
+    this.period = 6,
+    this.strokeWidth = 2,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth;
+    final diag = size.width + size.height;
+    for (double d = -size.height; d < diag; d += period) {
+      canvas.drawLine(
+        Offset(d, 0),
+        Offset(d - size.height, size.height),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleHatchPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.period != period ||
+      oldDelegate.strokeWidth != strokeWidth;
 }
 
 /// C16 — the numeric keypad built from [NuKey]s

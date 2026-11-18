@@ -63,6 +63,10 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildCosmicPill(context, theme)
             : _buildCosmicText(context, theme);
+      case NuThemeId.doodleNotebook:
+        return widget.variant == NuLinkButtonVariant.pill
+            ? _buildDoodlePill(context, theme)
+            : _buildDoodleText(context, theme);
       case NuThemeId.tealGlow:
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildPill(context, theme)
@@ -71,6 +75,122 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         throw UnimplementedError(
             'NuLinkButton for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C07 — "Underlined handwriting link, blue" (component-spec §3 Theme G).
+  /// Registry `.btn-link`: ballpoint-blue text with a wavy underline
+  /// (`text-decoration-style: wavy`) — a decoration Flutter supports
+  /// natively, no painter needed.
+  Widget _buildDoodleText(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedOpacity(
+            opacity: _pressed ? 0.6 : 1,
+            duration: duration,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: 16, color: theme.primary),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    widget.label,
+                    style: theme.caption.copyWith(
+                      color: theme.primary,
+                      decoration: TextDecoration.underline,
+                      decorationStyle: TextDecorationStyle.wavy,
+                      decorationColor: theme.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// No dedicated registry sample for the pill variant (unused by any
+  /// caller today, like the other themes' own note) — same ink-outlined
+  /// paper-pill chrome [NuSecondaryButton]'s C06 build uses.
+  Widget _buildDoodlePill(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final height = NuSizes.resolve(context).buttonLink;
+    final fontSize = height * 0.38;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedContainer(
+            duration: duration,
+            transform: Matrix4.translationValues(0, _pressed ? 2 : 0, 0),
+            transformAlignment: Alignment.center,
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: theme.surface,
+              borderRadius: BorderRadius.circular(height / 2),
+              border:
+                  Border.all(color: theme.outline, width: theme.outlineWidth),
+              boxShadow: [
+                BoxShadow(
+                  offset: Offset(theme.edgeShadowDepth, theme.edgeShadowDepth),
+                  color: theme.outline,
+                ),
+              ],
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.icon != null) ...[
+                      Icon(widget.icon,
+                          size: widget.iconSize, color: theme.onSurface),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(
+                      widget.label,
+                      style: theme.label
+                          .copyWith(fontSize: fontSize, color: theme.onSurface),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// C07 — "Text link teal with a small sparkle icon"

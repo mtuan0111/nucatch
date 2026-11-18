@@ -58,12 +58,55 @@ class NuToast extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuToast for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C27 — "Sticky-note yellow strip with handwriting" (component-spec §3
+  /// Theme G). Registry `.toast`: highlighter-yellow fill, 2px ink border,
+  /// no radius, tilted -1deg like a hand-stuck sticky note.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return Transform.rotate(
+      angle: -1 * 3.14159265 / 180,
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: theme.gold,
+          border: Border.all(color: theme.outline, width: theme.outlineWidth),
+          boxShadow: [
+            BoxShadow(
+              offset: Offset(theme.edgeShadowDepth, theme.edgeShadowDepth),
+              color: theme.outline,
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 18, color: theme.onSurface),
+              const SizedBox(width: 10),
+            ],
+            Flexible(
+              child: Text(
+                message,
+                style: theme.body.copyWith(color: theme.onSurface),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// C27 — "Glass bar, teal text" (`design/nucatch-component-spec.md`

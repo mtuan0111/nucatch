@@ -56,7 +56,9 @@ class NuEquationChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    if (theme.id != NuThemeId.tealGlow && theme.id != NuThemeId.cosmic) {
+    if (theme.id != NuThemeId.tealGlow &&
+        theme.id != NuThemeId.cosmic &&
+        theme.id != NuThemeId.doodleNotebook) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }
@@ -180,9 +182,13 @@ class _EquationButtonState extends State<_EquationButton>
                 builder: (context, child) {
                   final pressT =
                       motion.pressCurve.transform(_pressController.value);
-                  return theme.id == NuThemeId.cosmic
-                      ? _buildCosmic(theme, pressT, highlight)
-                      : _buildTealGlow(theme, pressT, highlight);
+                  if (theme.id == NuThemeId.cosmic) {
+                    return _buildCosmic(theme, pressT, highlight);
+                  }
+                  if (theme.id == NuThemeId.doodleNotebook) {
+                    return _buildDoodleNotebook(theme, pressT, highlight);
+                  }
+                  return _buildTealGlow(theme, pressT, highlight);
                 },
               ),
             ),
@@ -270,6 +276,45 @@ class _EquationButtonState extends State<_EquationButton>
     );
   }
 
+  /// No dedicated registry row for Pick Right's own choice pills — same
+  /// ink-outlined paper-key chrome [NuKey]'s C16 build uses, with the
+  /// reveal swapping to the pale-green `success` tint + border instead of
+  /// Teal Glow's `gradSuccess` gradient.
+  Widget _buildDoodleNotebook(NuTheme theme, double pressT, bool highlight) {
+    final translate = lerpDouble(0, 2, pressT)!;
+    final shadowOffset = lerpDouble(theme.edgeShadowDepth, 1, pressT)!;
+    final fill = highlight ? theme.primaryContainer : theme.surface;
+    final border = highlight
+        ? theme.success
+        : (widget.isSelected && !widget.revealCorrect
+            ? theme.primary
+            : theme.outline);
+
+    return Transform.translate(
+      offset: Offset(translate, translate),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(theme.radiusCard),
+          border: Border.all(
+            color: border,
+            width: widget.isSelected && !widget.revealCorrect
+                ? theme.outlineWidth + 0.8
+                : theme.outlineWidth,
+          ),
+          boxShadow: [
+            BoxShadow(
+              offset: Offset(shadowOffset, shadowOffset),
+              color: theme.outline,
+            ),
+          ],
+        ),
+        child: _label(theme),
+      ),
+    );
+  }
+
   Widget _label(NuTheme theme) {
     return Center(
       child: Padding(
@@ -277,7 +322,8 @@ class _EquationButtonState extends State<_EquationButton>
         child: Text(
           widget.label,
           textAlign: TextAlign.center,
-          style: (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
+          style:
+              (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),

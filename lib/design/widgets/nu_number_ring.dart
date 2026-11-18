@@ -148,12 +148,87 @@ class _NuNumberRingState extends State<NuNumberRing>
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       default:
         throw UnimplementedError(
             'NuNumberRing for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// C17 — "Handwritten blue-ink digits... circled by a pencil loop (the
+  /// countdown erases it)" (component-spec §3 Theme G). Registry
+  /// `.countdown`: a tilted, slightly elliptical hand-drawn ring (no
+  /// disc/track fill, no glow) with the number in the display font —
+  /// deliberately NOT Teal Glow's dark disc + glossy glow arc. The ring's
+  /// "wobble" is the registry's own tilt + elliptical radii (same
+  /// asymmetric-shape convention documented in `doodle_notebook.dart`),
+  /// not a per-frame jittered path.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return Semantics(
+      container: true,
+      label: 'Number ${widget.value}',
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: AnimatedBuilder(
+            animation: Listenable.merge(
+                [_progressController, _feedbackController, _explodeController]),
+            builder: (context, _) {
+              final feedbackT = _feedbackController.value;
+              final isWrong = widget.feedback == NuRingFeedback.wrong &&
+                  _feedbackController.isAnimating;
+              final shakeX = isWrong ? _shakeOffset(feedbackT) : 0.0;
+              final explodeT = _explodeController.value;
+              final explodeScale = _explodeScale(explodeT);
+              final explodeOpacity = _explodeOpacity(explodeT);
+              final ringColor = switch (widget.feedback) {
+                NuRingFeedback.correct => theme.success,
+                NuRingFeedback.wrong =>
+                  Color.lerp(theme.error, theme.outline, 1 - feedbackT)!,
+                NuRingFeedback.none => theme.outline,
+              };
+              return Transform.translate(
+                offset: Offset(shakeX, 0),
+                child: CustomPaint(
+                  painter: _DoodlePencilLoopPainter(
+                    progress: _progressAnimation.value,
+                    track: theme.outline.withValues(alpha: 0.25),
+                    arc: ringColor,
+                  ),
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: Opacity(
+                        opacity: explodeOpacity,
+                        child: Transform.scale(
+                          scale: explodeScale,
+                          child: SizedBox(
+                            width: widget.size * 0.78,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                widget.value,
+                                style: theme.display.copyWith(
+                                  fontSize: widget.size * 0.365,
+                                  decoration: TextDecoration.none,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   /// Signature motif 5 ("numbers glow like starlight inside a planetary
@@ -600,4 +675,68 @@ class _CosmicRingPainter extends CustomPainter {
       oldDelegate.glowColor != glowColor ||
       oldDelegate.starColor != starColor ||
       oldDelegate.errorColor != errorColor;
+}
+
+/// A tilted, slightly elliptical hand-drawn ring — registry `.countdown`'s
+/// `<ellipse rx="58" ry="52" transform="rotate(-4)">`, drawn as a drain arc
+/// (full at [progress] 1, erased down to nothing at 0) rather than a static
+/// outline, so the countdown reads as "the loop erases itself" (component
+/// spec C17). No disc/track fill and no glow — flat ink/color stroke only.
+class _DoodlePencilLoopPainter extends CustomPainter {
+  final double progress;
+  final Color track;
+  final Color arc;
+
+  _DoodlePencilLoopPainter({
+    required this.progress,
+    required this.track,
+    required this.arc,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final rx = size.width * 0.42;
+    final ry = size.height * 0.37;
+    final rect = Rect.fromCenter(center: center, width: rx * 2, height: ry * 2);
+    final strokeWidth = size.width * 0.035;
+
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(-4 * math.pi / 180);
+    canvas.translate(-center.dx, -center.dy);
+
+    canvas.drawArc(
+      rect,
+      0,
+      2 * math.pi,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..color = track,
+    );
+
+    final sweep = 2 * math.pi * progress.clamp(0.0, 1.0);
+    if (sweep > 0) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth
+          ..strokeCap = StrokeCap.round
+          ..color = arc,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodlePencilLoopPainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.track != track ||
+      oldDelegate.arc != arc;
 }

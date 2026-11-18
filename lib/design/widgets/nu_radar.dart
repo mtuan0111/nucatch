@@ -80,10 +80,40 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
         return _buildShared(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       default:
         throw UnimplementedError(
             'NuRadar for ${theme.id} is not implemented yet.');
     }
+  }
+
+  /// No dedicated registry row for this purely-decorative background
+  /// flourish, and Theme Lock forbids gradients/glow/blur entirely — a
+  /// flat ink-outlined "hand-drawn compass" instead of [_buildShared]'s
+  /// radial-fill-and-glow rings: concentric wobbly circles, a crosshair,
+  /// and a rotating needle line standing in for the sweep.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    final pink = widget.tone == NuRadarTone.tertiary;
+    final accent = pink ? theme.tertiary : theme.primary;
+    final size = widget.size / 1.2;
+
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: AnimatedBuilder(
+          animation: _sweepController,
+          builder: (context, _) => CustomPaint(
+            painter: _DoodleCompassPainter(
+              t: _sweepController.value,
+              ink: theme.outline,
+              accent: accent,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildShared(NuTheme theme) {
@@ -198,4 +228,60 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// A hand-drawn-looking compass: 3 concentric ink rings, a crosshair, and
+/// a rotating needle line (standing in for [_buildShared]'s gradient
+/// sweep) with two small accent dot "blips" — everything flat/opaque, no
+/// gradients or blur per the Theme Lock.
+class _DoodleCompassPainter extends CustomPainter {
+  final double t;
+  final Color ink;
+  final Color accent;
+
+  _DoodleCompassPainter(
+      {required this.t, required this.ink, required this.accent});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final maxR = size.width / 2;
+    final ringPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = ink.withValues(alpha: 0.35);
+    for (final f in [1.0, 0.72, 0.44]) {
+      canvas.drawCircle(center, maxR * f, ringPaint);
+    }
+    canvas.drawLine(Offset(center.dx - maxR, center.dy),
+        Offset(center.dx + maxR, center.dy), ringPaint);
+    canvas.drawLine(Offset(center.dx, center.dy - maxR),
+        Offset(center.dx, center.dy + maxR), ringPaint);
+
+    final angle = t * 2 * math.pi;
+    final needleEnd =
+        center + Offset(math.cos(angle), math.sin(angle)) * maxR * 0.9;
+    canvas.drawLine(
+      center,
+      needleEnd,
+      Paint()
+        ..color = accent
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+    );
+
+    for (final f in [(-0.56, -0.60), (0.56, 0.60)]) {
+      canvas.drawCircle(
+        center + Offset(f.$1 * maxR, f.$2 * maxR),
+        maxR * 0.045,
+        Paint()..color = accent,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleCompassPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.ink != ink ||
+      oldDelegate.accent != accent;
 }
