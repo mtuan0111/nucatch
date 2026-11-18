@@ -13,9 +13,11 @@ const _softGold = Color(0xFFFFD60A);
 const _textPrimary = Color(0xFFFFFFFF);
 const _textMuted = Color(0xFFB0B0B0);
 
-// Cosmic theme palette — deep space galaxy with aurora accents.
-const _deepNavy = Color(0xFF0F1729);
-const _indigo = Color(0xFF1B1150);
+// Cosmic theme palette — deep space galaxy with aurora accents. The
+// background gradient's own stops (bg-0/bg-1/bg-2) are inlined as literals
+// directly on `background:` below — not these two — because the registry
+// HTML's `.device-frame` recipe needs exact hex values, and no other field
+// in this file uses the deep-navy/indigo shades standalone.
 const _onAurora = Color(0xFF05201F);
 const _auroraContainer = Color(0xFF1A4D47);
 const _onAuroraContainer = Color(0xFF9FD9D5);
@@ -140,16 +142,21 @@ class CosmicTheme extends NuTheme {
       : super(
           id: NuThemeId.cosmic,
           name: 'Cosmic',
+          // `cosmic_registry.html`/`cosmic_screens_*.html` `.device-frame`
+          // (the screen-content reference, not the page chrome): CSS
+          // `linear-gradient(160deg, var(--bg-0) 0%, var(--bg-1) 45%,
+          // var(--bg-2) 100%)` — 3 stops, no return to bg-0. Begin/end are
+          // the unit-circle point for 160deg (CSS angle convention: 0deg
+          // = up, clockwise; dir = (sin160, -cos160) = (0.342, 0.9397)).
           background: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment(-0.342, -0.9397),
+            end: Alignment(0.342, 0.9397),
             colors: [
               Color(0xFF0F1729),
               Color(0xFF1B1550),
               Color(0xFF2B1560),
-              Color(0xFF0F1729)
             ],
-            stops: [0, 0.3, 0.7, 1],
+            stops: [0, 0.45, 1],
           ),
           gradGlass: _gradGlass,
           primary: _auroraTealth,

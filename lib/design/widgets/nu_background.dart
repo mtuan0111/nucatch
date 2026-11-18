@@ -428,18 +428,21 @@ class _CosmicBackgroundPainter extends CustomPainter {
         tint: 0.35);
   }
 
-  /// Three large, soft radial blobs standing in for the mockups' painted
-  /// nebula clouds — fixed fractional positions (not `Random`-seeded like
-  /// the star layers) so every screen shows the same backdrop, weighted
-  /// toward the lower two-thirds of the frame to match the sampled
-  /// reference (component board + screens-montage parity both show the
-  /// clearest color concentrated low, not full-bleed).
+  /// Two large, soft radial blobs standing in for `cosmic_registry.html`'s
+  /// painted nebula clouds — fixed fractional positions (not
+  /// `Random`-seeded like the star layers) so every screen shows the same
+  /// backdrop. Positions/alphas transcribed from the HTML's own three
+  /// independent samples of this gradient (`body`'s page background,
+  /// `.device-frame`'s screen-content background, and the `C01` board
+  /// swatch), which all agree: violet top-left (`radial-gradient(900px
+  /// 500px at 15% 0%, rgba(157,78,221,.25), ...)`), teal top-right
+  /// (`...at 85% 15%, rgba(0,212,212,.16), ...)`) — not the lower-two-thirds
+  /// placement an earlier pass guessed from a JPEG montage crop.
   void _paintNebulaClouds(Canvas canvas, Size size) {
     final shortest = math.min(size.width, size.height);
     final blobs = <(double, double, double, Color, double)>[
-      (0.16, 0.86, 0.62, nebulaTertiary, 0.30),
-      (0.70, 0.64, 0.70, nebulaPrimary, 0.26),
-      (0.88, 0.28, 0.42, nebulaTertiary, 0.14),
+      (0.15, 0.02, 0.95, nebulaTertiary, 0.26),
+      (0.85, 0.17, 0.85, nebulaPrimary, 0.16),
     ];
     for (final (fx, fy, rFrac, color, alpha) in blobs) {
       final center = Offset(size.width * fx, size.height * fy);
