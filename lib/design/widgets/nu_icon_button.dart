@@ -76,6 +76,8 @@ class _NuIconButtonState extends State<NuIconButton>
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
@@ -269,6 +271,67 @@ class _NuIconButtonState extends State<NuIconButton>
                         ],
                       ),
                     ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// No dedicated registry row for this generic glass icon button — same
+  /// ink-outlined paper-circle treatment [NuBackButton]'s C02 uses (no
+  /// glass/blur anywhere in this theme).
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final size = widget.small ? sizes.iconButton : sizes.touch;
+    final iconSize = size * 0.5;
+    final color = widget.iconColor ?? theme.primary;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT = _pressController.value;
+                final scale = 1 - pressT * 0.08;
+                return Transform.scale(
+                  scale: scale,
+                  child: Container(
+                    width: size,
+                    height: size,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: theme.surface,
+                      border: Border.all(
+                          color: theme.outline, width: theme.outlineWidth),
+                      boxShadow: [
+                        BoxShadow(
+                          offset: Offset(
+                              theme.edgeShadowDepth, theme.edgeShadowDepth),
+                          color: theme.outline,
+                        ),
+                      ],
+                    ),
+                    child: Icon(widget.icon, size: iconSize, color: color),
                   ),
                 );
               },

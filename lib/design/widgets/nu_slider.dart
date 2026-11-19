@@ -55,6 +55,8 @@ class _NuSliderState extends State<NuSlider> {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
@@ -305,6 +307,104 @@ class _NuSliderState extends State<NuSlider> {
                 style: theme.caption.copyWith(
                   color: theme.onSurface,
                   fontWeight: FontWeight.bold,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C13 — "Hand-drawn line with a scribbled knob" (component-spec §3
+  /// Theme G). A plain ink track with the filled portion in ballpoint
+  /// blue, a hand-drawn ink-outlined paper disc thumb (no glow, no
+  /// gradient), and a paper value badge.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    final label = (widget.labelBuilder ?? (v) => v.round().toString())(
+        widget.min + _fraction * (widget.max - widget.min));
+    const trackHeight = 2.0;
+
+    return Opacity(
+      opacity: _disabled ? 0.4 : 1,
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth - _thumbSize;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - _thumbSize / 2, width),
+                    onHorizontalDragUpdate: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx - _thumbSize / 2, width),
+                    onHorizontalDragEnd: _disabled
+                        ? null
+                        : (_) => setState(() => _dragFraction = null),
+                    child: SizedBox(
+                      height: 44,
+                      child: Stack(
+                        alignment: Alignment.centerLeft,
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            height: trackHeight,
+                            color: theme.outline,
+                          ),
+                          FractionallySizedBox(
+                            widthFactor: _fraction,
+                            child: Container(
+                              height: trackHeight,
+                              color: theme.primary,
+                            ),
+                          ),
+                          Positioned(
+                            left: _fraction * width,
+                            child: Container(
+                              width: _thumbSize,
+                              height: _thumbSize,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: theme.surface,
+                                border:
+                                    Border.all(color: theme.outline, width: 2),
+                                boxShadow: [
+                                  BoxShadow(
+                                    offset: const Offset(2, 2),
+                                    color: theme.outline,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: theme.surface,
+                border:
+                    Border.all(color: theme.outline, width: theme.outlineWidth),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                label,
+                style: theme.caption.copyWith(
+                  color: theme.onSurface,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),

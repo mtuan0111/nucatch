@@ -26,6 +26,8 @@ class NuPanel extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
@@ -146,6 +148,60 @@ class NuPanel extends StatelessWidget {
                     const SizedBox(width: 8),
                   ],
                   Text(label!, style: theme.label.copyWith(color: theme.error)),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C09 — "Hand-drawn box, paper fill, header with highlighter underline"
+  /// (component-spec §3 Theme G). No [LiquidGlassLens] (no blur/glass in
+  /// this theme) — a flat ink-outlined paper card; the header label sits
+  /// over a yellow highlighter-marker bar instead of an icon tint.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        border: Border.all(color: theme.outline, width: theme.outlineWidth),
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+        boxShadow: [
+          BoxShadow(
+            offset: Offset(theme.edgeShadowDepth, theme.edgeShadowDepth),
+            color: theme.outline,
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (label != null) ...[
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: theme.primary),
+                    const SizedBox(width: 8),
+                  ],
+                  Stack(
+                    children: [
+                      Positioned(
+                        left: -2,
+                        right: -2,
+                        bottom: 1,
+                        child: Container(
+                            height: 6,
+                            color: theme.gold.withValues(alpha: 0.8)),
+                      ),
+                      Text(label!, style: theme.label),
+                    ],
+                  ),
                 ],
               ),
               const SizedBox(height: 12),

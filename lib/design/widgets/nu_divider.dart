@@ -18,6 +18,8 @@ class NuDivider extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow();
       case NuThemeId.retroPixel:
@@ -61,6 +63,20 @@ class NuDivider extends StatelessWidget {
           painter: _DottedLinePainter(
               color: theme.onSurface.withValues(alpha: 0.15)),
         ),
+      ),
+    );
+  }
+
+  /// C29 — "Wobbly pencil line" (component-spec §3 Theme G). The registry's
+  /// own `<svg>` divider is a single `Q`-curve wave repeated via `T`
+  /// (period 40, amplitude 4) stroked in pencil grey — ported directly as a
+  /// `Path` instead of the straight 1px rule every other theme uses here.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return SizedBox(
+      height: 10,
+      child: CustomPaint(
+        size: const Size(double.infinity, 10),
+        painter: _DoodleWavyLinePainter(color: theme.muted),
       ),
     );
   }
@@ -127,5 +143,42 @@ class _DottedLinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DottedLinePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// `M0 5 Q20 1 40 5 T80 5 T120 5…` — a repeating quadratic-bezier wave,
+/// period 40 logical px, amplitude 4, scaled horizontally to fill [size].
+class _DoodleWavyLinePainter extends CustomPainter {
+  final Color color;
+  const _DoodleWavyLinePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const period = 40.0;
+    const amplitude = 4.0;
+    final midY = size.height / 2;
+    final path = Path()..moveTo(0, midY);
+    var x = 0.0;
+    var up = true;
+    while (x < size.width) {
+      final controlX = x + period / 2;
+      final controlY = up ? midY - amplitude : midY + amplitude;
+      final endX = x + period;
+      path.quadraticBezierTo(controlX, controlY, endX, midY);
+      x = endX;
+      up = !up;
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleWavyLinePainter oldDelegate) =>
       oldDelegate.color != color;
 }

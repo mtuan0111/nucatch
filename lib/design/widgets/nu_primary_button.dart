@@ -134,6 +134,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         return _buildNeonArcade(context, theme, motion);
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme, motion);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
       case NuThemeId.retroPixel:
@@ -337,6 +339,143 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                               ),
                             ],
                           ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C05 — "Wobbly rounded-rect ink outline + highlighter fill (slightly
+  /// offset, rough edges); text ink. Offset ink 'shadow' line (3,3)"
+  /// (component-spec §3 Theme G). Registry `.btn-primary`'s own wobble is
+  /// an elliptical/asymmetric `border-radius` per corner, not a jittered
+  /// path — ported the same way here (same convention
+  /// `doodle_notebook.dart`'s `radiusButton` doc comment documents for
+  /// every other wobble shape in this theme). Press = ink squiggle hatch +
+  /// slight settle, no gradient/glow pulse (Theme Lock: "no gradients").
+  Widget _buildDoodleNotebook(
+      BuildContext context, NuTheme theme, NuMotion motion) {
+    final sizes = NuSizes.resolve(context);
+    final height = _heightFor(sizes);
+    final iconSize = _iconSizeFor(height);
+    final fontSize = height * 0.37;
+    final label =
+        theme.labelUppercase ? widget.label.toUpperCase() : widget.label;
+
+    return Focus(
+      focusNode: widget.focusNode,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      onKeyEvent: (node, event) {
+        if (_disabled) return KeyEventResult.ignored;
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.space)) {
+          widget.onPressed!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Semantics(
+        button: true,
+        enabled: !_disabled,
+        label: label,
+        child: GestureDetector(
+          onTapDown: _disabled ? null : _handleTapDown,
+          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTap: _disabled ? null : widget.onPressed,
+          child: Opacity(
+            opacity: _disabled ? 0.4 : 1,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(height / 2 + 2),
+                border: _focused
+                    ? Border.all(color: theme.primary, width: 2)
+                    : null,
+              ),
+              padding: const EdgeInsets.all(2),
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _pressController,
+                  builder: (context, child) {
+                    final pressT =
+                        motion.pressCurve.transform(_pressController.value);
+                    final translate = lerpDouble(0, 2, pressT)!;
+                    final shadowOffset =
+                        lerpDouble(theme.edgeShadowDepth, 1, pressT)!;
+                    return Transform.translate(
+                      offset: Offset(translate, translate),
+                      child: Container(
+                        height: height,
+                        width: double.infinity,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: theme.gradPrimary,
+                          borderRadius: BorderRadius.only(
+                            topLeft: const Radius.circular(26),
+                            topRight: Radius.elliptical(225, 20),
+                            bottomRight: const Radius.circular(20),
+                            bottomLeft: Radius.elliptical(255, 24),
+                          ),
+                          border: Border.all(
+                              color: theme.edgePrimary,
+                              width: theme.outlineWidth),
+                          boxShadow: _disabled
+                              ? const []
+                              : [
+                                  BoxShadow(
+                                    offset: Offset(shadowOffset, shadowOffset),
+                                    color: theme.edgePrimary,
+                                  ),
+                                ],
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            if (pressT > 0)
+                              Positioned.fill(
+                                child: ClipRect(
+                                  child: CustomPaint(
+                                    painter: _DoodleHatchPainter(
+                                      color: theme.outline
+                                          .withValues(alpha: 0.18 * pressT),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (widget.icon != null) ...[
+                                      Icon(widget.icon,
+                                          size: iconSize,
+                                          color: theme.onPrimary),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Text(
+                                      label,
+                                      style: theme.label.copyWith(
+                                        fontSize: fontSize,
+                                        color: theme.onPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     );
@@ -1137,4 +1276,33 @@ class _PressDustPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PressDustPainter oldDelegate) =>
       oldDelegate.color1 != color1 || oldDelegate.color2 != color2;
+}
+
+/// A 45°-diagonal scribble-hatch overlay — Doodle's press feedback inside a
+/// button/key (registry `.btn-primary`/`.key.is-pressed`'s own
+/// `repeating-linear-gradient(45deg, …)` texture), drawn as a
+/// `CustomPainter` instead of a CSS repeating gradient.
+class _DoodleHatchPainter extends CustomPainter {
+  final Color color;
+  const _DoodleHatchPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    const period = 6.0;
+    final diag = size.width + size.height;
+    for (double d = -size.height; d < diag; d += period) {
+      canvas.drawLine(
+        Offset(d, 0),
+        Offset(d - size.height, size.height),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleHatchPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

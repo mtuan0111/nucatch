@@ -61,7 +61,8 @@ class NuEquationChoices extends StatelessWidget {
         theme.id != NuThemeId.cosmic &&
         theme.id != NuThemeId.retroPixel &&
         theme.id != NuThemeId.boldSwiss &&
-        theme.id != NuThemeId.clayToy) {
+        theme.id != NuThemeId.clayToy &&
+        theme.id != NuThemeId.doodleNotebook) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }
@@ -193,6 +194,8 @@ class _EquationButtonState extends State<_EquationButton>
                       _buildBoldSwiss(theme, pressT, highlight),
                     NuThemeId.clayToy =>
                       _buildClayToy(theme, pressT, highlight),
+                    NuThemeId.doodleNotebook =>
+                      _buildDoodleNotebook(theme, pressT, highlight),
                     _ => _buildTealGlow(theme, pressT, highlight),
                   };
                 },
@@ -427,6 +430,45 @@ class _EquationButtonState extends State<_EquationButton>
             overflow: TextOverflow.ellipsis,
           ),
         ),
+      ),
+    );
+  }
+
+  /// No dedicated registry row for Pick Right's own choice pills — same
+  /// ink-outlined paper-key chrome [NuKey]'s C16 build uses, with the
+  /// reveal swapping to the pale-green `success` tint + border instead of
+  /// Teal Glow's `gradSuccess` gradient.
+  Widget _buildDoodleNotebook(NuTheme theme, double pressT, bool highlight) {
+    final translate = lerpDouble(0, 2, pressT)!;
+    final shadowOffset = lerpDouble(theme.edgeShadowDepth, 1, pressT)!;
+    final fill = highlight ? theme.primaryContainer : theme.surface;
+    final border = highlight
+        ? theme.success
+        : (widget.isSelected && !widget.revealCorrect
+            ? theme.primary
+            : theme.outline);
+
+    return Transform.translate(
+      offset: Offset(translate, translate),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(theme.radiusCard),
+          border: Border.all(
+            color: border,
+            width: widget.isSelected && !widget.revealCorrect
+                ? theme.outlineWidth + 0.8
+                : theme.outlineWidth,
+          ),
+          boxShadow: [
+            BoxShadow(
+              offset: Offset(shadowOffset, shadowOffset),
+              color: theme.outline,
+            ),
+          ],
+        ),
+        child: _label(theme),
       ),
     );
   }

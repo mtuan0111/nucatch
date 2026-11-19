@@ -28,6 +28,8 @@ class NuScreenTitle extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
@@ -64,6 +66,38 @@ class NuScreenTitle extends StatelessWidget {
           TextSpan(text: '$text '),
           TextSpan(
               text: accentText, style: theme.h1.copyWith(color: theme.error)),
+        ],
+      ),
+    );
+  }
+
+  /// C03 — "H1 Gochi Hand 30 ink blue #2F6BFF + scribbled underline"
+  /// (component-spec §3 Theme G). The registry's whole title runs in
+  /// `theme.primary` (not the generic ink `theme.h1` color every other
+  /// screen heading uses) with a short rotated highlighter-yellow bar
+  /// underneath (`.screen-title::after`) — both overrides are local to this
+  /// one widget, same scoping as Cosmic's sparkle glyph below.
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    final style = theme.h1.copyWith(color: theme.primary);
+    final textSpan = accentText == null
+        ? TextSpan(text: text, style: style)
+        : TextSpan(style: style, children: [
+            TextSpan(text: '$text '),
+            TextSpan(text: accentText),
+          ]);
+    return IntrinsicWidth(
+      child: Stack(
+        children: [
+          RichText(textAlign: textAlign, text: textSpan),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: -5,
+            child: Transform.rotate(
+              angle: -1 * 3.14159265 / 180,
+              child: Container(height: 4, color: theme.gold),
+            ),
+          ),
         ],
       ),
     );

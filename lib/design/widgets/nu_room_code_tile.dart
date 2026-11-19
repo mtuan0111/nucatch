@@ -35,6 +35,8 @@ class NuRoomCodeTile extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
@@ -88,6 +90,42 @@ class NuRoomCodeTile extends StatelessWidget {
         style: TextStyle(
           fontFamily: theme.h1.fontFamily,
           fontWeight: FontWeight.w800,
+          fontSize: key * 0.55,
+          color: theme.onSurface,
+        ),
+      ),
+    );
+  }
+
+  /// C23 — "Hand-drawn square with a handwritten digit" (component-spec §3
+  /// Theme G). Registry `.room-tile`: paper-card fill, 2px ink border,
+  /// asymmetric per-corner radius, hard ink offset shadow, digit in the
+  /// display (Gochi Hand stand-in) font.
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final key = NuSizes.resolve(context).key;
+    return Container(
+      width: key * 0.82,
+      height: key,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(10),
+          topRight: Radius.circular(12),
+          bottomRight: Radius.circular(9),
+          bottomLeft: Radius.circular(11),
+        ),
+        border: Border.all(color: theme.outline, width: theme.outlineWidth),
+        boxShadow: [
+          BoxShadow(
+            offset: Offset(theme.edgeShadowDepth, theme.edgeShadowDepth),
+            color: theme.outline,
+          ),
+        ],
+      ),
+      child: Text(
+        digit ?? '',
+        style: theme.display.copyWith(
           fontSize: key * 0.55,
           color: theme.onSurface,
         ),

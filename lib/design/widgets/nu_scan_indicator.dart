@@ -62,6 +62,8 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
@@ -212,6 +214,41 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
                 Text('Searching…',
                     style: theme.label.copyWith(color: theme.onSurface)),
               ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// C24 — "Pencil scribble loop spinner" (component-spec §3 Theme G).
+  /// Deliberately NOT [_RadarPainter]'s concentric-rings-and-sweep look
+  /// (the registry's own C23-24 cell shows a single rotating hand-drawn
+  /// loop glyph, no rings at all) — a small ink spiral rotating at rules
+  /// §3b's 1.2s/loop (this controller's own duration stays the shared
+  /// 2.4s; halving its value here reaches 1.2s without touching the
+  /// shared, unconditional `initState`). The registry's own "searching…"
+  /// caption is caller-supplied copy, not drawn by this widget in any
+  /// theme (no current caller passes one — see `grep -rn NuScanIndicator
+  /// lib/`), so none is added here either (localization rule: never
+  /// hardcode a user-facing string).
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final loopT = (_controller.value * 2) % 1.0;
+          return SizedBox(
+            width: _size,
+            height: _size,
+            child: Center(
+              child: Transform.rotate(
+                angle: loopT * 2 * math.pi,
+                child: CustomPaint(
+                  size: const Size(60, 60),
+                  painter: _DoodleLoopPainter(color: theme.outline),
+                ),
+              ),
             ),
           );
         },
@@ -441,4 +478,45 @@ class _RadarPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _RadarPainter oldDelegate) =>
       oldDelegate.t != t || oldDelegate.color != color;
+}
+
+/// A single hand-drawn spiral stroke — registry `#i-loop` symbol
+/// (`M12 4c5 0 8 3 8 7s-3.5 7-7 6c-2.4-.6-3.5-2.5-3-4.3.4-1.5 1.8-2 3-1.6`),
+/// approximated as an Archimedean-ish spiral path rather than porting the
+/// exact bezier, since only its silhouette (a pencil "loop") matters here.
+class _DoodleLoopPainter extends CustomPainter {
+  final Color color;
+  const _DoodleLoopPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final maxR = size.shortestSide * 0.42;
+    final path = Path();
+    const turns = 1.6;
+    const steps = 48;
+    for (var i = 0; i <= steps; i++) {
+      final t = i / steps;
+      final angle = t * turns * 2 * math.pi;
+      final r = maxR * t;
+      final p = center + Offset(math.cos(angle), math.sin(angle)) * r;
+      if (i == 0) {
+        path.moveTo(p.dx, p.dy);
+      } else {
+        path.lineTo(p.dx, p.dy);
+      }
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleLoopPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

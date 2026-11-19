@@ -111,6 +111,8 @@ class _NuAnswerInputState extends State<NuAnswerInput>
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
@@ -428,6 +430,67 @@ class _NuAnswerInputState extends State<NuAnswerInput>
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// C18 — "Ruled line with handwriting. Correct: green check drawn.
+  /// Wrong: red cross scribble" (component-spec §3 Theme G). Registry
+  /// `.answer-box`: no box/fill at all — just a 3px ink bottom rule, the
+  /// digits in the display font, and a small caption-size status line
+  /// below (not built here — the caller renders its own status text
+  /// elsewhere; this widget only ever showed the digits + cursor/icon).
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    final (Color textColor, bool strike) = switch (widget.status) {
+      NuAnswerStatus.idle => (theme.onSurface, false),
+      NuAnswerStatus.correct => (theme.success, false),
+      NuAnswerStatus.wrong => (theme.error, true),
+    };
+
+    return RepaintBoundary(
+      child: Container(
+        height: 110,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: theme.outline, width: 3)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.value,
+              style: theme.display.copyWith(
+                fontSize: 48,
+                color: textColor,
+                decoration: strike ? TextDecoration.lineThrough : null,
+                decorationStyle: TextDecorationStyle.wavy,
+                decorationColor: textColor,
+                decorationThickness: 3,
+              ),
+            ),
+            if (widget.status == NuAnswerStatus.correct) ...[
+              const SizedBox(width: 10),
+              Icon(Icons.check, color: textColor, size: 28),
+            ] else if (widget.status == NuAnswerStatus.wrong) ...[
+              const SizedBox(width: 10),
+              Icon(Icons.close, color: textColor, size: 28),
+            ],
+            if (widget.status == NuAnswerStatus.idle)
+              AnimatedBuilder(
+                animation: _cursorController,
+                builder: (context, _) => Opacity(
+                  opacity: _cursorController.value,
+                  child: Container(
+                    width: 4,
+                    height: 44,
+                    margin: const EdgeInsets.only(left: 4),
+                    color: theme.primary,
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

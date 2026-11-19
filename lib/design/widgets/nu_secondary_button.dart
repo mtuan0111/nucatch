@@ -95,6 +95,8 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
         return _buildNeonArcade(theme, motion);
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme, motion);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme, motion);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme, motion);
       case NuThemeId.retroPixel:
@@ -240,6 +242,104 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                                 .copyWith(fontSize: fontSize, color: textColor),
                           ),
                         ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C06 — "Same outline, paper fill, small doodle icon left; text ink"
+  /// (component-spec §3 Theme G). Registry `.btn-secondary`: paper-card
+  /// fill, 2px ink border, wobbly asymmetric (elliptical) corner radii,
+  /// hard ink offset shadow; press = squash toward the shadow (same "ink
+  /// squiggle + slight press" family as the primary button, without the
+  /// highlighter fill). `theme.labelUppercase` (false) wins over
+  /// `widget.caps`'s per-instance default so Doodle never uppercases.
+  Widget _buildDoodleNotebook(
+      BuildContext context, NuTheme theme, NuMotion motion) {
+    final height = NuSizes.resolve(context).buttonSecondary;
+    final fontSize = height * 0.34;
+    final label =
+        theme.labelUppercase ? widget.label.toUpperCase() : widget.label;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: label,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final translate = lerpDouble(0, 2, pressT)!;
+                final shadowOffset =
+                    lerpDouble(theme.edgeShadowDepth, 1, pressT)!;
+                return Transform.translate(
+                  offset: Offset(translate, translate),
+                  child: Container(
+                    height: height,
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: theme.surface,
+                      borderRadius: BorderRadius.only(
+                        topLeft: const Radius.circular(16),
+                        topRight: Radius.elliptical(220, 16),
+                        bottomRight: const Radius.circular(18),
+                        bottomLeft: Radius.elliptical(220, 18),
+                      ),
+                      border: Border.all(
+                          color: theme.outline, width: theme.outlineWidth),
+                      boxShadow: _disabled
+                          ? const []
+                          : [
+                              BoxShadow(
+                                offset: Offset(shadowOffset, shadowOffset),
+                                color: theme.outline,
+                              ),
+                            ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (widget.icon != null) ...[
+                              Icon(widget.icon,
+                                  size: widget.iconSize,
+                                  color: theme.onSurface),
+                              const SizedBox(width: 8),
+                            ],
+                            Text(
+                              label,
+                              style: theme.label.copyWith(
+                                fontSize: fontSize,
+                                color: theme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

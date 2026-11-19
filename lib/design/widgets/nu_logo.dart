@@ -101,6 +101,8 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
         return _buildNeonArcade(theme);
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
@@ -221,6 +223,17 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
         ],
       ),
     );
+  }
+
+  /// Signature motif 1 ("nuCatch hand-lettered in blue ink, lightning N
+  /// doodle, underline scribble"). Deliberately NOT the shared white-on-
+  /// transparent PNG asset (`assets/images/nucatch-logo.png`) — on this
+  /// theme's cream paper background a white wordmark would be nearly
+  /// invisible, the same "build your own lockup" call Neon Arcade already
+  /// makes above for its own reason (no asset of its own yet).
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    return _DoodleLogoContent(
+        theme: theme, variant: widget.variant, size: widget.size);
   }
 
   /// Signature motif 1 ("logo is the nuCatch wordmark orbited by a ring of
@@ -405,6 +418,61 @@ class _NeonArcadeLogoContent extends StatelessWidget {
           style: theme.caption.copyWith(letterSpacing: 3),
         ),
       ],
+    );
+  }
+}
+
+/// Doodle's own hand-lettered wordmark: "nu" in the display font (ink),
+/// "Catch" in the body/UI font (also ink — the registry's masthead keeps
+/// both words one color; the separate blue `.theme` span there is the
+/// *page's* own theme-name label, not part of the app logo), a small
+/// lightning-bolt doodle standing in for the "lightning N doodle" motif,
+/// and a short rotated highlighter-yellow bar underneath for the
+/// "underline scribble". No tagline text (unlike Neon Arcade's own
+/// placeholder lockup) — the component spec names no caption copy for
+/// this theme, and adding one would mean hardcoding a new user-facing
+/// string outside the localization system.
+class _DoodleLogoContent extends StatelessWidget {
+  final NuTheme theme;
+  final NuLogoVariant variant;
+  final double size;
+
+  const _DoodleLogoContent(
+      {required this.theme, required this.variant, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    if (variant == NuLogoVariant.mark) {
+      return Icon(Icons.bolt, color: theme.primary, size: size * 0.6);
+    }
+    final fontSize = size * 0.22;
+    return IntrinsicWidth(
+      child: Stack(
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text('nu', style: theme.display.copyWith(fontSize: fontSize)),
+              Icon(Icons.bolt, color: theme.gold, size: fontSize * 0.7),
+              Text('Catch',
+                  style: theme.body.copyWith(
+                      fontSize: fontSize * 0.75,
+                      color: theme.onSurface,
+                      fontWeight: FontWeight.w600)),
+            ],
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: -4,
+            child: Transform.rotate(
+              angle: -1 * 3.14159265 / 180,
+              child: Container(height: 3, color: theme.gold),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

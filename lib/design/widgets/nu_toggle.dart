@@ -35,6 +35,8 @@ class NuToggle extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
@@ -174,6 +176,40 @@ class NuToggle extends StatelessWidget {
     );
   }
 
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final switchVisual = _buildDoodleSwitchVisual(theme, duration);
+
+    return Semantics(
+      toggled: value,
+      button: true,
+      enabled: onChanged != null,
+      label: label,
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: label == null
+            ? switchVisual
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(label!, style: theme.label),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  switchVisual,
+                ],
+              ),
+      ),
+    );
+  }
+
   Widget _buildBoldSwissSwitchVisual(NuTheme theme, Duration duration) {
     return AnimatedContainer(
       duration: duration,
@@ -232,6 +268,39 @@ class NuToggle extends StatelessWidget {
                 offset: const Offset(0, 2),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C12 — "Doodled pill switch; on = green check fill" (component-spec §3
+  /// Theme G). Paper-card track, ink border; the knob is a plain white-ish
+  /// disc (no gradient per the Theme Lock), the track recolors to the
+  /// pale-green `success` tint when on, matching registry `.toggle.on`.
+  Widget _buildDoodleSwitchVisual(NuTheme theme, Duration duration) {
+    return AnimatedContainer(
+      duration: duration,
+      width: 46,
+      height: 26,
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: value
+            ? Color.lerp(theme.surfaceBright, theme.success, 0.15)
+            : theme.surfaceBright,
+        border: Border.all(color: theme.outline, width: theme.outlineWidth),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: AnimatedAlign(
+        duration: duration,
+        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: value ? theme.success : theme.surfaceBright,
+            border: Border.all(color: theme.outline, width: 1.6),
           ),
         ),
       ),

@@ -44,6 +44,8 @@ class NuChip extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(context, theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
@@ -190,6 +192,80 @@ class NuChip extends StatelessWidget {
                     fontSize: fontSize,
                     fontWeight: FontWeight.w800,
                     color: style.valueColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C10 — "Small hand-drawn oval tag" (component-spec §3 Theme G).
+  /// Registry `.chip`: paper-card fill, ink border, a near-pill border
+  /// radius with one flattened corner (`999px 999px 999px 40%`), tone
+  /// variants only recolor the border/text (`tone-gold`/`tone-danger`/
+  /// `tone-primary`), never the fill. Doodle has no uppercase labels
+  /// (Theme Lock: sentence case) — `theme.labelUppercase` wins over the
+  /// per-tone `uppercase` flag [_styleFor] bakes in for the other themes.
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final size = NuSizes.resolve(context).chip;
+    final fontSize = size * 0.53;
+    if (tone == NuChipTone.timer) {
+      return _buildTimerCircle(theme, size, fontSize);
+    }
+
+    final (borderColor, textColor) = switch (tone) {
+      NuChipTone.gold => (theme.gold, theme.onSurface),
+      NuChipTone.tertiary => (theme.tertiary, theme.onTertiaryContainer),
+      NuChipTone.primary => (theme.primary, theme.primary),
+      NuChipTone.info => (theme.info, theme.onSurface),
+      NuChipTone.success => (theme.success, theme.onSurface),
+      NuChipTone.neutral => (theme.outline, theme.onSurface),
+      NuChipTone.timer => throw StateError('handled above'),
+    };
+
+    return Container(
+      height: size,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        border: Border.all(color: borderColor, width: theme.outlineWidth),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(999),
+          topRight: Radius.circular(999),
+          bottomRight: Radius.circular(999),
+          bottomLeft: Radius.circular(8),
+        ),
+      ),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: fontSize, color: iconColor ?? textColor),
+                const SizedBox(width: 6),
+              ],
+              if (label != null)
+                Text(
+                  theme.labelUppercase ? label!.toUpperCase() : label!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.normal,
+                    color: textColor,
+                  ),
+                ),
+              if (label != null && value != null) const SizedBox(width: 4),
+              if (value != null)
+                Text(
+                  value!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w700,
+                    color: theme.primary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),

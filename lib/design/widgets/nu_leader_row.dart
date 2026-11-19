@@ -77,6 +77,8 @@ class NuLeaderRow extends StatelessWidget {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(context, theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(context, theme);
       default:
         throw UnimplementedError(
             'NuLeaderRow for ${theme.id} is not implemented yet.');
@@ -334,6 +336,62 @@ class NuLeaderRow extends StatelessWidget {
                   ],
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C20 — "rows on ruled lines; 'You' row highlighted yellow"
+  /// (component-spec §3 Theme G). Deliberately not [_buildShared] (its
+  /// pink/blue/green glass gradients + [_Ribbon] bookmark are specific to
+  /// the other two themes' glass language) — a flat dashed-bottom-rule row
+  /// with [NuRankBadge] for ranks 1-3, matching the registry's
+  /// `.leader-row` exactly.
+  Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final semanticsLabel = '$rank. $player, $mode, $date, $score';
+    final kind = switch (rank) {
+      1 => NuRankBadgeKind.one,
+      2 => NuRankBadgeKind.two,
+      3 => NuRankBadgeKind.three,
+      _ => null,
+    };
+
+    return Semantics(
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: Container(
+          constraints: BoxConstraints(minHeight: sizes.row),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          decoration: BoxDecoration(
+            color: isYou ? theme.gold.withValues(alpha: 0.3) : null,
+            border: Border(bottom: BorderSide(color: theme.outline, width: 2)),
+          ),
+          child: Row(
+            children: [
+              if (kind != null)
+                NuRankBadge(kind: kind, width: badgeWidth * 0.6)
+              else
+                SizedBox(
+                  width: badgeWidth * 0.6 * 0.5,
+                  child: Text('$rank',
+                      textAlign: TextAlign.center,
+                      style: theme.display.copyWith(fontSize: 18)),
+                ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(player,
+                    style: theme.body,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              ),
+              Text(score,
+                  style: theme.display.copyWith(
+                    fontSize: 16,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  )),
             ],
           ),
         ),

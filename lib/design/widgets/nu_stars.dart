@@ -36,6 +36,8 @@ class NuStars extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
         return _buildCosmic(theme);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
@@ -154,6 +156,56 @@ class NuStars extends StatelessWidget {
                 size: size,
                 color: i < count ? filledColor : theme.empty,
               ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C19 — "stars = doodled stars filled yellow; hearts = doodled red
+  /// hearts (crossed out when lost)" (component-spec §3 Theme G). Outline
+  /// icons for the empty state (`Icons.star_border`/`favorite_border`)
+  /// instead of a dimmed filled icon; an empty heart additionally gets a
+  /// diagonal ink strike (registry `.hearts .ico.empty{text-decoration:
+  /// line-through}` — approximated with a drawn line since `Icon` has no
+  /// text-decoration of its own).
+  Widget _buildDoodleNotebook(NuTheme theme) {
+    final filledColor = color ?? theme.gold;
+    final gap = (size / 7).roundToDouble();
+    final label =
+        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
+
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              if (shape == NuStarsShape.heart)
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      i < count ? Icons.favorite : Icons.favorite_border,
+                      size: size,
+                      color: i < count ? theme.tertiary : theme.muted,
+                    ),
+                    if (i >= count)
+                      CustomPaint(
+                        size: Size(size, size),
+                        painter: _DoodleStrikePainter(color: theme.muted),
+                      ),
+                  ],
+                )
+              else
+                Icon(
+                  i < count ? Icons.star : Icons.star_border,
+                  size: size,
+                  color: i < count ? filledColor : theme.muted,
+                ),
             ],
           ],
         ),
@@ -294,4 +346,27 @@ class _PixelGlyphPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PixelGlyphPainter oldDelegate) =>
       oldDelegate.heart != heart || oldDelegate.color != color;
+}
+
+/// A single diagonal ink line across the icon's bounds — stands in for
+/// `text-decoration: line-through` on a lost-life heart glyph.
+class _DoodleStrikePainter extends CustomPainter {
+  final Color color;
+  const _DoodleStrikePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawLine(
+      Offset(size.width * 0.14, size.height * 0.5),
+      Offset(size.width * 0.86, size.height * 0.5),
+      Paint()
+        ..color = color
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodleStrikePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

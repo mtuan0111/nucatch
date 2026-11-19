@@ -54,6 +54,12 @@ class NuHud extends StatelessWidget {
     switch (theme.id) {
       case NuThemeId.cosmic:
       case NuThemeId.retroPixel:
+      // C19 — "Level/Score handwritten" (component-spec §3 Theme G): the
+      // shared build already reads every color/font from `NuTheme`
+      // (generic Material icons + `theme.body`) with nothing Teal-Glow-
+      // specific hardcoded, so it renders correctly for Doodle too — same
+      // reasoning this method already applies to fold Cosmic in above.
+      case NuThemeId.doodleNotebook:
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       case NuThemeId.boldSwiss:

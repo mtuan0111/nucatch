@@ -62,6 +62,20 @@ class _VariantLook {
   });
 }
 
+/// Doodle's own C08 per-variant look — deliberately not [_VariantLook]
+/// (whose gradient/glow/highlight fields exist for the other two themes'
+/// glossy/glass recipes, none of which Doodle uses): just a flat tint
+/// fill, an ink-or-tone border, and a text/icon tone. [level] mirrors
+/// [_VariantLook.level] for the difficulty variants' bar glyph.
+class _DoodleLook {
+  final Color fill;
+  final Color border;
+  final Color text;
+  final int level;
+  Color get iconColor => text;
+  const _DoodleLook(this.fill, this.border, this.text, {this.level = 0});
+}
+
 // One-off literals transcribed from `design/canvas/nu.css` — colors scoped
 // to exactly one variant each, not reusable `NuTheme` roles.
 // `design/refs/html/teal_registry.html` `.choice-card.c-combat{color:#fff}`
@@ -196,6 +210,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
         return _buildBoldSwiss(theme, motion);
       case NuThemeId.clayToy:
         return _buildClayToy(theme, motion);
+      case NuThemeId.doodleNotebook:
+        return _buildDoodleNotebook(theme, motion);
       default:
         throw UnimplementedError(
             'NuChoiceCard for ${theme.id} is not implemented yet.');
@@ -431,6 +447,233 @@ class _NuChoiceCardState extends State<NuChoiceCard>
           ),
         ),
       ),
+    );
+  }
+
+  /// C08 — "Hand-drawn box with tape strip at the top corner; variant via
+  /// pen color fill tint 15%... doodle icon in a circle" (component-spec
+  /// §3 Theme G). Built as its own look-up ([_doodleLookFor], not the
+  /// shared [_lookFor]/[_VariantLook], since those bake in the other two
+  /// themes' gradient/glow recipes) — a flat paper-card box, ink border,
+  /// hard offset shadow, a semi-opaque rotated tape strip across the top
+  /// edge, and a per-variant pale tint fill.
+  Widget _buildDoodleNotebook(NuTheme theme, NuMotion motion) {
+    final look = _doodleLookFor(theme);
+    final sizes = NuSizes.resolve(context);
+    final tile = widget.layout == NuChoiceCardLayout.tile;
+    final compact = widget.variant != NuChoiceCardVariant.solo &&
+        widget.variant != NuChoiceCardVariant.combat &&
+        widget.variant != NuChoiceCardVariant.createRoom;
+    final minHeight = compact ? sizes.cardCompact : sizes.card;
+    final iconSize = compact ? sizes.cardCompact * 0.62 : sizes.card * 0.54;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.title,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final translate = lerpDouble(0, 2, pressT)!;
+                final shadowOffset =
+                    lerpDouble(theme.edgeShadowDepth, 1, pressT)!;
+                return Transform.translate(
+                  offset: Offset(translate, translate),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        constraints: BoxConstraints(minHeight: minHeight),
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: look.fill,
+                          border: Border.all(
+                              color: look.border, width: theme.outlineWidth),
+                          borderRadius: BorderRadius.circular(theme.radiusCard),
+                          boxShadow: [
+                            BoxShadow(
+                              offset: Offset(shadowOffset, shadowOffset),
+                              color: theme.outline,
+                            ),
+                          ],
+                        ),
+                        child: Padding(
+                          padding: tile
+                              ? const EdgeInsets.all(8)
+                              : const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                          child: tile
+                              ? _doodleTileContent(theme, look)
+                              : _doodleRowContent(theme, sizes, look, iconSize),
+                        ),
+                      ),
+                      Positioned(
+                        top: -8,
+                        left: 22,
+                        child: Transform.rotate(
+                          angle: -4 * 3.14159265 / 180,
+                          child: Container(
+                            width: 38,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              color:
+                                  theme.surfaceBright.withValues(alpha: 0.65),
+                              border: Border.all(
+                                  color: theme.outline.withValues(alpha: 0.35)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  _DoodleLook _doodleLookFor(NuTheme theme) {
+    return switch (widget.variant) {
+      NuChoiceCardVariant.solo ||
+      NuChoiceCardVariant.pickRight =>
+        _DoodleLook(theme.primaryContainer, theme.primary, theme.primary),
+      NuChoiceCardVariant.combat ||
+      NuChoiceCardVariant.createRoom ||
+      NuChoiceCardVariant.joinRoom =>
+        _DoodleLook(theme.tertiaryContainer, theme.tertiary, theme.tertiary),
+      NuChoiceCardVariant.easy => _DoodleLook(
+          Color.lerp(theme.surface, theme.easy, 0.18)!, theme.easy, theme.easy,
+          level: 1),
+      NuChoiceCardVariant.medium => _DoodleLook(
+          theme.primaryContainer, theme.medium, theme.medium,
+          level: 2),
+      NuChoiceCardVariant.hard =>
+        _DoodleLook(theme.surfaceBright, theme.hard, theme.hard, level: 3),
+      NuChoiceCardVariant.extreme =>
+        _DoodleLook(theme.tertiary, theme.outline, theme.extreme, level: 4),
+    };
+  }
+
+  Widget _doodleRowContent(
+      NuTheme theme, NuSizes sizes, _DoodleLook look, double iconSize) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _doodleIconTile(theme, look, iconSize),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      widget.title,
+                      style: theme.h2.copyWith(color: look.text),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (widget.badge != null) ...[
+                    const SizedBox(width: 8),
+                    NuChip(label: widget.badge, tone: NuChipTone.info),
+                  ],
+                ],
+              ),
+              if (widget.description != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  widget.description!,
+                  style: theme.body.copyWith(color: theme.muted, fontSize: 14),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Icon(Icons.chevron_right, color: look.text.withValues(alpha: 0.7)),
+      ],
+    );
+  }
+
+  Widget _doodleTileContent(NuTheme theme, _DoodleLook look) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          widget.title,
+          textAlign: TextAlign.center,
+          style: theme.h2.copyWith(color: look.text),
+        ),
+        if (widget.description != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            widget.description!,
+            textAlign: TextAlign.center,
+            style: theme.body.copyWith(color: theme.muted),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _doodleIconTile(NuTheme theme, _DoodleLook look, double size) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: theme.surfaceBright,
+        border: Border.all(color: look.border, width: theme.outlineWidth),
+      ),
+      child: look.level > 0
+          ? _doodleLevelBars(look)
+          : widget.icon != null
+              ? Icon(widget.icon, color: look.iconColor, size: size * 0.5)
+              : null,
+    );
+  }
+
+  Widget _doodleLevelBars(_DoodleLook look) {
+    const heights = [8.0, 14.0, 20.0, 26.0];
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < 4; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Container(
+            width: 6,
+            height: heights[i],
+            decoration: BoxDecoration(
+              color:
+                  i < look.level ? look.text : look.text.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ],
     );
   }
 
