@@ -50,6 +50,8 @@ class NuChip extends StatelessWidget {
         return _buildRetroPixel(context, theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(context, theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuChip for ${theme.id} is not implemented yet.');
@@ -196,6 +198,150 @@ class NuChip extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// C10 — "Tiny clay pill in tone pastel"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.chip`/`.chip.tone-*` — a flat clay-cream pill with a soft blurred
+  /// drop shadow and no border (unlike Teal Glow/Cosmic's outline+glow
+  /// recipe).
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final size = NuSizes.resolve(context).chip;
+    final fontSize = size * 0.5;
+    if (tone == NuChipTone.timer) {
+      return _buildClayTimerCircle(theme, size, fontSize);
+    }
+
+    final style = _clayStyleFor(theme);
+    return Container(
+      height: size,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: style.background,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            offset: const Offset(0, 2),
+            blurRadius: 5,
+            spreadRadius: -1,
+            color: theme.onSurface.withValues(alpha: 0.18),
+          ),
+        ],
+      ),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon,
+                    size: fontSize * 0.85, color: iconColor ?? style.textColor),
+                const SizedBox(width: 6),
+              ],
+              if (label != null)
+                Text(
+                  label!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.bold,
+                    color: style.textColor,
+                  ),
+                ),
+              if (label != null && value != null) const SizedBox(width: 4),
+              if (value != null)
+                Text(
+                  value!,
+                  style: theme.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.bold,
+                    color: style.valueColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildClayTimerCircle(NuTheme theme, double size, double fontSize) {
+    final text = value ?? label ?? '';
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: theme.energy,
+        boxShadow: [
+          BoxShadow(
+            offset: const Offset(0, 4),
+            blurRadius: 8,
+            spreadRadius: -2,
+            color: theme.onSurface.withValues(alpha: 0.25),
+          ),
+        ],
+      ),
+      child: icon != null
+          ? Icon(icon, size: fontSize, color: theme.onSurface)
+          : Text(
+              text,
+              style: theme.label.copyWith(
+                fontSize: fontSize,
+                color: theme.onSurface,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+    );
+  }
+
+  /// Registry CSS has only 4 chip looks (`tone-mint`, `tone-gold`,
+  /// `tone-danger`, bare neutral) against [NuChipTone]'s 7 values — `gold`
+  /// maps 1:1 (`tone-gold`), `primary`/`success` both map to the mint tone
+  /// (closest pastel to the generic "positive" meaning), `tertiary`/`info`
+  /// fall back to the theme's own tertiary/info container tokens (same
+  /// pastel-pill construction, just not a registry-named tone) — a small,
+  /// accepted deviation, not a missing look.
+  _NuChipStyle _clayStyleFor(NuTheme theme) {
+    switch (tone) {
+      case NuChipTone.neutral:
+        return _NuChipStyle(
+          background: theme.container,
+          textColor: theme.onSurface,
+          valueColor: theme.error,
+        );
+      case NuChipTone.primary:
+      case NuChipTone.success:
+        return _NuChipStyle(
+          background: theme.primaryContainer,
+          textColor: theme.onPrimaryContainer,
+          valueColor: theme.onPrimaryContainer,
+        );
+      case NuChipTone.tertiary:
+        return _NuChipStyle(
+          background: theme.tertiaryContainer,
+          textColor: theme.onTertiaryContainer,
+          valueColor: theme.onTertiaryContainer,
+        );
+      case NuChipTone.info:
+        return _NuChipStyle(
+          background: theme.infoContainer,
+          textColor: theme.onSurface,
+          valueColor: theme.onSurface,
+        );
+      case NuChipTone.gold:
+        // Registry `.chip.tone-gold{background:#FFE9AD; color:#6B4A05;}` —
+        // one-off literals, no existing theme token matches exactly.
+        return _NuChipStyle(
+          background: const Color(0xFFFFE9AD),
+          textColor: const Color(0xFF6B4A05),
+          valueColor: const Color(0xFF6B4A05),
+        );
+      case NuChipTone.timer:
+        throw StateError('handled above');
+    }
   }
 
   Widget _buildTimerCircle(NuTheme theme, double size, double fontSize) {

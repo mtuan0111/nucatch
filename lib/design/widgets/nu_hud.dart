@@ -58,6 +58,8 @@ class NuHud extends StatelessWidget {
         return _buildTealGlow(context, theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(context, theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuHud for ${theme.id} is not implemented yet.');
@@ -112,6 +114,52 @@ class NuHud extends StatelessWidget {
     );
   }
 
+  /// C19 — "Clay pills for Level/Score; progress = clay groove with mint
+  /// fill; stars = clay stars; hearts = coral clay hearts"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.hud-pill` — unlike Teal Glow/Cosmic's plain inline "icon + Label:
+  /// Value" row, Clay Toy wraps level/score in actual cream clay pill chips
+  /// with a small muted label line stacked above a bold value line.
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (progress != null) ...[
+          NuProgressBar(
+            key: progressBarKey,
+            progress: progress!,
+            height: sizes.progress,
+            semanticsLabel: 'Level progress',
+          ),
+          const SizedBox(height: 10),
+        ],
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(child: _clayStat(levelLabel, level, theme)),
+            const SizedBox(width: 12),
+            Flexible(child: _clayStat(scoreLabel, score, theme, key: scoreKey)),
+          ],
+        ),
+        if (stars != null) ...[
+          const SizedBox(height: 10),
+          Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: NuStars(
+                key: starsKey,
+                count: stars!,
+                total: stars! < 3 ? 3 : stars!,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _pill(String label, String value, NuTheme theme, NuSizes sizes,
       {Key? key, bool alignEnd = false}) {
     return FittedBox(
@@ -137,6 +185,44 @@ class NuHud extends StatelessWidget {
             style: theme.display.copyWith(
               fontSize: sizes.bodyLarge + 6,
               decoration: TextDecoration.none,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _clayStat(String label, String value, NuTheme theme, {Key? key}) {
+    return Container(
+      key: key,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: theme.container,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            offset: const Offset(0, 3),
+            blurRadius: 6,
+            spreadRadius: -2,
+            color: theme.onSurface.withValues(alpha: 0.2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label,
+              style: theme.caption.copyWith(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: theme.muted)),
+          Text(
+            value,
+            style: theme.label.copyWith(
+              fontSize: 16,
+              color: theme.onSurface,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

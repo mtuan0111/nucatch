@@ -104,6 +104,8 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
         return _buildRetroPixel(context, theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(context, theme, motion);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuKey for ${theme.id} is not implemented yet.');
@@ -242,6 +244,110 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
                             color: contentColor,
                           ),
                         ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C16 — "64 rounded clay tile radius 22, pastel mint `#BFEFD8` ... Fredoka
+  /// 700 30 `#3B2F2A`. Submit = coral clay"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.key`/`.key.k-fn`/`.key.k-submit` — mint-light digits, peach for the
+  /// fn (shuffle/menu) key, and coral for *both* action-slot kinds (pause
+  /// and submit alike — the live Gameplay screen sheet renders the pause
+  /// icon with the same `k-submit` class), each with the generic clay
+  /// radial corner highlight and soft blurred drop shadow instead of Teal
+  /// Glow's gradient + hard offset edge.
+  Widget _buildClayToy(BuildContext context, NuTheme theme, NuMotion motion) {
+    final size = NuSizes.resolve(context).key;
+    final isAction =
+        widget.kind == NuKeyKind.pause || widget.kind == NuKeyKind.submit;
+    final isFn =
+        widget.kind == NuKeyKind.shuffle || widget.kind == NuKeyKind.menu;
+    final fill = isAction
+        ? theme.secondary
+        : (isFn ? theme.secondaryContainer : theme.primaryContainer);
+    final edge = isAction ? theme.edgeSecondary : theme.edgePrimary;
+    final contentColor = isAction ? theme.onPrimary : theme.onSurface;
+    final (icon, aria) = _iconAndAria;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label ?? aria,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final scaleX = lerpDouble(1, 1.04, pressT)!;
+                final scaleY = lerpDouble(1, 0.9, pressT)!;
+                return Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
+                  child: Container(
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      color: fill,
+                      borderRadius: BorderRadius.circular(theme.radiusKey),
+                      boxShadow: _disabled
+                          ? const []
+                          : [
+                              BoxShadow(
+                                offset: const Offset(0, 6),
+                                blurRadius: 12,
+                                spreadRadius: -3,
+                                color: edge.withValues(alpha: 0.4),
+                              ),
+                            ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(theme.radiusKey),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 3,
+                            left: 3,
+                            right: 3,
+                            height: size * 0.38,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  center: const Alignment(-0.44, -0.8),
+                                  radius: 1.3,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.6),
+                                    Colors.white.withValues(alpha: 0),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Center(
+                              child: _buildContent(
+                                  theme, size, icon, contentColor)),
+                        ],
+                      ),
+                    ),
+                  ),
                 );
               },
             ),
@@ -483,20 +589,23 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
     );
   }
 
-  Widget _buildContent(NuTheme theme, double size, IconData? icon) {
+  Widget _buildContent(NuTheme theme, double size, IconData? icon,
+      [Color? color]) {
     // `.nu-key { color: #FFFFFF }` — uniform white content on every key,
     // digit or icon (the old lime success fill needed dark text for
-    // contrast; the exact `nu.css` success green doesn't).
+    // contrast; the exact `nu.css` success green doesn't). [color]
+    // overrides this for Clay Toy, whose action key is dark-brown-on-mint
+    // for digits but white-on-coral for pause/submit.
+    final contentColor = color ?? theme.onSurface;
     if (icon != null) {
-      return Icon(icon, color: theme.onSurface, size: widget.iconSize);
+      return Icon(icon, color: contentColor, size: widget.iconSize);
     }
     // Closest themed style for "big bold tabular numerals" — nu.css wants
     // Nunito 900; `theme.display` is the nearest theme-sourced match (its
     // own font-family is a separate, already-flagged gap, not fixed here).
     return Text(
       widget.label ?? '',
-      style:
-          theme.display.copyWith(fontSize: size * 0.48, color: theme.onSurface),
+      style: theme.display.copyWith(fontSize: size * 0.48, color: contentColor),
     );
   }
 }

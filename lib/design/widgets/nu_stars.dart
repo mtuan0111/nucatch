@@ -42,6 +42,8 @@ class NuStars extends StatelessWidget {
         return _buildRetroPixel(theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuStars for ${theme.id} is not implemented yet.');
@@ -117,6 +119,40 @@ class NuStars extends StatelessWidget {
                       ? null
                       : Border.all(color: theme.empty, width: 1.5),
                 ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C19 — "stars = clay stars; hearts = coral clay hearts"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.stars .ico`/`.hearts .ico` — filled stars use `theme.gold` (bound to
+  /// `--butter-rim`), filled hearts use `theme.secondary` (`--coral`), both
+  /// flat (no glow), empty slots use `theme.empty` (already the registry's
+  /// exact `rgba(59,47,42,.15)`).
+  Widget _buildClayToy(NuTheme theme) {
+    final filledColor =
+        color ?? (shape == NuStarsShape.heart ? theme.secondary : theme.gold);
+    final icon = shape == NuStarsShape.heart ? Icons.favorite : Icons.star;
+    final gap = (size / 7).roundToDouble();
+    final label =
+        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
+
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              Icon(
+                icon,
+                size: size,
+                color: i < count ? filledColor : theme.empty,
               ),
             ],
           ],

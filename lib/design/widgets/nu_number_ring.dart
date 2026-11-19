@@ -155,6 +155,8 @@ class _NuNumberRingState extends State<NuNumberRing>
         return _buildRetroPixel(theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuNumberRing for ${theme.id} is not implemented yet.');
@@ -240,6 +242,91 @@ class _NuNumberRingState extends State<NuNumberRing>
                         height: 8,
                       ),
                     ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C17 — "Squishy clay digits (Fredoka 700 + inner shading via gradient
+  /// ShaderMask mint→darker), countdown = pastel donut ring deflating"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry
+  /// `<svg>` markup — a flat clay disc, a plain (no blur/glow) mint arc
+  /// over a `theme.outline` track, and a vertical mint→mint-rim gradient
+  /// clipped to the digit text. No rotating tick ring (Clay Toy's O6 row
+  /// only calls for the drain arc, not Cosmic's separate orbit motif), so
+  /// [_orbitController] runs but isn't painted here.
+  Widget _buildClayToy(NuTheme theme) {
+    return Semantics(
+      container: true,
+      label: 'Number ${widget.value}',
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([
+              _progressController,
+              _feedbackController,
+              _explodeController,
+            ]),
+            builder: (context, _) {
+              final feedbackT = _feedbackController.value;
+              final isWrong = widget.feedback == NuRingFeedback.wrong &&
+                  _feedbackController.isAnimating;
+              final shakeX = isWrong ? _shakeOffset(feedbackT) : 0.0;
+              final explodeT = _explodeController.value;
+              final explodeScale = _explodeScale(explodeT);
+              final explodeOpacity = _explodeOpacity(explodeT);
+              return Transform.translate(
+                offset: Offset(shakeX, 0),
+                child: CustomPaint(
+                  painter: _ClayRingPainter(
+                    progress: _progressAnimation.value,
+                    wrongTint: isWrong ? (1 - feedbackT).clamp(0.0, 1.0) : 0.0,
+                    discColor: theme.container,
+                    trackColor: theme.outline,
+                    arcColor: theme.primary,
+                    errorColor: theme.error,
+                  ),
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: Opacity(
+                        opacity: explodeOpacity,
+                        child: Transform.scale(
+                          scale: explodeScale,
+                          child: SizedBox(
+                            width: widget.size * 0.78,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: ShaderMask(
+                                blendMode: BlendMode.srcIn,
+                                shaderCallback: (bounds) => LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    theme.primaryBright,
+                                    theme.edgePrimary,
+                                  ],
+                                ).createShader(bounds),
+                                child: Text(
+                                  widget.value,
+                                  style: theme.display.copyWith(
+                                    fontSize: widget.size * 0.365,
+                                    decoration: TextDecoration.none,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               );
@@ -804,5 +891,87 @@ class _CosmicRingPainter extends CustomPainter {
       oldDelegate.arcColor != arcColor ||
       oldDelegate.glowColor != glowColor ||
       oldDelegate.starColor != starColor ||
+      oldDelegate.errorColor != errorColor;
+}
+
+/// C17 — a flat clay disc with a plain draining mint arc (registry `<svg>`
+/// markup: track `rgba(59,47,42,.1)`, fill `#6ED7A4`, stroke-width 11/150,
+/// no blur/glow) — much simpler than Teal Glow/Cosmic's glowing arc.
+class _ClayRingPainter extends CustomPainter {
+  final double progress;
+  final double wrongTint;
+  final Color discColor;
+  final Color trackColor;
+  final Color arcColor;
+  final Color errorColor;
+
+  _ClayRingPainter({
+    required this.progress,
+    required this.wrongTint,
+    required this.discColor,
+    required this.trackColor,
+    required this.arcColor,
+    required this.errorColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final discRadius = size.width * 0.5;
+    final ringRadius = size.width * (64 / 150);
+    final strokeWidth = size.width * (11 / 150);
+    final rect = Rect.fromCircle(center: center, radius: ringRadius);
+
+    // Registry `.countdown{box-shadow:0 8px 16px -4px rgba(59,47,42,.25)}`
+    // — a blurred shadow circle behind the flat disc fill, since
+    // `CustomPainter` has no CSS box-shadow equivalent to reach for.
+    canvas.drawCircle(
+      center + const Offset(0, 4),
+      discRadius * 0.97,
+      Paint()
+        ..color = const Color(0xFF3B2F2A).withValues(alpha: 0.25)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+    );
+    canvas.drawCircle(
+      center,
+      discRadius,
+      Paint()
+        ..color = discColor
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawArc(
+      rect,
+      0,
+      2 * math.pi,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..color = trackColor,
+    );
+
+    final sweep = 2 * math.pi * progress.clamp(0.0, 1.0);
+    if (sweep <= 0) return;
+    final effectiveArcColor = Color.lerp(arcColor, errorColor, wrongTint)!;
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..color = effectiveArcColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClayRingPainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.wrongTint != wrongTint ||
+      oldDelegate.discColor != discColor ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.arcColor != arcColor ||
       oldDelegate.errorColor != errorColor;
 }

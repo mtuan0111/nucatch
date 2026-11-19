@@ -41,6 +41,8 @@ class NuToggle extends StatelessWidget {
         return _buildRetroPixel(context, theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(context, theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuToggle for ${theme.id} is not implemented yet.');
@@ -134,6 +136,44 @@ class NuToggle extends StatelessWidget {
     );
   }
 
+  /// C12 — "Clay pill track; thumb = round clay ball"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.toggle` is 52x30 (not 52x32) with a flat mint fill and a white knob —
+  /// the discrete registry size wins over the generic 32px row height.
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final switchVisual = _buildClaySwitchVisual(theme, duration);
+
+    return Semantics(
+      toggled: value,
+      button: true,
+      enabled: onChanged != null,
+      label: label,
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: label == null
+            ? switchVisual
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(label!, style: theme.label),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  switchVisual,
+                ],
+              ),
+      ),
+    );
+  }
+
   Widget _buildBoldSwissSwitchVisual(NuTheme theme, Duration duration) {
     return AnimatedContainer(
       duration: duration,
@@ -153,6 +193,45 @@ class NuToggle extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(2),
             color: value ? theme.onPrimary : theme.onSurface,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildClaySwitchVisual(NuTheme theme, Duration duration) {
+    return AnimatedContainer(
+      duration: duration,
+      width: 52,
+      height: 30,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: value ? theme.primary : theme.track,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            color: theme.onSurface.withValues(alpha: 0.15),
+            blurRadius: 3,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: AnimatedAlign(
+        duration: duration,
+        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: theme.onSurface.withValues(alpha: 0.3),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
         ),
       ),

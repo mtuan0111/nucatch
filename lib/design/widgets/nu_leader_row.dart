@@ -75,6 +75,8 @@ class NuLeaderRow extends StatelessWidget {
         return _buildRetroPixel(context, theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuLeaderRow for ${theme.id} is not implemented yet.');
@@ -242,6 +244,94 @@ class NuLeaderRow extends StatelessWidget {
                         : theme.onSurface,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C20 — the actual Top Score screen sheet renders every rank (1-3 and
+  /// 4+ alike) as one flat cream clay row with a small inline rank badge
+  /// (registry `.ts-row`/`.ts-info`/`.ts-score` — not Teal Glow/Cosmic's
+  /// "big podium card for top 3, plain chip row for 4+" split); the
+  /// standalone big `.rank-badge` block the component board shows in
+  /// isolation never appears composed into any Clay Toy screen, so this
+  /// builds the one flat-row recipe for every rank instead of forking
+  /// [_podium]/[_plain].
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final semanticsLabel = '$rank. $player, $mode, $date, $score';
+    final kind = switch (rank) {
+      1 => NuRankBadgeKind.one,
+      2 => NuRankBadgeKind.two,
+      3 => NuRankBadgeKind.three,
+      _ => null,
+    };
+    final badge = kind != null
+        ? NuRankBadge(kind: kind, width: badgeWidth * 0.5)
+        : Container(
+            width: badgeWidth * 0.45,
+            height: badgeWidth * 0.45,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: theme.container,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text('$rank',
+                style: theme.label.copyWith(fontSize: 14, color: theme.muted)),
+          );
+
+    return Semantics(
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: Container(
+          constraints: BoxConstraints(minHeight: sizes.row),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: isYou ? theme.primaryContainer : theme.container,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              badge,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.star, size: 14, color: theme.gold),
+                        const SizedBox(width: 4),
+                        Text(
+                          score,
+                          style: theme.label.copyWith(
+                            fontSize: 14,
+                            color: theme.onSurface,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      player,
+                      style: theme.body
+                          .copyWith(fontWeight: FontWeight.bold, fontSize: 14),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      date.isEmpty ? mode : '$mode · $date',
+                      style: theme.caption,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -194,6 +194,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
         return _buildRetroPixel(theme, motion);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(theme, motion);
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme, motion);
       default:
         throw UnimplementedError(
             'NuChoiceCard for ${theme.id} is not implemented yet.');
@@ -320,6 +322,118 @@ class _NuChoiceCardState extends State<NuChoiceCard>
     );
   }
 
+  /// C08 — "Big puffy clay card radius 32 in variant pastel ... icon tile =
+  /// round clay bubble; text `#3B2F2A`" (`design/nucatch-component-spec.md`
+  /// Theme C — Clay Toy); registry CSS `.choice-card`/`.diff-tile` — a flat
+  /// pastel fill (not a gradient), dark-brown text on every variant (not a
+  /// per-variant text color like Teal Glow/Cosmic), a semi-transparent
+  /// white icon bubble, and the generic clay radial corner highlight
+  /// instead of Teal Glow's 2px top shine strip. Reuses [_lookFor]'s
+  /// `clay` branch so [_rowContent]/[_tileContent]/[_iconTile]/[_levelBars]
+  /// stay shared across all three themes.
+  Widget _buildClayToy(NuTheme theme, NuMotion motion) {
+    final look = _lookFor(theme);
+    final sizes = NuSizes.resolve(context);
+    final tile = widget.layout == NuChoiceCardLayout.tile;
+    final compact = widget.variant != NuChoiceCardVariant.solo &&
+        widget.variant != NuChoiceCardVariant.combat &&
+        widget.variant != NuChoiceCardVariant.createRoom;
+    final minHeight = compact ? sizes.cardCompact : sizes.card;
+    final iconSize = compact ? sizes.cardCompact * 0.62 : sizes.card * 0.54;
+    // Registry: `.choice-card{border-radius:32px}` (row/mode cards) vs
+    // `.diff-tile{border-radius:22px}` (the difficulty tile layout).
+    final cardRadius = tile ? 22.0 : 32.0;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.title,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final scaleX = lerpDouble(1, 1.03, pressT)!;
+                final scaleY = lerpDouble(1, 0.95, pressT)!;
+                return Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
+                  child: Container(
+                    constraints: BoxConstraints(minHeight: minHeight),
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      gradient: look.gradient,
+                      borderRadius: BorderRadius.circular(cardRadius),
+                      boxShadow: _disabled ? const [] : look.shadow,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(cardRadius),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 3,
+                            left: 3,
+                            right: 3,
+                            height: minHeight * 0.34,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  center: const Alignment(-0.5, -0.9),
+                                  radius: 1.3,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.45),
+                                    Colors.white.withValues(alpha: 0),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (widget.index != null && !tile)
+                            Positioned(
+                              right: 44,
+                              top: -6,
+                              child: Text(
+                                widget.index!.toString().padLeft(2, '0'),
+                                style: theme.display.copyWith(
+                                  fontSize: sizes.cardCompact * 0.8,
+                                  color: look.textColor.withValues(alpha: 0.14),
+                                ),
+                              ),
+                            ),
+                          Padding(
+                            padding: tile
+                                ? const EdgeInsets.all(8)
+                                : const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                            child: tile
+                                ? _tileContent(theme, look)
+                                : _rowContent(theme, sizes, look, iconSize),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Cosmic's mode cards are frosted glass over the nebula (dark translucent
   /// body, coloured edge + glow), not the opaque bright gradient Teal Glow
   /// uses — per the Cosmic reference screens (Select Play Mode, Combat Mode).
@@ -350,7 +464,67 @@ class _NuChoiceCardState extends State<NuChoiceCard>
     );
   }
 
+  /// C08 — Clay Toy's flat pastel-per-variant look (registry CSS
+  /// `.choice-card.c-solo{background:var(--mint)}` /
+  /// `.choice-card.c-combat{background:var(--coral)}` /
+  /// `.diff-easy/.diff-medium/.diff-hard/.diff-extreme`). Every variant
+  /// shares the same dark-brown text (`theme.onSurface`, registry
+  /// `.ti{color:var(--text)}` on every background, unlike Teal
+  /// Glow/Cosmic's per-variant text color) and the same semi-transparent
+  /// white icon bubble (registry `.tile{background:rgba(255,255,255,.55)}`).
+  /// `createRoom` reuses `combat`'s coral and `joinRoom`/`pickRight` use the
+  /// theme's peach/sky tokens — the registry only names solo/combat/
+  /// easy/medium/hard/extreme explicitly, so these two are a documented,
+  /// consistent-with-the-recipe extrapolation, not a missing look.
+  _VariantLook _clayLookFor(NuTheme theme) {
+    final shadow = [
+      BoxShadow(
+        offset: const Offset(0, 8),
+        blurRadius: 16,
+        spreadRadius: -4,
+        color: theme.onSurface.withValues(alpha: 0.3),
+      ),
+    ];
+    const iconBg = Color(0x8CFFFFFF); // rgba(255,255,255,.55)
+    Color fill;
+    int level = 0;
+    switch (widget.variant) {
+      case NuChoiceCardVariant.solo:
+        fill = theme.primary;
+      case NuChoiceCardVariant.combat:
+      case NuChoiceCardVariant.createRoom:
+        fill = theme.secondary;
+      case NuChoiceCardVariant.joinRoom:
+        fill = theme.secondaryContainer;
+      case NuChoiceCardVariant.pickRight:
+        fill = theme.info;
+      case NuChoiceCardVariant.easy:
+        fill = theme.easy;
+        level = 1;
+      case NuChoiceCardVariant.medium:
+        fill = theme.medium;
+        level = 2;
+      case NuChoiceCardVariant.hard:
+        fill = theme.hard;
+        level = 3;
+      case NuChoiceCardVariant.extreme:
+        fill = theme.extreme;
+        level = 4;
+    }
+    return _VariantLook(
+      gradient: LinearGradient(colors: [fill, fill]),
+      textColor: theme.onSurface,
+      descColor: theme.onSurface.withValues(alpha: 0.72),
+      iconBg: iconBg,
+      iconColor: theme.onSurface,
+      shadow: shadow,
+      highlightOpacity: 0,
+      level: level,
+    );
+  }
+
   _VariantLook _lookFor(NuTheme theme) {
+    if (theme.id == NuThemeId.clayToy) return _clayLookFor(theme);
     final cosmic = theme.id == NuThemeId.cosmic;
     switch (widget.variant) {
       case NuChoiceCardVariant.solo:
@@ -856,19 +1030,21 @@ class _NuChoiceCardState extends State<NuChoiceCard>
   }
 
   Widget _iconTile(NuTheme theme, _VariantLook look, double size) {
+    // Clay Toy: "icon tile = round clay bubble" for every variant
+    // (`design/nucatch-component-spec.md` Theme C C08) — unlike Teal
+    // Glow/Cosmic, where only the mode variants (solo/combat/createRoom)
+    // get a circle and the rest get a 16px-radius square.
+    final isCircle = theme.id == NuThemeId.clayToy ||
+        widget.variant == NuChoiceCardVariant.solo ||
+        widget.variant == NuChoiceCardVariant.combat ||
+        widget.variant == NuChoiceCardVariant.createRoom;
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: look.iconBg,
-        borderRadius: BorderRadius.circular(
-          widget.variant == NuChoiceCardVariant.solo ||
-                  widget.variant == NuChoiceCardVariant.combat ||
-                  widget.variant == NuChoiceCardVariant.createRoom
-              ? 999
-              : 16,
-        ),
+        borderRadius: BorderRadius.circular(isCircle ? 999 : 16),
       ),
       child: look.level > 0
           ? _levelBars(look)

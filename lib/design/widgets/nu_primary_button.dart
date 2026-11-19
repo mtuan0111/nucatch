@@ -140,6 +140,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         return _buildRetroPixel(context, theme, motion);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(context, theme, motion);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuPrimaryButton for ${theme.id} is not implemented yet.');
@@ -331,6 +333,172 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                                 style: theme.label.copyWith(
                                   fontSize: fontSize,
                                   color: textColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Component-spec §3 Theme C C05: "Puffy mint clay pill radius 32: fill
+  /// `#6ED7A4`, darker rim `#4FB487` via `Border` 2px, soft drop shadow
+  /// (0,8) blur 16 `#4FB487` 35%, inner top-left highlight (radial white
+  /// 45%), text white Fredoka 700 with dark-brown 1px shadow. Pressed =
+  /// squash (rules O3)" — registry `.btn-primary.is-pressed{transform:
+  /// scale(1.05,.92)}`. Entirely the generic glossy-edge recipe
+  /// (`edgeShadowDepth`/`innerHighlightOpacity`/`outlineWidth`), just a flat
+  /// fill + soft blurred shadow + rim border instead of Teal Glow's 3-stop
+  /// gradient + hard offset edge.
+  Widget _buildClayToy(BuildContext context, NuTheme theme, NuMotion motion) {
+    final sizes = NuSizes.resolve(context);
+    final height = _heightFor(sizes);
+    final iconSize = _iconSizeFor(height);
+    final fontSize = height * 0.37;
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+    const darkBrownTextShadow = Color(0x803B2212);
+
+    return Focus(
+      focusNode: widget.focusNode,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      onKeyEvent: (node, event) {
+        if (_disabled) return KeyEventResult.ignored;
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.space)) {
+          widget.onPressed!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Semantics(
+        button: true,
+        enabled: !_disabled,
+        label: label,
+        child: GestureDetector(
+          onTapDown: _disabled ? null : _handleTapDown,
+          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTap: _disabled ? null : widget.onPressed,
+          child: Opacity(
+            opacity: _disabled ? 0.4 : 1,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(height / 2 + 2),
+                border: _focused
+                    ? Border.all(color: theme.primary, width: 2)
+                    : null,
+              ),
+              padding: const EdgeInsets.all(2),
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation:
+                      Listenable.merge([_pulseController, _pressController]),
+                  builder: (context, child) {
+                    final pressT =
+                        motion.pressCurve.transform(_pressController.value);
+                    // O3 "idle jelly wobble" — a light breathe, not a full
+                    // spring simulation.
+                    final wobble = widget.pulse && !_disabled
+                        ? 1 +
+                            0.015 *
+                                motion.ctaPulseCurve
+                                    .transform(_pulseController.value)
+                        : 1.0;
+                    final scaleX = lerpDouble(wobble, 1.05, pressT)!;
+                    final scaleY = lerpDouble(wobble, 0.92, pressT)!;
+                    return Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
+                      child: Container(
+                        height: height,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: theme.primary,
+                          borderRadius: BorderRadius.circular(height / 2),
+                          border: Border.all(
+                            color: theme.edgePrimary,
+                            width: theme.outlineWidth,
+                          ),
+                          boxShadow: _disabled
+                              ? const []
+                              : [
+                                  BoxShadow(
+                                    offset: Offset(0, theme.edgeShadowDepth),
+                                    blurRadius: 16,
+                                    spreadRadius: -3,
+                                    color: theme.edgePrimary
+                                        .withValues(alpha: 0.45),
+                                  ),
+                                ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(height / 2),
+                          child: Stack(
+                            children: [
+                              Positioned(
+                                top: 3,
+                                left: 3,
+                                right: 3,
+                                height: height * 0.42,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.vertical(
+                                      top: Radius.circular(height / 2 - 3),
+                                      bottom: Radius.circular(height),
+                                    ),
+                                    gradient: RadialGradient(
+                                      center: const Alignment(-0.5, -0.9),
+                                      radius: 1.3,
+                                      colors: [
+                                        Colors.white.withValues(
+                                            alpha: theme.innerHighlightOpacity),
+                                        Colors.white.withValues(alpha: 0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (widget.icon != null) ...[
+                                          Icon(widget.icon,
+                                              size: iconSize,
+                                              color: theme.onPrimary),
+                                          const SizedBox(width: 8),
+                                        ],
+                                        Text(
+                                          label,
+                                          style: theme.label.copyWith(
+                                            fontSize: fontSize,
+                                            color: theme.onPrimary,
+                                            shadows: const [
+                                              Shadow(
+                                                color: darkBrownTextShadow,
+                                                offset: Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],

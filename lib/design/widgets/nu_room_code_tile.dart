@@ -41,6 +41,8 @@ class NuRoomCodeTile extends StatelessWidget {
         return _buildRetroPixel(context, theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(context, theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuRoomCodeTile for ${theme.id} is not implemented yet.');
@@ -88,6 +90,67 @@ class NuRoomCodeTile extends StatelessWidget {
           fontWeight: FontWeight.w800,
           fontSize: key * 0.55,
           color: theme.onSurface,
+        ),
+      ),
+    );
+  }
+
+  /// C23 — "Butter clay tile with brown digit"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); registry CSS
+  /// `.room-tile` — flat butter fill, radius 18, soft blurred drop shadow,
+  /// no border, plus the generic radial corner highlight every raised Clay
+  /// surface gets.
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final key = NuSizes.resolve(context).key;
+    final radius = key * 0.3;
+    return Container(
+      width: key * 0.82,
+      height: key,
+      decoration: BoxDecoration(
+        color: theme.energy,
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: [
+          BoxShadow(
+            offset: const Offset(0, 6),
+            blurRadius: 10,
+            spreadRadius: -3,
+            color: theme.onSurface.withValues(alpha: 0.3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              top: 3,
+              left: 3,
+              right: 3,
+              height: key * 0.36,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(-0.4, -0.8),
+                    radius: 1.3,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.45),
+                      Colors.white.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Text(
+              digit ?? '',
+              style: TextStyle(
+                fontFamily: theme.h1.fontFamily,
+                fontWeight: FontWeight.bold,
+                fontSize: key * 0.55,
+                color: theme.onSurface,
+              ),
+            ),
+          ],
         ),
       ),
     );

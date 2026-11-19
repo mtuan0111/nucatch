@@ -107,6 +107,8 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
         return _buildRetroPixel(theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss();
+      case NuThemeId.clayToy:
+        return _buildClayToy(theme);
       default:
         throw UnimplementedError(
             'NuLogo for ${theme.id} is not implemented yet.');
@@ -171,6 +173,53 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
       height: widget.size,
       fit: BoxFit.contain,
       semanticLabel: 'nuCatch – Catch the numbers',
+    );
+  }
+
+  /// Signature motif 1 ("logo is puffy clay nuCatch letters"). Flagged
+  /// deviation: no bespoke Clay Toy logo artwork exists (the guardline for
+  /// this pass forbids adding new assets), and Flutter has no alpha-aware
+  /// drop-shadow for an arbitrary PNG silhouette (same limitation this
+  /// widget's class doc already notes for [widget.glow]) — so this reuses
+  /// the existing white silhouette asset tinted to `theme.primary` (mint)
+  /// via [ColorFiltered], with the same soft radial glow halo backdrop
+  /// Teal Glow/Cosmic use, standing in for true puffy 3D clay lettering.
+  Widget _buildClayToy(NuTheme theme) {
+    final path = widget.variant == NuLogoVariant.mark
+        ? 'assets/images/nucatch-mark.png'
+        : 'assets/images/nucatch-logo.png';
+    final image = ColorFiltered(
+      colorFilter: ColorFilter.mode(theme.primary, BlendMode.srcIn),
+      child: Image.asset(
+        path,
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.contain,
+        semanticLabel: 'nuCatch – Catch the numbers',
+      ),
+    );
+    if (!widget.glow) return image;
+    return SizedBox.square(
+      dimension: widget.size * 1.3,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: widget.size * 1.3,
+            height: widget.size * 1.3,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  theme.primary.withValues(alpha: 0.25),
+                  theme.primary.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          ),
+          image,
+        ],
+      ),
     );
   }
 

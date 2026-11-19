@@ -74,6 +74,8 @@ class _NuBackgroundState extends State<NuBackground>
         return _buildRetroPixel(context, theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuBackground for ${theme.id} is not implemented yet.');
@@ -144,6 +146,55 @@ class _NuBackgroundState extends State<NuBackground>
             RepaintBoundary(
               child: CustomPaint(
                 painter: _BoldSwissGridPainter(color: theme.onSurface),
+              ),
+            ),
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Rules §3b object O1 ("Pastel blobs slowly morph; tiny stars bob | 8s
+  /// loop easeInOut") + signature motif 2 ("cream with soft pastel blobs +
+  /// tiny clay stars/hearts", registry `.blob`/`.doodle`). `theme.background`
+  /// already supplies the flat cream fill; this adds the blurred blob +
+  /// bobbing star/heart doodle layer on top of it.
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final tablet = nuIsTablet(context);
+    final particleCount = tablet
+        ? math.min((motion.ambientParticles * 1.5).round(), 60)
+        : motion.ambientParticles;
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(gradient: theme.background),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => CustomPaint(
+                  painter: _ClayBackgroundPainter(
+                    // O1 "8s loop easeInOut" — the controller itself runs
+                    // linear (`repeat()`); the easing is applied here so the
+                    // morph/bob motion itself eases, not the loop timing.
+                    t: Curves.easeInOut.transform(_controller.value),
+                    particleCount: particleCount,
+                    mintBlob: const Color(0xFFCFF5E1),
+                    peach: theme.secondaryContainer,
+                    lilac: theme.extreme,
+                    coral: theme.secondary,
+                  ),
+                ),
               ),
             ),
             if (widget.fullBleed != null) widget.fullBleed!,
@@ -607,4 +658,122 @@ class _BoldSwissGridPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _BoldSwissGridPainter oldDelegate) =>
       oldDelegate.color != color;
+}
+
+/// Three soft blurred pastel blobs (registry `.b1`/`.b2`/`.b3`: mint-blob
+/// top-right, peach bottom-left, lilac mid-right) that slowly scale/drift
+/// ("morph"), plus a handful of bobbing tiny clay stars/hearts (registry
+/// `.doodle`) — rules §3b Theme C O1.
+class _ClayBackgroundPainter extends CustomPainter {
+  final double t;
+  final int particleCount;
+  final Color mintBlob;
+  final Color peach;
+  final Color lilac;
+  final Color coral;
+
+  _ClayBackgroundPainter({
+    required this.t,
+    required this.particleCount,
+    required this.mintBlob,
+    required this.peach,
+    required this.lilac,
+    required this.coral,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _paintBlobs(canvas, size);
+    _paintDoodles(canvas, size);
+  }
+
+  void _paintBlobs(Canvas canvas, Size size) {
+    final morph = 0.9 + 0.1 * math.sin(t * 2 * math.pi);
+    final blobs = <(double, double, double, Color)>[
+      (0.82, -0.04, 0.34, mintBlob),
+      (-0.06, 1.02, 0.30, peach),
+      (1.02, 0.42, 0.24, lilac),
+    ];
+    for (final (fx, fy, rFrac, color) in blobs) {
+      final shortest = math.min(size.width, size.height);
+      final center = Offset(size.width * fx, size.height * fy);
+      final radius = shortest * rFrac * morph;
+      final paint = Paint()
+        ..color = color.withValues(alpha: 0.55)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 26);
+      canvas.drawCircle(center, radius, paint);
+    }
+  }
+
+  void _paintDoodles(Canvas canvas, Size size) {
+    final rnd = math.Random(13); // fixed seed: deterministic for goldens
+    for (var i = 0; i < particleCount; i++) {
+      final dxFrac = rnd.nextDouble();
+      final dyFrac = rnd.nextDouble();
+      final phase = rnd.nextDouble();
+      final isStar = rnd.nextBool();
+      final size0 = 6.0 + rnd.nextDouble() * 6;
+      final bob = math.sin((phase + t) * 2 * math.pi) * 6;
+      final center =
+          Offset(dxFrac * size.width, dyFrac * size.height * 0.9 + bob);
+      final color = isStar ? lilac : coral;
+      final paint = Paint()..color = color.withValues(alpha: 0.4);
+      if (isStar) {
+        _drawStar(canvas, center, size0, paint);
+      } else {
+        _drawHeart(canvas, center, size0, paint);
+      }
+    }
+  }
+
+  void _drawStar(Canvas canvas, Offset center, double r, Paint paint) {
+    final path = Path();
+    for (var i = 0; i < 5; i++) {
+      final angle = -math.pi / 2 + i * 2 * math.pi / 5;
+      final outer = center + Offset(math.cos(angle), math.sin(angle)) * r;
+      final innerAngle = angle + math.pi / 5;
+      final inner = center +
+          Offset(math.cos(innerAngle), math.sin(innerAngle)) * r * 0.45;
+      if (i == 0) {
+        path.moveTo(outer.dx, outer.dy);
+      } else {
+        path.lineTo(outer.dx, outer.dy);
+      }
+      path.lineTo(inner.dx, inner.dy);
+    }
+    path.close();
+    canvas.drawPath(path, paint);
+  }
+
+  void _drawHeart(Canvas canvas, Offset center, double r, Paint paint) {
+    final path = Path()
+      ..moveTo(center.dx, center.dy + r * 0.7)
+      ..cubicTo(
+        center.dx - r * 1.4,
+        center.dy - r * 0.6,
+        center.dx - r * 0.4,
+        center.dy - r * 1.3,
+        center.dx,
+        center.dy - r * 0.4,
+      )
+      ..cubicTo(
+        center.dx + r * 0.4,
+        center.dy - r * 1.3,
+        center.dx + r * 1.4,
+        center.dy - r * 0.6,
+        center.dx,
+        center.dy + r * 0.7,
+      )
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClayBackgroundPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.particleCount != particleCount ||
+      oldDelegate.mintBlob != mintBlob ||
+      oldDelegate.peach != peach ||
+      oldDelegate.lilac != lilac ||
+      oldDelegate.coral != coral;
 }

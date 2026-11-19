@@ -78,8 +78,16 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       // codebase consumes the radar* fields, so they exist specifically
       // for this widget). No Teal-Glow-specific literal lives in this
       // method body, so it's shared rather than forked.
+      // Clay Toy: `clay_toy.dart` already populates every `radar*` field
+      // this method reads (radarFillPrimary/Tertiary, radarRingPrimary/
+      // Tertiary, radarGlowPrimary/Tertiary, radarSweepPrimary/Tertiary) at
+      // mint/coral-tinted low-alpha values specifically so this purely
+      // decorative background flourish can reuse the shared build — no
+      // bespoke clay case needed (this is ambient chrome, not one of the
+      // "no borders" catalog components R13 governs).
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
+      case NuThemeId.clayToy:
         return _buildShared(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);

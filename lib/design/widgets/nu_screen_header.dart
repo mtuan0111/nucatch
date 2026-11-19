@@ -32,13 +32,16 @@ class NuScreenHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     switch (theme.id) {
-      // Composed entirely from NuBackButton (has its own Cosmic C02 build)
-      // + a plain theme.h1 Text — nothing Teal-Glow-specific in this method
-      // body, so both themes share it.
+      // Composed entirely from NuBackButton (has its own per-theme C02
+      // build) + a plain theme.h1 Text — nothing theme-specific in this
+      // method body, so every theme with a NuBackButton branch shares it
+      // (Clay Toy's C03 is also just plain `theme.h1` text, per
+      // `nu_screen_title.dart`'s clay branch).
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
       case NuThemeId.retroPixel:
       case NuThemeId.boldSwiss:
+      case NuThemeId.clayToy:
         return _buildShared(context, theme);
       default:
         throw UnimplementedError(

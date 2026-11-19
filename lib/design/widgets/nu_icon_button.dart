@@ -82,6 +82,8 @@ class _NuIconButtonState extends State<NuIconButton>
         return _buildRetroPixel(context, theme);
       case NuThemeId.boldSwiss:
         return _buildBoldSwiss(context, theme);
+      case NuThemeId.clayToy:
+        return _buildClayToy(context, theme);
       default:
         throw UnimplementedError(
             'NuIconButton for ${theme.id} is not implemented yet.');
@@ -179,6 +181,95 @@ class _NuIconButtonState extends State<NuIconButton>
                   child: Icon(widget.icon,
                       size: iconSize,
                       color: Color.lerp(color, theme.surface, pressT)),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C28 — "Rounded filled icons, chubby, brown or white on clay"
+  /// (`design/nucatch-component-spec.md` Theme C — Clay Toy); same round
+  /// cream-clay disc construction as [NuBackButton]'s clay branch (registry
+  /// `.icon-tile`'s coral-rim icon color, cream fill, soft shadow, radial
+  /// corner highlight), scaled to [NuSizes.touch]/[NuSizes.iconButton].
+  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final size = widget.small ? sizes.iconButton : sizes.touch;
+    final iconSize = size * 0.5;
+    final color = widget.iconColor ?? theme.error;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT = _pressController.value;
+                final scaleX = 1 + pressT * 0.04;
+                final scaleY = 1 - pressT * 0.08;
+                return Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.diagonal3Values(scaleX, scaleY, 1),
+                  child: Container(
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: theme.container,
+                      boxShadow: [
+                        BoxShadow(
+                          offset: const Offset(0, 4),
+                          blurRadius: 8,
+                          spreadRadius: -2,
+                          color: theme.onSurface.withValues(alpha: 0.22),
+                        ),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 2,
+                            left: 2,
+                            right: 2,
+                            height: size * 0.4,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: RadialGradient(
+                                  center: const Alignment(-0.4, -0.8),
+                                  radius: 1.3,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.6),
+                                    Colors.white.withValues(alpha: 0),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Center(
+                              child: Icon(widget.icon,
+                                  size: iconSize, color: color)),
+                        ],
+                      ),
+                    ),
+                  ),
                 );
               },
             ),
