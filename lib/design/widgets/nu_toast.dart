@@ -68,6 +68,8 @@ class NuToast extends StatelessWidget {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuToast for ${theme.id} is not implemented yet.');
@@ -253,6 +255,39 @@ class NuToast extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// C27 — "Thin bar with '› STATUS:' prefix, cyan text"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.toast` is a
+  /// flat rectangle (no top-radius like the other themes) with the text
+  /// "› STATUS: {message}" baked into one line, cyan on cyan-hair fill.
+  Widget _buildHoloHud(NuTheme theme) {
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: theme.container,
+        border: Border.all(color: theme.outline, width: theme.outlineWidth),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 16, color: theme.primary),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(
+              '› STATUS: $message',
+              style: theme.body.copyWith(fontSize: 12.5, color: theme.primary),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }

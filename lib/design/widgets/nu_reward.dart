@@ -132,6 +132,8 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuReward for ${theme.id} is not implemented yet.');
@@ -787,6 +789,121 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
     );
   }
 
+  /// C25 — "Holographic trophy on a projector base with light beams +
+  /// scanlines; no confetti, use data particles"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.holo-trophy`
+  /// (cyan icon, `drop-shadow` glow) + `::after` (a top-wide/bottom-narrow
+  /// gradient cone — a projector beam) — no "win"/score text baked into
+  /// this widget (neither theme's build includes it; composed by the host
+  /// screen), confetti replaced with a handful of small cyan tick marks.
+  Widget _buildHoloHud(NuTheme theme) {
+    if (widget.kind == NuRewardKind.levelUp) {
+      return _buildHoloLevelUp(theme);
+    }
+    final w = widget.width;
+    final h = w * 0.72;
+    final iconSize = w * 0.24;
+    final beamH = w * 0.27;
+
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final t = _controller.value;
+            return SizedBox(
+              width: w,
+              height: h,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  for (final mark in _confettiMarks)
+                    Positioned(
+                      left: w * mark.left,
+                      top: h * mark.top,
+                      child: Opacity(
+                        opacity: 0.4 +
+                            0.4 * math.sin((t + mark.left) * 2 * math.pi).abs(),
+                        child: Container(
+                            width: w * 0.02,
+                            height: w * 0.02,
+                            color: theme.primary),
+                      ),
+                    ),
+                  Positioned(
+                    bottom: h * 0.5 - beamH,
+                    child: ClipPath(
+                      clipper: const _BeamClipper(),
+                      child: Container(
+                        width: w * 0.6,
+                        height: beamH,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              theme.primary.withValues(alpha: 0.35),
+                              Colors.transparent
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.emoji_events,
+                    size: iconSize,
+                    color: theme.primary,
+                    shadows: [Shadow(color: theme.primary, blurRadius: 14)],
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHoloLevelUp(NuTheme theme) {
+    final w = widget.width;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: w,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.emoji_events,
+                size: w * 0.34,
+                color: theme.primary,
+                shadows: [Shadow(color: theme.primary, blurRadius: 14)]),
+            SizedBox(height: w * 0.04),
+            if (widget.points != null)
+              Text(
+                widget.points!,
+                style: theme.display
+                    .copyWith(fontSize: w * 0.12, color: theme.primary),
+              ),
+            if (widget.combo != null) ...[
+              SizedBox(height: w * 0.03),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration:
+                    BoxDecoration(border: Border.all(color: theme.tertiary)),
+                child: Text(
+                  'COMBO x${widget.combo}',
+                  style:
+                      theme.label.copyWith(fontSize: 12, color: theme.tertiary),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildTealGlow(NuTheme theme) {
     final w = widget.width;
     final h = w * 0.72;
@@ -886,6 +1003,27 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// CSS `.holo-trophy::after`'s `clip-path:polygon(20% 100%,80% 100%,100%
+/// 0,0 0)` — a projector-beam cone, full width at the top (near the
+/// trophy) narrowing to the middle 60% at the bottom.
+class _BeamClipper extends CustomClipper<Path> {
+  const _BeamClipper();
+
+  @override
+  Path getClip(Size size) {
+    final w = size.width, h = size.height;
+    return Path()
+      ..moveTo(w * 0.2, h)
+      ..lineTo(w * 0.8, h)
+      ..lineTo(w, 0)
+      ..lineTo(0, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }
 
 class _ConfettiMark {

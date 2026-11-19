@@ -65,6 +65,8 @@ class _NuSliderState extends State<NuSlider> {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuSlider for ${theme.id} is not implemented yet.');
@@ -625,6 +627,86 @@ class _NuSliderState extends State<NuSlider> {
                   color: theme.onPrimaryContainer,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C13 — "Segmented meter (ticks), value readout in Orbitron"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.meter` (10
+  /// segments, `width:150;height:8`) — a stepped tick-bar, not a continuous
+  /// draggable track with a round thumb like the other themes.
+  static const _segments = 10;
+
+  Widget _buildHoloHud(NuTheme theme) {
+    final label = (widget.labelBuilder ?? (v) => v.round().toString())(
+        widget.min + _fraction * (widget.max - widget.min));
+    final onCount = (_fraction * _segments).round();
+
+    return Opacity(
+      opacity: _disabled ? 0.4 : 1,
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx, constraints.maxWidth),
+                    onHorizontalDragUpdate: _disabled
+                        ? null
+                        : (d) => _updateFromLocalX(
+                            d.localPosition.dx, constraints.maxWidth),
+                    onHorizontalDragEnd: _disabled
+                        ? null
+                        : (_) => setState(() => _dragFraction = null),
+                    child: SizedBox(
+                      height: 44,
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < _segments; i++) ...[
+                            if (i > 0) const SizedBox(width: 3),
+                            Expanded(
+                              child: Container(
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: i < onCount
+                                      ? theme.primary
+                                      : Colors.white.withValues(alpha: 0.08),
+                                  boxShadow: i < onCount
+                                      ? [
+                                          BoxShadow(
+                                            color: theme.outline,
+                                            blurRadius: 6,
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style: theme.h2.copyWith(
+                fontSize: 16,
+                color: theme.primary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],

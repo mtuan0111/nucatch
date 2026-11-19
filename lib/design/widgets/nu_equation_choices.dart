@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/holo_hud.dart';
 import '../theme/themes/retro_pixel.dart';
 
 /// Three equation-choice pills for Pick Right mode — the player reads
@@ -62,7 +63,8 @@ class NuEquationChoices extends StatelessWidget {
         theme.id != NuThemeId.retroPixel &&
         theme.id != NuThemeId.boldSwiss &&
         theme.id != NuThemeId.clayToy &&
-        theme.id != NuThemeId.doodleNotebook) {
+        theme.id != NuThemeId.doodleNotebook &&
+        theme.id != NuThemeId.holoHud) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }
@@ -196,6 +198,8 @@ class _EquationButtonState extends State<_EquationButton>
                       _buildClayToy(theme, pressT, highlight),
                     NuThemeId.doodleNotebook =>
                       _buildDoodleNotebook(theme, pressT, highlight),
+                    NuThemeId.holoHud =>
+                      _buildHoloHud(theme, pressT, highlight),
                     _ => _buildTealGlow(theme, pressT, highlight),
                   };
                 },
@@ -467,6 +471,35 @@ class _EquationButtonState extends State<_EquationButton>
               color: theme.outline,
             ),
           ],
+        ),
+        child: _label(theme),
+      ),
+    );
+  }
+
+  /// No dedicated board/montage cell for this widget (same gap Cosmic's
+  /// build notes). Built from Holo HUD's own chamfer+outline recipe: a flat
+  /// cyan-hair panel, selected = brighter cyan border, correct-reveal =
+  /// success-green border/fill — the same family [NuChoiceCard]'s mode
+  /// cards and [NuAnswerInput]'s correct state already use.
+  Widget _buildHoloHud(NuTheme theme, double pressT, bool highlight) {
+    final selected = widget.isSelected && !widget.revealCorrect;
+    final borderColor = highlight
+        ? theme.success
+        : selected
+            ? theme.onPrimary
+            : theme.outline;
+    final fillAlpha = lerpDouble(0.05, 0.14, pressT)!;
+    final fillColor = highlight ? theme.success : theme.primary;
+    final scale = lerpDouble(1, 0.98, pressT)!;
+    return Transform.scale(
+      scale: scale,
+      child: Container(
+        width: double.infinity,
+        decoration: ShapeDecoration(
+          color: fillColor.withValues(alpha: highlight ? 0.12 : fillAlpha),
+          shape: holoChamfer(theme.radiusCard,
+              color: borderColor, width: theme.outlineWidth),
         ),
         child: _label(theme),
       ),

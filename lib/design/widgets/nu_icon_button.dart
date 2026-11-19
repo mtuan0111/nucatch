@@ -8,6 +8,7 @@ import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// A round "glass" icon button (`design/canvas/nu.css` `.nu-icon-button`,
 /// e.g. Home's footer "Restart tour" / landscape-wide "Language" buttons).
@@ -86,6 +87,8 @@ class _NuIconButtonState extends State<NuIconButton>
         return _buildBoldSwiss(context, theme);
       case NuThemeId.clayToy:
         return _buildClayToy(context, theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme);
       default:
         throw UnimplementedError(
             'NuIconButton for ${theme.id} is not implemented yet.');
@@ -463,6 +466,59 @@ class _NuIconButtonState extends State<NuIconButton>
                           offset: Offset(0, 3),
                         ),
                       ],
+                    ),
+                    child: Icon(widget.icon, size: iconSize, color: color),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Not a distinct registry row — reuses C02's "chamfered square, 1px cyan
+  /// border, cyan-hair fill" look (`NuBackButton`'s Holo HUD build) so Home's
+  /// footer icon buttons (restart tour / language) don't throw.
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final size = widget.small ? sizes.iconButton : sizes.touch;
+    final iconSize = size * 0.5;
+    final color = widget.iconColor ?? theme.primary;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT = _pressController.value;
+                final scale = 1 - pressT * 0.08;
+                return Transform.scale(
+                  scale: scale,
+                  child: Container(
+                    width: size,
+                    height: size,
+                    alignment: Alignment.center,
+                    decoration: ShapeDecoration(
+                      color: theme.container,
+                      shape: holoChamfer(theme.radiusKey,
+                          color: theme.outline, width: theme.outlineWidth),
                     ),
                     child: Icon(widget.icon, size: iconSize, color: color),
                   ),

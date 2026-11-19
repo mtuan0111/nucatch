@@ -54,6 +54,8 @@ class NuTabs extends StatelessWidget {
         return _buildBoldSwiss(context, theme);
       case NuThemeId.clayToy:
         return _buildClayToy(context, theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme);
       default:
         throw UnimplementedError(
             'NuTabs for ${theme.id} is not implemented yet.');
@@ -256,6 +258,38 @@ class NuTabs extends StatelessWidget {
       ),
     );
   }
+
+  /// C11 — "Bracketed segments; selected = cyan fill 25% + bright border"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.tabs`/`.tab`
+  /// carry no `.chamf` class — a plain sharp-cornered track, matched as-is
+  /// (R1, rendered board over "bracketed" prose, which no board cell
+  /// actually draws).
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: Container(
+        height: sizes.chip + 20,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.03),
+          border: Border.all(color: theme.outlineVariant),
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                  child: _Tab(
+                label: items[i],
+                selected: i == selected,
+                onTap: onChanged == null ? null : () => onChanged!(i),
+              )),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// C11 — Bold Swiss's own tab: plain label text + a thick 3px bottom
@@ -390,6 +424,8 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
     }
 
     final clay = theme.id == NuThemeId.clayToy;
+    final holo = theme.id == NuThemeId.holoHud;
+    if (holo) return _buildHoloHud(context, theme);
     return Semantics(
       button: true,
       selected: widget.selected,
@@ -479,6 +515,52 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
                           : null,
                     ),
                   ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: widget.onTap == null
+            ? null
+            : (_) {
+                HapticFeedback.selectionClick();
+                _pressController.forward();
+              },
+        onTapUp:
+            widget.onTap == null ? null : (_) => _pressController.reverse(),
+        onTapCancel:
+            widget.onTap == null ? null : () => _pressController.reverse(),
+        onTap: widget.onTap,
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color:
+                widget.selected ? theme.primary.withValues(alpha: 0.22) : null,
+            border: widget.selected
+                ? Border.all(color: theme.primary, width: theme.outlineWidth)
+                : null,
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text(
+                widget.label.toUpperCase(),
+                maxLines: 1,
+                style: theme.label.copyWith(
+                  fontSize: 12,
+                  letterSpacing: 1,
+                  color: widget.selected ? theme.onSurface : theme.muted,
                 ),
               ),
             ),

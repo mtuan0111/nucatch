@@ -4,6 +4,7 @@ import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// `design/refs/html/teal_registry.html` `.room-tile{background:#2A0E1C;
 /// border:1.5px solid rgba(250,91,147,.5); box-shadow:0 5px 0 0 #4A0D22}`
@@ -45,6 +46,8 @@ class NuRoomCodeTile extends StatelessWidget {
         return _buildBoldSwiss(context, theme);
       case NuThemeId.clayToy:
         return _buildClayToy(context, theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme);
       default:
         throw UnimplementedError(
             'NuRoomCodeTile for ${theme.id} is not implemented yet.');
@@ -290,6 +293,29 @@ class NuRoomCodeTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// C23 — "Chamfered tile, Orbitron digit, decode effect"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.room-tile`:
+  /// `#071628` fill, 1px cyan-dim border, cyan Orbitron digit, `.chamf-sm`
+  /// (6px chamfer). No decode/scramble animation on the static board (R1).
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    final key = NuSizes.resolve(context).key;
+    return Container(
+      width: key * 0.82,
+      height: key,
+      alignment: Alignment.center,
+      decoration: ShapeDecoration(
+        color: const Color(0xFF071628),
+        shape: holoChamfer(theme.radiusKey,
+            color: theme.outline, width: theme.outlineWidth),
+      ),
+      child: Text(
+        digit ?? '',
+        style:
+            theme.display.copyWith(fontSize: key * 0.55, color: theme.primary),
       ),
     );
   }

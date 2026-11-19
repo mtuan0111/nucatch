@@ -88,6 +88,7 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
       case NuThemeId.clayToy:
+      case NuThemeId.holoHud:
         return _buildShared(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);

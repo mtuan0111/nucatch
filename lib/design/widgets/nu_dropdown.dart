@@ -41,6 +41,8 @@ class NuDropdown extends StatelessWidget {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuDropdown for ${theme.id} is not implemented yet.');
@@ -299,6 +301,47 @@ class NuDropdown extends StatelessWidget {
               dropdownColor: theme.container,
               iconEnabledColor: theme.onSurfaceVariant,
               style: theme.body.copyWith(color: theme.onSurfaceVariant),
+              onChanged: onChanged == null
+                  ? null
+                  : (v) {
+                      if (v != null) onChanged!(v);
+                    },
+              items: [
+                for (final o in options)
+                  DropdownMenuItem(value: o, child: Text(o)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C14/C15 — same underline chrome as [NuTextField]'s Holo HUD build
+  /// (registry `.text-field,.dropdown` share one CSS rule) plus the
+  /// trailing chevron.
+  Widget _buildHoloHud(NuTheme theme) {
+    return Opacity(
+      opacity: onChanged == null ? 0.4 : 1,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.only(bottom: 6),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: theme.primary, width: 1.5)),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: true,
+              isDense: true,
+              dropdownColor: theme.container,
+              iconEnabledColor: theme.muted,
+              style: theme.body.copyWith(
+                  fontFamily: 'monospace',
+                  fontSize: 13,
+                  color: theme.onSurface),
               onChanged: onChanged == null
                   ? null
                   : (v) {

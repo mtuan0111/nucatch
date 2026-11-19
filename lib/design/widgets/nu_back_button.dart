@@ -7,6 +7,7 @@ import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// C02 — the 44x44 icon-only "back" control shown on every sub-screen.
 /// `design/nucatch-component-spec.md` §2/§3 C02.
@@ -43,6 +44,8 @@ class _NuBackButtonState extends State<NuBackButton> {
         return _buildClayToy(context, theme);
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(context, theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme);
       default:
         throw UnimplementedError(
             'NuBackButton for ${theme.id} is not implemented yet.');
@@ -381,6 +384,55 @@ class _NuBackButtonState extends State<NuBackButton> {
                   ),
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C02 — "44 chamfered square (8px cut corners via
+  /// `BeveledRectangleBorder`), 1px cyan border, bracket marks"
+  /// (`design/nucatch-component-spec.md` Theme H, row C02). Registry board
+  /// markup (`.back-btn.chamf-sm.chamf`, no `.brk` wrapper) overrides the
+  /// prose's "bracket marks" — R1, the rendered board is the source of
+  /// truth over recipe prose, and brackets only ever wrap `NuPrimaryButton`
+  /// on this board.
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: 'Back',
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                setState(() => _pressed = true);
+              },
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedScale(
+            scale: _pressed ? 0.92 : 1,
+            duration: duration,
+            curve: motion.pressCurve,
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                color: theme.container, // --cyan-hair
+                shape: holoChamfer(theme.radiusKey,
+                    color: theme.outline, width: theme.outlineWidth),
+              ),
+              child: Icon(Icons.chevron_left, color: theme.primary, size: 18),
             ),
           ),
         ),

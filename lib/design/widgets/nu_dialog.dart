@@ -6,6 +6,7 @@ import 'package:skeleton_core/skeleton_core.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 import 'nu_panel.dart';
 import 'nu_primary_button.dart';
 import 'nu_secondary_button.dart';
@@ -64,6 +65,8 @@ class NuDialog extends StatelessWidget {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuDialog for ${theme.id} is not implemented yet.');
@@ -463,6 +466,84 @@ class NuDialog extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C26 — "Chamfered panel with header bar 'SYSTEM' micro-label, scrim
+  /// navy 70%" (`design/nucatch-component-spec.md` Theme H). Registry
+  /// `.dialog-demo.chamf` + `.hdr` ("SYSTEM", muted, Orbitron 9px ls2) above
+  /// the title — not routed through [NuPanel] (its own C09 header is a
+  /// different icon+label row) so the exact "SYSTEM" strip can be built
+  /// directly.
+  Widget _buildHoloHud(NuTheme theme) {
+    return AlertTemplate(
+      title: title,
+      showBlur: false,
+      scrimColor: theme.surfaceDim.withValues(alpha: 0.7),
+      themedChild: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: ShapeDecoration(
+                color: theme.surfaceDim.withValues(alpha: 0.85),
+                shape: holoChamfer(theme.radiusCard,
+                    color: theme.outline, width: theme.outlineWidth),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'SYSTEM',
+                      style: theme.display.copyWith(
+                        fontSize: 9,
+                        letterSpacing: 2,
+                        color: theme.muted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    title.toUpperCase(),
+                    style: theme.h1.copyWith(
+                        fontSize: 20, decoration: TextDecoration.none),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (message != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      message!,
+                      style: theme.body.copyWith(
+                          color: theme.muted, decoration: TextDecoration.none),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  if (content != null) ...[
+                    const SizedBox(height: 16),
+                    content!,
+                  ],
+                  const SizedBox(height: 20),
+                  NuPrimaryButton(label: primaryLabel, onPressed: onPrimary),
+                  if (children != null)
+                    for (final child in children!) ...[
+                      const SizedBox(height: 10),
+                      child,
+                    ],
+                  if (secondaryLabel != null) ...[
+                    const SizedBox(height: 10),
+                    NuSecondaryButton(
+                        label: secondaryLabel!, onPressed: onSecondary),
+                  ],
+                ],
               ),
             ),
           ),

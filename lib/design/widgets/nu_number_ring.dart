@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// One-shot visual feedback [NuNumberRing] plays when it changes from
 /// [none] to [correct]/[wrong] (`design/HANDOFF_teal_glow.md` step 4: "a
@@ -159,6 +160,8 @@ class _NuNumberRingState extends State<NuNumberRing>
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuNumberRing for ${theme.id} is not implemented yet.');
@@ -676,6 +679,84 @@ class _NuNumberRingState extends State<NuNumberRing>
                                       color: theme.glowPrimary
                                           .withValues(alpha: 0.55),
                                       blurRadius: 18,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C17 — "Orbitron 64 white with cyan glow inside a segmented circular
+  /// gauge (36 segments, painter) + tick marks"
+  /// (`design/nucatch-component-spec.md` Theme H). Reuses [HoloGaugePainter]
+  /// (`lib/design/theme/themes/holo_hud.dart`) instead of a dedicated
+  /// private painter — the segmented-arc recipe is shared with
+  /// [NuScanIndicator]/other Holo gauges.
+  Widget _buildHoloHud(NuTheme theme) {
+    return Semantics(
+      container: true,
+      label: 'Number ${widget.value}',
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([
+              _progressController,
+              _feedbackController,
+              _explodeController,
+            ]),
+            builder: (context, _) {
+              final feedbackT = _feedbackController.value;
+              final isWrong = widget.feedback == NuRingFeedback.wrong &&
+                  _feedbackController.isAnimating;
+              final shakeX = isWrong ? _shakeOffset(feedbackT) : 0.0;
+              final explodeT = _explodeController.value;
+              final explodeScale = _explodeScale(explodeT);
+              final explodeOpacity = _explodeOpacity(explodeT);
+              final onColor = Color.lerp(
+                  theme.primary, theme.error, isWrong ? (1 - feedbackT) : 0)!;
+              return Transform.translate(
+                offset: Offset(shakeX, 0),
+                child: CustomPaint(
+                  painter: HoloGaugePainter(
+                    progress: _progressAnimation.value,
+                    onColor: onColor,
+                    offColor: Colors.white.withValues(alpha: 0.08),
+                  ),
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: Opacity(
+                        opacity: explodeOpacity,
+                        child: Transform.scale(
+                          scale: explodeScale,
+                          child: SizedBox(
+                            width: widget.size * 0.78,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                widget.value,
+                                style: theme.display.copyWith(
+                                  fontSize: widget.size * 0.365,
+                                  color: theme.onSurface,
+                                  decoration: TextDecoration.none,
+                                  shadows: [
+                                    Shadow(
+                                      color:
+                                          theme.primary.withValues(alpha: 0.7),
+                                      blurRadius: 16,
                                     ),
                                   ],
                                 ),

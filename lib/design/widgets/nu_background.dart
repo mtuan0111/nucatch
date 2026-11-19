@@ -7,6 +7,7 @@ import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// C01 — the full-screen gradient/motif/ambient layer every screen sits on.
 /// `design/nucatch-component-spec.md` §2/§3 C01.
@@ -78,6 +79,8 @@ class _NuBackgroundState extends State<NuBackground>
         return _buildClayToy(context, theme);
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(context, theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme);
       default:
         throw UnimplementedError(
             'NuBackground for ${theme.id} is not implemented yet.');
@@ -357,6 +360,49 @@ class _NuBackgroundState extends State<NuBackground>
                     color: theme.primary,
                     particleCount: particleCount,
                     fontFamily: theme.h1.fontFamily,
+                  ),
+                ),
+              ),
+            ),
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C01 — "Hex grid faint pulse; horizontal scan line sweeps down; data
+  /// ticks scroll" (`design/nucatch-design-consistency-rules.md` §3b
+  /// Theme H O1). Registry `#hex` SVG pattern + `.scanline` (4s linear
+  /// loop, `top:-2%` → `102%`) — reuses [HoloBackgroundPainter]
+  /// (`lib/design/theme/themes/holo_hud.dart`); `motion.ambient` is already
+  /// 4s to match the CSS keyframe exactly.
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    const ticks = ['SYS.OK', 'v2.8.15', 'LAT 12ms', 'SIG 98%'];
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(gradient: theme.background),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => CustomPaint(
+                  painter: HoloBackgroundPainter(
+                    hexColor: theme.outlineVariant,
+                    scanColor: theme.outline,
+                    scanProgress: _controller.value,
+                    ticks: ticks,
+                    tickColor: theme.muted,
+                    tickStyle: theme.caption.copyWith(fontSize: 9),
                   ),
                 ),
               ),

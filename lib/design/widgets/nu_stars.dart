@@ -46,6 +46,8 @@ class NuStars extends StatelessWidget {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuStars for ${theme.id} is not implemented yet.');
@@ -288,6 +290,40 @@ class NuStars extends StatelessWidget {
                 icon,
                 size: size,
                 color: i < count ? filledColor : theme.empty,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C19 — "stars = HUD pips; hearts = shield pips (cyan, red when lost)"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.pips .ico`
+  /// (star, filled) is cyan; `.pips.shield .ico` (shield, filled) is red;
+  /// both empty states are the same muted gray (`rgba(255,255,255,.15)`).
+  Widget _buildHoloHud(NuTheme theme) {
+    final icon = shape == NuStarsShape.heart ? Icons.shield : Icons.star;
+    final filledColor =
+        color ?? (shape == NuStarsShape.heart ? theme.error : theme.primary);
+    final gap = (size / 7).roundToDouble();
+    final label =
+        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
+
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              Icon(
+                icon,
+                size: size,
+                color: i < count
+                    ? filledColor
+                    : Colors.white.withValues(alpha: 0.15),
               ),
             ],
           ],

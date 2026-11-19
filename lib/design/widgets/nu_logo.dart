@@ -65,14 +65,19 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
     final theme = Theme.of(context).extension<NuTheme>()!;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final isCosmic = theme.id == NuThemeId.cosmic;
+    final isHolo = theme.id == NuThemeId.holoHud;
     // Rules §3b object O2 ("star-digits orbit the wordmark... 20s/rev") —
     // reuses this controller (previously Neon-Arcade-only) with Cosmic's
-    // own `NuMotion.ambient` duration instead of Neon's 18s literal.
+    // own `NuMotion.ambient` duration instead of Neon's 18s literal. Holo
+    // HUD's O2 ("reticle rotates... 6s loop") uses its own fixed 6s period.
     _orbitController.duration = isCosmic
         ? Theme.of(context).extension<NuMotion>()!.ambient
-        : const Duration(seconds: 18);
+        : isHolo
+            ? const Duration(seconds: 6)
+            : const Duration(seconds: 18);
     final shouldAnimate =
-        (theme.id == NuThemeId.neonArcade || isCosmic) && !reduceMotion;
+        (theme.id == NuThemeId.neonArcade || isCosmic || isHolo) &&
+            !reduceMotion;
     if (shouldAnimate) {
       if (!_orbitController.isAnimating) _orbitController.repeat();
       if (!_glowController.isAnimating) _glowController.repeat(reverse: true);
@@ -111,6 +116,8 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
         return _buildBoldSwiss();
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuLogo for ${theme.id} is not implemented yet.');
@@ -332,6 +339,48 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
     );
   }
 
+  /// Signature motif 1 ("logo is the nuCatch wordmark inside a targeting
+  /// reticle") + rules §3b Theme H object O2 ("reticle rotates and
+  /// periodically 'locks'... 6s loop") — reuses the same theme-neutral
+  /// logo asset Teal Glow/Cosmic use (no new asset per the guardline) with
+  /// a rotating cyan crosshair-reticle ring instead of their glow halo.
+  Widget _buildHoloHud(NuTheme theme) {
+    final path = widget.variant == NuLogoVariant.mark
+        ? 'assets/images/nucatch-mark.png'
+        : 'assets/images/nucatch-logo.png';
+    final image = Image.asset(
+      path,
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      semanticLabel: 'nuCatch – Catch the numbers',
+    );
+    final showReticle = widget.variant == NuLogoVariant.full;
+    final ringSize = widget.size * (showReticle ? 1.6 : 1.3);
+    return SizedBox.square(
+      dimension: ringSize,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (showReticle)
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _orbitController,
+                builder: (context, _) => CustomPaint(
+                  size: Size.square(ringSize),
+                  painter: _ReticlePainter(
+                    t: _orbitController.value,
+                    color: theme.primary,
+                  ),
+                ),
+              ),
+            ),
+          image,
+        ],
+      ),
+    );
+  }
+
   Widget _buildNeonArcade(NuTheme theme) {
     // The Home screen sheet shows a big soft magenta glow behind the whole
     // logo+wordmark+tagline lockup — a distinct backdrop from the lower
@@ -475,6 +524,52 @@ class _DoodleLogoContent extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A rotating crosshair-style targeting reticle around the logo mark:
+/// an outer ring broken into 4 arcs (one per quadrant) + 4 tick marks at
+/// the cardinal points, slowly spinning (rules §3b Theme H O2).
+class _ReticlePainter extends CustomPainter {
+  final double t;
+  final Color color;
+
+  const _ReticlePainter({required this.t, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.6)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final rotation = t * 2 * math.pi;
+    const arcLen = math.pi / 2 - 0.3;
+    for (var i = 0; i < 4; i++) {
+      final start = rotation + i * (math.pi / 2);
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        start,
+        arcLen,
+        false,
+        paint,
+      );
+    }
+    final tickPaint = Paint()
+      ..color = color.withValues(alpha: 0.8)
+      ..strokeWidth = 2;
+    for (var i = 0; i < 4; i++) {
+      final angle = rotation + i * (math.pi / 2);
+      final outer = center + Offset(math.cos(angle), math.sin(angle)) * radius;
+      final inner =
+          center + Offset(math.cos(angle), math.sin(angle)) * (radius - 8);
+      canvas.drawLine(inner, outer, tickPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ReticlePainter oldDelegate) =>
+      oldDelegate.t != t || oldDelegate.color != color;
 }
 
 /// A handful of small glowing digits orbiting the wordmark on an

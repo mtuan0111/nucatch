@@ -5,6 +5,7 @@ import '../theme/nu_glass_styles.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// C09 — a section container: optional header row (icon + label) + child
 /// (component-spec §2/§3 C09, e.g. Settings sections, About, the Game Over
@@ -36,6 +37,8 @@ class NuPanel extends StatelessWidget {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuPanel for ${theme.id} is not implemented yet.');
@@ -302,6 +305,47 @@ class NuPanel extends StatelessWidget {
               child,
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// C09 — "Chamfered panel, 1px cyan 30% border, header strip with
+  /// micro-labels" (`design/nucatch-component-spec.md` Theme H). Registry
+  /// `.panel-demo{background:rgba(255,255,255,.02); border:1px
+  /// cyan-faint}.chamf` — a flat transparent panel, no frosted blur (unlike
+  /// Teal Glow/Cosmic's [LiquidGlassLens]).
+  Widget _buildHoloHud(NuTheme theme) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: ShapeDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        shape: holoChamfer(theme.radiusCard,
+            color: theme.outlineVariant, width: theme.outlineWidth),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (label != null) ...[
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: theme.muted),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    label!.toUpperCase(),
+                    style: theme.caption.copyWith(
+                        fontSize: 11, letterSpacing: 1.5, color: theme.muted),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+            ],
+            child,
+          ],
         ),
       ),
     );

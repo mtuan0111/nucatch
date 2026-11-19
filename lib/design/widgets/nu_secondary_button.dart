@@ -9,6 +9,7 @@ import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// C06 — a secondary action (Start, Top Score, Settings, About, Exit).
 /// `design/nucatch-component-spec.md` §2/§3 C06;
@@ -105,6 +106,8 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
         return _buildBoldSwiss(context, theme, motion);
       case NuThemeId.clayToy:
         return _buildClayToy(context, theme, motion);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuSecondaryButton for ${theme.id} is not implemented yet.');
@@ -840,6 +843,78 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                                   ],
                                 ),
                               ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C06 — "Same [as C05], fill 6%, h 52" (`design/nucatch-component-spec.md`
+  /// Theme H). Registry: `.btn-secondary{height:48;background:rgba(cyan,
+  /// .06);border:1px solid cyan-dim}` + `.chamf-sm` (6px chamfer, the small
+  /// variant — distinct from C05's 10px). No bracket marks, no idle pulse.
+  Widget _buildHoloHud(BuildContext context, NuTheme theme, NuMotion motion) {
+    final height = NuSizes.resolve(context).buttonSecondary;
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: label,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final fillAlpha = lerpDouble(0.06, 0.2, pressT)!;
+                return Container(
+                  height: height,
+                  width: double.infinity,
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(
+                    color: theme.primary.withValues(alpha: fillAlpha),
+                    shape: holoChamfer(theme.radiusKey,
+                        color: theme.outline, width: theme.outlineWidth),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.icon != null) ...[
+                            Icon(widget.icon,
+                                size: widget.iconSize, color: theme.onSurface),
+                            const SizedBox(width: 8),
+                          ],
+                          Text(
+                            label,
+                            style: theme.label.copyWith(
+                              fontSize: 14,
+                              color: theme.onSurface,
                             ),
                           ),
                         ],

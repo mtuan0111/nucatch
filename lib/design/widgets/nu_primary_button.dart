@@ -9,6 +9,7 @@ import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// `design/canvas/NuPrimaryButton.dc.html` `size` prop — `auto` resolves
 /// through [NuSizes.buttonPrimary] (device-dependent); the other three are
@@ -144,6 +145,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         return _buildBoldSwiss(context, theme, motion);
       case NuThemeId.clayToy:
         return _buildClayToy(context, theme, motion);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuPrimaryButton for ${theme.id} is not implemented yet.');
@@ -780,6 +783,117 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     );
                   },
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C05 — "`BeveledRectangleBorder` radius 8 [10 per the registry's own
+  /// `--chamfer`], transparent cyan 12% fill, 1px cyan border, outer glow
+  /// cyan 35%, corner bracket marks drawn outside; label Orbitron 16 white
+  /// UPPER. Pressed = fill cyan 35% + flash"
+  /// (`design/nucatch-component-spec.md` Theme H, row C05). Glow breathes
+  /// `theme.glowBlurMin`-`theme.glowBlurMax` on the idle pulse (O3, 1.6s
+  /// loop) and jumps past `glowBlurMax` on press, matching the registry's
+  /// `.is-pressed` rule (`0 0 26px 4px` vs the default `0 0 16px 1px`).
+  Widget _buildHoloHud(BuildContext context, NuTheme theme, NuMotion motion) {
+    final sizes = NuSizes.resolve(context);
+    final height = _heightFor(sizes);
+    final iconSize = _iconSizeFor(height);
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+
+    return Focus(
+      focusNode: widget.focusNode,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      onKeyEvent: (node, event) {
+        if (_disabled) return KeyEventResult.ignored;
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.space)) {
+          widget.onPressed!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Semantics(
+        button: true,
+        enabled: !_disabled,
+        label: label,
+        child: GestureDetector(
+          onTapDown: _disabled ? null : _handleTapDown,
+          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTap: _disabled ? null : widget.onPressed,
+          child: Opacity(
+            opacity: _disabled ? 0.4 : 1,
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation:
+                    Listenable.merge([_pulseController, _pressController]),
+                builder: (context, child) {
+                  final pressT =
+                      motion.pressCurve.transform(_pressController.value);
+                  final idleBlur = lerpDouble(
+                    theme.glowBlurMin,
+                    theme.glowBlurMax,
+                    motion.ctaPulseCurve.transform(_pulseController.value),
+                  )!;
+                  final blur =
+                      lerpDouble(idleBlur, theme.glowBlurMax * 1.6, pressT)!;
+                  final fillAlpha = lerpDouble(0.12, 0.35, pressT)!;
+                  final borderColor =
+                      _focused ? theme.onPrimary : theme.primary;
+
+                  return HoloBrackets(
+                    color: theme.primary,
+                    opacity: _disabled ? 0.3 : 1,
+                    child: Container(
+                      height: height,
+                      width: double.infinity,
+                      alignment: Alignment.center,
+                      decoration: ShapeDecoration(
+                        color: theme.primary.withValues(alpha: fillAlpha),
+                        shape: holoChamfer(theme.radiusButton,
+                            color: borderColor, width: theme.outlineWidth),
+                        shadows: _disabled
+                            ? const []
+                            : [
+                                BoxShadow(
+                                  color: theme.primary.withValues(alpha: 0.5),
+                                  blurRadius: blur,
+                                  spreadRadius: lerpDouble(1, 4, pressT)!,
+                                ),
+                              ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (widget.icon != null) ...[
+                                Icon(widget.icon,
+                                    size: iconSize, color: theme.onPrimary),
+                                const SizedBox(width: 8),
+                              ],
+                              Text(
+                                label,
+                                style: theme.label.copyWith(
+                                  color: theme.onPrimary,
+                                  letterSpacing: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),

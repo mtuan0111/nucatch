@@ -43,6 +43,7 @@ class NuScreenHeader extends StatelessWidget {
       case NuThemeId.retroPixel:
       case NuThemeId.boldSwiss:
       case NuThemeId.clayToy:
+      case NuThemeId.holoHud:
         return _buildShared(context, theme);
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(context, theme);

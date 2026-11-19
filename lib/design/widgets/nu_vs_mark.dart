@@ -7,6 +7,7 @@ import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// `--nu-grad-vs` — scoped to this one widget, no other consumer.
 const _gradVs = LinearGradient(
@@ -143,6 +144,8 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
       case NuThemeId.clayToy:
         _syncBounce(reduceMotion);
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuVsMark for ${theme.id} is not implemented yet.');
@@ -446,6 +449,62 @@ class _NuVsMarkState extends State<NuVsMark> with TickerProviderStateMixin {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// C22 — "'VS' Orbitron inside two converging lock-on reticles"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.vs-mark` is a
+  /// tall hexagon ([HoloTallHexClipper]) with a 1.5px amber border + glow —
+  /// the static board shows this frame, not literal reticle rings (R1); the
+  /// `_controller` flicker drives a glow breathe standing in for O12's
+  /// "lock-on reticles converge" pulse.
+  Widget _buildHoloHud(NuTheme theme) {
+    final size = widget.size;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final t = _flickerOpacity(_controller.value);
+            final glowBlur =
+                ui.lerpDouble(theme.glowBlurMin, theme.glowBlurMax * 1.2, t)!;
+            return SizedBox(
+              width: size,
+              height: size,
+              child: Container(
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                        color: theme.tertiary.withValues(alpha: 0.5),
+                        blurRadius: glowBlur),
+                  ],
+                ),
+                child: ClipPath(
+                  clipper: const HoloTallHexClipper(),
+                  child: Container(
+                    padding: EdgeInsets.all(theme.outlineWidth * 1.5),
+                    color: theme.tertiary,
+                    child: ClipPath(
+                      clipper: const HoloTallHexClipper(),
+                      child: Container(
+                        alignment: Alignment.center,
+                        color: const Color(0xFF071628),
+                        child: Text(
+                          'VS',
+                          style: theme.display.copyWith(
+                            fontSize: size * 14 / 52,
+                            color: theme.tertiary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

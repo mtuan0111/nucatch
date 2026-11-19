@@ -6,6 +6,7 @@ import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// C24 — the Bluetooth-lobby radar/scanning animation (component-spec
 /// §2/§3 C24: "Pink radar: concentric rings + `SweepGradient` sweep +
@@ -72,6 +73,8 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuScanIndicator for ${theme.id} is not implemented yet.');
@@ -414,6 +417,42 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
                   child: const Icon(Icons.bluetooth,
                       color: Colors.white, size: 28),
                 ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// C24 — "Concentric scan rings + rotating sweep + 'SCANNING' ticker"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.scan`: 3
+  /// concentric cyan-faint rings + a rotating conic-gradient sweep (2.4s,
+  /// matching this widget's own controller duration) around a bare radar
+  /// glyph — reuses [HoloScanRingsPainter]
+  /// (`lib/design/theme/themes/holo_hud.dart`). The "SCANNING" ticker isn't
+  /// baked into this widget (neither is a caption in the other themes'
+  /// builds) — composed by the host screen alongside it.
+  Widget _buildHoloHud(NuTheme theme) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return SizedBox(
+            width: _size,
+            height: _size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CustomPaint(
+                  size: const Size(_size, _size),
+                  painter: HoloScanRingsPainter(
+                    sweepAngle: _controller.value * 2 * math.pi,
+                    ringColor: theme.outlineVariant,
+                    sweepColor: theme.outline,
+                  ),
+                ),
+                Icon(Icons.radar, color: theme.primary, size: 40),
               ],
             ),
           );

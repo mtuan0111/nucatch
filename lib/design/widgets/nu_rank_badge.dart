@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// `design/canvas/NuRankBadge.dc.html` `rank` prop — `medal` is the
 /// generic "you finished" badge Game Over uses (not a leaderboard
@@ -102,6 +103,8 @@ class NuRankBadge extends StatelessWidget {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuRankBadge for ${theme.id} is not implemented yet.');
@@ -448,6 +451,71 @@ class NuRankBadge extends StatelessWidget {
             gold: theme.gold,
             glowTertiary: theme.glowTertiary,
           )),
+        ),
+      ),
+    );
+  }
+
+  /// C20 — "Radar chevrons for ranks; #1 white-gold"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.rank-badge`
+  /// is a tall hexagon ([HoloTallHexClipper]) with a plain numeral, not a
+  /// chevron shape — matched to the rendered board (R1) instead of the
+  /// prose. `.rank-badge.r1` swaps cyan for the white-gold palette.
+  Widget _buildHoloHud(NuTheme theme) {
+    final isGold = kind == NuRankBadgeKind.one;
+    final fill = isGold
+        ? theme.gold.withValues(alpha: 0.16)
+        : theme.primary.withValues(alpha: 0.1);
+    // `theme.outline` is already a translucent (35%-alpha) cyan wash — the
+    // "border" padding-trick layer below has to paint under the inner
+    // [fill] layer, which only lightens it by `fill`'s own alpha, so an
+    // opaque `theme.gold` here would otherwise read as a near-solid pale
+    // hex (the numeral drowns out against its own fill color) instead of a
+    // thin 1px stroke; matched to `theme.outline`'s own alpha weight.
+    final border = isGold ? theme.gold.withValues(alpha: 0.35) : theme.outline;
+    final textColor = isGold ? theme.gold : theme.onSurface;
+    final text = switch (kind) {
+      NuRankBadgeKind.one => '1',
+      NuRankBadgeKind.two => '2',
+      NuRankBadgeKind.three => '3',
+      NuRankBadgeKind.medal => '',
+    };
+    final label = switch (kind) {
+      NuRankBadgeKind.one => 'Rank 1',
+      NuRankBadgeKind.two => 'Rank 2',
+      NuRankBadgeKind.three => 'Rank 3',
+      NuRankBadgeKind.medal => 'Medal',
+    };
+    final height = width * (54 / 48);
+
+    // `Border.all` can't trace a hexagonal clip — same padding trick other
+    // Nu widgets use for non-rectangular borders: an outer hex filled with
+    // [border], inset by `outlineWidth` around an inner hex holding [fill].
+    return Semantics(
+      image: true,
+      label: label,
+      child: ClipPath(
+        clipper: const HoloTallHexClipper(),
+        child: Container(
+          width: width,
+          height: height,
+          padding: EdgeInsets.all(theme.outlineWidth),
+          color: border,
+          child: ClipPath(
+            clipper: const HoloTallHexClipper(),
+            child: Container(
+              alignment: Alignment.center,
+              color: fill,
+              child: kind == NuRankBadgeKind.medal
+                  ? Icon(Icons.military_tech,
+                      color: textColor, size: width * 0.5)
+                  : Text(
+                      text,
+                      style: theme.display
+                          .copyWith(fontSize: width * 0.33, color: textColor),
+                    ),
+            ),
+          ),
         ),
       ),
     );
@@ -828,6 +896,8 @@ class NuRankRow extends StatelessWidget {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuRankRow for ${theme.id} is not implemented yet.');
@@ -1207,6 +1277,56 @@ class NuRankRow extends StatelessWidget {
               color: theme.energy,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// C20 — "rows = chamfered strips with data columns"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.leader-row`
+  /// has no `.chamf` class (plain rectangle, R1 wins) and rank 4+ renders
+  /// as bare text (`.rk`), not a square badge — so this bypasses the
+  /// shared [_buildBadge] fallback for ranks below the podium.
+  Widget _buildHoloHud(NuTheme theme) {
+    final podiumKind = switch (rank) {
+      1 => NuRankBadgeKind.one,
+      2 => NuRankBadgeKind.two,
+      3 => NuRankBadgeKind.three,
+      _ => null,
+    };
+    return Container(
+      constraints: const BoxConstraints(minHeight: 46),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        border: Border.all(color: theme.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 20,
+            child: podiumKind != null
+                ? NuRankBadge(kind: podiumKind, width: 20)
+                : Text(
+                    '$rank',
+                    textAlign: TextAlign.center,
+                    style: theme.display
+                        .copyWith(fontSize: 13, color: theme.muted),
+                  ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              name,
+              style: theme.body.copyWith(fontWeight: FontWeight.w700),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            score,
+            style: theme.display.copyWith(fontSize: 13, color: theme.primary),
           ),
         ],
       ),

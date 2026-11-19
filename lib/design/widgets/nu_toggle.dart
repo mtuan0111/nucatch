@@ -45,6 +45,8 @@ class NuToggle extends StatelessWidget {
         return _buildBoldSwiss(context, theme);
       case NuThemeId.clayToy:
         return _buildClayToy(context, theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(context, theme);
       default:
         throw UnimplementedError(
             'NuToggle for ${theme.id} is not implemented yet.');
@@ -451,6 +453,71 @@ class NuToggle extends StatelessWidget {
               BoxShadow(
                   color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C12 — "Chamfered track; thumb = small glowing block"
+  /// (`design/nucatch-component-spec.md` Theme H). Registry `.toggle`/
+  /// `.toggle .knob` declare no `border-radius` — a literal square switch
+  /// and square knob, matched as-is (no chamfer either, despite the prose).
+  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final switchVisual = _buildHoloSwitchVisual(theme, duration);
+
+    return Semantics(
+      toggled: value,
+      button: true,
+      enabled: onChanged != null,
+      label: label,
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: label == null
+            ? switchVisual
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(label!, style: theme.label),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  switchVisual,
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildHoloSwitchVisual(NuTheme theme, Duration duration) {
+    return AnimatedContainer(
+      duration: duration,
+      width: 46,
+      height: 24,
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: value
+            ? theme.primary.withValues(alpha: 0.3)
+            : Colors.white.withValues(alpha: 0.08),
+        border: Border.all(color: theme.outline, width: theme.outlineWidth),
+      ),
+      child: AnimatedAlign(
+        duration: duration,
+        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            color: theme.primary,
+            boxShadow: [BoxShadow(color: theme.primary, blurRadius: 8)],
           ),
         ),
       ),

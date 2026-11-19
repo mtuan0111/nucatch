@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// `design/nucatch-component-spec.md` §2 C18: "typed digits + cursor;
 /// status: idle, correct, wrong".
@@ -121,6 +122,8 @@ class _NuAnswerInputState extends State<NuAnswerInput>
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuAnswerInput for ${theme.id} is not implemented yet.');
@@ -696,6 +699,82 @@ class _NuAnswerInputState extends State<NuAnswerInput>
             // explicit check/X mark alongside the digits for correct/wrong —
             // additive to the fill/border/strikethrough already built from
             // the spec text (both sources agree independently, so keep all).
+            if (widget.status == NuAnswerStatus.correct) ...[
+              const SizedBox(width: 10),
+              Icon(Icons.check_circle, color: textColor, size: 28),
+            ] else if (widget.status == NuAnswerStatus.wrong) ...[
+              const SizedBox(width: 10),
+              Icon(Icons.cancel, color: textColor, size: 28),
+            ],
+            if (widget.status == NuAnswerStatus.idle)
+              AnimatedBuilder(
+                animation: _cursorController,
+                builder: (context, _) => Opacity(
+                  opacity: _cursorController.value,
+                  child: Container(
+                    width: 4,
+                    height: 44,
+                    margin: const EdgeInsets.only(left: 4),
+                    color: theme.primary,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C18 — "Chamfered readout" (`design/nucatch-component-spec.md` Theme
+  /// H). Registry `.answer-box`/`.correct`/`.wrong` resolve to a flat
+  /// success-green / alert-red border+text+fill, not the prose's "lock-on
+  /// reticle"/"glitch" extras (R1: no board cell actually draws those) —
+  /// matched to the rendered swatches instead.
+  Widget _buildHoloHud(NuTheme theme) {
+    final (Color fill, Color border, Color textColor, bool strike) =
+        switch (widget.status) {
+      NuAnswerStatus.idle => (
+          Colors.white.withValues(alpha: 0.02),
+          theme.outline,
+          theme.onSurface,
+          false,
+        ),
+      NuAnswerStatus.correct => (
+          theme.success.withValues(alpha: 0.08),
+          theme.success,
+          theme.success,
+          false,
+        ),
+      NuAnswerStatus.wrong => (
+          theme.error.withValues(alpha: 0.08),
+          theme.error,
+          theme.error,
+          true,
+        ),
+    };
+
+    return RepaintBoundary(
+      child: Container(
+        height: 110,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        alignment: Alignment.center,
+        decoration: ShapeDecoration(
+          color: fill,
+          shape: holoChamfer(theme.radiusKey, color: border, width: 1.5),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.value,
+              style: theme.display.copyWith(
+                fontSize: 48,
+                color: textColor,
+                decoration: strike ? TextDecoration.lineThrough : null,
+                decorationColor: textColor,
+                decorationThickness: 3,
+              ),
+            ),
             if (widget.status == NuAnswerStatus.correct) ...[
               const SizedBox(width: 10),
               Icon(Icons.check_circle, color: textColor, size: 28),

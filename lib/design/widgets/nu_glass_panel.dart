@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
+import '../theme/themes/holo_hud.dart';
 
 /// `.nu-glass` — the translucent surface every glass card sits on (Game
 /// Over's score/player panels, toasts, rank rows): [NuTheme.gradGlass] fill,
@@ -40,6 +41,8 @@ class NuGlassPanel extends StatelessWidget {
         return _buildBoldSwiss(theme);
       case NuThemeId.clayToy:
         return _buildClayToy(theme);
+      case NuThemeId.holoHud:
+        return _buildHoloHud(theme);
       default:
         throw UnimplementedError(
             'NuGlassPanel for ${theme.id} is not implemented yet.');
@@ -171,6 +174,21 @@ class NuGlassPanel extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// No dedicated registry row — reuses the Holo HUD chamfered-panel recipe
+  /// ([NuPanel]'s `_buildHoloHud`) for score/player cards, toasts, rank rows
+  /// so they don't throw.
+  Widget _buildHoloHud(NuTheme theme) {
+    return Container(
+      padding: padding,
+      decoration: ShapeDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        shape: holoChamfer(theme.radiusCard,
+            color: theme.outlineVariant, width: theme.outlineWidth),
+      ),
+      child: child,
     );
   }
 }
