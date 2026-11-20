@@ -2,41 +2,41 @@
     "android": {
         "dev": {
             "versionName": "2.8.15.1",
-            "versionCode": 102,
+            "versionCode": 103,
             "releaseNotes": {
-                "en-US": "General app updates and performance improvements.\nUnder-the-hood design system enhancements, laying groundwork for future visual theme options.",
-                "vi-VN": "Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.\nCải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai."
+                "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
+                "vi-VN": "Mới: chọn một trong 8 giao diện hình ảnh sống động trong Cài đặt — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook và Holo HUD.\nCải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng."
             }
         },
         "prod": {
             "versionName": "2.8.15",
-            "versionCode": 102,
+            "versionCode": 103,
             "releaseNotes": {
-                "en-US": "General app updates and performance improvements.\nUnder-the-hood design system enhancements, laying groundwork for future visual theme options.",
-                "vi-VN": "Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.\nCải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai."
+                "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
+                "vi-VN": "Mới: chọn một trong 8 giao diện hình ảnh sống động trong Cài đặt — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook và Holo HUD.\nCải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng."
             }
         }
     },
     "ios": {
         "dev": {
             "versionName": "2.8.15",
-            "buildNumber": "101.1",
+            "buildNumber": "102.1",
             "releaseNotes": {
-                "en-US": "General app updates and performance improvements.\nUnder-the-hood design system enhancements, laying groundwork for future visual theme options.",
-                "vi-VN": "Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.\nCải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai."
+                "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
+                "vi-VN": "Mới: chọn một trong 8 giao diện hình ảnh sống động trong Cài đặt — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook và Holo HUD.\nCải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng."
             }
         },
         "prod": {
             "versionName": "2.8.15",
-            "buildNumber": "101",
+            "buildNumber": "102",
             "releaseNotes": {
-                "en-US": "General app updates and performance improvements.\nUnder-the-hood design system enhancements, laying groundwork for future visual theme options.",
-                "vi-VN": "Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.\nCải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai."
+                "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
+                "vi-VN": "Mới: chọn một trong 8 giao diện hình ảnh sống động trong Cài đặt — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook và Holo HUD.\nCải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-11-20T00:00:00+07:00",
+        "lastUpdated": "2026-11-20T16:55:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }
