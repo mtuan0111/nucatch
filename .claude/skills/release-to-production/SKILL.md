@@ -29,7 +29,14 @@ without explicit confirmation (see Stage 4).
 - `tool/screenshots/capture.sh` — regenerates the store screenshot sets by
   driving real iOS simulators + Android emulators. Needed only when the UI
   visibly changed since the last capture, or `update_screenshots:true` is
-  requested below.
+  requested below. Its `read_released_version()` had the exact same bug
+  (`grep | tail -n1` instead of `head -n1`), captioning every frame with the
+  oldest release's version instead of the newest (fixed 2026-11-20, commit
+  `90a7098`). When it starts, check its first log line — `Frames will show
+  version …` — matches the block you just wrote in Stage 1 before letting it
+  run for real; if it doesn't, stop it immediately (it wastes real
+  simulator/emulator time per wrong run) and re-check both this and the
+  Ruby helper for the same `tail`/`rindex`-picks-the-oldest-match mistake.
 - `docs/DEPLOYMENT.md`, `docs/STORE_KEYS_SETUP.md` — credential/signing setup
   if `check_env` fails.
 
