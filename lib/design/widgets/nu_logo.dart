@@ -15,12 +15,16 @@ enum NuLogoVariant { full, mark }
 /// the exact Teal Glow look: the real logo artwork
 /// (`assets/images/nucatch-logo.png` full lockup, `nucatch-mark.png` emblem
 /// only — both white-on-transparent, copied from
-/// `design/canvas/assets/`), not a procedurally-drawn placeholder.
+/// `design/canvas/assets/`), not a procedurally-drawn placeholder. Every
+/// theme renders one of these two files — rule R16: a theme may only apply
+/// a visual *effect* on top of the shared asset (tint, glow, outline,
+/// pixelation, orbiting ring, reticle, …), never swap in different artwork.
 ///
 /// Stateful (not `StatelessWidget`, despite Teal Glow's build being fully
-/// static) because Neon Arcade has no asset of its own yet and still uses
-/// the earlier continuously-animated placeholder mark (rules §3b Theme A
-/// object O2) — only its controllers run, Teal Glow's build never ticks.
+/// static) because Cosmic's star-digit orbit and Holo HUD's rotating
+/// reticle (rules §3b Theme D/H object O2) share one `AnimationController`
+/// — only that controller runs for those two themes; every other theme's
+/// build never ticks.
 class NuLogo extends StatefulWidget {
   /// `design/canvas/NuLogo.dc.html` `variant` prop.
   final NuLogoVariant variant;
@@ -124,37 +128,59 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
     }
   }
 
-  /// Signature motif 1 — "blocky pixel nuCatch with a pixel mascot catching
-  /// a digit" (rules §3 Theme E). No Retro Pixel logo asset exists yet (the
-  /// guardline forbids adding one to `assets/`), so — same workaround as
-  /// [_buildNeonArcade] above — this is a procedural placeholder: a
-  /// [PixelOutlinedText] wordmark plus a small blocky sprite painted from a
-  /// fixed pixel grid, standing in for the real artwork.
+  /// Signature motif 1 ("blocky pixel nuCatch with a pixel mascot catching
+  /// a digit", rules §3 Theme E) + rule R16 (never swap the shared logo
+  /// asset for different artwork). The "blocky pixel" look is a
+  /// decode-resolution effect on the real asset: [Image.asset] is decoded
+  /// at a tiny `cacheWidth`/`cacheHeight` with `FilterQuality.none`, so
+  /// upscaling it back to [widget.size] shows hard square pixels instead of
+  /// a smooth image; a hard black outline is faked the same way
+  /// [PixelOutlinedText] fakes one for text — several black-tinted copies
+  /// offset by the theme's `outlineWidth` sit behind a lime-tinted copy on
+  /// top. The small mascot sprite (still the fixed 12×12 grid painter
+  /// below — no asset exists for it) sits *next to* the real logo as an
+  /// accessory, never in place of it.
   Widget _buildRetroPixel(NuTheme theme) {
-    final wordmark = PixelOutlinedText(
-      text: 'NUCATCH',
-      style: theme.h1.copyWith(fontSize: widget.size * 0.22),
-      outlineColor: Colors.black,
-      outlineWidth: widget.size * 0.03,
-    );
-    if (widget.variant == NuLogoVariant.mark) {
-      return SizedBox(
-        width: widget.size,
-        height: widget.size,
-        child: CustomPaint(
-          painter: _PixelMascotPainter(
-            bodyColor: theme.primary,
-            accentColor: theme.secondary,
+    final path = widget.variant == NuLogoVariant.mark
+        ? 'assets/images/nucatch-mark.png'
+        : 'assets/images/nucatch-logo.png';
+    final pixelDecode = (widget.size / 8).clamp(16, 64).round();
+    Widget pixelAsset(Color tint) => ColorFiltered(
+          colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
+          child: Image.asset(
+            path,
+            width: widget.size,
+            height: widget.size,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.none,
+            cacheWidth: pixelDecode,
+            cacheHeight: pixelDecode,
+            semanticLabel: 'nuCatch – Catch the numbers',
           ),
-        ),
-      );
-    }
+        );
+    final outlineOffsets = [
+      for (final dx in [-1, 0, 1])
+        for (final dy in [-1, 0, 1])
+          if (dx != 0 || dy != 0)
+            Offset(dx * theme.outlineWidth, dy * theme.outlineWidth),
+    ];
+    final logo = Stack(
+      alignment: Alignment.center,
+      children: [
+        for (final offset in outlineOffsets)
+          Transform.translate(offset: offset, child: pixelAsset(Colors.black)),
+        pixelAsset(theme.primary),
+      ],
+    );
+    if (widget.variant == NuLogoVariant.mark) return logo;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        logo,
+        const SizedBox(height: 6),
         SizedBox(
-          width: widget.size * 0.6,
-          height: widget.size * 0.6,
+          width: widget.size * 0.5,
+          height: widget.size * 0.5,
           child: CustomPaint(
             painter: _PixelMascotPainter(
               bodyColor: theme.primary,
@@ -162,8 +188,6 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
             ),
           ),
         ),
-        const SizedBox(height: 6),
-        wordmark,
       ],
     );
   }
@@ -233,14 +257,54 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
   }
 
   /// Signature motif 1 ("nuCatch hand-lettered in blue ink, lightning N
-  /// doodle, underline scribble"). Deliberately NOT the shared white-on-
-  /// transparent PNG asset (`assets/images/nucatch-logo.png`) — on this
-  /// theme's cream paper background a white wordmark would be nearly
-  /// invisible, the same "build your own lockup" call Neon Arcade already
-  /// makes above for its own reason (no asset of its own yet).
+  /// doodle, underline scribble", rules §3 Theme G) + rule R16 (never swap
+  /// the shared logo asset for different artwork). The asset's white
+  /// silhouette is tinted ballpoint-ink blue via [ColorFiltered] — the same
+  /// technique [_buildClayToy] already uses to recolor it — which also
+  /// solves the visibility problem a plain white asset would have on this
+  /// theme's cream paper background. Its mark half (an angular zigzag "N"
+  /// inside a circular sweep) already reads as the "lightning N doodle"; a
+  /// short rotated highlighter-yellow bar underneath stands in for the
+  /// "underline scribble".
   Widget _buildDoodleNotebook(NuTheme theme) {
-    return _DoodleLogoContent(
-        theme: theme, variant: widget.variant, size: widget.size);
+    final path = widget.variant == NuLogoVariant.mark
+        ? 'assets/images/nucatch-mark.png'
+        : 'assets/images/nucatch-logo.png';
+    Widget tinted(double height) => ColorFiltered(
+          colorFilter: ColorFilter.mode(theme.primary, BlendMode.srcIn),
+          child: Image.asset(
+            path,
+            width: widget.size,
+            height: height,
+            fit: BoxFit.contain,
+            semanticLabel: 'nuCatch – Catch the numbers',
+          ),
+        );
+    if (widget.variant == NuLogoVariant.mark) return tinted(widget.size);
+    // Reserves a thin strip at the bottom of the same `widget.size` ×
+    // `widget.size` footprint every other theme's full-lockup variant uses
+    // (e.g. [_buildTealGlow]'s glow halo) for the scribble bar, instead of
+    // growing taller than it — the image itself (mark + wordmark + tagline,
+    // all baked into the one asset) is simply scaled to fit the rest.
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          tinted(widget.size * 0.86),
+          const SizedBox(height: 2),
+          Transform.rotate(
+            angle: -1 * 3.14159265 / 180,
+            child: Container(
+              width: widget.size * 0.5,
+              height: widget.size * 0.03,
+              color: theme.gold,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Signature motif 1 ("logo is the nuCatch wordmark orbited by a ring of
@@ -381,24 +445,47 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
     );
   }
 
+  /// Signature motif 1 ("chrome nuCatch wordmark with neon edge", rules §3
+  /// Theme B) + rule R16 (never swap the shared logo asset for different
+  /// artwork). [ShaderMask] recolors the white silhouette into a
+  /// top-to-bottom chrome gradient for the "chrome" half of the motif; a
+  /// tight cyan glow halo right behind it is the "neon edge", and the wider
+  /// magenta glow further back is the Home screen sheet's big soft ambient
+  /// glow behind the whole lockup (found on the visual-match pass that
+  /// corrected the secondary button colors). Flutter has no alpha-aware
+  /// drop-shadow for an arbitrary PNG silhouette (same limitation this
+  /// widget's class doc already notes for [widget.glow] elsewhere), so both
+  /// "glows" are blurred radial halos sitting behind the image rather than
+  /// a true outline glow.
   Widget _buildNeonArcade(NuTheme theme) {
-    // The Home screen sheet shows a big soft magenta glow behind the whole
-    // logo+wordmark+tagline lockup — a distinct backdrop from the lower
-    // "retro sunset" background motif (NuBackground), found on the same
-    // visual-match pass that corrected the secondary button colors.
-    //
-    // No Neon Arcade canvas/asset exists yet — this placeholder mark
-    // doesn't read `widget.variant`/`widget.size` (it's full-lockup, fixed
-    // scale only); revisit once Neon Arcade gets its own logo artwork.
+    final path = widget.variant == NuLogoVariant.mark
+        ? 'assets/images/nucatch-mark.png'
+        : 'assets/images/nucatch-logo.png';
+    final chrome = ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.white, Color(0xFFC9D6FF), Colors.white],
+      ).createShader(bounds),
+      child: Image.asset(
+        path,
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.contain,
+        semanticLabel: 'nuCatch – Catch the numbers',
+      ),
+    );
+    if (!widget.glow) return chrome;
     return Stack(
       alignment: Alignment.topCenter,
       clipBehavior: Clip.none,
       children: [
         Positioned(
-          top: -40,
+          top: -widget.size * 0.6,
           child: Container(
-            width: 340,
-            height: 340,
+            width: widget.size * 2.3,
+            height: widget.size * 2.3,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(colors: [
@@ -408,120 +495,27 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
             ),
           ),
         ),
-        _NeonArcadeLogoContent(theme: theme),
-      ],
-    );
-  }
-}
-
-class _NeonArcadeLogoContent extends StatelessWidget {
-  final NuTheme theme;
-  const _NeonArcadeLogoContent({required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // No circular frame — the reference's mark is a standalone chrome
-        // glyph sitting directly on the background, not badged in a circle.
-        ShaderMask(
-          shaderCallback: (bounds) => const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.white, Color(0xFFC9D6FF), Colors.white],
-          ).createShader(bounds),
-          child: Icon(
-            Icons.bolt,
-            color: Colors.white,
-            size: 72,
-            shadows: [
-              Shadow(
-                  color: theme.primary.withValues(alpha: 0.85), blurRadius: 22),
-            ],
-          ),
-        ),
-        const SizedBox(height: 4),
-        ShaderMask(
-          shaderCallback: (bounds) => const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.white, Color(0xFFC9D6FF), Colors.white],
-          ).createShader(bounds),
-          child: Text(
-            'nuCatch',
-            style: theme.h1.copyWith(
-              fontSize: 44,
-              color: Colors.white,
-              shadows: [
-                Shadow(
-                    color: theme.primary.withValues(alpha: 0.45),
-                    blurRadius: 14),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          'CATCH THE NUMBERS',
-          style: theme.caption.copyWith(letterSpacing: 3),
-        ),
-      ],
-    );
-  }
-}
-
-/// Doodle's own hand-lettered wordmark: "nu" in the display font (ink),
-/// "Catch" in the body/UI font (also ink — the registry's masthead keeps
-/// both words one color; the separate blue `.theme` span there is the
-/// *page's* own theme-name label, not part of the app logo), a small
-/// lightning-bolt doodle standing in for the "lightning N doodle" motif,
-/// and a short rotated highlighter-yellow bar underneath for the
-/// "underline scribble". No tagline text (unlike Neon Arcade's own
-/// placeholder lockup) — the component spec names no caption copy for
-/// this theme, and adding one would mean hardcoding a new user-facing
-/// string outside the localization system.
-class _DoodleLogoContent extends StatelessWidget {
-  final NuTheme theme;
-  final NuLogoVariant variant;
-  final double size;
-
-  const _DoodleLogoContent(
-      {required this.theme, required this.variant, required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    if (variant == NuLogoVariant.mark) {
-      return Icon(Icons.bolt, color: theme.primary, size: size * 0.6);
-    }
-    final fontSize = size * 0.22;
-    return IntrinsicWidth(
-      child: Stack(
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
+        SizedBox.square(
+          dimension: widget.size * 1.3,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              Text('nu', style: theme.display.copyWith(fontSize: fontSize)),
-              Icon(Icons.bolt, color: theme.gold, size: fontSize * 0.7),
-              Text('Catch',
-                  style: theme.body.copyWith(
-                      fontSize: fontSize * 0.75,
-                      color: theme.onSurface,
-                      fontWeight: FontWeight.w600)),
+              Container(
+                width: widget.size * 1.3,
+                height: widget.size * 1.3,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [
+                    theme.primary.withValues(alpha: 0.45),
+                    theme.primary.withValues(alpha: 0),
+                  ]),
+                ),
+              ),
+              chrome,
             ],
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: -4,
-            child: Transform.rotate(
-              angle: -1 * 3.14159265 / 180,
-              child: Container(height: 3, color: theme.gold),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

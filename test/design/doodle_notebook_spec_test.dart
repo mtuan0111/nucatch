@@ -479,7 +479,7 @@ void main() {
     );
   });
 
-  testWidgets('NuLogo — hand-lettered wordmark, not the white PNG asset',
+  testWidgets('NuLogo — tinted ink-blue lockup from the shared asset',
       (tester) async {
     await _show(tester, 'logo', const NuLogo(size: 100), w: 260, h: 140);
   });
