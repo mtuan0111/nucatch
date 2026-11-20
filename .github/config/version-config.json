@@ -2,41 +2,41 @@
     "android": {
         "dev": {
             "versionName": "2.8.15.1",
-            "versionCode": 101,
+            "versionCode": 102,
             "releaseNotes": {
-                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
-                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và nâng cao hiệu suất."
+                "en-US": "General app updates and performance improvements.\nUnder-the-hood design system enhancements, laying groundwork for future visual theme options.",
+                "vi-VN": "Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.\nCải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai."
             }
         },
         "prod": {
             "versionName": "2.8.15",
-            "versionCode": 101,
+            "versionCode": 102,
             "releaseNotes": {
-                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
-                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và nâng cao hiệu suất."
+                "en-US": "General app updates and performance improvements.\nUnder-the-hood design system enhancements, laying groundwork for future visual theme options.",
+                "vi-VN": "Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.\nCải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai."
             }
         }
     },
     "ios": {
         "dev": {
             "versionName": "2.8.15",
-            "buildNumber": "100.1",
+            "buildNumber": "101.1",
             "releaseNotes": {
-                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
-                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và nâng cao hiệu suất."
+                "en-US": "General app updates and performance improvements.\nUnder-the-hood design system enhancements, laying groundwork for future visual theme options.",
+                "vi-VN": "Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.\nCải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai."
             }
         },
         "prod": {
             "versionName": "2.8.15",
-            "buildNumber": "100",
+            "buildNumber": "101",
             "releaseNotes": {
-                "en-US": "General app updates and improvements across the platform.\nBug fixes and performance enhancements.",
-                "vi-VN": "Cập nhật và cải thiện ứng dụng chung trên nền tảng.\nSửa lỗi và nâng cao hiệu suất."
+                "en-US": "General app updates and performance improvements.\nUnder-the-hood design system enhancements, laying groundwork for future visual theme options.",
+                "vi-VN": "Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.\nCải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-11-14T00:00:00+07:00",
+        "lastUpdated": "2026-11-20T00:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

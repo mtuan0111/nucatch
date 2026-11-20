@@ -1,3 +1,56 @@
+## Released on: 20/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 102          | 1                 | 2.8.15  |
+| iOS      | 101          | 1                 | 2.8.15  |
+
+### Release note:
+- Nu design system: all 8 visual themes implemented and registered
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.15 - 102 / 2.8.15 - 101 _ Nu design system: all 8 visual themes implemented and registered`
+
+#### Brief for Store's new update:
+
+_ General app updates and performance improvements.
+_ Under-the-hood design system enhancements, laying groundwork for future visual theme options.
+_ Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.
+_ Cải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.15.1 --build-number=102 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.15 --build-number=101.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.15 --build-number=102 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.15 --build-number=101 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.15.1 build_number:102)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.15 build_number:101.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.15 build_number:102 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.15 build_number:101 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 14/11/2026
 ### Version:
 | Platform | Build Number | Test Build Number | Version |
