@@ -25,26 +25,6 @@ class _Harness extends StatelessWidget {
 }
 
 void main() {
-  testWidgets('throws for a theme without a C18 look yet', (tester) async {
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    final data = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.transparent,
-      extensions: [bundle.theme.copyWith(id: NuThemeId.clayToy), bundle.motion],
-    );
-    await tester.pumpWidget(
-      Theme(
-        data: data,
-        child: const Directionality(
-          textDirection: TextDirection.ltr,
-          child: NuAnswerInput(value: '53'),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isA<UnimplementedError>());
-  });
-
   testWidgets('renders the typed value', (tester) async {
     await tester.pumpWidget(const _Harness(child: NuAnswerInput(value: '48')));
     expect(find.text('48'), findsOneWidget);

@@ -25,26 +25,6 @@ class _Harness extends StatelessWidget {
 }
 
 void main() {
-  testWidgets('throws for a theme without a C03 look yet', (tester) async {
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    final data = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.transparent,
-      extensions: [bundle.theme.copyWith(id: NuThemeId.clayToy), bundle.motion],
-    );
-    await tester.pumpWidget(
-      Theme(
-        data: data,
-        child: const Directionality(
-          textDirection: TextDirection.ltr,
-          child: NuScreenTitle('Select Play Mode'),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isA<UnimplementedError>());
-  });
-
   testWidgets('renders plain text without an accent word', (tester) async {
     await tester.pumpWidget(const _Harness(child: NuScreenTitle('Top Score')));
     expect(find.text('Top Score'), findsOneWidget);

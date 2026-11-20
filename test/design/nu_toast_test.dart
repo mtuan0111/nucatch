@@ -25,26 +25,6 @@ class _Harness extends StatelessWidget {
 }
 
 void main() {
-  testWidgets('throws for a theme without a C27 look yet', (tester) async {
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    final data = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.transparent,
-      extensions: [bundle.theme.copyWith(id: NuThemeId.clayToy), bundle.motion],
-    );
-    await tester.pumpWidget(
-      Theme(
-        data: data,
-        child: const Directionality(
-          textDirection: TextDirection.ltr,
-          child: NuToast(message: 'Advertising room!'),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isA<UnimplementedError>());
-  });
-
   group('goldens', () {
     for (final size in [
       (name: 'phone', size: Size(390, 250)),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// `flutter test` doesn't load pubspec `fonts:` assets by default, so
 /// without this every glyph renders as a tofu box in goldens — load the
@@ -124,20 +125,18 @@ void main() {
       expect(bundle.theme.primary, const Color(0xFF22F0FF));
     });
 
-    test('themes beyond tealGlow/neonArcade are not implemented yet', () {
-      const implemented = {NuThemeId.tealGlow, NuThemeId.neonArcade};
+    test('all 8 themes are implemented', () {
+      expect(NuThemeRegistry.implemented.toSet(), NuThemeId.values.toSet());
       for (final id in NuThemeId.values) {
-        if (implemented.contains(id)) continue;
-        expect(NuThemeRegistry.isImplemented(id), isFalse, reason: '$id');
+        expect(NuThemeRegistry.isImplemented(id), isTrue, reason: '$id');
       }
-      expect(NuThemeRegistry.implemented.toSet(), implemented);
     });
 
-    test('of() throws for an unimplemented theme', () {
-      expect(
-        () => NuThemeRegistry.of(NuThemeId.cosmic),
-        throwsA(isA<UnimplementedError>()),
-      );
+    test('of() does not throw for any theme', () {
+      for (final id in NuThemeId.values) {
+        final bundle = NuThemeRegistry.of(id);
+        expect(bundle.theme.id, id, reason: '$id');
+      }
     });
 
     test('toThemeData() carries both extensions', () {
@@ -164,12 +163,13 @@ void main() {
       cubit.close();
     });
 
-    test('setTheme throws for a theme not yet in the registry', () {
+    test('setTheme does not throw for any theme in the registry', () async {
+      SharedPreferences.setMockInitialValues({});
       final cubit = NuThemeCubit();
-      expect(
-        () => cubit.setTheme(NuThemeId.cosmic),
-        throwsA(isA<UnimplementedError>()),
-      );
+      await cubit.initialize(await SharedPreferences.getInstance());
+      for (final id in NuThemeId.values) {
+        expect(() => cubit.setTheme(id), returnsNormally, reason: '$id');
+      }
       cubit.close();
     });
   });

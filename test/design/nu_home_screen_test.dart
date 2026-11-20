@@ -64,36 +64,6 @@ NuHomeScreen _homeWithTaps(_Taps taps) => NuHomeScreen(
     );
 
 void main() {
-  testWidgets('throws for a theme without a Home look yet', (tester) async {
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    final data = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.transparent,
-      extensions: [bundle.theme.copyWith(id: NuThemeId.clayToy), bundle.motion],
-    );
-    // NuBackground is the first thing that throws for an unimplemented
-    // theme (NuHomeScreen's own tree reaches it before any Nu* catalog
-    // widget that also throws), so this exercises the same "not
-    // implemented yet" contract the rest of the catalog follows.
-    //
-    // `theme:` is passed to `MaterialApp` directly (not an ancestor `Theme`
-    // wrapping it) — otherwise `AppLocalizations.of(context)` in
-    // `NuHomeScreen.build()` never resolves and its own null-check throws
-    // first, before this theme check gets a turn.
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: data,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const NuHomeScreen(),
-      ),
-    );
-    await tester.pump();
-    expect(tester.takeException(), isA<UnimplementedError>());
-  });
-
   group('portrait (phone)', () {
     testWidgets('all 7 actions are present and tappable', (tester) async {
       final taps = _Taps();

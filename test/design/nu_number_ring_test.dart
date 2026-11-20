@@ -30,26 +30,6 @@ class _Harness extends StatelessWidget {
 }
 
 void main() {
-  testWidgets('throws for a theme without a C17 look yet', (tester) async {
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    final data = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.transparent,
-      extensions: [bundle.theme.copyWith(id: NuThemeId.clayToy), bundle.motion],
-    );
-    await tester.pumpWidget(
-      Theme(
-        data: data,
-        child: const Directionality(
-          textDirection: TextDirection.ltr,
-          child: NuNumberRing(value: '34', progress: 0.5, size: 200),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isA<UnimplementedError>());
-  });
-
   testWidgets('renders the value', (tester) async {
     await tester.pumpWidget(const _Harness(
       child: NuNumberRing(value: '34', progress: 0.75, size: 200),

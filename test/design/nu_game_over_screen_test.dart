@@ -35,28 +35,6 @@ Future<void> _pumpAtSize(WidgetTester tester, Size size, Widget child) async {
 final _playedAt = DateTime(2026, 10, 31, 8, 12);
 
 void main() {
-  testWidgets('throws for a theme without a Game Over look yet',
-      (tester) async {
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    final data = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.transparent,
-      extensions: [bundle.theme.copyWith(id: NuThemeId.clayToy), bundle.motion],
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: data,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: NuGameOverScreen(playedAt: _playedAt),
-      ),
-    );
-    await tester.pump();
-    expect(tester.takeException(), isA<UnimplementedError>());
-  });
-
   group('portrait (phone)', () {
     testWidgets('Play Again triggers its callback', (tester) async {
       var taps = 0;

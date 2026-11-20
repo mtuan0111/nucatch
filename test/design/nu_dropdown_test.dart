@@ -42,26 +42,6 @@ class _Harness extends StatelessWidget {
 }
 
 void main() {
-  testWidgets('throws for a theme without a C15 look yet', (tester) async {
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    final data = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.transparent,
-      extensions: [bundle.theme.copyWith(id: NuThemeId.clayToy), bundle.motion],
-    );
-    await tester.pumpWidget(
-      Theme(
-        data: data,
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: NuDropdown(value: 'English', options: const ['English']),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isA<UnimplementedError>());
-  });
-
   // Opening the menu itself exercises stock `DropdownButton` plumbing
   // (its popup route needs a real `Navigator`, which the real app supplies
   // via `MaterialApp` — not this test's bare harness) rather than anything

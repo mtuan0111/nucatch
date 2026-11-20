@@ -84,32 +84,6 @@ Future<void> _pumpTealAtSize(
 void main() {
   setUpAll(_loadThemeFonts);
 
-  testWidgets('throws for a theme without a C05 look yet', (tester) async {
-    // Both registered themes (tealGlow, neonArcade) are now implemented by
-    // NuPrimaryButton, so there's no real NuThemeId left to exercise the
-    // `default: throw` branch via NuThemeRegistry.of (which has its own,
-    // separate "theme not registered at all" throw). Build a ThemeData with
-    // a valid NuTheme/NuMotion pair but an id neither branch claims, to test
-    // the widget's own switch in isolation from the registry gate.
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    final data = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.transparent,
-      extensions: [bundle.theme.copyWith(id: NuThemeId.clayToy), bundle.motion],
-    );
-    await tester.pumpWidget(
-      Theme(
-        data: data,
-        child: const Directionality(
-          textDirection: TextDirection.ltr,
-          child: NuPrimaryButton(label: 'Instant Start'),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isA<UnimplementedError>());
-  });
-
   testWidgets('tap fires onPressed and animates the press color swap',
       (tester) async {
     var taps = 0;

@@ -90,32 +90,6 @@ NuGameplayScreen _pickRightScreenWithTaps(_PickRightTaps taps) =>
     );
 
 void main() {
-  testWidgets('throws for a theme without a Gameplay look yet', (tester) async {
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    final data = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: Colors.transparent,
-      extensions: [bundle.theme.copyWith(id: NuThemeId.clayToy), bundle.motion],
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: data,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const NuGameplayScreen(
-          level: '3-1',
-          score: '60',
-          ringValue: '34',
-          ringProgress: 0.75,
-        ),
-      ),
-    );
-    await tester.pump();
-    expect(tester.takeException(), isA<UnimplementedError>());
-  });
-
   group('portrait (phone)', () {
     testWidgets('digit taps reach onDigit', (tester) async {
       final taps = _Taps();
