@@ -90,9 +90,13 @@ ANDROID_DEVICES=(
 # the store listing (a `flutter drive` debug build would show pubspec's older
 # one). Taken from the latest production Android build command in
 # CHANGELOG.md, e.g. `--build-name=2.8.11 --build-number=94 … PRODUCTION`.
+# Releases are prepended at the top of CHANGELOG.md (newest first), so the
+# FIRST matching line is the latest one — `tail -n1` previously grabbed the
+# LAST (oldest) match instead, same bug class as fastlane_common.rb's
+# rindex/index mixup (fixed 2026-11-20, commit 563901f).
 read_released_version() {
   local line
-  line="$(grep -E 'flutter build appbundle .*APP_ENVIRONMENT=PRODUCTION' "$1" | tail -n1)"
+  line="$(grep -E 'flutter build appbundle .*APP_ENVIRONMENT=PRODUCTION' "$1" | head -n1)"
   RELEASED_VERSION="$(sed -nE 's/.*--build-name=([^ ]+).*/\1/p' <<<"$line")"
   RELEASED_BUILD="$(sed -nE 's/.*--build-number=([^ ]+).*/\1/p' <<<"$line")"
 }
