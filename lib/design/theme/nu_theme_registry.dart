@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 import 'nu_motion.dart';
 import 'nu_theme.dart';
 import 'nu_theme_id.dart';
+import 'themes/bold_swiss.dart';
+import 'themes/clay_toy.dart';
 import 'themes/cosmic.dart';
+import 'themes/doodle_notebook.dart';
+import 'themes/holo_hud.dart';
 import 'themes/neon_arcade.dart';
+import 'themes/retro_pixel.dart';
 import 'themes/teal_glow.dart';
 
 /// A theme's [NuTheme] + [NuMotion] pair, bundled into the [ThemeData] that
@@ -56,6 +61,12 @@ class NuThemeRegistry {
     NuThemeId.tealGlow: NuThemeBundle(tealGlowTheme, tealGlowMotion),
     NuThemeId.neonArcade: NuThemeBundle(neonArcadeTheme, neonArcadeMotion),
     NuThemeId.cosmic: NuThemeBundle(cosmicTheme, cosmicMotion),
+    NuThemeId.retroPixel: NuThemeBundle(retroPixelTheme, retroPixelMotion),
+    NuThemeId.boldSwiss: NuThemeBundle(boldSwissTheme, boldSwissMotion),
+    NuThemeId.clayToy: NuThemeBundle(clayToyTheme, clayToyMotion),
+    NuThemeId.doodleNotebook:
+        NuThemeBundle(doodleNotebookTheme, doodleNotebookMotion),
+    NuThemeId.holoHud: NuThemeBundle(holoHudTheme, holoHudMotion),
   };
 
   static NuThemeBundle of(NuThemeId id) {
