@@ -57,13 +57,18 @@ module NucatchRelease
     file
   end
 
-  # The latest CHANGELOG.md block (everything after the last "## Released on").
+  # The latest CHANGELOG.md block: releases are prepended, so this is the
+  # FIRST "## Released on" header, bounded by the next one (or EOF for a
+  # single-release file). `rindex` previously grabbed the last (oldest)
+  # header instead — silently resolving every default version/release-note
+  # lookup to the first release ever recorded.
   def self.latest_changelog_block
     UI.user_error!("CHANGELOG.md not found at #{CHANGELOG}") unless File.exist?(CHANGELOG)
     text = File.read(CHANGELOG)
-    idx = text.rindex(/^## Released on/)
+    idx = text.index(/^## Released on/)
     UI.user_error!("No '## Released on' block in CHANGELOG.md") unless idx
-    text[idx..]
+    next_idx = text.index(/^## Released on/, idx + 1)
+    next_idx ? text[idx...next_idx] : text[idx..]
   end
 
   # { build_name:, build_number: } from the latest block's build command for
