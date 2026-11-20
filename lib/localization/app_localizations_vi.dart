@@ -942,7 +942,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fontSize => 'Kích thước phông chữ';
 
   @override
-  String get theme => 'Theme';
+  String get theme => 'Giao diện';
+
+  @override
+  String get themeTealGlow => 'Ánh Lam Ngọc';
+
+  @override
+  String get themeNeonArcade => 'Arcade Neon';
+
+  @override
+  String get themeClayToy => 'Đất Nặn';
+
+  @override
+  String get themeCosmic => 'Vũ Trụ';
+
+  @override
+  String get themeRetroPixel => 'Pixel Cổ Điển';
+
+  @override
+  String get themeBoldSwiss => 'Swiss Đậm';
+
+  @override
+  String get themeDoodleNotebook => 'Sổ Tay Vẽ Nháp';
+
+  @override
+  String get themeHoloHud => 'HUD Toàn Ảnh';
 
   @override
   String get volume => 'Âm lượng';

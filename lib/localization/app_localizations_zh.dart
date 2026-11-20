@@ -874,7 +874,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fontSize => 'Font size';
 
   @override
-  String get theme => 'Theme';
+  String get theme => '主题';
+
+  @override
+  String get themeTealGlow => '青蓝光辉';
+
+  @override
+  String get themeNeonArcade => '霓虹游乐场';
+
+  @override
+  String get themeClayToy => '黏土玩具';
+
+  @override
+  String get themeCosmic => '宇宙';
+
+  @override
+  String get themeRetroPixel => '复古像素';
+
+  @override
+  String get themeBoldSwiss => '粗体瑞士风';
+
+  @override
+  String get themeDoodleNotebook => '涂鸦笔记本';
+
+  @override
+  String get themeHoloHud => '全息HUD';
 
   @override
   String get volume => 'Volume';

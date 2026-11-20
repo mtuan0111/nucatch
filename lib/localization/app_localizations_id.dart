@@ -942,7 +942,31 @@ class AppLocalizationsId extends AppLocalizations {
   String get fontSize => 'Font size';
 
   @override
-  String get theme => 'Theme';
+  String get theme => 'Tema';
+
+  @override
+  String get themeTealGlow => 'Cahaya Teal';
+
+  @override
+  String get themeNeonArcade => 'Arcade Neon';
+
+  @override
+  String get themeClayToy => 'Mainan Tanah Liat';
+
+  @override
+  String get themeCosmic => 'Kosmik';
+
+  @override
+  String get themeRetroPixel => 'Piksel Retro';
+
+  @override
+  String get themeBoldSwiss => 'Swiss Tegas';
+
+  @override
+  String get themeDoodleNotebook => 'Buku Coretan';
+
+  @override
+  String get themeHoloHud => 'HUD Holografik';
 
   @override
   String get volume => 'Volume';

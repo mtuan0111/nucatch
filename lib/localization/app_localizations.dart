@@ -1754,6 +1754,54 @@ abstract class AppLocalizations {
   /// **'Theme'**
   String get theme;
 
+  /// Settings screen: theme option label — Teal Glow
+  ///
+  /// In en, this message translates to:
+  /// **'Teal Glow'**
+  String get themeTealGlow;
+
+  /// Settings screen: theme option label — Neon Arcade
+  ///
+  /// In en, this message translates to:
+  /// **'Neon Arcade'**
+  String get themeNeonArcade;
+
+  /// Settings screen: theme option label — Clay Toy
+  ///
+  /// In en, this message translates to:
+  /// **'Clay Toy'**
+  String get themeClayToy;
+
+  /// Settings screen: theme option label — Cosmic
+  ///
+  /// In en, this message translates to:
+  /// **'Cosmic'**
+  String get themeCosmic;
+
+  /// Settings screen: theme option label — Retro Pixel
+  ///
+  /// In en, this message translates to:
+  /// **'Retro Pixel'**
+  String get themeRetroPixel;
+
+  /// Settings screen: theme option label — Bold Swiss
+  ///
+  /// In en, this message translates to:
+  /// **'Bold Swiss'**
+  String get themeBoldSwiss;
+
+  /// Settings screen: theme option label — Doodle Notebook
+  ///
+  /// In en, this message translates to:
+  /// **'Doodle Notebook'**
+  String get themeDoodleNotebook;
+
+  /// Settings screen: theme option label — Holo HUD
+  ///
+  /// In en, this message translates to:
+  /// **'Holo HUD'**
+  String get themeHoloHud;
+
   /// Settings screen: volume slider label
   ///
   /// In en, this message translates to:

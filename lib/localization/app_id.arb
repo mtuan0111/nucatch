@@ -752,5 +752,14 @@
     "description": "Combat end reason: this player stayed paused too long"
   },
   "tourChapterRegular": "Klasik",
-  "tourRuleRegularTypeBackResult": "Benar — itu adalah **satu poin**!"
+  "tourRuleRegularTypeBackResult": "Benar — itu adalah **satu poin**!",
+  "theme": "Tema",
+  "themeTealGlow": "Cahaya Teal",
+  "themeNeonArcade": "Arcade Neon",
+  "themeClayToy": "Mainan Tanah Liat",
+  "themeCosmic": "Kosmik",
+  "themeRetroPixel": "Piksel Retro",
+  "themeBoldSwiss": "Swiss Tegas",
+  "themeDoodleNotebook": "Buku Coretan",
+  "themeHoloHud": "HUD Holografik"
 }

@@ -1213,6 +1213,38 @@
   "@theme": {
     "description": "Settings screen: theme dropdown label"
   },
+  "themeTealGlow": "Teal Glow",
+  "@themeTealGlow": {
+    "description": "Settings screen: theme option label — Teal Glow"
+  },
+  "themeNeonArcade": "Neon Arcade",
+  "@themeNeonArcade": {
+    "description": "Settings screen: theme option label — Neon Arcade"
+  },
+  "themeClayToy": "Clay Toy",
+  "@themeClayToy": {
+    "description": "Settings screen: theme option label — Clay Toy"
+  },
+  "themeCosmic": "Cosmic",
+  "@themeCosmic": {
+    "description": "Settings screen: theme option label — Cosmic"
+  },
+  "themeRetroPixel": "Retro Pixel",
+  "@themeRetroPixel": {
+    "description": "Settings screen: theme option label — Retro Pixel"
+  },
+  "themeBoldSwiss": "Bold Swiss",
+  "@themeBoldSwiss": {
+    "description": "Settings screen: theme option label — Bold Swiss"
+  },
+  "themeDoodleNotebook": "Doodle Notebook",
+  "@themeDoodleNotebook": {
+    "description": "Settings screen: theme option label — Doodle Notebook"
+  },
+  "themeHoloHud": "Holo HUD",
+  "@themeHoloHud": {
+    "description": "Settings screen: theme option label — Holo HUD"
+  },
   "volume": "Volume",
   "@volume": {
     "description": "Settings screen: volume slider label"

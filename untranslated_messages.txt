@@ -43,7 +43,6 @@
     "tourAboutDesc",
     "name",
     "fontSize",
-    "theme",
     "volume",
     "language",
     "thankYou",
@@ -106,7 +105,6 @@
     "tourAboutDesc",
     "name",
     "fontSize",
-    "theme",
     "volume",
     "language",
     "thankYou",
@@ -169,7 +167,6 @@
     "tourAboutDesc",
     "name",
     "fontSize",
-    "theme",
     "volume",
     "language",
     "thankYou",
@@ -232,7 +229,6 @@
     "tourAboutDesc",
     "name",
     "fontSize",
-    "theme",
     "volume",
     "language",
     "thankYou",
@@ -295,7 +291,6 @@
     "tourAboutDesc",
     "name",
     "fontSize",
-    "theme",
     "volume",
     "language",
     "thankYou",
@@ -357,7 +352,6 @@
     "tourAboutDesc",
     "name",
     "fontSize",
-    "theme",
     "volume",
     "language",
     "thankYou",
@@ -420,7 +414,6 @@
     "tourAboutDesc",
     "name",
     "fontSize",
-    "theme",
     "volume",
     "language",
     "thankYou",
@@ -441,8 +434,7 @@
 
   "vi": [
     "tourAboutTitle",
-    "tourAboutDesc",
-    "theme"
+    "tourAboutDesc"
   ],
 
   "zh": [
@@ -489,7 +481,6 @@
     "tourAboutDesc",
     "name",
     "fontSize",
-    "theme",
     "volume",
     "language",
     "thankYou",

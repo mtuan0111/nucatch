@@ -756,5 +756,14 @@
     "description": "Combat end reason: this player stayed paused too long"
   },
   "tourChapterRegular": "クラシック",
-  "tourRuleRegularTypeBackResult": "正解 — **1ポイント**獲得です！"
+  "tourRuleRegularTypeBackResult": "正解 — **1ポイント**獲得です！",
+  "theme": "テーマ",
+  "themeTealGlow": "ティールグロウ",
+  "themeNeonArcade": "ネオンアーケード",
+  "themeClayToy": "クレイトイ",
+  "themeCosmic": "コズミック",
+  "themeRetroPixel": "レトロピクセル",
+  "themeBoldSwiss": "ボールドスイス",
+  "themeDoodleNotebook": "ドゥードルノート",
+  "themeHoloHud": "ホロHUD"
 }

@@ -752,5 +752,14 @@
     "description": "Combat end reason: this player stayed paused too long"
   },
   "tourChapterRegular": "经典",
-  "tourRuleRegularTypeBackResult": "正确 — 你得了一**分**！"
+  "tourRuleRegularTypeBackResult": "正确 — 你得了一**分**！",
+  "theme": "主题",
+  "themeTealGlow": "青蓝光辉",
+  "themeNeonArcade": "霓虹游乐场",
+  "themeClayToy": "黏土玩具",
+  "themeCosmic": "宇宙",
+  "themeRetroPixel": "复古像素",
+  "themeBoldSwiss": "粗体瑞士风",
+  "themeDoodleNotebook": "涂鸦笔记本",
+  "themeHoloHud": "全息HUD"
 }

@@ -946,7 +946,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fontSize => 'Font size';
 
   @override
-  String get theme => 'Theme';
+  String get theme => 'Tema';
+
+  @override
+  String get themeTealGlow => 'Resplandor Turquesa';
+
+  @override
+  String get themeNeonArcade => 'Arcade Neón';
+
+  @override
+  String get themeClayToy => 'Juguete de Arcilla';
+
+  @override
+  String get themeCosmic => 'Cósmico';
+
+  @override
+  String get themeRetroPixel => 'Píxel Retro';
+
+  @override
+  String get themeBoldSwiss => 'Suizo Audaz';
+
+  @override
+  String get themeDoodleNotebook => 'Cuaderno de Garabatos';
+
+  @override
+  String get themeHoloHud => 'HUD Holográfico';
 
   @override
   String get volume => 'Volume';

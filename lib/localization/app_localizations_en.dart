@@ -942,6 +942,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theme => 'Theme';
 
   @override
+  String get themeTealGlow => 'Teal Glow';
+
+  @override
+  String get themeNeonArcade => 'Neon Arcade';
+
+  @override
+  String get themeClayToy => 'Clay Toy';
+
+  @override
+  String get themeCosmic => 'Cosmic';
+
+  @override
+  String get themeRetroPixel => 'Retro Pixel';
+
+  @override
+  String get themeBoldSwiss => 'Bold Swiss';
+
+  @override
+  String get themeDoodleNotebook => 'Doodle Notebook';
+
+  @override
+  String get themeHoloHud => 'Holo HUD';
+
+  @override
   String get volume => 'Volume';
 
   @override

@@ -752,5 +752,14 @@
     "description": "Combat end reason: this player stayed paused too long"
   },
   "tourChapterRegular": "क्लासिक",
-  "tourRuleRegularTypeBackResult": "सही — यह एक **पॉइंट** है!"
+  "tourRuleRegularTypeBackResult": "सही — यह एक **पॉइंट** है!",
+  "theme": "थीम",
+  "themeTealGlow": "टील ग्लो",
+  "themeNeonArcade": "नियॉन आर्केड",
+  "themeClayToy": "क्ले टॉय",
+  "themeCosmic": "कॉस्मिक",
+  "themeRetroPixel": "रेट्रो पिक्सेल",
+  "themeBoldSwiss": "बोल्ड स्विस",
+  "themeDoodleNotebook": "डूडल नोटबुक",
+  "themeHoloHud": "होलो एचयूडी"
 }

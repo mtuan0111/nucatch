@@ -752,5 +752,14 @@
     "description": "Combat end reason: this player stayed paused too long"
   },
   "tourChapterRegular": "Klassisch",
-  "tourRuleRegularTypeBackResult": "Richtig — das gibt einen **Punkt**!"
+  "tourRuleRegularTypeBackResult": "Richtig — das gibt einen **Punkt**!",
+  "theme": "Design",
+  "themeTealGlow": "Türkis-Glanz",
+  "themeNeonArcade": "Neon-Arcade",
+  "themeClayToy": "Knetfigur",
+  "themeCosmic": "Kosmisch",
+  "themeRetroPixel": "Retro-Pixel",
+  "themeBoldSwiss": "Schweizer Stil",
+  "themeDoodleNotebook": "Kritzelheft",
+  "themeHoloHud": "Holo-HUD"
 }

@@ -889,7 +889,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fontSize => 'Font size';
 
   @override
-  String get theme => 'Theme';
+  String get theme => 'テーマ';
+
+  @override
+  String get themeTealGlow => 'ティールグロウ';
+
+  @override
+  String get themeNeonArcade => 'ネオンアーケード';
+
+  @override
+  String get themeClayToy => 'クレイトイ';
+
+  @override
+  String get themeCosmic => 'コズミック';
+
+  @override
+  String get themeRetroPixel => 'レトロピクセル';
+
+  @override
+  String get themeBoldSwiss => 'ボールドスイス';
+
+  @override
+  String get themeDoodleNotebook => 'ドゥードルノート';
+
+  @override
+  String get themeHoloHud => 'ホロHUD';
 
   @override
   String get volume => 'Volume';

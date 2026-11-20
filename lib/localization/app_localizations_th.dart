@@ -926,7 +926,31 @@ class AppLocalizationsTh extends AppLocalizations {
   String get fontSize => 'Font size';
 
   @override
-  String get theme => 'Theme';
+  String get theme => 'ธีม';
+
+  @override
+  String get themeTealGlow => 'ทีลโกลว์';
+
+  @override
+  String get themeNeonArcade => 'นีออนอาเขต';
+
+  @override
+  String get themeClayToy => 'ของเล่นดินเหนียว';
+
+  @override
+  String get themeCosmic => 'จักรวาล';
+
+  @override
+  String get themeRetroPixel => 'พิกเซลเรโทร';
+
+  @override
+  String get themeBoldSwiss => 'สวิสหนา';
+
+  @override
+  String get themeDoodleNotebook => 'สมุดขีดเขียน';
+
+  @override
+  String get themeHoloHud => 'โฮโลฮัด';
 
   @override
   String get volume => 'Volume';

@@ -68,6 +68,7 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
   @override
   Widget build(BuildContext context) {
     final settingBloc = context.read<SettingBloc>();
+    final t = lang(context);
 
     return BlocBuilder<SettingBloc, SettingState>(
       builder: (context, settingState) {
@@ -77,10 +78,16 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
           for (final entry in languages.entries) entry.value: entry.key,
         };
 
-        // Theme mapping
-        const themeIdToLabel = {
-          NuThemeId.tealGlow: 'Teal Glow',
-          NuThemeId.cosmic: 'Cosmic',
+        // Theme mapping — labels come from AppLocalizations, not hardcoded.
+        final themeIdToLabel = {
+          NuThemeId.tealGlow: t.themeTealGlow,
+          NuThemeId.neonArcade: t.themeNeonArcade,
+          NuThemeId.clayToy: t.themeClayToy,
+          NuThemeId.cosmic: t.themeCosmic,
+          NuThemeId.retroPixel: t.themeRetroPixel,
+          NuThemeId.boldSwiss: t.themeBoldSwiss,
+          NuThemeId.doodleNotebook: t.themeDoodleNotebook,
+          NuThemeId.holoHud: t.themeHoloHud,
         };
         final implementedWithLabels = NuThemeRegistry.implemented
             .where((id) => themeIdToLabel.containsKey(id))
@@ -88,19 +95,20 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
         final themeLabels =
             implementedWithLabels.map((id) => themeIdToLabel[id]!).toList();
         final labelToThemeId = {
-          for (final id in implementedWithLabels)
-            themeIdToLabel[id]!: id,
+          for (final id in implementedWithLabels) themeIdToLabel[id]!: id,
         };
 
         return BlocBuilder<NuThemeCubit, NuThemeId>(
           builder: (context, currentTheme) {
-            final currentThemeLabel = themeIdToLabel[currentTheme] ?? 'Teal Glow';
+            final currentThemeLabel =
+                themeIdToLabel[currentTheme] ?? t.themeTealGlow;
 
             return NuSettingsScreen(
               onBack: () => context.read<MenuBloc>().add(ShowMenu()),
               usernameController: _usernameController,
-              onUsernameChanged: (value) =>
-                  context.read<UserBloc>().add(UsernameChanged(newUsername: value)),
+              onUsernameChanged: (value) => context
+                  .read<UserBloc>()
+                  .add(UsernameChanged(newUsername: value)),
               fontSize: settingState.fontSize,
               onFontSizeChanged: (v) =>
                   settingBloc.add(ChangedFontSize(fontSize: v)),
@@ -112,8 +120,8 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
               numberOfTopBoard: settingState.numberOfTopBoard,
               onNumberOfTopBoardChanged: _changeNumberOfTopBoard,
               onlyShowMyRecorded: settingState.onlyShowMyRecorded,
-              onOnlyShowMyRecordedChanged: (v) =>
-                  settingBloc.add(ChangedOnlyShowMyRecorded(onlyShowMyRecorded: v)),
+              onOnlyShowMyRecordedChanged: (v) => settingBloc
+                  .add(ChangedOnlyShowMyRecorded(onlyShowMyRecorded: v)),
               localeLabel: currentLabel,
               localeOptions: languages.values.toList(),
               onLocaleLabelChanged: (label) {
@@ -127,32 +135,32 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                 if (id != null) context.read<NuThemeCubit>().setTheme(id);
               },
               extraFields: [
-            if (kEnableAccountSignIn)
-              BlocBuilder<UserBloc, UserState>(
-                builder: (context, userState) => NuPanel(
-                  icon: Icons.shield_outlined,
-                  label: lang(context).accountSectionTitle,
-                  child: AccountSettingRow(userState: userState),
-                ),
-              ),
-            NuRestartTourField(onPressed: _restartTour),
-            if (kDebugMode)
-              NuPanel(
-                icon: Icons.palette_outlined,
-                label: 'Design Preview (debug)',
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: NuSecondaryButton(
-                    label: 'Preview',
-                    icon: Icons.visibility_outlined,
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const NuPreviewMenuScreen(),
+                if (kEnableAccountSignIn)
+                  BlocBuilder<UserBloc, UserState>(
+                    builder: (context, userState) => NuPanel(
+                      icon: Icons.shield_outlined,
+                      label: lang(context).accountSectionTitle,
+                      child: AccountSettingRow(userState: userState),
+                    ),
+                  ),
+                NuRestartTourField(onPressed: _restartTour),
+                if (kDebugMode)
+                  NuPanel(
+                    icon: Icons.palette_outlined,
+                    label: 'Design Preview (debug)',
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: NuSecondaryButton(
+                        label: 'Preview',
+                        icon: Icons.visibility_outlined,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const NuPreviewMenuScreen(),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
               ],
             );
           },
