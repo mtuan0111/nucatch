@@ -70,6 +70,8 @@ class NuHud extends StatelessWidget {
         return _buildClayToy(context, theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(context, theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(context, theme);
       default:
         throw UnimplementedError(
             'NuHud for ${theme.id} is not implemented yet.');
@@ -282,6 +284,90 @@ class NuHud extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+
+  /// C19 — HTML `.hud-pill .l{10px weight700 letterSpacing.8 upper muted}` /
+  /// `.hud-pill .v{Audiowide16 cyan textShadow0 0 8px rgba(cyan,.6)}` — a
+  /// stacked label-over-value pill, not Teal Glow's inline icon + "Label: ".
+  Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (progress != null) ...[
+          NuProgressBar(
+            key: progressBarKey,
+            progress: progress!,
+            height: sizes.progress,
+            semanticsLabel: 'Level progress',
+          ),
+          const SizedBox(height: 10),
+        ],
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+                child: _neonStat(
+                    levelLabel, level, theme, CrossAxisAlignment.start)),
+            const SizedBox(width: 12),
+            Flexible(
+                key: scoreKey,
+                child: _neonStat(
+                    scoreLabel, score, theme, CrossAxisAlignment.end)),
+          ],
+        ),
+        if (stars != null) ...[
+          const SizedBox(height: 10),
+          Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: NuStars(
+                key: starsKey,
+                count: stars!,
+                total: stars! < 3 ? 3 : stars!,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _neonStat(
+      String label, String value, NuTheme theme, CrossAxisAlignment align) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: align == CrossAxisAlignment.end
+          ? Alignment.centerRight
+          : Alignment.centerLeft,
+      child: Column(
+        crossAxisAlignment: align,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: theme.label.copyWith(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+                color: theme.muted),
+          ),
+          Text(
+            value,
+            style: theme.h2.copyWith(
+              fontSize: 16,
+              color: theme.primary,
+              shadows: [
+                Shadow(
+                    color: theme.primary.withValues(alpha: 0.6), blurRadius: 8),
+              ],
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

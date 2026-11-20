@@ -89,6 +89,8 @@ class NuPlayerPanel extends StatelessWidget {
         return _buildClayToy(theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuPlayerPanel for ${theme.id} is not implemented yet.');
@@ -537,6 +539,117 @@ class NuPlayerPanel extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// C21/C22 — HTML `.player-panel`: `bg rgba(11,4,32,.6)`, border 1.5px
+  /// cyan (magenta for `opp`), active = width2 + 18px cyan glow; `.turn-chip`:
+  /// outline pill, 1px magenta, uppercase 9px text.
+  Widget _buildNeonArcade(NuTheme theme) {
+    final isYou = side == NuPlayerSide.you;
+    final hasLevel = level.isNotEmpty;
+    final showTurn = isYou && active;
+    final accent = isYou ? theme.primary : theme.energy;
+
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.surfaceDim.withValues(alpha: 0.6),
+        border: Border.all(color: accent, width: active ? 2 : 1.5),
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+        boxShadow: active
+            ? [
+                BoxShadow(
+                    color: theme.primary.withValues(alpha: 0.55),
+                    blurRadius: 18)
+              ]
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment:
+            isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                children: [
+                  Text(label,
+                      style: theme.body.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: theme.onSurface)),
+                  const SizedBox(height: 5),
+                  if (hasLevel) ...[
+                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
+                        theme.muted),
+                    const SizedBox(height: 5),
+                  ],
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.bar_chart, size: 14, color: theme.muted),
+                      const SizedBox(width: 5),
+                      Text('$scoreLabel: ',
+                          style: _metaStyle(theme, theme.muted)),
+                      Text(score,
+                          style: theme.h2
+                              .copyWith(fontSize: 18, color: theme.onSurface)),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: NuStars(
+                        count: stars, total: stars < 3 ? 3 : stars, size: 20),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (showTurn)
+            Container(
+              margin: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                border: Border.all(color: theme.energy, width: 1),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.bolt, size: 10, color: theme.energy),
+                  const SizedBox(width: 4),
+                  Text(
+                    turnLabel.toUpperCase(),
+                    style: theme.label.copyWith(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                        color: theme.energy),
+                  ),
+                ],
+              ),
+            )
+          else
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.surfaceDim,
+                border: Border.all(color: accent, width: 1.5),
+              ),
+              child: Icon(Icons.person, size: 20, color: accent),
+            ),
+        ],
       ),
     );
   }

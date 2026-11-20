@@ -48,6 +48,8 @@ class NuRoomCodeTile extends StatelessWidget {
         return _buildClayToy(context, theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(context, theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(context, theme);
       default:
         throw UnimplementedError(
             'NuRoomCodeTile for ${theme.id} is not implemented yet.');
@@ -192,6 +194,45 @@ class NuRoomCodeTile extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// C23 — HTML `.room-tile`: `#140A2E` fill, 2px cyan border, 12px cyan
+  /// bloom, radius 10; the digit itself is a chrome `ShaderMask` gradient
+  /// (white -> #C9D6FF -> #7A86B8), same recipe as [NuNumberRing]'s digits.
+  Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
+    final key = NuSizes.resolve(context).key;
+    return Container(
+      width: key * 0.82,
+      height: key,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFF140A2E),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: theme.primary, width: theme.outlineWidth),
+        boxShadow: [
+          BoxShadow(
+              color: theme.primary.withValues(alpha: 0.5), blurRadius: 12),
+        ],
+      ),
+      child: ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white, Color(0xFFC9D6FF), Color(0xFF7A86B8)],
+          stops: [0, 0.5, 1],
+        ).createShader(bounds),
+        child: Text(
+          digit ?? '',
+          style: TextStyle(
+            fontFamily: theme.h1.fontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: key * 0.55,
+            color: Colors.white,
+          ),
         ),
       ),
     );

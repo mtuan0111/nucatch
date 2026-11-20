@@ -10,6 +10,11 @@ import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
 import '../theme/themes/holo_hud.dart';
 
+/// HTML `.key{background:#140A2E}` (also `.room-tile`, `.vs-mark`) — a
+/// one-off literal distinct from `theme.surfaceDim` (`#0B0420`), scoped to
+/// this file's own Neon Arcade key tile.
+const _neonKeyFill = Color(0xFF140A2E);
+
 /// `design/canvas/NuKeypad.dc.html` `layout` prop.
 enum NuKeypadLayout { grid, left, right }
 
@@ -111,6 +116,8 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
         return _buildClayToy(context, theme, motion);
       case NuThemeId.holoHud:
         return _buildHoloHud(context, theme, motion);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(context, theme, motion);
       default:
         throw UnimplementedError(
             'NuKey for ${theme.id} is not implemented yet.');
@@ -478,6 +485,86 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
     return Text(
       widget.label ?? '',
       style: theme.display.copyWith(fontSize: size * 0.48, color: color),
+    );
+  }
+
+  /// C16 — "64, radius 12, #140A2E fill, 2px cyan outline + soft bloom,
+  /// Audiowide 28 white. Pressed: magenta outline. Submit = magenta key"
+  /// (component-spec §3 Theme B C16); motion O5 ("outline lights magenta;
+  /// inner glow flash; no scale" — unlike Teal Glow's squash/translate).
+  /// `#140A2E` is a one-off literal distinct from `theme.surfaceDim`
+  /// (`#0B0420`) — the HTML's exact key-tile fill, same "one-off component
+  /// literal" convention as `NuChoiceCard`'s `_primaryDesc` etc.
+  Widget _buildNeonArcade(
+      BuildContext context, NuTheme theme, NuMotion motion) {
+    final size = NuSizes.resolve(context).key;
+    final isSubmit = widget.kind == NuKeyKind.submit;
+    final (icon, aria) = _iconAndAria;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label ?? aria,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.35 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(_pressController.value);
+                final edgeColor = Color.lerp(
+                    isSubmit ? theme.energy : theme.primary,
+                    theme.energy,
+                    pressT)!;
+                final contentColor = Color.lerp(
+                    isSubmit ? theme.energy : theme.onSurface,
+                    theme.energy,
+                    pressT)!;
+                final restBlur = isSubmit ? 16.0 : 14.0;
+                final blur = lerpDouble(restBlur, 18.0, pressT)!;
+                final glowAlpha =
+                    lerpDouble(isSubmit ? 0.6 : 0.45, 0.75, pressT)!;
+                return Container(
+                  width: size,
+                  height: size,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: _neonKeyFill,
+                    borderRadius: BorderRadius.circular(theme.radiusKey),
+                    border:
+                        Border.all(color: edgeColor, width: theme.outlineWidth),
+                    boxShadow: _disabled
+                        ? const []
+                        : [
+                            BoxShadow(
+                                color: edgeColor.withValues(alpha: glowAlpha),
+                                blurRadius: blur),
+                          ],
+                  ),
+                  child: icon != null
+                      ? Icon(icon, color: contentColor, size: widget.iconSize)
+                      : Text(
+                          widget.label ?? '',
+                          style: theme.display.copyWith(
+                              fontSize: size * (22 / 56), color: contentColor),
+                        ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
     );
   }
 

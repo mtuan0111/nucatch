@@ -88,6 +88,10 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildHoloHudPill(context, theme)
             : _buildHoloHudText(context, theme);
+      case NuThemeId.neonArcade:
+        return widget.variant == NuLinkButtonVariant.pill
+            ? _buildNeonArcadePill(context, theme)
+            : _buildNeonArcadeText(context, theme);
       default:
         throw UnimplementedError(
             'NuLinkButton for ${theme.id} is not implemented yet.');
@@ -471,6 +475,119 @@ class _NuLinkButtonState extends State<NuLinkButton> {
                         color: theme.onSurface,
                       ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C07 — "Text-only cyan Caption with underline glow" (component-spec §3
+  /// Theme B C07); HTML `.btn-link`: Exo 2 700 13px cyan, underline (4px
+  /// offset), text-shadow 0 0 8px rgba(cyan,.6) — no pill chrome, same
+  /// "text, not pill" choice as [_buildText]'s own Teal Glow deviation note.
+  Widget _buildNeonArcadeText(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final color = _pressed ? theme.energy : theme.primary;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedDefaultTextStyle(
+            duration: duration,
+            style: theme.label.copyWith(
+              fontSize: 13,
+              letterSpacing: 0,
+              color: color,
+              decoration: TextDecoration.underline,
+              decorationColor: color,
+              shadows: [
+                Shadow(color: color.withValues(alpha: 0.6), blurRadius: 8),
+              ],
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: 16, color: color),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(widget.label),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// No `.is-pressed`/pill variant exists for `.btn-link` in the HTML
+  /// registry (unused by any current caller, same as [_buildPill]'s Teal
+  /// Glow counterpart) — built from Neon Arcade's established outline-pill
+  /// language for call-site stability.
+  Widget _buildNeonArcadePill(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : motion.press;
+    final height = NuSizes.resolve(context).buttonLink;
+    final fontSize = height * 0.38;
+    final color = _pressed ? theme.energy : theme.primary;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
+        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
+        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: AnimatedContainer(
+            duration: duration,
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: theme.surfaceDim.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(height / 2),
+              border: Border.all(color: color, width: theme.outlineWidth),
+              boxShadow: [
+                BoxShadow(
+                    color: color.withValues(alpha: 0.45),
+                    blurRadius: theme.glowBlurMin),
+              ],
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.icon != null) ...[
+                      Icon(widget.icon, size: widget.iconSize, color: color),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(widget.label,
+                        style: theme.label
+                            .copyWith(fontSize: fontSize, color: color)),
                   ],
                 ),
               ),

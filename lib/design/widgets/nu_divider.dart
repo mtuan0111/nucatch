@@ -30,6 +30,8 @@ class NuDivider extends StatelessWidget {
         return _buildClayToy(theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuDivider for ${theme.id} is not implemented yet.');
@@ -79,6 +81,19 @@ class NuDivider extends StatelessWidget {
       child: CustomPaint(
         size: const Size(double.infinity, 10),
         painter: _DoodleWavyLinePainter(color: theme.muted),
+      ),
+    );
+  }
+
+  /// C29 — HTML `.divider`: magenta, 1px, 30% opacity, 6px glow.
+  Widget _buildNeonArcade(NuTheme theme) {
+    return Container(
+      height: 1,
+      decoration: BoxDecoration(
+        color: theme.energy.withValues(alpha: 0.3),
+        boxShadow: [
+          BoxShadow(color: theme.energy.withValues(alpha: 0.5), blurRadius: 6),
+        ],
       ),
     );
   }

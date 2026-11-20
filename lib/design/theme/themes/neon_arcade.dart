@@ -150,6 +150,24 @@ class NeonArcadeTheme extends NuTheme {
           ),
           edgeCombat: Color.lerp(_magenta, Colors.black, 0.5)!,
           glowPrimary: _cyan,
+          // `NuRadar`'s shared `_buildShared` (Teal Glow + Cosmic) reads
+          // these radar*/glowTertiary/glowGold fields directly — audit found
+          // Neon Arcade fell through to their generic Teal-tinted defaults
+          // (`nu_theme.dart`'s `??` fallbacks) since nothing here overrode
+          // them. Recolored cyan/magenta to match rules §3 Theme B's "neon
+          // radar arcs (cyan)" + magenta combat tone (no HTML registry cell
+          // of its own — `NuRadar` is a decorative background flourish, not
+          // the smaller cataloged C24 `NuScanIndicator`).
+          glowTertiary: _magenta.withValues(alpha: 0.45),
+          glowGold: _gold.withValues(alpha: 0.55),
+          radarFillPrimary: _cyan.withValues(alpha: 0.2),
+          radarRingPrimary: _cyan.withValues(alpha: 0.5),
+          radarGlowPrimary: _cyan.withValues(alpha: 0.45),
+          radarSweepPrimary: _cyan.withValues(alpha: 0.8),
+          radarFillTertiary: _magenta.withValues(alpha: 0.2),
+          radarRingTertiary: _magenta.withValues(alpha: 0.5),
+          radarGlowTertiary: _magenta.withValues(alpha: 0.45),
+          radarSweepTertiary: _magenta.withValues(alpha: 0.8),
           display: const TextStyle(
             fontFamily: 'Audiowide',
             fontSize: 72,

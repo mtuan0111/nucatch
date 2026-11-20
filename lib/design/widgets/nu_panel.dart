@@ -39,6 +39,8 @@ class NuPanel extends StatelessWidget {
         return _buildClayToy(theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuPanel for ${theme.id} is not implemented yet.');
@@ -208,6 +210,49 @@ class NuPanel extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
+            ],
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C09 — "Dark 70% fill, 1px violet #B9A6E0 40% border, radius 14"
+  /// (component-spec §3 Theme B C09) — flat panel, no frosted-glass lens
+  /// (Neon Arcade's surfaces are transparent dark fills, not glass).
+  Widget _buildNeonArcade(NuTheme theme) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: theme.surfaceDim.withValues(alpha: 0.7),
+        border: Border.all(color: theme.muted.withValues(alpha: 0.4), width: 1),
+        borderRadius: BorderRadius.circular(theme.radiusCard),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (label != null) ...[
+              Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: theme.muted),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    label!.toUpperCase(),
+                    style: theme.label.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                      color: theme.muted,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
             ],
             child,
           ],

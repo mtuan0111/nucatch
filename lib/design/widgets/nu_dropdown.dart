@@ -43,6 +43,8 @@ class NuDropdown extends StatelessWidget {
         return _buildClayToy(theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuDropdown for ${theme.id} is not implemented yet.');
@@ -211,6 +213,49 @@ class NuDropdown extends StatelessWidget {
                     DropdownMenuItem(value: o, child: Text(o)),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C14/C15 — "Dark fill, cyan 1px bottom border only (arcade input), Exo 2"
+  /// (component-spec §3 Theme B C14/C15); HTML `.dropdown`: no radius, no
+  /// full border — just a bottom rule, unlike Teal/Cosmic's full outlined
+  /// rounded field.
+  Widget _buildNeonArcade(NuTheme theme) {
+    return Opacity(
+      opacity: onChanged == null ? 0.4 : 1,
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: theme.surfaceDim.withValues(alpha: 0.4),
+          border: Border(bottom: BorderSide(color: theme.primary, width: 1.5)),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: true,
+              isDense: true,
+              dropdownColor: theme.surfaceDim,
+              iconEnabledColor: theme.muted,
+              style: theme.body.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: theme.onSurface),
+              onChanged: onChanged == null
+                  ? null
+                  : (v) {
+                      if (v != null) onChanged!(v);
+                    },
+              items: [
+                for (final o in options)
+                  DropdownMenuItem(value: o, child: Text(o)),
+              ],
             ),
           ),
         ),

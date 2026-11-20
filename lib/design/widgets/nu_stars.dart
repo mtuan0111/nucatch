@@ -48,6 +48,8 @@ class NuStars extends StatelessWidget {
         return _buildClayToy(theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuStars for ${theme.id} is not implemented yet.');
@@ -208,6 +210,41 @@ class NuStars extends StatelessWidget {
                   size: size,
                   color: i < count ? filledColor : theme.muted,
                 ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C19 — HTML `.stars .ico{color:cyan}` / `.hearts .ico{color:magenta;
+  /// fill:currentColor}`, empty = outline-only `rgba(255,255,255,.18)`/
+  /// `.3` stroke — an outline icon, not a dimmed filled one.
+  Widget _buildNeonArcade(NuTheme theme) {
+    final filledColor =
+        color ?? (shape == NuStarsShape.heart ? theme.energy : theme.primary);
+    final icon = shape == NuStarsShape.heart ? Icons.favorite : Icons.star;
+    final emptyIcon =
+        shape == NuStarsShape.heart ? Icons.favorite_border : Icons.star_border;
+    final gap = (size / 7).roundToDouble();
+    final label =
+        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
+
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) SizedBox(width: gap),
+              Icon(
+                i < count ? icon : emptyIcon,
+                size: size,
+                color: i < count
+                    ? filledColor
+                    : Colors.white.withValues(alpha: 0.18),
+              ),
             ],
           ],
         ),

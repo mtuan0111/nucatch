@@ -56,6 +56,8 @@ class NuTabs extends StatelessWidget {
         return _buildClayToy(context, theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(context, theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(context, theme);
       default:
         throw UnimplementedError(
             'NuTabs for ${theme.id} is not implemented yet.');
@@ -184,6 +186,36 @@ class NuTabs extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// C11 — HTML `.tabs`: 1px white-15% outline track (no fill); `.tab.is-
+  /// selected`: solid magenta fill, dark text, 14px magenta bloom — not a
+  /// gradient pill like Teal Glow/Cosmic.
+  Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    return Semantics(
+      container: true,
+      label: ariaLabel,
+      child: Container(
+        height: sizes.chip + 20,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                  child: _Tab(
+                label: items[i],
+                selected: i == selected,
+                onTap: onChanged == null ? null : () => onChanged!(i),
+              )),
+          ],
+        ),
       ),
     );
   }
@@ -426,6 +458,11 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
     final clay = theme.id == NuThemeId.clayToy;
     final holo = theme.id == NuThemeId.holoHud;
     if (holo) return _buildHoloHud(context, theme);
+    // Audit (theme-parity/neon-arcade): same inline per-theme flag this
+    // method already uses for Clay Toy/Cosmic — additive only, zero behavior
+    // change for Teal Glow/Cosmic/Clay Toy (every branch below stays gated
+    // behind `neon`).
+    final neon = theme.id == NuThemeId.neonArcade;
     return Semantics(
       button: true,
       selected: widget.selected,
@@ -454,9 +491,12 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
               // Clay Toy: "raised mint clay segment" (registry
               // `.tab.is-selected{background:var(--mint)}`) — a flat fill,
               // not a gradient, with its own soft drop shadow below instead
-              // of the gradient themes' glow.
-              color: widget.selected && clay ? theme.primary : null,
-              gradient: widget.selected && !clay
+              // of the gradient themes' glow. Neon Arcade: flat energy fill,
+              // no gradient, a tighter bloom (`neon` gated the same way).
+              color: widget.selected && (clay || neon)
+                  ? (neon ? theme.energy : theme.primary)
+                  : null,
+              gradient: widget.selected && !clay && !neon
                   ? (cosmic
                       ? SweepGradient(colors: [
                           theme.primary,
@@ -477,11 +517,18 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
                             color: theme.edgePrimary.withValues(alpha: 0.5),
                           ),
                         ]
-                      : [
-                          BoxShadow(
-                              color: theme.glowPrimary.withValues(alpha: 0.55),
-                              blurRadius: 22),
-                        ])
+                      : (neon
+                          ? [
+                              BoxShadow(
+                                  color: theme.energy.withValues(alpha: 0.8),
+                                  blurRadius: 14),
+                            ]
+                          : [
+                              BoxShadow(
+                                  color:
+                                      theme.glowPrimary.withValues(alpha: 0.55),
+                                  blurRadius: 22),
+                            ]))
                   : null,
             ),
             child: ClipRRect(
@@ -494,18 +541,28 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
                     widget.label,
                     maxLines: 1,
                     style: theme.label.copyWith(
-                      fontSize: 13,
-                      fontWeight: widget.selected
-                          ? (clay ? FontWeight.w600 : FontWeight.w800)
-                          : FontWeight.normal,
+                      fontSize: neon ? 12 : 13,
+                      fontWeight: neon
+                          ? FontWeight.w700
+                          : (widget.selected
+                              ? (clay ? FontWeight.w600 : FontWeight.w800)
+                              : FontWeight.normal),
+                      letterSpacing: neon ? 0.4 : null,
                       // C11: "selected = ... dark text" for Cosmic, white
                       // for Teal Glow and Clay Toy (registry
                       // `.tab.is-selected{color:#fff}`); unselected is
                       // `theme.muted` for Clay (registry `.tab{color:var
-                      // (--muted)}`) vs `theme.onSurface` elsewhere.
+                      // (--muted)}`) vs `theme.onSurface` elsewhere. Neon
+                      // Arcade: selected = `#1A0638` (`bgLight`) on solid
+                      // magenta, unselected stays muted (same `neon`-gated
+                      // override `_Tab`'s own build already uses above).
                       color: widget.selected
-                          ? (cosmic ? theme.surfaceDim : theme.onPrimary)
-                          : (clay ? theme.muted : theme.onSurface),
+                          ? (neon
+                              ? const Color(0xFF1A0638)
+                              : (cosmic ? theme.surfaceDim : theme.onPrimary))
+                          : (neon
+                              ? theme.muted
+                              : (clay ? theme.muted : theme.onSurface)),
                       shadows: widget.selected && clay
                           ? const [
                               Shadow(

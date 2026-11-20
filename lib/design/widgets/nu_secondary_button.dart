@@ -493,14 +493,12 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
   }
 
   Widget _buildNeonArcade(NuTheme theme, NuMotion motion) {
-    // Deviation from component-spec §3 Theme B C06 ("Same as C05" — i.e.
-    // cyan outline, cyan label): the Home screen sheet shows secondary
-    // buttons with a magenta-to-cyan two-tone glow (magenta inner line,
-    // cyan bloom bleeding from the outer edge) and plain white
-    // icon/label — found on the same visual-match pass that corrected
-    // C05's fill. C05 stays cyan (it's the one button in every sheet
-    // that's visually distinct from the rest); C06 follows what's
-    // actually drawn for the secondary row.
+    // C06 — "Same as C05 but h 52, outline 1.5px, bloom 10" (component-spec
+    // §3 Theme B C06); HTML `.btn-secondary`: `background:rgba(11,4,32,.55)`
+    // constant, `border:1.5px solid cyan`, `color:cyan`, single
+    // `box-shadow:0 0 10px rgba(cyan,.45)` (no idle breathe, no separate
+    // pressed rule anywhere in the registry) — "Same as C05" read as the
+    // cyan->magenta press swap, scaled down to this one static glow level.
     const outlineWidth = 1.5; // C06: "outline 1.5px" (C05 uses 2px)
     const glowBlur = 10.0; // C06: "bloom 10" (static, no idle breathe)
     final label =
@@ -529,32 +527,22 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                 final pressT =
                     motion.pressCurve.transform(_pressController.value);
                 final borderColor =
-                    Color.lerp(theme.energy, theme.primary, pressT)!;
-                final fillColor = Color.lerp(
-                  theme.surfaceDim.withValues(alpha: 0.6),
-                  theme.primary.withValues(alpha: 0.15),
-                  pressT,
-                )!;
+                    Color.lerp(theme.primary, theme.energy, pressT)!;
                 return Container(
                   height: 52,
                   width: double.infinity,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: fillColor,
-                    borderRadius: BorderRadius.circular(theme.radiusButton),
+                    color: theme.surfaceDim.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(26),
                     border: Border.all(color: borderColor, width: outlineWidth),
                     boxShadow: _disabled
                         ? const []
                         : [
                             BoxShadow(
-                              color: borderColor.withValues(alpha: 0.55),
-                              blurRadius: glowBlur * 0.6,
-                            ),
-                            BoxShadow(
-                              color: Color.lerp(
-                                      theme.primary, theme.energy, pressT)!
-                                  .withValues(alpha: 0.3),
-                              blurRadius: glowBlur * 1.6,
+                              color: borderColor.withValues(
+                                  alpha: lerpDouble(0.45, 0.65, pressT)!),
+                              blurRadius: glowBlur,
                             ),
                           ],
                   ),
@@ -566,24 +554,13 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (widget.icon != null) ...[
-                            Icon(widget.icon, size: 20, color: theme.onSurface),
+                            Icon(widget.icon, size: 20, color: borderColor),
                             const SizedBox(width: 8),
                           ],
                           Text(
                             label,
-                            style: theme.label.copyWith(
-                              fontSize: 15,
-                              color: theme.onSurface,
-                              shadows: _disabled
-                                  ? null
-                                  : [
-                                      Shadow(
-                                        color:
-                                            borderColor.withValues(alpha: 0.6),
-                                        blurRadius: 6,
-                                      ),
-                                    ],
-                            ),
+                            style: theme.label
+                                .copyWith(fontSize: 14, color: borderColor),
                           ),
                         ],
                       ),

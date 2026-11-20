@@ -167,8 +167,11 @@ void main() {
     );
     final icon = tester.widget<Icon>(find.byIcon(Icons.play_arrow));
     expect(icon.size, 24);
-    expect(
-        icon.color, const Color(0xFF04201F)); // dark content on solid cyan fill
+    // Audit (theme-parity/neon-arcade): corrected from a stale expectation
+    // of dark content on a solid cyan fill — HTML `.btn-primary` is a
+    // transparent dark fill with cyan content (`color:var(--cyan)`), not a
+    // solid-cyan pill with dark text; see neon_arcade.dart's `_buildNeonArcade`.
+    expect(icon.color, const Color(0xFF22F0FF)); // cyan content, idle state
   });
 
   group('goldens', () {

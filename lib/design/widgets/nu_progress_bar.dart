@@ -78,7 +78,8 @@ class NuProgressBar extends StatelessWidget {
         theme.id != NuThemeId.retroPixel &&
         theme.id != NuThemeId.boldSwiss &&
         theme.id != NuThemeId.clayToy &&
-        theme.id != NuThemeId.doodleNotebook) {
+        theme.id != NuThemeId.doodleNotebook &&
+        theme.id != NuThemeId.neonArcade) {
       throw UnimplementedError(
           'NuProgressBar for ${theme.id} is not implemented yet.');
     }
@@ -111,23 +112,22 @@ class NuProgressBar extends StatelessWidget {
     // (`theme.primaryBright` → `theme.primary`, exactly nu.css's `#8BFFC9`
     // → `--mint`), no comet head, no glow, no border on the track.
     final clay = theme.id == NuThemeId.clayToy;
-    final youGradient = (cosmic || clay)
-        ? LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [theme.primaryBright, theme.primary],
-          )
-        : nuGradProgress;
-    final opponentGradient = clay
-        ? LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.lerp(Colors.white, theme.tertiary, 0.4)!,
-              theme.tertiary,
-            ],
-          )
-        : cosmic
+    // Audit (theme-parity/neon-arcade): HTML `.progress .fill{background:
+    // linear-gradient(90deg,cyan,magenta)}` — a horizontal cyan->magenta
+    // fill, not a themed vertical gradient like Teal Glow/Cosmic.
+    final neon = theme.id == NuThemeId.neonArcade;
+    final youGradient = neon
+        ? LinearGradient(colors: [theme.primary, theme.energy])
+        : (cosmic || clay)
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [theme.primaryBright, theme.primary],
+              )
+            : nuGradProgress;
+    final opponentGradient = neon
+        ? LinearGradient(colors: [theme.energy, theme.primary])
+        : clay
             ? LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -136,12 +136,23 @@ class NuProgressBar extends StatelessWidget {
                   theme.tertiary,
                 ],
               )
-            : nuGradProgressOpponent;
-    final glowColor = clay
-        ? Colors.transparent
-        : cosmic
-            ? theme.glowPrimary.withValues(alpha: 0.6)
-            : nuProgressGlow;
+            : cosmic
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color.lerp(Colors.white, theme.tertiary, 0.4)!,
+                      theme.tertiary,
+                    ],
+                  )
+                : nuGradProgressOpponent;
+    final glowColor = neon
+        ? theme.primary.withValues(alpha: 0.6)
+        : clay
+            ? Colors.transparent
+            : cosmic
+                ? theme.glowPrimary.withValues(alpha: 0.6)
+                : nuProgressGlow;
 
     Widget cometHead(Color color) => Align(
           alignment: Alignment.centerRight,
@@ -219,11 +230,14 @@ class NuProgressBar extends StatelessWidget {
         height: barHeight,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: theme.track,
+          color: neon ? Colors.white.withValues(alpha: 0.08) : theme.track,
           borderRadius: BorderRadius.circular(999),
           border: clay
               ? null
-              : Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              : Border.all(
+                  color: neon
+                      ? theme.primary.withValues(alpha: 0.3)
+                      : Colors.white.withValues(alpha: 0.08)),
         ),
         child: content,
       ),

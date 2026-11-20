@@ -43,6 +43,8 @@ class NuGlassPanel extends StatelessWidget {
         return _buildClayToy(theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuGlassPanel for ${theme.id} is not implemented yet.');
@@ -139,6 +141,20 @@ class NuGlassPanel extends StatelessWidget {
             offset: const Offset(0, 10),
           ),
         ],
+      ),
+      child: child,
+    );
+  }
+
+  /// Same C09-family "dark 70% fill, 1px muted 40% border" recipe
+  /// [NuPanel]'s own Neon Arcade build uses — no glass/blur for this theme.
+  Widget _buildNeonArcade(NuTheme theme) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: theme.surfaceDim.withValues(alpha: 0.7),
+        border: Border.all(color: theme.muted.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(theme.radiusCard),
       ),
       child: child,
     );

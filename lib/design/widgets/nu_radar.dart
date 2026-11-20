@@ -85,10 +85,15 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       // decorative background flourish can reuse the shared build — no
       // bespoke clay case needed (this is ambient chrome, not one of the
       // "no borders" catalog components R13 governs).
+      // Audit (theme-parity/neon-arcade): every color `_buildShared` reads
+      // is already a `NuTheme` field; Neon Arcade just needed its own
+      // radar*/glowTertiary/glowGold values (added to `neon_arcade.dart`)
+      // instead of falling through to the generic Teal-tinted defaults.
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
       case NuThemeId.clayToy:
       case NuThemeId.holoHud:
+      case NuThemeId.neonArcade:
         return _buildShared(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);

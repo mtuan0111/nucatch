@@ -82,6 +82,8 @@ class NuLeaderRow extends StatelessWidget {
         return _buildDoodleNotebook(context, theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(context, theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuLeaderRow for ${theme.id} is not implemented yet.');
@@ -395,6 +397,79 @@ class NuLeaderRow extends StatelessWidget {
                     fontSize: 16,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   )),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Audit (theme-parity/neon-arcade): the Top Score screen sheet shows
+  /// EVERY rank (1-5) using the exact same plain `.leader-row` chrome — no
+  /// bigger "podium card" treatment for ranks 1-3 like Teal Glow/Cosmic's
+  /// winged-badge/ribbon look, which has no Neon Arcade HTML counterpart.
+  Widget _buildNeonArcade(NuTheme theme) {
+    final semanticsLabel = '$rank. $player, $mode, $date, $score';
+    final accent = isYou ? theme.energy : theme.primary;
+
+    return Semantics(
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 58),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: theme.surfaceDim.withValues(alpha: isYou ? 0.65 : 0.5),
+            border: Border(left: BorderSide(color: accent, width: 2)),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 22,
+                child: Text('$rank',
+                    textAlign: TextAlign.center,
+                    style: theme.h2.copyWith(fontSize: 13, color: theme.muted)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      player,
+                      style: theme.body.copyWith(
+                          fontWeight: FontWeight.w700, color: theme.onSurface),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (mode.isNotEmpty || date.isNotEmpty)
+                      Text(
+                        date.isEmpty ? mode : '$mode · $date',
+                        style: theme.caption.copyWith(color: theme.muted),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.star, size: 13, color: theme.gold),
+                  const SizedBox(width: 5),
+                  Text(
+                    score,
+                    style: theme.h2.copyWith(
+                      fontSize: 13,
+                      color: theme.gold,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

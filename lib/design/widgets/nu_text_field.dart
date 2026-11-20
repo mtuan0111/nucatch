@@ -50,6 +50,8 @@ class NuTextField extends StatelessWidget {
         return _buildClayToy(theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(theme);
+      case NuThemeId.neonArcade:
+        return _buildNeonArcade(theme);
       default:
         throw UnimplementedError(
             'NuTextField for ${theme.id} is not implemented yet.');
@@ -159,6 +161,44 @@ class NuTextField extends StatelessWidget {
                 hintText: placeholder,
                 hintStyle: theme.body.copyWith(color: theme.muted),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// C14 — "Dark fill, cyan 1px bottom border only (arcade input), Exo 2"
+  /// (component-spec §3 Theme B C14); HTML `.text-field`: no radius, no
+  /// full border — just a bottom rule.
+  Widget _buildNeonArcade(NuTheme theme) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: theme.surfaceDim.withValues(alpha: 0.4),
+          border: Border(bottom: BorderSide(color: theme.primary, width: 1.5)),
+        ),
+        alignment: Alignment.centerLeft,
+        child: Material(
+          type: MaterialType.transparency,
+          child: TextField(
+            controller: controller,
+            enabled: enabled,
+            onChanged: onChanged,
+            style: theme.body.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: theme.onSurface),
+            cursorColor: theme.primary,
+            decoration: InputDecoration(
+              isDense: true,
+              isCollapsed: true,
+              border: InputBorder.none,
+              hintText: placeholder,
+              hintStyle: theme.body.copyWith(fontSize: 14, color: theme.muted),
             ),
           ),
         ),
