@@ -1,7 +1,7 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.15.1",
+            "versionName": "2.8.16.1",
             "versionCode": 103,
             "releaseNotes": {
                 "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
@@ -9,7 +9,7 @@
             }
         },
         "prod": {
-            "versionName": "2.8.15",
+            "versionName": "2.8.16",
             "versionCode": 103,
             "releaseNotes": {
                 "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
@@ -19,7 +19,7 @@
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.15",
+            "versionName": "2.8.16",
             "buildNumber": "102.1",
             "releaseNotes": {
                 "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
@@ -27,7 +27,7 @@
             }
         },
         "prod": {
-            "versionName": "2.8.15",
+            "versionName": "2.8.16",
             "buildNumber": "102",
             "releaseNotes": {
                 "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",

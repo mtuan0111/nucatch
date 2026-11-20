@@ -2,8 +2,8 @@
 ### Version:
 | Platform | Build Number | Test Build Number | Version |
 |----------|--------------|-------------------|---------|
-| Android  | 103          | 1                 | 2.8.15  |
-| iOS      | 102          | 1                 | 2.8.15  |
+| Android  | 103          | 1                 | 2.8.16  |
+| iOS      | 102          | 1                 | 2.8.16  |
 
 ### Release note:
 - Settings: all 8 Nu themes selectable with full localization; logo artwork compliance fix across themes
@@ -12,7 +12,7 @@
 
 #### Command for copilot
 
-`[Builded] Version 2.8.15 - 103 / 2.8.15 - 102 _ Settings: all 8 Nu themes selectable with full localization; logo artwork compliance fix across themes`
+`[Builded] Version 2.8.16 - 103 / 2.8.16 - 102 _ Settings: all 8 Nu themes selectable with full localization; logo artwork compliance fix across themes`
 
 #### Brief for Store's new update:
 
@@ -23,31 +23,31 @@ _ Cải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng.
 
 #### Flutter build for Android for Testing (Development)
 
-`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.15.1 --build-number=103 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.16.1 --build-number=103 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
 
 #### Flutter build for iOS for Testing (Development)
 
-`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.15 --build-number=102.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.16 --build-number=102.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
 
 #### Flutter build for Android
 
-`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.15 --build-number=103 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.16 --build-number=103 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
 
 #### Flutter build for iOS
 
-`npm run flutterfire_setup && flutter build ios --build-name=2.8.15 --build-number=102 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.16 --build-number=102 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
 
 #### Fastlane deploy for Testing (Development)
 
-`(cd android && bundle exec fastlane deploy_staging build_name:2.8.15.1 build_number:103)`
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.16.1 build_number:103)`
 
-`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.15 build_number:102.1)`
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.16 build_number:102.1)`
 
 #### Fastlane deploy for Production
 
-`(cd android && bundle exec fastlane deploy_production build_name:2.8.15 build_number:103 update_screenshots:true)`
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.16 build_number:103 update_screenshots:true)`
 
-`(cd ios && bundle exec fastlane deploy_production build_name:2.8.15 build_number:102 submit:true update_screenshots:true)`
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.16 build_number:102 submit:true update_screenshots:true)`
 
 ---
 
