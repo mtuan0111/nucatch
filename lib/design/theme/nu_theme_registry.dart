@@ -52,8 +52,8 @@ class NuThemeBundle {
 
 /// Looks up the [NuThemeBundle] for a [NuThemeId].
 ///
-/// Only the ids in [NuThemeRegistry.implemented] have a bundle so far; the
-/// others are reserved by [NuThemeId] for the themes not yet built.
+/// All 8 [NuThemeId] values have a bundle; [of] only throws if a future
+/// theme is added to the enum before its bundle is registered here.
 class NuThemeRegistry {
   NuThemeRegistry._();
 
