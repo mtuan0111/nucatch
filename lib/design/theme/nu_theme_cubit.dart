@@ -18,35 +18,40 @@ class NuThemeCubit extends Cubit<NuThemeId> {
   NuThemeCubit([super.initial = NuThemeId.tealGlow]);
 
   /// Initialize persistence — call this once on app startup, before rendering.
-  /// Loads the last-selected theme from SharedPreferences; if nothing was
-  /// ever saved (or the saved value is invalid/unimplemented), falls back to
-  /// today's seasonal theme (`resolveSeasonalTheme` — Christmas & New Year or
-  /// Lunar New Year windows) and finally to the construction default
-  /// (`tealGlow`) outside both windows. A saved preference always wins over
-  /// the season.
+  /// Today's seasonal theme (`resolveSeasonalTheme` — Christmas & New Year or
+  /// Lunar New Year windows) always wins while its window is active,
+  /// overriding whatever is saved. Outside every window, loads the
+  /// last-selected theme from SharedPreferences, falling back to the
+  /// construction default (`tealGlow`) if nothing was ever saved (or the
+  /// saved value is invalid/unimplemented). The seasonal override never
+  /// touches SharedPreferences itself, so a saved preference always resumes
+  /// automatically once its displacing season ends — `setTheme` keeps
+  /// working normally in the meantime, it just won't survive the next cold
+  /// start while a season is active.
   ///
-  /// [now] is injectable so tests can pin the seasonal fallback to a
-  /// specific date; production call sites never pass it (defaults to the
-  /// real clock).
+  /// [now] is injectable so tests can pin the seasonal check to a specific
+  /// date; production call sites never pass it (defaults to the real clock).
   Future<void> initialize(SharedPreferences prefs,
       {DateTime Function() now = DateTime.now}) async {
     _prefs = prefs;
+
+    final seasonal = resolveSeasonalTheme(now());
+    if (seasonal != null && NuThemeRegistry.isImplemented(seasonal)) {
+      emit(seasonal);
+      return;
+    }
+
     final saved = _prefs.getString(_storageKey);
     if (saved != null) {
       try {
         final id = NuThemeId.values.firstWhere((e) => e.name == saved);
         if (NuThemeRegistry.isImplemented(id)) {
           emit(id);
-          return;
         }
       } catch (e) {
-        // Saved value is invalid or unimplemented; fall through to the
-        // seasonal default below.
+        // Saved value is invalid or unimplemented; keep the construction
+        // default (tealGlow).
       }
-    }
-    final seasonal = resolveSeasonalTheme(now());
-    if (seasonal != null && NuThemeRegistry.isImplemented(seasonal)) {
-      emit(seasonal);
     }
   }
 

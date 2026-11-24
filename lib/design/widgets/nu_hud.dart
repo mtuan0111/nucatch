@@ -8,6 +8,18 @@ import 'nu_stars.dart';
 
 const _holoSegments = 10;
 
+/// Themes whose [NuNumberRing] already renders the countdown as a filled
+/// ring (`NuNumberRing._buildTealGlow` — see that switch's own grouping)
+/// — showing [NuProgressBar] as well in the HUD would duplicate the same
+/// progress indicator. Kept as one named set rather than a single `==`
+/// check so a theme added to that ring grouping is also excluded here
+/// instead of silently gaining a redundant bar.
+const _themesWithRingProgress = {
+  NuThemeId.tealGlow,
+  NuThemeId.lunarNewYear,
+  NuThemeId.christmasNewYear,
+};
+
 /// C19 — the top bar during Gameplay/Duel: an optional level-progress bar,
 /// level + score, and an optional stars/hearts row
 /// (`design/canvas/NuHud.dc.html` / `design/canvas/Gameplay.dc.html`).
@@ -251,7 +263,8 @@ class NuHud extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (progress != null && theme.id != NuThemeId.tealGlow) ...[
+        if (progress != null &&
+            !_themesWithRingProgress.contains(theme.id)) ...[
           NuProgressBar(
             key: progressBarKey,
             progress: progress!,

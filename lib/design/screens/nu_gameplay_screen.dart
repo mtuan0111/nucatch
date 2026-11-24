@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
+import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_dialog.dart';
@@ -150,8 +151,66 @@ class NuGameplayScreen extends StatefulWidget {
   State<NuGameplayScreen> createState() => _NuGameplayScreenState();
 }
 
-class _NuGameplayScreenState extends State<NuGameplayScreen> {
+class _NuGameplayScreenState extends State<NuGameplayScreen>
+    with SingleTickerProviderStateMixin {
   bool _showPaused = false;
+
+  /// Whole-block "correct, moving on" zoom-out — grows + fades
+  /// [_ringAndCue] (1.0 -> 2.0, as if the camera pulled back and the block
+  /// flew toward the viewer) on top of (not instead of) [NuNumberRing]'s own
+  /// internal explode effect. Duration mirrors `NuMotion.reward`, same as the
+  /// ring's own explode controller, set in [didChangeDependencies] once the
+  /// theme is available (unlike `initState`).
+  late final AnimationController _zoomOutController;
+
+  @override
+  void initState() {
+    super.initState();
+    _zoomOutController = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    _zoomOutController.duration = motion.reward;
+  }
+
+  @override
+  void didUpdateWidget(covariant NuGameplayScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    // Keyed off `ringValue` rather than `ringFeedback` resetting back to
+    // `none`, same reasoning `NuNumberRing` itself documents for its own
+    // explode reset: the next number should always arrive fully visible,
+    // regardless of when the caller flips feedback back.
+    if (oldWidget.ringValue != widget.ringValue) {
+      _zoomOutController.value = 0;
+    }
+    if (oldWidget.ringFeedback == NuRingFeedback.none &&
+        widget.ringFeedback == NuRingFeedback.correct &&
+        !reduceMotion) {
+      _zoomOutController.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _zoomOutController.dispose();
+    super.dispose();
+  }
+
+  /// Ease-out grow from 1.0 toward 2.0 over the zoom-out window — same
+  /// `Curves.easeOut` shape `NuNumberRing._explodeScale` uses for its own
+  /// grow-and-fade, just carried further (2x vs. the ring's 1.6x) since this
+  /// scales the whole block, not just the digit.
+  double _zoomOutScale(double t) =>
+      1.0 + 1.0 * Curves.easeOut.transform(t.clamp(0.0, 1.0));
+
+  /// Stays near-opaque early, fades to fully transparent by the end — same
+  /// curve `NuNumberRing._explodeOpacity` uses.
+  double _zoomOutOpacity(double t) =>
+      (1.0 - Curves.easeIn.transform(t.clamp(0.0, 1.0))).clamp(0.0, 1.0);
 
   void _openPaused() {
     setState(() => _showPaused = true);
@@ -225,24 +284,34 @@ class _NuGameplayScreenState extends State<NuGameplayScreen> {
   }
 
   Widget _ringAndCue(BuildContext context, AppLocalizations t, NuSizes sizes) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        NuNumberRing(
-          key: widget.ringKey,
-          value: widget.ringValue,
-          progress: widget.ringProgress,
-          size: sizes.ringSize,
-          feedback: widget.ringFeedback,
-        ),
-        // const SizedBox(height: 12), // --nu-space-3
-        // Text(
-        //   t.catchIt,
-        //   textAlign: TextAlign.center,
-        //   style: theme.h2.copyWith(
-        //       fontSize: sizes.titleMedium, color: theme.primaryBright),
-        // ),
-      ],
+    return AnimatedBuilder(
+      animation: _zoomOutController,
+      builder: (context, child) {
+        final zoomT = _zoomOutController.value;
+        return Opacity(
+          opacity: _zoomOutOpacity(zoomT),
+          child: Transform.scale(scale: _zoomOutScale(zoomT), child: child),
+        );
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          NuNumberRing(
+            key: widget.ringKey,
+            value: widget.ringValue,
+            progress: widget.ringProgress,
+            size: sizes.ringSize,
+            feedback: widget.ringFeedback,
+          ),
+          // const SizedBox(height: 12), // --nu-space-3
+          // Text(
+          //   t.catchIt,
+          //   textAlign: TextAlign.center,
+          //   style: theme.h2.copyWith(
+          //       fontSize: sizes.titleMedium, color: theme.primaryBright),
+          // ),
+        ],
+      ),
     );
   }
 

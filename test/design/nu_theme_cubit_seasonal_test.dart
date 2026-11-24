@@ -2,14 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// `NuThemeCubit.initialize()`'s seasonal fallback
-/// (`.plans/seasonal-holiday-themes/PLAN.md` AC-6): a saved preference always
-/// wins; otherwise the injected clock's date picks the seasonal theme,
-/// falling back to `tealGlow` outside both windows. `resolveSeasonalTheme`
-/// itself (window edges, all verified years) is covered by
-/// `nu_seasonal_theme_test.dart` — these tests only check the cubit wires it
-/// in correctly, via the `now` injection point `initialize()` exposes for
-/// exactly this purpose.
+/// `NuThemeCubit.initialize()`'s seasonal override
+/// (`.plans/seasonal-holiday-themes/PLAN.md` AC-6): the injected clock's date
+/// always picks the seasonal theme while its window is active, overriding
+/// any saved preference; outside both windows the saved preference wins,
+/// falling back to `tealGlow` if nothing was ever saved.
+/// `resolveSeasonalTheme` itself (window edges, all verified years) is
+/// covered by `nu_seasonal_theme_test.dart` — these tests only check the
+/// cubit wires it in correctly, via the `now` injection point `initialize()`
+/// exposes for exactly this purpose.
 void main() {
   test('no saved preference, inside the Christmas window -> seasonal theme',
       () async {
@@ -47,7 +48,7 @@ void main() {
     cubit.close();
   });
 
-  test('a saved, implemented preference wins over the season', () async {
+  test('the season overrides a saved, implemented preference', () async {
     SharedPreferences.setMockInitialValues(
         {'nu_theme_id': NuThemeId.neonArcade.name});
     final cubit = NuThemeCubit();
@@ -55,9 +56,43 @@ void main() {
       await SharedPreferences.getInstance(),
       now: () => DateTime.utc(2026, 12, 25), // inside the Christmas window
     );
-    expect(cubit.state, NuThemeId.neonArcade,
-        reason: 'the saved preference must win even during a seasonal window');
+    expect(cubit.state, NuThemeId.christmasNewYear,
+        reason: 'the season must win over the saved preference while active');
     cubit.close();
+  });
+
+  test('a saved, implemented preference wins outside every seasonal window',
+      () async {
+    SharedPreferences.setMockInitialValues(
+        {'nu_theme_id': NuThemeId.neonArcade.name});
+    final cubit = NuThemeCubit();
+    await cubit.initialize(
+      await SharedPreferences.getInstance(),
+      now: () => DateTime.utc(2027, 6, 15),
+    );
+    expect(cubit.state, NuThemeId.neonArcade);
+    cubit.close();
+  });
+
+  test(
+      'the seasonal override never writes to SharedPreferences, so the saved preference resumes once the season ends',
+      () async {
+    SharedPreferences.setMockInitialValues(
+        {'nu_theme_id': NuThemeId.neonArcade.name});
+    final prefs = await SharedPreferences.getInstance();
+
+    final duringSeason = NuThemeCubit();
+    await duringSeason.initialize(prefs, now: () => DateTime.utc(2026, 12, 25));
+    expect(duringSeason.state, NuThemeId.christmasNewYear);
+    duringSeason.close();
+
+    expect(prefs.getString('nu_theme_id'), NuThemeId.neonArcade.name,
+        reason: 'the season must not overwrite the stored preference');
+
+    final afterSeason = NuThemeCubit();
+    await afterSeason.initialize(prefs, now: () => DateTime.utc(2027, 6, 15));
+    expect(afterSeason.state, NuThemeId.neonArcade);
+    afterSeason.close();
   });
 
   test('an invalid saved value falls through to the seasonal path', () async {

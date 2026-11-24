@@ -330,6 +330,7 @@ class _NuBackgroundState extends State<NuBackground>
                     warmGlow: theme.gold,
                     hollyGreen: theme.easy,
                     hollyBerry: theme.extreme,
+                    snowColor: theme.onSurface,
                   ),
                 ),
               ),
@@ -1020,6 +1021,7 @@ class _ChristmasBackgroundPainter extends CustomPainter {
   final Color warmGlow;
   final Color hollyGreen;
   final Color hollyBerry;
+  final Color snowColor;
 
   _ChristmasBackgroundPainter({
     required this.t,
@@ -1027,15 +1029,54 @@ class _ChristmasBackgroundPainter extends CustomPainter {
     required this.warmGlow,
     required this.hollyGreen,
     required this.hollyBerry,
+    required this.snowColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
+    _paintSnow(canvas, size);
     _paintGarland(canvas, size);
     _paintCornerSprig(canvas, Offset(size.width * 0.06, size.height * 0.02),
         flip: false);
     _paintCornerSprig(canvas, Offset(size.width * 0.94, size.height * 0.02),
         flip: true);
+  }
+
+  /// Same drifting-particle technique [_TealGlowBackgroundPainter] uses for
+  /// its "numbers flying up" motif (fixed-seed `Random` for determinism in
+  /// goldens, a `phase = (phaseSeed + t * speed) % 1.0` loop, sine-eased
+  /// fade in/out so flakes never pop at an edge) — flipped top-to-bottom
+  /// since snow falls rather than rises, and drawn as plain dots rather
+  /// than glyphs (a `❄` character reads as a blob at these sizes).
+  ///
+  /// A slight wind: each flake drifts sideways a little further the longer
+  /// it's been falling (`wind`, strength randomized per flake so they don't
+  /// all lean the same amount), plus a small sine wobble (`sway`) on top so
+  /// the drift isn't a dead-straight diagonal line.
+  void _paintSnow(Canvas canvas, Size size) {
+    final rnd = math.Random(37); // fixed seed: deterministic for goldens
+    for (var i = 0; i < particleCount; i++) {
+      final dxFrac = rnd.nextDouble();
+      final phaseSeed = rnd.nextDouble();
+      final radius = 1.5 + rnd.nextDouble() * 2.5;
+      final windStrength = 0.5 + rnd.nextDouble(); // per-flake lean, 0.5-1.5
+      // Whole number of fall cycles per ambient loop: keeps phase(t=0) ==
+      // phase(t=1) exactly, so the loop reset has no visible jump.
+      final speed = (1 + rnd.nextInt(2)).toDouble();
+      final phase = (phaseSeed + t * speed) % 1.0;
+      final dy = size.height * phase;
+      final wind = size.width * 0.05 * windStrength * phase;
+      final sway =
+          math.sin((phase * 3 + phaseSeed) * 2 * math.pi) * size.width * 0.012;
+      final dx = dxFrac * size.width + wind + sway;
+      final opacity = (math.sin(phase * math.pi) * 0.4).clamp(0.0, 0.4);
+      if (opacity < 0.01) continue;
+      canvas.drawCircle(
+        Offset(dx, dy),
+        radius,
+        Paint()..color = snowColor.withValues(alpha: opacity),
+      );
+    }
   }
 
   /// A shallow sine-wave wire strung across the top ~14% of the screen,
@@ -1127,7 +1168,8 @@ class _ChristmasBackgroundPainter extends CustomPainter {
       oldDelegate.particleCount != particleCount ||
       oldDelegate.warmGlow != warmGlow ||
       oldDelegate.hollyGreen != hollyGreen ||
-      oldDelegate.hollyBerry != hollyBerry;
+      oldDelegate.hollyBerry != hollyBerry ||
+      oldDelegate.snowColor != snowColor;
 }
 
 /// `design/refs/tet_board.png` C01 + `tet_screens_*.png` signature motif:

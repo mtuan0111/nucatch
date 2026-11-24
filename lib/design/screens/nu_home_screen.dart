@@ -181,36 +181,46 @@ class NuHomeScreen extends StatelessWidget {
   Widget _buildPortrait(
       BuildContext context, AppLocalizations t, NuSizes sizes) {
     final tablet = nuIsTablet(context);
+
     return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildHero(context, t, sizes),
-          const SizedBox(height: 24), // --nu-space-6
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: nuContentMaxWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                NuPrimaryButton(
-                  key: instantStartKey,
-                  label: t.instantStart,
-                  icon: Icons.sentiment_satisfied_alt,
-                  pulse: true,
-                  onPressed: onInstantStart,
-                ),
-                const SizedBox(
-                    height: 20), // --nu-space-4 gap + a --nu-space-1 spacer
-                if (tablet)
-                  ..._buildPortraitMenuGrid(t)
-                else
-                  ..._buildPortraitMenuStack(t),
-              ],
+      // not overflow
+
+      child: Padding(
+        padding: const EdgeInsets.all(40),
+        child: Column(
+          // not overflow
+          mainAxisSize: MainAxisSize.min,
+
+          children: [
+            _buildHero(context, t, sizes),
+            const SizedBox(height: 24), // --nu-space-6
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: nuContentMaxWidth),
+              child: Column(
+                // not overflow
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+
+                children: [
+                  NuPrimaryButton(
+                    key: instantStartKey,
+                    label: t.instantStart,
+                    icon: Icons.sentiment_satisfied_alt,
+                    pulse: true,
+                    onPressed: onInstantStart,
+                  ),
+                  const SizedBox(
+                      height: 20), // --nu-space-4 gap + a --nu-space-1 spacer
+                  if (tablet)
+                    ..._buildPortraitMenuGrid(t)
+                  else
+                    ..._buildPortraitMenuStack(t),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          _buildFooter(context, t, showCompass: true),
-        ],
+            const SizedBox(height: 16),
+            _buildFooter(context, t, showCompass: true),
+          ],
+        ),
       ),
     );
   }

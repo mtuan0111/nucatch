@@ -138,9 +138,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(context, theme, motion);
       case NuThemeId.tealGlow:
-      case NuThemeId.christmasNewYear:
       case NuThemeId.lunarNewYear:
         return _buildTealGlow(context, theme, motion);
+      case NuThemeId.christmasNewYear:
+        return _buildChristmasNewYear(context, theme, motion);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme, motion);
       case NuThemeId.boldSwiss:
@@ -905,6 +906,27 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
   double _iconSizeFor(double height) =>
       widget.size == NuButtonSize.auto ? 26 : height * 0.42;
 
+  /// Idle glow blur that breathes between [idleMin] and [idleMax] while the
+  /// CTA pulse is active (holding at [idleMin] otherwise), easing down to
+  /// [pressed] as the button is pressed — the glow recipe `_buildTealGlow`
+  /// and `_buildChristmasNewYear` both use for their primary glow
+  /// `BoxShadow` (`--nu-elev-primary`'s resting 22px breathing to 34px at
+  /// the pulse's peak, settling to `--nu-elev-primary-pressed`'s 12px on
+  /// press). Shared so any other theme variant wanting the same breathe-
+  /// then-settle curve doesn't have to re-derive it.
+  double _glowBlur({
+    required bool pulseActive,
+    required double pressT,
+    double idleMin = 22,
+    double idleMax = 34,
+    double pressed = 12,
+  }) {
+    final idle = pulseActive
+        ? lerpDouble(idleMin, idleMax, _pulseController.value)!
+        : idleMin;
+    return lerpDouble(idle, pressed, pressT)!;
+  }
+
   Widget _buildTealGlow(BuildContext context, NuTheme theme, NuMotion motion) {
     final sizes = NuSizes.resolve(context);
     final height = _heightFor(sizes);
@@ -965,13 +987,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                     final pulseActive = widget.pulse &&
                         !_disabled &&
                         _pulseController.isAnimating;
-                    final glowBlur = lerpDouble(
-                      pulseActive
-                          ? lerpDouble(22, 34, _pulseController.value)!
-                          : 22,
-                      12,
-                      pressT,
-                    )!;
+                    final glowBlur =
+                        _glowBlur(pulseActive: pulseActive, pressT: pressT);
                     final glowAlpha = lerpDouble(
                       pulseActive
                           ? lerpDouble(0.55, 0.7, _pulseController.value)!
@@ -1019,6 +1036,167 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                                   // (`theme.innerHighlightOpacity`) other
                                   // components use.
                                   color: Colors.white.withValues(alpha: 0.55),
+                                ),
+                              ),
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                    child: _ShineStreak(t: shineT)),
+                              ),
+                              Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (widget.icon != null) ...[
+                                          Icon(widget.icon,
+                                              size: iconSize,
+                                              color: theme.onPrimary),
+                                          const SizedBox(width: 8),
+                                        ],
+                                        Text(
+                                          label,
+                                          style: theme.label.copyWith(
+                                            fontSize: fontSize,
+                                            color: theme.onPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Teal Glow's pill, unchanged (same gradient fill, edge shadow, idle
+  /// glow, shine streak) — the only Christmas-specific change is swapping
+  /// its plain white top highlight line for a small strand of colored,
+  /// twinkling light bulbs in the same spot, via [_ChristmasLightsPainter].
+  /// Reuses [_pulseController] for the twinkle (already wired to
+  /// `motion.ctaPulse` timing and reduce-motion by [_syncPulse]) so the
+  /// lights animate exactly when the CTA pulse itself is active, and sit as
+  /// static-but-colorful dots otherwise — no extra animation controller.
+  Widget _buildChristmasNewYear(
+      BuildContext context, NuTheme theme, NuMotion motion) {
+    final sizes = NuSizes.resolve(context);
+    final height = _heightFor(sizes);
+    final iconSize = _iconSizeFor(height);
+    final fontSize = height * 0.37; // renderVals(): round(px * 0.37)
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+
+    return Focus(
+      focusNode: widget.focusNode,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      onKeyEvent: (node, event) {
+        if (_disabled) return KeyEventResult.ignored;
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.space)) {
+          widget.onPressed!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Semantics(
+        button: true,
+        enabled: !_disabled,
+        label: label,
+        child: GestureDetector(
+          onTapDown: _disabled ? null : _handleTapDown,
+          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
+          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTap: _disabled ? null : widget.onPressed,
+          child: Opacity(
+            opacity: _disabled ? 0.4 : 1,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(height / 2 + 2),
+                border: _focused
+                    ? Border.all(color: theme.primary, width: 2)
+                    : null,
+              ),
+              padding: const EdgeInsets.all(2),
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation:
+                      Listenable.merge([_pulseController, _pressController]),
+                  builder: (context, child) {
+                    final pressT =
+                        motion.pressCurve.transform(_pressController.value);
+                    final edgeDepth = lerpDouble(5.0, 2.0, pressT)!;
+                    final translateY = lerpDouble(0, 3, pressT)!;
+                    final pulseActive = widget.pulse &&
+                        !_disabled &&
+                        _pulseController.isAnimating;
+                    final glowBlur =
+                        _glowBlur(pulseActive: pulseActive, pressT: pressT);
+                    final glowAlpha = lerpDouble(
+                      pulseActive
+                          ? lerpDouble(0.55, 0.7, _pulseController.value)!
+                          : 0.55,
+                      0.35,
+                      pressT,
+                    )!;
+                    final shineT =
+                        motion.ctaPulseCurve.transform(_pulseController.value);
+                    return Transform.translate(
+                      offset: Offset(0, translateY),
+                      child: Container(
+                        height: height,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: Gradient.lerp(theme.gradPrimary,
+                              theme.gradPrimaryPressed, pressT),
+                          borderRadius: BorderRadius.circular(height / 2),
+                          boxShadow: _disabled
+                              ? const []
+                              : [
+                                  BoxShadow(
+                                    offset: Offset(0, edgeDepth),
+                                    color: theme.edgePrimary,
+                                  ),
+                                  BoxShadow(
+                                    color: theme.glowPrimary
+                                        .withValues(alpha: glowAlpha),
+                                    blurRadius: glowBlur,
+                                  ),
+                                ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(height / 2),
+                          child: Stack(
+                            children: [
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                height: 14,
+                                child: IgnorePointer(
+                                  child: CustomPaint(
+                                    painter: _ChristmasLightsPainter(
+                                      t: _pulseController.value,
+                                      gold: theme.gold,
+                                      green: theme.easy,
+                                      red: theme.extreme,
+                                      blue: theme.info,
+                                    ),
+                                  ),
                                 ),
                               ),
                               Positioned.fill(
@@ -1406,4 +1584,71 @@ class _DoodleHatchPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DoodleHatchPainter oldDelegate) =>
       oldDelegate.color != color;
+}
+
+/// A small strand of colored, twinkling light bulbs along the inside top
+/// edge of the Christmas & New Year primary button — same twinkle recipe
+/// `_ChristmasBackgroundPainter`'s garland bulbs use in `nu_background.dart`
+/// (fixed-seed per-bulb phase offset, sine-eased brightness, soft blur glow
+/// + solid core), cycling through the classic four-color incandescent set
+/// (gold/green/red/blue) instead of one warm tone. A small fixed bulb count,
+/// not `motion.ambientParticles` — that knob is tuned for full-screen
+/// density and would be far too dense packed onto a button.
+///
+/// [t] is the button's own `_pulseController` value, passed straight
+/// through: it loops while the CTA pulse is active and sits pinned at 0.5
+/// (a static, non-animated frame — still colorful, just not twinkling)
+/// otherwise, so no extra animation controller is needed.
+class _ChristmasLightsPainter extends CustomPainter {
+  static const _bulbCount = 6;
+
+  final double t;
+  final Color gold;
+  final Color green;
+  final Color red;
+  final Color blue;
+
+  _ChristmasLightsPainter({
+    required this.t,
+    required this.gold,
+    required this.green,
+    required this.red,
+    required this.blue,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final colors = [gold, green, red, blue];
+    final rnd = math.Random(41); // fixed seed: deterministic for goldens
+    final y = size.height * 0.5;
+    for (var i = 0; i < _bulbCount; i++) {
+      final fx = (i + 0.5) / _bulbCount;
+      final x = size.width * fx;
+      final phaseSeed = rnd.nextDouble();
+      final twinkle =
+          0.5 + 0.5 * math.sin((phaseSeed + t) * 2 * math.pi + i * 0.9);
+      final opacity = twinkle.clamp(0.0, 1.0);
+      final color = colors[i % colors.length];
+      canvas.drawCircle(
+        Offset(x, y),
+        5,
+        Paint()
+          ..color = color.withValues(alpha: opacity * 0.45)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawCircle(
+        Offset(x, y),
+        2.2,
+        Paint()..color = color.withValues(alpha: opacity),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ChristmasLightsPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.gold != gold ||
+      oldDelegate.green != green ||
+      oldDelegate.red != red ||
+      oldDelegate.blue != blue;
 }
