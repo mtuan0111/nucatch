@@ -1,14 +1,13 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../layout/nu_breakpoints.dart';
-import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
 import '../theme/themes/holo_hud.dart';
+import 'nu_pressable.dart';
 
 /// A round "glass" icon button (`design/canvas/nu.css` `.nu-icon-button`,
 /// e.g. Home's footer "Restart tour" / landscape-wide "Language" buttons).
@@ -46,30 +45,8 @@ class NuIconButton extends StatefulWidget {
 }
 
 class _NuIconButtonState extends State<NuIconButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pressController;
+    with SingleTickerProviderStateMixin, NuPressable<NuIconButton> {
   bool get _disabled => widget.onPressed == null;
-
-  @override
-  void initState() {
-    super.initState();
-    _pressController = AnimationController(vsync: this);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final motion = Theme.of(context).extension<NuMotion>()!;
-    _pressController
-      ..duration = motion.press
-      ..reverseDuration = motion.release;
-  }
-
-  @override
-  void dispose() {
-    _pressController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -115,22 +92,17 @@ class _NuIconButtonState extends State<NuIconButton>
       enabled: !_disabled,
       label: widget.semanticLabel,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
-        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressed = _pressController.value > 0.5;
+                final pressed = pressT > 0.5;
                 return PixelChrome(
                   fill: theme.container,
                   outline: theme.outline,
@@ -163,22 +135,16 @@ class _NuIconButtonState extends State<NuIconButton>
       enabled: !_disabled,
       label: widget.semanticLabel,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
-        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressT = _pressController.value;
                 return Container(
                   width: size,
                   height: size,
@@ -217,22 +183,16 @@ class _NuIconButtonState extends State<NuIconButton>
       enabled: !_disabled,
       label: widget.semanticLabel,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
-        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressT = _pressController.value;
                 final scaleX = 1 + pressT * 0.04;
                 final scaleY = 1 - pressT * 0.08;
                 return Transform(
@@ -304,22 +264,16 @@ class _NuIconButtonState extends State<NuIconButton>
       enabled: !_disabled,
       label: widget.semanticLabel,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
-        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressT = _pressController.value;
                 final scale = 1 - pressT * 0.08;
                 return Transform.scale(
                   scale: scale,
@@ -366,22 +320,16 @@ class _NuIconButtonState extends State<NuIconButton>
       enabled: !_disabled,
       label: widget.semanticLabel,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
-        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressT = _pressController.value;
                 final scale = 1 - pressT * 0.08;
                 return Transform.scale(
                   scale: scale,
@@ -428,22 +376,16 @@ class _NuIconButtonState extends State<NuIconButton>
       enabled: !_disabled,
       label: widget.semanticLabel,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
-        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressT = _pressController.value;
                 final scale = 1 - pressT * 0.08;
                 return Transform.scale(
                   scale: scale,
@@ -494,22 +436,16 @@ class _NuIconButtonState extends State<NuIconButton>
       enabled: !_disabled,
       label: widget.semanticLabel,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
-        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressT = _pressController.value;
                 final scale = 1 - pressT * 0.08;
                 return Transform.scale(
                   scale: scale,
@@ -561,22 +497,16 @@ class _NuIconButtonState extends State<NuIconButton>
       enabled: !_disabled,
       label: widget.semanticLabel,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
-        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressT = _pressController.value;
                 final scale = 1 - pressT * 0.08;
                 return Transform.scale(
                   scale: scale,
@@ -623,22 +553,16 @@ class _NuIconButtonState extends State<NuIconButton>
       enabled: !_disabled,
       label: widget.semanticLabel,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
-        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressT = _pressController.value;
                 final scale = 1 - pressT * 0.08;
                 return Transform.scale(
                   scale: scale,

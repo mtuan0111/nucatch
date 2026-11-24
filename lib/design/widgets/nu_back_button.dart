@@ -1,13 +1,13 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
 import '../theme/themes/holo_hud.dart';
+import 'nu_pressable.dart';
 
 /// C02 — the 44x44 icon-only "back" control shown on every sub-screen.
 /// `design/nucatch-component-spec.md` §2/§3 C02.
@@ -24,8 +24,11 @@ class NuBackButton extends StatefulWidget {
   State<NuBackButton> createState() => _NuBackButtonState();
 }
 
-class _NuBackButtonState extends State<NuBackButton> {
-  bool _pressed = false;
+class _NuBackButtonState extends State<NuBackButton>
+    with SingleTickerProviderStateMixin, NuPressable<NuBackButton> {
+  bool get _pressed =>
+      pressController.status == AnimationStatus.forward ||
+      pressController.status == AnimationStatus.completed;
   bool get _disabled => widget.onPressed == null;
 
   @override
@@ -67,14 +70,9 @@ class _NuBackButtonState extends State<NuBackButton> {
       enabled: !_disabled,
       label: 'Back',
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                setState(() => _pressed = true);
-              },
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -105,14 +103,9 @@ class _NuBackButtonState extends State<NuBackButton> {
       enabled: !_disabled,
       label: 'Back',
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                setState(() => _pressed = true);
-              },
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -152,14 +145,9 @@ class _NuBackButtonState extends State<NuBackButton> {
       enabled: !_disabled,
       label: 'Back',
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                setState(() => _pressed = true);
-              },
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -238,14 +226,9 @@ class _NuBackButtonState extends State<NuBackButton> {
       enabled: !_disabled,
       label: 'Back',
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                setState(() => _pressed = true);
-              },
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -296,14 +279,9 @@ class _NuBackButtonState extends State<NuBackButton> {
       enabled: !_disabled,
       label: 'Back',
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                setState(() => _pressed = true);
-              },
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -351,14 +329,9 @@ class _NuBackButtonState extends State<NuBackButton> {
       enabled: !_disabled,
       label: 'Back',
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                setState(() => _pressed = true);
-              },
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -400,14 +373,9 @@ class _NuBackButtonState extends State<NuBackButton> {
       enabled: !_disabled,
       label: 'Back',
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                setState(() => _pressed = true);
-              },
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -465,14 +433,9 @@ class _NuBackButtonState extends State<NuBackButton> {
       enabled: !_disabled,
       label: 'Back',
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                setState(() => _pressed = true);
-              },
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,

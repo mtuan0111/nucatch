@@ -8,6 +8,7 @@ import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
 import '../theme/themes/holo_hud.dart';
+import 'nu_pressable.dart';
 
 /// `design/canvas/NuLinkButton.dc.html` `variant` prop.
 enum NuLinkButtonVariant { pill, text }
@@ -54,8 +55,11 @@ class NuLinkButton extends StatefulWidget {
   State<NuLinkButton> createState() => _NuLinkButtonState();
 }
 
-class _NuLinkButtonState extends State<NuLinkButton> {
-  bool _pressed = false;
+class _NuLinkButtonState extends State<NuLinkButton>
+    with SingleTickerProviderStateMixin, NuPressable<NuLinkButton> {
+  bool get _pressed =>
+      pressController.status == AnimationStatus.forward ||
+      pressController.status == AnimationStatus.completed;
   bool get _disabled => widget.onPressed == null;
 
   @override
@@ -113,9 +117,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -164,9 +168,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -209,9 +213,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       enabled: !_disabled,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -254,9 +258,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -303,9 +307,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       enabled: !_disabled,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -363,9 +367,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       enabled: !_disabled,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -433,9 +437,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       enabled: !_disabled,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -503,9 +507,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -557,9 +561,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       enabled: !_disabled,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -615,9 +619,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -663,9 +667,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       enabled: !_disabled,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -739,9 +743,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       enabled: !_disabled,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -814,9 +818,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         // tappable, matching every other `Nu*` control's effective behavior
         // (they all paint an opaque fill that does this implicitly).
         behavior: HitTestBehavior.opaque,
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -870,9 +874,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
@@ -923,9 +927,9 @@ class _NuLinkButtonState extends State<NuLinkButton> {
       enabled: !_disabled,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: _disabled ? null : (_) => setState(() => _pressed = true),
-        onTapUp: _disabled ? null : (_) => setState(() => _pressed = false),
-        onTapCancel: _disabled ? null : () => setState(() => _pressed = false),
+        onTapDown: _disabled ? null : (_) => setState(handlePressDown),
+        onTapUp: _disabled ? null : (_) => setState(handlePressEnd),
+        onTapCancel: _disabled ? null : () => setState(handlePressEnd),
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
@@ -10,6 +9,7 @@ import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
 import '../theme/themes/holo_hud.dart';
+import 'nu_pressable.dart';
 
 /// C06 — a secondary action (Start, Top Score, Settings, About, Exit).
 /// `design/nucatch-component-spec.md` §2/§3 C06;
@@ -44,9 +44,7 @@ class NuSecondaryButton extends StatefulWidget {
 }
 
 class _NuSecondaryButtonState extends State<NuSecondaryButton>
-    with TickerProviderStateMixin {
-  late final AnimationController _pressController;
-
+    with TickerProviderStateMixin, NuPressable<NuSecondaryButton> {
   /// O3 — "Aurora gradient edge rotates around the capsule" (Cosmic only).
   late final AnimationController _rotateController;
   bool get _disabled => widget.onPressed == null;
@@ -54,28 +52,15 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
   @override
   void initState() {
     super.initState();
-    _pressController = AnimationController(vsync: this);
     _rotateController =
         AnimationController(vsync: this, duration: const Duration(seconds: 6));
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final motion = Theme.of(context).extension<NuMotion>()!;
-    _pressController
-      ..duration = motion.press
-      ..reverseDuration = motion.release;
-  }
-
-  @override
   void dispose() {
-    _pressController.dispose();
     _rotateController.dispose();
     super.dispose();
   }
-
-  void _handleTapEnd() => _pressController.reverse();
 
   void _syncRotate(bool reduceMotion) {
     if (!reduceMotion && !_rotateController.isAnimating) {
@@ -134,22 +119,17 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
       enabled: !_disabled,
       label: label,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressed = _pressController.value > 0.5;
+                final pressed = pressT > 0.5;
                 return PixelChrome(
                   fill: fill,
                   outline: theme.outline,
@@ -199,22 +179,16 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
       enabled: !_disabled,
       label: label,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
-                final pressT = _pressController.value;
                 final fillColor =
                     Color.lerp(Colors.transparent, theme.onSurface, pressT)!;
                 final textColor =
@@ -278,23 +252,18 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
       enabled: !_disabled,
       label: label,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
                 final pressT =
-                    motion.pressCurve.transform(_pressController.value);
+                    motion.pressCurve.transform(pressController.value);
                 final translate = lerpDouble(0, 2, pressT)!;
                 final shadowOffset =
                     lerpDouble(theme.edgeShadowDepth, 1, pressT)!;
@@ -377,23 +346,18 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
       enabled: !_disabled,
       label: label,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
                 final pressT =
-                    motion.pressCurve.transform(_pressController.value);
+                    motion.pressCurve.transform(pressController.value);
                 final scaleX = lerpDouble(1.0, 1.05, pressT)!;
                 final scaleY = lerpDouble(1.0, 0.92, pressT)!;
                 return Transform(
@@ -511,23 +475,18 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
       enabled: !_disabled,
       label: label,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
                 final pressT =
-                    motion.pressCurve.transform(_pressController.value);
+                    motion.pressCurve.transform(pressController.value);
                 final borderColor =
                     Color.lerp(theme.primary, theme.energy, pressT)!;
                 return Container(
@@ -590,23 +549,18 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
       enabled: !_disabled,
       label: label,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
                 final pressT =
-                    motion.pressCurve.transform(_pressController.value);
+                    motion.pressCurve.transform(pressController.value);
                 // nu.css doesn't override `.nu-btn--secondary`'s box-shadow
                 // on `:active` — only the generic `.nu-btn:active {
                 // transform: translateY(3px) }` applies, so the 4px edge
@@ -696,24 +650,18 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
       enabled: !_disabled,
       label: label,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation:
-                  Listenable.merge([_pressController, _rotateController]),
+              animation: Listenable.merge([pressController, _rotateController]),
               builder: (context, child) {
                 final pressT =
-                    motion.pressCurve.transform(_pressController.value);
+                    motion.pressCurve.transform(pressController.value);
                 final borderColor =
                     Color.lerp(theme.primary, theme.energy, pressT * 0.5)!;
                 final glowAlpha = lerpDouble(0.2, 0.4, pressT)!;
@@ -850,23 +798,18 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
       enabled: !_disabled,
       label: label,
       child: GestureDetector(
-        onTapDown: _disabled
-            ? null
-            : (_) {
-                HapticFeedback.lightImpact();
-                _pressController.forward();
-              },
-        onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-        onTapCancel: _disabled ? null : _handleTapEnd,
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
         onTap: _disabled ? null : widget.onPressed,
         child: Opacity(
           opacity: _disabled ? 0.4 : 1,
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: _pressController,
+              animation: pressController,
               builder: (context, child) {
                 final pressT =
-                    motion.pressCurve.transform(_pressController.value);
+                    motion.pressCurve.transform(pressController.value);
                 final fillAlpha = lerpDouble(0.06, 0.2, pressT)!;
                 return Container(
                   height: height,

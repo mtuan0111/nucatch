@@ -3,6 +3,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
+import '../theme/nu_theme.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_glass_panel.dart';
 import '../widgets/nu_leader_row.dart';
@@ -109,6 +110,21 @@ class NuTopScoreDetailScreen extends StatelessWidget {
   }
 
   Widget _card(BuildContext context, AppLocalizations t, NuSizes sizes) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    // Smart QR contrast — the backing uses the theme's own raised-surface
+    // token (so the card
+    // still reads as that theme, not a universal white square), then the
+    // module/eye color is whichever of black/white
+    // `ThemeData.estimateBrightnessForColor` says reads clearly against that
+    // exact backing — the same SDK heuristic Flutter itself uses for
+    // choosing legible text/icon color on an arbitrary background, rather
+    // than a hand-rolled WCAG ratio. One single color for both eyes and data
+    // modules, so there's only ever one contrast check to get right.
+    final qrBacking = theme.surfaceBright;
+    final qrModuleColor =
+        ThemeData.estimateBrightnessForColor(qrBacking) == Brightness.light
+            ? Colors.black
+            : Colors.white;
     final card = NuGlassPanel(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -126,16 +142,24 @@ class NuTopScoreDetailScreen extends StatelessWidget {
           NuText(t.scanQrToViewDetails,
               variant: NuTextVariant.body, textAlign: TextAlign.center),
           const SizedBox(height: 12), // --nu-space-3
-          SizedBox(
-            height: 180,
-            width: 180,
-            child: QrImageView(
-              data: secureLink,
-              version: QrVersions.auto,
-              embeddedImage:
-                  const AssetImage('assets/images/nuCatch-launcher-512.png'),
-              embeddedImageStyle: const QrEmbeddedImageStyle(
-                size: Size(36, 36),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              height: 180,
+              width: 180,
+              color: qrBacking,
+              padding: const EdgeInsets.all(12),
+              child: QrImageView(
+                data: secureLink,
+                version: QrVersions.auto,
+                backgroundColor: Colors.transparent,
+                eyeStyle: QrEyeStyle(color: qrModuleColor),
+                dataModuleStyle: QrDataModuleStyle(color: qrModuleColor),
+                embeddedImage:
+                    const AssetImage('assets/images/nuCatch-launcher-512.png'),
+                embeddedImageStyle: const QrEmbeddedImageStyle(
+                  size: Size(36, 36),
+                ),
               ),
             ),
           ),

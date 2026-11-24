@@ -10,6 +10,7 @@ import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
 import '../theme/themes/holo_hud.dart';
+import 'nu_pressable.dart';
 
 /// `design/canvas/NuPrimaryButton.dc.html` `size` prop — `auto` resolves
 /// through [NuSizes.buttonPrimary] (device-dependent); the other three are
@@ -57,9 +58,8 @@ class NuPrimaryButton extends StatefulWidget {
 }
 
 class _NuPrimaryButtonState extends State<NuPrimaryButton>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, NuPressable<NuPrimaryButton> {
   late final AnimationController _pulseController;
-  late final AnimationController _pressController;
 
   /// O3 — "Aurora gradient edge rotates around the capsule" (Cosmic only;
   /// `design/nucatch-design-consistency-rules.md` Theme D animation table).
@@ -72,7 +72,6 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
   void initState() {
     super.initState();
     _pulseController = AnimationController(vsync: this, value: 0.5);
-    _pressController = AnimationController(vsync: this);
     _rotateController =
         AnimationController(vsync: this, duration: const Duration(seconds: 6));
   }
@@ -82,15 +81,11 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     super.didChangeDependencies();
     final motion = Theme.of(context).extension<NuMotion>()!;
     _pulseController.duration = motion.ctaPulse;
-    _pressController
-      ..duration = motion.press
-      ..reverseDuration = motion.release;
   }
 
   @override
   void dispose() {
     _pulseController.dispose();
-    _pressController.dispose();
     _rotateController.dispose();
     super.dispose();
   }
@@ -115,13 +110,6 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         ..value = 0;
     }
   }
-
-  void _handleTapDown(TapDownDetails _) {
-    HapticFeedback.lightImpact();
-    _pressController.forward();
-  }
-
-  void _handleTapEnd() => _pressController.reverse();
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +149,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
   /// black. Label Press Start 2P 14 black + blinking ▶. Pressed = translate
   /// (4,4), shadow 0" (`design/nucatch-component-spec.md` Theme E C05).
   /// Press is a 1-frame decoration swap, not an eased animation (rules §3b
-  /// Theme E O5) — [PixelChrome] just reads a boolean off [_pressController].
+  /// Theme E O5) — [PixelChrome] just reads a boolean off [pressController].
   Widget _buildRetroPixel(
       BuildContext context, NuTheme theme, NuMotion motion) {
     final sizes = NuSizes.resolve(context);
@@ -189,9 +177,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         enabled: !_disabled,
         label: label,
         child: GestureDetector(
-          onTapDown: _disabled ? null : _handleTapDown,
-          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTapDown: _disabled ? null : (_) => handlePressDown(),
+          onTapUp: _disabled ? null : (_) => handlePressEnd(),
+          onTapCancel: _disabled ? null : handlePressEnd,
           onTap: _disabled ? null : widget.onPressed,
           child: Opacity(
             opacity: _disabled ? 0.4 : 1,
@@ -204,9 +192,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
               padding: const EdgeInsets.all(2),
               child: RepaintBoundary(
                 child: AnimatedBuilder(
-                  animation: _pressController,
+                  animation: pressController,
                   builder: (context, child) {
-                    final pressed = _pressController.value > 0.5;
+                    final pressed = pressT > 0.5;
                     return PixelChrome(
                       fill: theme.primary,
                       outline: theme.outline,
@@ -288,14 +276,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         enabled: !_disabled,
         label: label,
         child: GestureDetector(
-          onTapDown: _disabled
-              ? null
-              : (_) {
-                  HapticFeedback.lightImpact();
-                  _pressController.forward();
-                },
-          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTapDown: _disabled ? null : (_) => handlePressDown(),
+          onTapUp: _disabled ? null : (_) => handlePressEnd(),
+          onTapCancel: _disabled ? null : handlePressEnd,
           onTap: _disabled ? null : widget.onPressed,
           child: Opacity(
             opacity: _disabled ? 0.4 : 1,
@@ -309,9 +292,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
               padding: const EdgeInsets.all(2),
               child: RepaintBoundary(
                 child: AnimatedBuilder(
-                  animation: _pressController,
+                  animation: pressController,
                   builder: (context, child) {
-                    final pressT = _pressController.value;
                     final fillColor =
                         Color.lerp(theme.primary, theme.surface, pressT)!;
                     final textColor =
@@ -393,9 +375,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         enabled: !_disabled,
         label: label,
         child: GestureDetector(
-          onTapDown: _disabled ? null : _handleTapDown,
-          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTapDown: _disabled ? null : (_) => handlePressDown(),
+          onTapUp: _disabled ? null : (_) => handlePressEnd(),
+          onTapCancel: _disabled ? null : handlePressEnd,
           onTap: _disabled ? null : widget.onPressed,
           child: Opacity(
             opacity: _disabled ? 0.4 : 1,
@@ -409,10 +391,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
               padding: const EdgeInsets.all(2),
               child: RepaintBoundary(
                 child: AnimatedBuilder(
-                  animation: _pressController,
+                  animation: pressController,
                   builder: (context, child) {
                     final pressT =
-                        motion.pressCurve.transform(_pressController.value);
+                        motion.pressCurve.transform(pressController.value);
                     final translate = lerpDouble(0, 2, pressT)!;
                     final shadowOffset =
                         lerpDouble(theme.edgeShadowDepth, 1, pressT)!;
@@ -530,9 +512,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         enabled: !_disabled,
         label: label,
         child: GestureDetector(
-          onTapDown: _disabled ? null : _handleTapDown,
-          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTapDown: _disabled ? null : (_) => handlePressDown(),
+          onTapUp: _disabled ? null : (_) => handlePressEnd(),
+          onTapCancel: _disabled ? null : handlePressEnd,
           onTap: _disabled ? null : widget.onPressed,
           child: Opacity(
             opacity: _disabled ? 0.4 : 1,
@@ -547,10 +529,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
               child: RepaintBoundary(
                 child: AnimatedBuilder(
                   animation:
-                      Listenable.merge([_pulseController, _pressController]),
+                      Listenable.merge([_pulseController, pressController]),
                   builder: (context, child) {
                     final pressT =
-                        motion.pressCurve.transform(_pressController.value);
+                        motion.pressCurve.transform(pressController.value);
                     // O3 "idle jelly wobble" — a light breathe, not a full
                     // spring simulation.
                     final wobble = widget.pulse && !_disabled
@@ -692,9 +674,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         enabled: !_disabled,
         label: label,
         child: GestureDetector(
-          onTapDown: _disabled ? null : _handleTapDown,
-          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTapDown: _disabled ? null : (_) => handlePressDown(),
+          onTapUp: _disabled ? null : (_) => handlePressEnd(),
+          onTapCancel: _disabled ? null : handlePressEnd,
           onTap: _disabled ? null : widget.onPressed,
           child: Opacity(
             opacity: _disabled ? 0.4 : 1,
@@ -709,10 +691,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
               child: RepaintBoundary(
                 child: AnimatedBuilder(
                   animation:
-                      Listenable.merge([_pulseController, _pressController]),
+                      Listenable.merge([_pulseController, pressController]),
                   builder: (context, child) {
                     final pressT =
-                        motion.pressCurve.transform(_pressController.value);
+                        motion.pressCurve.transform(pressController.value);
                     final glowColor =
                         Color.lerp(theme.primary, theme.energy, pressT)!;
                     final idleBlur = lerpDouble(
@@ -811,19 +793,19 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         enabled: !_disabled,
         label: label,
         child: GestureDetector(
-          onTapDown: _disabled ? null : _handleTapDown,
-          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTapDown: _disabled ? null : (_) => handlePressDown(),
+          onTapUp: _disabled ? null : (_) => handlePressEnd(),
+          onTapCancel: _disabled ? null : handlePressEnd,
           onTap: _disabled ? null : widget.onPressed,
           child: Opacity(
             opacity: _disabled ? 0.4 : 1,
             child: RepaintBoundary(
               child: AnimatedBuilder(
                 animation:
-                    Listenable.merge([_pulseController, _pressController]),
+                    Listenable.merge([_pulseController, pressController]),
                 builder: (context, child) {
                   final pressT =
-                      motion.pressCurve.transform(_pressController.value);
+                      motion.pressCurve.transform(pressController.value);
                   final idleBlur = lerpDouble(
                     theme.glowBlurMin,
                     theme.glowBlurMax,
@@ -952,9 +934,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         enabled: !_disabled,
         label: label,
         child: GestureDetector(
-          onTapDown: _disabled ? null : _handleTapDown,
-          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTapDown: _disabled ? null : (_) => handlePressDown(),
+          onTapUp: _disabled ? null : (_) => handlePressEnd(),
+          onTapCancel: _disabled ? null : handlePressEnd,
           onTap: _disabled ? null : widget.onPressed,
           child: Opacity(
             opacity: _disabled ? 0.4 : 1,
@@ -969,10 +951,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
               child: RepaintBoundary(
                 child: AnimatedBuilder(
                   animation:
-                      Listenable.merge([_pulseController, _pressController]),
+                      Listenable.merge([_pulseController, pressController]),
                   builder: (context, child) {
                     final pressT =
-                        motion.pressCurve.transform(_pressController.value);
+                        motion.pressCurve.transform(pressController.value);
                     // `--nu-elev-primary` edge 5px idle → `-pressed` edge
                     // 2px, nudging the pill down 3px (component-spec says
                     // 6→offset; the board's own live render shows 3px, kept
@@ -1118,9 +1100,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         enabled: !_disabled,
         label: label,
         child: GestureDetector(
-          onTapDown: _disabled ? null : _handleTapDown,
-          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTapDown: _disabled ? null : (_) => handlePressDown(),
+          onTapUp: _disabled ? null : (_) => handlePressEnd(),
+          onTapCancel: _disabled ? null : handlePressEnd,
           onTap: _disabled ? null : widget.onPressed,
           child: Opacity(
             opacity: _disabled ? 0.4 : 1,
@@ -1135,10 +1117,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
               child: RepaintBoundary(
                 child: AnimatedBuilder(
                   animation:
-                      Listenable.merge([_pulseController, _pressController]),
+                      Listenable.merge([_pulseController, pressController]),
                   builder: (context, child) {
                     final pressT =
-                        motion.pressCurve.transform(_pressController.value);
+                        motion.pressCurve.transform(pressController.value);
                     final edgeDepth = lerpDouble(5.0, 2.0, pressT)!;
                     final translateY = lerpDouble(0, 3, pressT)!;
                     final pulseActive = widget.pulse &&
@@ -1271,9 +1253,9 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
         enabled: !_disabled,
         label: label,
         child: GestureDetector(
-          onTapDown: _disabled ? null : _handleTapDown,
-          onTapUp: _disabled ? null : (_) => _handleTapEnd(),
-          onTapCancel: _disabled ? null : _handleTapEnd,
+          onTapDown: _disabled ? null : (_) => handlePressDown(),
+          onTapUp: _disabled ? null : (_) => handlePressEnd(),
+          onTapCancel: _disabled ? null : handlePressEnd,
           onTap: _disabled ? null : widget.onPressed,
           child: Opacity(
             opacity: _disabled ? 0.4 : 1,
@@ -1288,10 +1270,10 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
               child: RepaintBoundary(
                 child: AnimatedBuilder(
                   animation: Listenable.merge(
-                      [_pulseController, _pressController, _rotateController]),
+                      [_pulseController, pressController, _rotateController]),
                   builder: (context, child) {
                     final pressT =
-                        motion.pressCurve.transform(_pressController.value);
+                        motion.pressCurve.transform(pressController.value);
                     final idleGlow = theme.glowBlurMin +
                         (theme.glowBlurMax - theme.glowBlurMin) *
                             motion.ctaPulseCurve
