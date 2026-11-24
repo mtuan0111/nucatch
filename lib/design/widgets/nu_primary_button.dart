@@ -138,6 +138,8 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(context, theme, motion);
       case NuThemeId.tealGlow:
+      case NuThemeId.christmasNewYear:
+      case NuThemeId.lunarNewYear:
         return _buildTealGlow(context, theme, motion);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme, motion);

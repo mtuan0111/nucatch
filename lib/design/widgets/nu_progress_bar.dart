@@ -79,7 +79,9 @@ class NuProgressBar extends StatelessWidget {
         theme.id != NuThemeId.boldSwiss &&
         theme.id != NuThemeId.clayToy &&
         theme.id != NuThemeId.doodleNotebook &&
-        theme.id != NuThemeId.neonArcade) {
+        theme.id != NuThemeId.neonArcade &&
+        theme.id != NuThemeId.christmasNewYear &&
+        theme.id != NuThemeId.lunarNewYear) {
       throw UnimplementedError(
           'NuProgressBar for ${theme.id} is not implemented yet.');
     }

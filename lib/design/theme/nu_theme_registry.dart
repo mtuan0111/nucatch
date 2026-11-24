@@ -4,10 +4,12 @@ import 'nu_motion.dart';
 import 'nu_theme.dart';
 import 'nu_theme_id.dart';
 import 'themes/bold_swiss.dart';
+import 'themes/christmas_new_year.dart';
 import 'themes/clay_toy.dart';
 import 'themes/cosmic.dart';
 import 'themes/doodle_notebook.dart';
 import 'themes/holo_hud.dart';
+import 'themes/lunar_new_year.dart';
 import 'themes/neon_arcade.dart';
 import 'themes/retro_pixel.dart';
 import 'themes/teal_glow.dart';
@@ -52,7 +54,7 @@ class NuThemeBundle {
 
 /// Looks up the [NuThemeBundle] for a [NuThemeId].
 ///
-/// All 8 [NuThemeId] values have a bundle; [of] only throws if a future
+/// All [NuThemeId] values have a bundle; [of] only throws if a future
 /// theme is added to the enum before its bundle is registered here.
 class NuThemeRegistry {
   NuThemeRegistry._();
@@ -67,6 +69,10 @@ class NuThemeRegistry {
     NuThemeId.doodleNotebook:
         NuThemeBundle(doodleNotebookTheme, doodleNotebookMotion),
     NuThemeId.holoHud: NuThemeBundle(holoHudTheme, holoHudMotion),
+    NuThemeId.christmasNewYear:
+        NuThemeBundle(christmasNewYearTheme, christmasNewYearMotion),
+    NuThemeId.lunarNewYear:
+        NuThemeBundle(lunarNewYearTheme, lunarNewYearMotion),
   };
 
   static NuThemeBundle of(NuThemeId id) {

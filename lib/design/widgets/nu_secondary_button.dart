@@ -98,7 +98,9 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
         return _buildCosmic(context, theme, motion);
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(context, theme, motion);
+      case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
       case NuThemeId.tealGlow:
+      case NuThemeId.christmasNewYear:
         return _buildTealGlow(context, theme, motion);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme, motion);

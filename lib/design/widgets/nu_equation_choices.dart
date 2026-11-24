@@ -65,7 +65,13 @@ class NuEquationChoices extends StatelessWidget {
         theme.id != NuThemeId.clayToy &&
         theme.id != NuThemeId.doodleNotebook &&
         theme.id != NuThemeId.holoHud &&
-        theme.id != NuThemeId.neonArcade) {
+        theme.id != NuThemeId.neonArcade &&
+        // The inner `_EquationButtonState.build` switch below already falls
+        // back to `_buildTealGlow` (fully token-driven: gradKey/gradSuccess/
+        // edgeKey/edgeSuccess/gradKeyPressed) for any id not explicitly
+        // cased there, so both seasonal themes only need clearing this guard.
+        theme.id != NuThemeId.lunarNewYear &&
+        theme.id != NuThemeId.christmasNewYear) {
       throw UnimplementedError(
           'NuEquationChoices for ${theme.id} is not implemented yet.');
     }

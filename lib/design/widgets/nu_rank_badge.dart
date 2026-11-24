@@ -95,6 +95,8 @@ class NuRankBadge extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(theme);
+      case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
+      case NuThemeId.christmasNewYear:
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
@@ -943,6 +945,8 @@ class NuRankRow extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(theme);
+      case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
+      case NuThemeId.christmasNewYear:
       case NuThemeId.tealGlow:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:

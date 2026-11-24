@@ -46,7 +46,9 @@ class NuChip extends StatelessWidget {
         return _buildCosmic(context, theme);
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(context, theme);
+      case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
       case NuThemeId.tealGlow:
+      case NuThemeId.christmasNewYear:
         return _buildTealGlow(context, theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme);

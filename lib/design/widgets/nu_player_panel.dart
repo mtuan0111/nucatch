@@ -91,6 +91,10 @@ class NuPlayerPanel extends StatelessWidget {
         return _buildHoloHud(theme);
       case NuThemeId.neonArcade:
         return _buildNeonArcade(theme);
+      case NuThemeId.christmasNewYear:
+      case NuThemeId
+            .lunarNewYear: // reads theme.* tokens only, no Christmas-specific literals
+        return _buildChristmasNewYear(theme);
       default:
         throw UnimplementedError(
             'NuPlayerPanel for ${theme.id} is not implemented yet.');
@@ -873,6 +877,115 @@ class NuPlayerPanel extends StatelessWidget {
                   color: isYou
                       ? const Color(0xFFE6FFF5)
                       : const Color(0xFFFFF0F5)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Seasonal Christmas & New Year — same panel shape/layout as
+  /// [_buildTealGlow], but the active border/glow/avatar colors come from
+  /// [NuTheme.primary] (gold, "you") / [NuTheme.tertiary] (cranberry,
+  /// "opponent") instead of Teal Glow's own hardcoded mint/pink literals
+  /// (`_youActiveBorder`/`_opponentActiveBorder`/`_avatarYou`/
+  /// `_avatarOpponent`) — this panel is prominent in the Combat Duel screen
+  /// (`design/refs/xmas_screens_ipad13_en.png` "VS battle"), so it gets its
+  /// own look rather than leaving a stray mint/pink accent.
+  Widget _buildChristmasNewYear(NuTheme theme) {
+    final isYou = side == NuPlayerSide.you;
+    final hasLevel = level.isNotEmpty;
+    final showTurn = isYou && active;
+    final accent = isYou ? theme.primary : theme.tertiary;
+    final glow = isYou ? theme.glowPrimary : theme.glowTertiary;
+
+    final border = active ? accent : accent.withValues(alpha: 0.35);
+    final textColor = active ? theme.onPrimary : theme.onSurface;
+    final metaColor = active
+        ? theme.onPrimary.withValues(alpha: 0.8)
+        : theme.onSurfaceVariant;
+
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.1),
+        border: Border.all(color: border, width: active ? 2 : 1),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: active ? [BoxShadow(color: glow, blurRadius: 22)] : null,
+      ),
+      child: Column(
+        crossAxisAlignment:
+            isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    label,
+                    style: theme.h2.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: textColor),
+                  ),
+                  const SizedBox(height: 5),
+                  if (hasLevel) ...[
+                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
+                        metaColor),
+                    const SizedBox(height: 5),
+                  ],
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.bar_chart, size: 14, color: metaColor),
+                      const SizedBox(width: 5),
+                      Text('$scoreLabel: ',
+                          style: _metaStyle(theme, metaColor)),
+                      Text(score,
+                          style: _metaStyle(theme, textColor)
+                              .copyWith(fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: NuStars(
+                      count: stars,
+                      total: stars < 3 ? 3 : stars,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (showTurn)
+            NuChip(
+              label: turnLabel,
+              tone: NuChipTone.success,
+              icon: Icons.bolt,
+            )
+          else
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  center: const Alignment(-0.2, -0.4),
+                  colors: [
+                    accent.withValues(alpha: 0.9),
+                    accent.withValues(alpha: 0.45),
+                  ],
+                ),
+              ),
+              child: Icon(Icons.person, size: 20, color: theme.onPrimary),
             ),
         ],
       ),

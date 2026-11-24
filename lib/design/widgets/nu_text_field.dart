@@ -40,7 +40,9 @@ class NuTextField extends StatelessWidget {
         );
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(theme);
+      case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
       case NuThemeId.tealGlow:
+      case NuThemeId.christmasNewYear:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);

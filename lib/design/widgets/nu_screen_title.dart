@@ -30,7 +30,9 @@ class NuScreenTitle extends StatelessWidget {
         return _buildCosmic(theme);
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(theme);
+      case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
       case NuThemeId.tealGlow:
+      case NuThemeId.christmasNewYear:
         return _buildTealGlow(theme);
       case NuThemeId.retroPixel:
         // C03 — "H1 Press Start 2P 18-20, lime, 2px black drop shadow

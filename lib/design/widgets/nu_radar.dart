@@ -90,6 +90,10 @@ class _NuRadarState extends State<NuRadar> with SingleTickerProviderStateMixin {
       // radar*/glowTertiary/glowGold values (added to `neon_arcade.dart`)
       // instead of falling through to the generic Teal-tinted defaults.
       case NuThemeId.cosmic:
+      case NuThemeId
+            .lunarNewYear: // every radar*/glow* field is NuTheme-parameterized
+      case NuThemeId
+            .christmasNewYear: // every radar*/glow* field is NuTheme-parameterized
       case NuThemeId.tealGlow:
       case NuThemeId.clayToy:
       case NuThemeId.holoHud:

@@ -125,7 +125,7 @@ void main() {
       expect(bundle.theme.primary, const Color(0xFF22F0FF));
     });
 
-    test('all 8 themes are implemented', () {
+    test('all themes are implemented', () {
       expect(NuThemeRegistry.implemented.toSet(), NuThemeId.values.toSet());
       for (final id in NuThemeId.values) {
         expect(NuThemeRegistry.isImplemented(id), isTrue, reason: '$id');

@@ -39,6 +39,8 @@ class NuScreenHeader extends StatelessWidget {
       // (Clay Toy's C03 is also just plain `theme.h1` text, per
       // `nu_screen_title.dart`'s clay branch).
       case NuThemeId.cosmic:
+      case NuThemeId.lunarNewYear: // composed from NuBackButton + plain Text
+      case NuThemeId.christmasNewYear:
       case NuThemeId.tealGlow:
       case NuThemeId.retroPixel:
       case NuThemeId.boldSwiss:

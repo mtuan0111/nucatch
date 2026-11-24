@@ -70,6 +70,8 @@ class _NuLinkButtonState extends State<NuLinkButton> {
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildDoodlePill(context, theme)
             : _buildDoodleText(context, theme);
+      case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
+      case NuThemeId.christmasNewYear:
       case NuThemeId.tealGlow:
         return widget.variant == NuLinkButtonVariant.pill
             ? _buildPill(context, theme)

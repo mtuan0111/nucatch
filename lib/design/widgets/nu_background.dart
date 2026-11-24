@@ -81,6 +81,10 @@ class _NuBackgroundState extends State<NuBackground>
         return _buildDoodleNotebook(context, theme);
       case NuThemeId.holoHud:
         return _buildHoloHud(context, theme);
+      case NuThemeId.christmasNewYear:
+        return _buildChristmasNewYear(context, theme);
+      case NuThemeId.lunarNewYear:
+        return _buildLunarNewYear(context, theme);
       default:
         throw UnimplementedError(
             'NuBackground for ${theme.id} is not implemented yet.');
@@ -295,6 +299,54 @@ class _NuBackgroundState extends State<NuBackground>
     );
   }
 
+  /// C01 — seasonal Christmas & New Year background (`design/refs/
+  /// xmas_screens_*.png`): the pine/cranberry `theme.background` wash with
+  /// a warm string-light garland + soft bokeh glow drifting near the top,
+  /// plus a small holly-leaf/pine-sprig accent in each top corner — the
+  /// "soft warm string-light bokeh" + "holly/pine-sprig accents" motif the
+  /// reference images bake into every screen, which a flat `Gradient`
+  /// alone can't draw (same rationale as Teal Glow's own drifting-digits
+  /// layer on top of its radial glow).
+  Widget _buildChristmasNewYear(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final tablet = nuIsTablet(context);
+    final particleCount = tablet
+        ? math.min((motion.ambientParticles * 1.5).round(), 60)
+        : motion.ambientParticles;
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(gradient: theme.background),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => CustomPaint(
+                  painter: _ChristmasBackgroundPainter(
+                    t: _controller.value,
+                    particleCount: particleCount,
+                    warmGlow: theme.gold,
+                    hollyGreen: theme.easy,
+                    hollyBerry: theme.extreme,
+                  ),
+                ),
+              ),
+            ),
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildNeonArcade(NuTheme theme) {
     // `Material` ancestry, not `Scaffold` — every screen is built on this,
     // and plain `Text` renders with a stray underline without a `Material`
@@ -360,6 +412,52 @@ class _NuBackgroundState extends State<NuBackground>
                     color: theme.primary,
                     particleCount: particleCount,
                     fontFamily: theme.h1.fontFamily,
+                  ),
+                ),
+              ),
+            ),
+            if (widget.fullBleed != null) widget.fullBleed!,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: nuScreenMaxWidth),
+                child: widget.child,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// C01 — `design/refs/tet_board.png` C01 + `tet_screens_*.png`: the deep
+  /// red/maroon radial glow (already `theme.background`) plus drifting gold
+  /// coin discs and a few static hanging red-lantern silhouettes anchored
+  /// near the top corners — the Lunar New Year signature motif, replacing
+  /// Teal Glow's drifting-digits layer with something era-appropriate
+  /// instead of reusing it unchanged.
+  Widget _buildLunarNewYear(BuildContext context, NuTheme theme) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final tablet = nuIsTablet(context);
+    final particleCount = tablet
+        ? math.min((motion.ambientParticles * 1.5).round(), 60)
+        : motion.ambientParticles;
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(gradient: theme.background),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => CustomPaint(
+                  painter: _LunarNewYearBackgroundPainter(
+                    t: _controller.value,
+                    coinColor: theme.gold,
+                    lanternColor: theme.secondary,
+                    lanternGlow: theme.glowPrimary,
+                    particleCount: particleCount,
                   ),
                 ),
               ),
@@ -907,4 +1005,278 @@ class _ClayBackgroundPainter extends CustomPainter {
       oldDelegate.peach != peach ||
       oldDelegate.lilac != lilac ||
       oldDelegate.coral != coral;
+}
+
+/// A warm string-light garland looping across the top of the screen (small
+/// bulbs on a thin wire, each with a soft bokeh glow that breathes in and
+/// out out of phase with its neighbors) plus a small holly-leaf + pine-sprig
+/// + berry cluster tucked into each top corner — `design/refs/
+/// xmas_screens_*.png`'s signature background motif. Positions/phases are
+/// derived once from a fixed-seed RNG so the layout is stable across
+/// rebuilds; only each bulb's glow opacity animates with [t].
+class _ChristmasBackgroundPainter extends CustomPainter {
+  final double t;
+  final int particleCount;
+  final Color warmGlow;
+  final Color hollyGreen;
+  final Color hollyBerry;
+
+  _ChristmasBackgroundPainter({
+    required this.t,
+    required this.particleCount,
+    required this.warmGlow,
+    required this.hollyGreen,
+    required this.hollyBerry,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _paintGarland(canvas, size);
+    _paintCornerSprig(canvas, Offset(size.width * 0.06, size.height * 0.02),
+        flip: false);
+    _paintCornerSprig(canvas, Offset(size.width * 0.94, size.height * 0.02),
+        flip: true);
+  }
+
+  /// A shallow sine-wave wire strung across the top ~14% of the screen,
+  /// with a bulb + bokeh glow every ~1/bulbCount of the width — each bulb's
+  /// twinkle phase offset by its own fixed-seed value so they don't all
+  /// pulse in lockstep.
+  void _paintGarland(Canvas canvas, Size size) {
+    final wireY = size.height * 0.05;
+    final amplitude = size.height * 0.03;
+    final wirePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.12)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final wire = Path()..moveTo(0, wireY);
+    const segments = 10;
+    for (var i = 1; i <= segments; i++) {
+      final x = size.width * i / segments;
+      final y = wireY + amplitude * math.sin(i * math.pi / 2);
+      wire.lineTo(x, y);
+    }
+    canvas.drawPath(wire, wirePaint);
+
+    final rnd = math.Random(23); // fixed seed: deterministic for goldens
+    final bulbCount = math.max(particleCount, 10);
+    for (var i = 0; i < bulbCount; i++) {
+      final fx = (i + 0.5) / bulbCount;
+      final x = size.width * fx;
+      final y = wireY + amplitude * math.sin(fx * segments * math.pi / 2);
+      final phase = rnd.nextDouble();
+      final twinkle = 0.5 + 0.5 * math.sin((phase + t) * 2 * math.pi + i * 0.7);
+      final opacity = 0.35 + 0.45 * twinkle;
+      final glowPaint = Paint()
+        ..color = warmGlow.withValues(alpha: opacity * 0.5)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
+      canvas.drawCircle(Offset(x, y), 10, glowPaint);
+      canvas.drawCircle(
+        Offset(x, y),
+        2.6,
+        Paint()..color = warmGlow.withValues(alpha: opacity.clamp(0.0, 1.0)),
+      );
+    }
+  }
+
+  /// A small holly-leaf pair + two berries + a short pine sprig tucked into
+  /// one top corner; [flip] mirrors it horizontally for the opposite corner.
+  void _paintCornerSprig(Canvas canvas, Offset origin, {required bool flip}) {
+    final dir = flip ? -1.0 : 1.0;
+    canvas.save();
+    canvas.translate(origin.dx, origin.dy);
+
+    final pinePaint = Paint()
+      ..color = hollyGreen.withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 4; i++) {
+      final len = 10.0 + i * 2;
+      final angle = (flip ? math.pi : 0) + (i - 1.5) * 0.28;
+      canvas.drawLine(
+        Offset.zero,
+        Offset(math.cos(angle) * len * dir, math.sin(angle).abs() * len),
+        pinePaint,
+      );
+    }
+
+    final leafPaint = Paint()..color = hollyGreen.withValues(alpha: 0.65);
+    for (final tilt in [-0.3, 0.3]) {
+      canvas.save();
+      canvas.rotate(tilt);
+      final leaf = Path()
+        ..moveTo(0, 6)
+        ..quadraticBezierTo(10 * dir, 2, 18 * dir, 10)
+        ..quadraticBezierTo(10 * dir, 18, 0, 6)
+        ..close();
+      canvas.drawPath(leaf, leafPaint);
+      canvas.restore();
+    }
+
+    final berryPaint = Paint()..color = hollyBerry.withValues(alpha: 0.85);
+    canvas.drawCircle(const Offset(6, 12), 2.4, berryPaint);
+    canvas.drawCircle(const Offset(11, 15), 2.2, berryPaint);
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _ChristmasBackgroundPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.particleCount != particleCount ||
+      oldDelegate.warmGlow != warmGlow ||
+      oldDelegate.hollyGreen != hollyGreen ||
+      oldDelegate.hollyBerry != hollyBerry;
+}
+
+/// `design/refs/tet_board.png` C01 + `tet_screens_*.png` signature motif:
+/// slow-drifting gold coin discs (each with a small square "hole", the
+/// classic cash-coin silhouette) plus a handful of static red paper
+/// lanterns with a soft gold glow, hanging from the top edge near the
+/// corners — fixed-seed `Random` for the coins (deterministic for
+/// goldens), same drifting-particle shape [_TealGlowBackgroundPainter]
+/// above uses, swapped from text glyphs to a drawn coin shape.
+class _LunarNewYearBackgroundPainter extends CustomPainter {
+  final double t;
+  final Color coinColor;
+  final Color lanternColor;
+  final Color lanternGlow;
+  final int particleCount;
+
+  _LunarNewYearBackgroundPainter({
+    required this.t,
+    required this.coinColor,
+    required this.lanternColor,
+    required this.lanternGlow,
+    required this.particleCount,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _paintCoins(canvas, size);
+    _paintLanterns(canvas, size);
+  }
+
+  void _paintCoins(Canvas canvas, Size size) {
+    final rnd = math.Random(17); // fixed seed: deterministic for goldens
+    for (var i = 0; i < particleCount; i++) {
+      final dxFrac = rnd.nextDouble();
+      final phaseSeed = rnd.nextDouble();
+      final coinSize = 10.0 + rnd.nextDouble() * 12;
+      // Whole number of drift cycles per ambient loop so the loop reset
+      // has no visible jump (same convention as Teal Glow's digits).
+      final speed = (1 + rnd.nextInt(2)).toDouble();
+      final rotation = (rnd.nextDouble() - 0.5) * 0.6;
+      final phase = (phaseSeed + t * speed) % 1.0;
+      final dy = size.height * (1 - phase);
+      final dx = dxFrac * size.width;
+      final opacity = (math.sin(phase * math.pi) * 0.35).clamp(0.0, 0.35);
+      if (opacity < 0.01) continue;
+
+      canvas.save();
+      canvas.translate(dx, dy);
+      canvas.rotate(rotation);
+      final ringPaint = Paint()
+        ..color = coinColor.withValues(alpha: opacity)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = coinSize * 0.14;
+      canvas.drawCircle(Offset.zero, coinSize / 2, ringPaint);
+      final holePaint = Paint()..color = coinColor.withValues(alpha: opacity);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: coinSize * 0.3,
+          height: coinSize * 0.3,
+        ),
+        holePaint,
+      );
+      canvas.restore();
+    }
+  }
+
+  /// Four fixed lantern silhouettes near the top corners (two per side at
+  /// different depths) — static position, only the glow breathes with
+  /// [t], matching the reference mockups' "a few hanging lanterns", not a
+  /// dense repeating pattern.
+  void _paintLanterns(Canvas canvas, Size size) {
+    final glowT = (math.sin(t * 2 * math.pi) + 1) / 2; // 0..1 breathing
+    final positions = <(double, double, double)>[
+      (0.06, 0.0, 1.0),
+      (0.16, 0.055, 0.78),
+      (0.90, 0.0, 1.0),
+      (0.80, 0.05, 0.8),
+    ];
+    for (final (fx, fy, scale) in positions) {
+      final bodyWidth = 30.0 * scale;
+      final bodyHeight = 40.0 * scale;
+      final center = Offset(size.width * fx, size.height * fy + bodyHeight);
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+
+      // Cord.
+      canvas.drawLine(
+        Offset(0, -bodyHeight / 2 - 10 * scale),
+        Offset(0, -bodyHeight / 2),
+        Paint()
+          ..color = lanternColor.withValues(alpha: 0.5)
+          ..strokeWidth = 1.5,
+      );
+
+      // Glow halo breathing softly.
+      canvas.drawCircle(
+        Offset.zero,
+        bodyWidth * (0.9 + 0.15 * glowT),
+        Paint()
+          ..color = lanternGlow.withValues(alpha: 0.12 + 0.08 * glowT)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
+      );
+
+      // Lantern body (rounded barrel).
+      final bodyRect = RRect.fromRectAndRadius(
+        Rect.fromCenter(
+            center: Offset.zero, width: bodyWidth, height: bodyHeight),
+        Radius.circular(bodyWidth * 0.4),
+      );
+      canvas.drawRRect(
+        bodyRect,
+        Paint()..color = lanternColor.withValues(alpha: 0.55),
+      );
+      // Gold cap top/bottom.
+      final capPaint = Paint()..color = coinColor.withValues(alpha: 0.6);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(0, -bodyHeight / 2),
+          width: bodyWidth * 0.5,
+          height: 4 * scale,
+        ),
+        capPaint,
+      );
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(0, bodyHeight / 2),
+          width: bodyWidth * 0.5,
+          height: 4 * scale,
+        ),
+        capPaint,
+      );
+      // Tassel.
+      canvas.drawLine(
+        Offset(0, bodyHeight / 2 + 2 * scale),
+        Offset(0, bodyHeight / 2 + 10 * scale),
+        Paint()
+          ..color = coinColor.withValues(alpha: 0.5)
+          ..strokeWidth = 1.5,
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LunarNewYearBackgroundPainter oldDelegate) =>
+      oldDelegate.t != t ||
+      oldDelegate.coinColor != coinColor ||
+      oldDelegate.lanternColor != lanternColor ||
+      oldDelegate.lanternGlow != lanternGlow ||
+      oldDelegate.particleCount != particleCount;
 }

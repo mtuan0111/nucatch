@@ -88,6 +88,8 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
           NuThemeId.boldSwiss: t.themeBoldSwiss,
           NuThemeId.doodleNotebook: t.themeDoodleNotebook,
           NuThemeId.holoHud: t.themeHoloHud,
+          NuThemeId.christmasNewYear: "Christmas & New year",
+          NuThemeId.lunarNewYear: "Lunar new year",
         };
         final implementedWithLabels = NuThemeRegistry.implemented
             .where((id) => themeIdToLabel.containsKey(id))

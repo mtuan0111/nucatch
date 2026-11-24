@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import '../theme/themes/lunar_new_year.dart';
 import '../theme/themes/retro_pixel.dart';
 
 /// C29 — a thin full-width rule (component-spec §2/§3 C29: "white 8% 1px").
@@ -21,7 +22,10 @@ class NuDivider extends StatelessWidget {
       case NuThemeId.doodleNotebook:
         return _buildDoodleNotebook(theme);
       case NuThemeId.tealGlow:
+      case NuThemeId.christmasNewYear:
         return _buildTealGlow();
+      case NuThemeId.lunarNewYear:
+        return _buildLunarNewYear(theme);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme);
       case NuThemeId.boldSwiss:
@@ -100,6 +104,29 @@ class NuDivider extends StatelessWidget {
 
   Widget _buildTealGlow() {
     return Container(height: 1, color: Colors.white.withValues(alpha: 0.08));
+  }
+
+  /// C29 — a thin gold rule with a tiny 5-petal apricot-blossom sprig
+  /// centered on it (`design/refs/tet_board.png`'s small blossom accents on
+  /// dividers/card corners — the "peach/apricot-blossom sprig" motif from
+  /// the seasonal brief).
+  Widget _buildLunarNewYear(NuTheme theme) {
+    return SizedBox(
+      height: 10,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(height: 1, color: theme.gold.withValues(alpha: 0.25)),
+          CustomPaint(
+            size: const Size(10, 10),
+            painter: BlossomSprigPainter(
+              petalColor: theme.primaryBright,
+              centerColor: theme.gold,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// C29 — "White 10% with faint star dots"

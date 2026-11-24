@@ -62,6 +62,8 @@ class NuHud extends StatelessWidget {
       // specific hardcoded, so it renders correctly for Doodle too — same
       // reasoning this method already applies to fold Cosmic in above.
       case NuThemeId.doodleNotebook:
+      case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
+      case NuThemeId.christmasNewYear:
       case NuThemeId.tealGlow:
         return _buildTealGlow(context, theme);
       case NuThemeId.boldSwiss:

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'nu_seasonal_theme.dart';
 import 'nu_theme_id.dart';
 import 'nu_theme_registry.dart';
 
@@ -17,8 +18,18 @@ class NuThemeCubit extends Cubit<NuThemeId> {
   NuThemeCubit([super.initial = NuThemeId.tealGlow]);
 
   /// Initialize persistence — call this once on app startup, before rendering.
-  /// Loads the last-selected theme from SharedPreferences.
-  Future<void> initialize(SharedPreferences prefs) async {
+  /// Loads the last-selected theme from SharedPreferences; if nothing was
+  /// ever saved (or the saved value is invalid/unimplemented), falls back to
+  /// today's seasonal theme (`resolveSeasonalTheme` — Christmas & New Year or
+  /// Lunar New Year windows) and finally to the construction default
+  /// (`tealGlow`) outside both windows. A saved preference always wins over
+  /// the season.
+  ///
+  /// [now] is injectable so tests can pin the seasonal fallback to a
+  /// specific date; production call sites never pass it (defaults to the
+  /// real clock).
+  Future<void> initialize(SharedPreferences prefs,
+      {DateTime Function() now = DateTime.now}) async {
     _prefs = prefs;
     final saved = _prefs.getString(_storageKey);
     if (saved != null) {
@@ -26,10 +37,16 @@ class NuThemeCubit extends Cubit<NuThemeId> {
         final id = NuThemeId.values.firstWhere((e) => e.name == saved);
         if (NuThemeRegistry.isImplemented(id)) {
           emit(id);
+          return;
         }
       } catch (e) {
-        // Saved value is invalid or unimplemented; stick with default.
+        // Saved value is invalid or unimplemented; fall through to the
+        // seasonal default below.
       }
+    }
+    final seasonal = resolveSeasonalTheme(now());
+    if (seasonal != null && NuThemeRegistry.isImplemented(seasonal)) {
+      emit(seasonal);
     }
   }
 

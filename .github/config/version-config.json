@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.16.1",
-            "versionCode": 103,
+            "versionName": "2.8.17.1",
+            "versionCode": 104,
             "releaseNotes": {
-                "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
-                "vi-VN": "Mới: chọn một trong 8 giao diện hình ảnh sống động trong Cài đặt — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook và Holo HUD.\nCải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng."
+                "en-US": "General improvements and bug fixes for a smoother experience.",
+                "vi-VN": "Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.16",
-            "versionCode": 103,
+            "versionName": "2.8.17",
+            "versionCode": 104,
             "releaseNotes": {
-                "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
-                "vi-VN": "Mới: chọn một trong 8 giao diện hình ảnh sống động trong Cài đặt — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook và Holo HUD.\nCải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng."
+                "en-US": "General improvements and bug fixes for a smoother experience.",
+                "vi-VN": "Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.16",
-            "buildNumber": "102.1",
+            "versionName": "2.8.17",
+            "buildNumber": "103.1",
             "releaseNotes": {
-                "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
-                "vi-VN": "Mới: chọn một trong 8 giao diện hình ảnh sống động trong Cài đặt — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook và Holo HUD.\nCải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng."
+                "en-US": "General improvements and bug fixes for a smoother experience.",
+                "vi-VN": "Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.16",
-            "buildNumber": "102",
+            "versionName": "2.8.17",
+            "buildNumber": "103",
             "releaseNotes": {
-                "en-US": "New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.\nVisual polish and bug fixes across the app.",
-                "vi-VN": "Mới: chọn một trong 8 giao diện hình ảnh sống động trong Cài đặt — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook và Holo HUD.\nCải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng."
+                "en-US": "General improvements and bug fixes for a smoother experience.",
+                "vi-VN": "Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-11-20T16:55:00+07:00",
+        "lastUpdated": "2026-11-24T00:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

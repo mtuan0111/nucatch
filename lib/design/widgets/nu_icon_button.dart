@@ -91,6 +91,10 @@ class _NuIconButtonState extends State<NuIconButton>
         return _buildHoloHud(context, theme);
       case NuThemeId.neonArcade:
         return _buildNeonArcade(context, theme);
+      case NuThemeId.christmasNewYear:
+      case NuThemeId
+            .lunarNewYear: // reads theme.* tokens only, no Christmas-specific literals
+        return _buildChristmasNewYear(context, theme);
       default:
         throw UnimplementedError(
             'NuIconButton for ${theme.id} is not implemented yet.');
@@ -525,6 +529,72 @@ class _NuIconButtonState extends State<NuIconButton>
                           color: Color(0x66000000),
                           blurRadius: 8,
                           offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Icon(widget.icon, size: iconSize, color: color),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Seasonal Christmas & New Year — same round "glass" chrome as
+  /// [_buildTealGlow] (dark radial fill, soft drop shadow), but the fill is
+  /// a pine-green tint derived from [NuTheme.container]/[NuTheme.surface]
+  /// instead of Teal Glow's own hardcoded teal literal (`#2A4A4B`/
+  /// `#14302F`) — those two colors are a one-off `nu.css` transcription, not
+  /// a `NuTheme` field, so reusing [_buildTealGlow] verbatim would leave a
+  /// stray teal-tinted dot in every screen's header/footer icon row.
+  Widget _buildChristmasNewYear(BuildContext context, NuTheme theme) {
+    final sizes = NuSizes.resolve(context);
+    final size = widget.small ? sizes.iconButton : sizes.touch;
+    final iconSize = size * 0.5;
+    final color = widget.iconColor ?? theme.primary;
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        onTapDown: _disabled
+            ? null
+            : (_) {
+                HapticFeedback.lightImpact();
+                _pressController.forward();
+              },
+        onTapUp: _disabled ? null : (_) => _pressController.reverse(),
+        onTapCancel: _disabled ? null : () => _pressController.reverse(),
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _pressController,
+              builder: (context, child) {
+                final pressT = _pressController.value;
+                final scale = 1 - pressT * 0.08;
+                return Transform.scale(
+                  scale: scale,
+                  child: Container(
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: const Alignment(-0.2, -0.4),
+                        colors: [theme.containerHigh, theme.surfaceDim],
+                      ),
+                      border: Border.all(color: theme.outlineVariant),
+                      boxShadow: [
+                        BoxShadow(
+                          color: theme.shadowElevation,
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
                         ),
                       ],
                     ),

@@ -204,6 +204,8 @@ class _NuChoiceCardState extends State<NuChoiceCard>
     switch (theme.id) {
       case NuThemeId.cosmic:
       case NuThemeId.tealGlow:
+      case NuThemeId.christmasNewYear:
+      case NuThemeId.lunarNewYear:
         return _buildTealGlow(theme, motion);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(theme, motion);

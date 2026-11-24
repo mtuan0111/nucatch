@@ -1,3 +1,54 @@
+## Released on: 24/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 104          | 1                 | 2.8.17  |
+| iOS      | 103          | 1                 | 2.8.17  |
+
+### Release note:
+- General improvements and bug fixes
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.17 - 104 / 2.8.17 - 103 _ General improvements and bug fixes`
+
+#### Brief for Store's new update:
+
+_ General improvements and bug fixes for a smoother experience.
+_ Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.17.1 --build-number=104 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.17 --build-number=103.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.17 --build-number=104 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.17 --build-number=103 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.17.1 build_number:104)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.17 build_number:103.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.17 build_number:104 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.17 build_number:103 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 20/11/2026
 ### Version:
 | Platform | Build Number | Test Build Number | Version |

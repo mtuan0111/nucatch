@@ -101,3 +101,26 @@ teal_screens_phone_en.png  (768x1376)
 alternates/teal_screens_phone_en_v2.jpg
 
 Teal Glow: root files = consistency-rule rollout + phone master; *_vi and alternates v3/v4 = first teal redesign.
+
+xmas_board.png  (~1456x823)
+xmas_screens_phone_en.png  (~1568x668)
+xmas_screens_tablet10_en.png  (~1459x812)
+xmas_screens_ipad13_en.png  (~1465x812)
+xmas_screens_iphone69_en.png  (~1465x812)
+tet_board.png  (~1465x812)
+tet_screens_phone_en.png  (~1459x812)
+tet_screens_tablet10_en.png  (~1465x812)
+tet_screens_ipad13_en.png  (~1465x812)
+tet_screens_iphone69_en.png  (~1465x812)
+
+xmas = Christmas & New Year theme, tet = Lunar New Year theme — both generated 2026-11-23/24 via
+FlowGraph Studio in this same Flow project, using the project's neutral "UI component board wir..."
++ android_phone_en/android_tenInch_en/ipad_13_en/iphone_6_9_en wireframe uploads as the structural
+reference (same wireframes used to generate the 8 existing themes), re-skinned per theme with a
+text prompt (Teal Glow's layout as structural base). Captured via in-browser region screenshots
+(not the native 1x/2x PNG export), so dimensions above are approximate screen-capture crops, not
+exact device pixel sizes like the other themes' refs — fine for color/motif/layout reference, not
+for pixel-level measurement. All 10 kept at 16:9 landscape composition (the aspect-ratio dropdown
+in FlowGraph Studio could not be changed via automation in this session), so the portrait-device
+sheets (phone/iphone69) are landscape strips of portrait-shaped screens rather than a true portrait
+sheet like the other themes' phone/iphone69 refs.

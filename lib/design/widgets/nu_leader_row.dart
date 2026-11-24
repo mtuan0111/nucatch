@@ -70,6 +70,8 @@ class NuLeaderRow extends StatelessWidget {
       // against the Cosmic board's C20 cell below (not assumed) before
       // deciding to share rather than fork this method.
       case NuThemeId.cosmic:
+      case NuThemeId.lunarNewYear: // bridges to the shared token-driven build
+      case NuThemeId.christmasNewYear:
       case NuThemeId.tealGlow:
         return _buildShared(context, theme);
       case NuThemeId.retroPixel:
