@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_chip.dart';
 import '../widgets/nu_icon_button.dart';
@@ -115,7 +116,14 @@ class NuHomeScreen extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        NuLogo(size: sizes.logo),
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            if (theme.id == NuThemeId.christmasNewYear)
+              NuChristmasLogoBackdrop(logoSize: sizes.logo),
+            NuLogo(size: sizes.logo),
+          ],
+        ),
         const SizedBox(height: 16), // --nu-space-4
         NuText(t.welcome, variant: NuTextVariant.h2),
         const SizedBox(height: 2),
@@ -442,7 +450,14 @@ class NuHomeScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                NuLogo(size: sizes.logo),
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (theme.id == NuThemeId.christmasNewYear)
+                      NuChristmasLogoBackdrop(logoSize: sizes.logo),
+                    NuLogo(size: sizes.logo),
+                  ],
+                ),
                 const SizedBox(height: 8), // --nu-space-2
                 NuText(t.welcome, variant: NuTextVariant.h2),
                 const SizedBox(height: 2),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
@@ -302,11 +303,12 @@ class _NuBackgroundState extends State<NuBackground>
   /// C01 — seasonal Christmas & New Year background (`design/refs/
   /// xmas_screens_*.png`): the pine/cranberry `theme.background` wash with
   /// a warm string-light garland + soft bokeh glow drifting near the top,
-  /// plus a small holly-leaf/pine-sprig accent in each top corner — the
-  /// "soft warm string-light bokeh" + "holly/pine-sprig accents" motif the
-  /// reference images bake into every screen, which a flat `Gradient`
-  /// alone can't draw (same rationale as Teal Glow's own drifting-digits
-  /// layer on top of its radial glow).
+  /// plus a holly/wreath accent clipped from `design/refs/assets/
+  /// christmas-asset.eps` in each top corner — the "soft warm string-light
+  /// bokeh" + "holly/pine-sprig accents" motif the reference images bake
+  /// into every screen, which a flat `Gradient` alone can't draw (same
+  /// rationale as Teal Glow's own drifting-digits layer on top of its
+  /// radial glow).
   Widget _buildChristmasNewYear(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
     final tablet = nuIsTablet(context);
@@ -334,6 +336,16 @@ class _NuBackgroundState extends State<NuBackground>
                   ),
                 ),
               ),
+            ),
+            Positioned(
+              top: 12,
+              left: 16,
+              child: _ChristmasCornerSprig(flip: false),
+            ),
+            Positioned(
+              top: 12,
+              right: 16,
+              child: _ChristmasCornerSprig(flip: true),
             ),
             if (widget.fullBleed != null) widget.fullBleed!,
             Center(
@@ -1010,11 +1022,12 @@ class _ClayBackgroundPainter extends CustomPainter {
 
 /// A warm string-light garland looping across the top of the screen (small
 /// bulbs on a thin wire, each with a soft bokeh glow that breathes in and
-/// out out of phase with its neighbors) plus a small holly-leaf + pine-sprig
-/// + berry cluster tucked into each top corner — `design/refs/
+/// out out of phase with its neighbors) plus falling snow — `design/refs/
 /// xmas_screens_*.png`'s signature background motif. Positions/phases are
 /// derived once from a fixed-seed RNG so the layout is stable across
-/// rebuilds; only each bulb's glow opacity animates with [t].
+/// rebuilds; only each bulb's glow opacity animates with [t]. The top-corner
+/// holly/wreath accents are a separate image layer — see
+/// [_ChristmasCornerSprig] — not drawn by this painter.
 class _ChristmasBackgroundPainter extends CustomPainter {
   final double t;
   final int particleCount;
@@ -1036,10 +1049,6 @@ class _ChristmasBackgroundPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     _paintSnow(canvas, size);
     _paintGarland(canvas, size);
-    _paintCornerSprig(canvas, Offset(size.width * 0.06, size.height * 0.02),
-        flip: false);
-    _paintCornerSprig(canvas, Offset(size.width * 0.94, size.height * 0.02),
-        flip: true);
   }
 
   /// Same drifting-particle technique [_TealGlowBackgroundPainter] uses for
@@ -1120,48 +1129,6 @@ class _ChristmasBackgroundPainter extends CustomPainter {
     }
   }
 
-  /// A small holly-leaf pair + two berries + a short pine sprig tucked into
-  /// one top corner; [flip] mirrors it horizontally for the opposite corner.
-  void _paintCornerSprig(Canvas canvas, Offset origin, {required bool flip}) {
-    final dir = flip ? -1.0 : 1.0;
-    canvas.save();
-    canvas.translate(origin.dx, origin.dy);
-
-    final pinePaint = Paint()
-      ..color = hollyGreen.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 4; i++) {
-      final len = 10.0 + i * 2;
-      final angle = (flip ? math.pi : 0) + (i - 1.5) * 0.28;
-      canvas.drawLine(
-        Offset.zero,
-        Offset(math.cos(angle) * len * dir, math.sin(angle).abs() * len),
-        pinePaint,
-      );
-    }
-
-    final leafPaint = Paint()..color = hollyGreen.withValues(alpha: 0.65);
-    for (final tilt in [-0.3, 0.3]) {
-      canvas.save();
-      canvas.rotate(tilt);
-      final leaf = Path()
-        ..moveTo(0, 6)
-        ..quadraticBezierTo(10 * dir, 2, 18 * dir, 10)
-        ..quadraticBezierTo(10 * dir, 18, 0, 6)
-        ..close();
-      canvas.drawPath(leaf, leafPaint);
-      canvas.restore();
-    }
-
-    final berryPaint = Paint()..color = hollyBerry.withValues(alpha: 0.85);
-    canvas.drawCircle(const Offset(6, 12), 2.4, berryPaint);
-    canvas.drawCircle(const Offset(11, 15), 2.2, berryPaint);
-
-    canvas.restore();
-  }
-
   @override
   bool shouldRepaint(covariant _ChristmasBackgroundPainter oldDelegate) =>
       oldDelegate.t != t ||
@@ -1170,6 +1137,133 @@ class _ChristmasBackgroundPainter extends CustomPainter {
       oldDelegate.hollyGreen != hollyGreen ||
       oldDelegate.hollyBerry != hollyBerry ||
       oldDelegate.snowColor != snowColor;
+}
+
+/// 4 small holly/mistletoe sprigs exported from `design/refs/assets/
+/// christmas-asset.eps` (an Illustrator "Christmas flower and wreath
+/// collection") into `design/refs/assets/chirstmas-decoration/1x/
+/// sub-items-*.png` — shown in their own native color (no theme tint; see
+/// [_ChristmasCornerSprig]).
+const List<String> _christmasCornerSprigAssets = [
+  'assets/images/christmas/corner_sprig_1.png',
+  'assets/images/christmas/corner_sprig_2.png',
+  'assets/images/christmas/corner_sprig_3.png',
+  'assets/images/christmas/corner_sprig_4.png',
+];
+
+/// 3 wreath/garland motifs from the same export
+/// (`chirstmas-decoration/1x/center-items-*.png`), sized to sit behind
+/// [NuLogo] on the Home screen — see [NuChristmasLogoBackdrop].
+const List<String> _christmasCenterItemAssets = [
+  'assets/images/christmas/center_item_1.png',
+  'assets/images/christmas/center_item_2.png',
+  'assets/images/christmas/center_item_3.png',
+];
+
+/// Picked once per app process — not per [NuBackground] instance, since
+/// every screen builds its own — so the same motif shows in every corner,
+/// on every screen, for the life of this session; a fresh pick only
+/// happens on the next app launch.
+final int _christmasCornerSprigVariant =
+    math.Random().nextInt(_christmasCornerSprigAssets.length);
+
+/// Picked independently from [_christmasCornerSprigVariant] — its own
+/// random roll, same once-per-process lifetime.
+final int _christmasCenterItemVariant =
+    math.Random().nextInt(_christmasCenterItemAssets.length);
+
+/// Confirms an asset actually loads via [rootBundle] before handing it to
+/// [Image.asset] — e.g. before these motifs are exported/copied into
+/// `assets/images/christmas/`. A missing asset throws synchronously out of
+/// `rootBundle.load` rather than failing the returned Future, so a plain
+/// `.catchError` doesn't see it; this needs a real try/catch around the
+/// call itself, or the missing asset breaks the whole screen (as it did
+/// here once already).
+Future<bool> _christmasAssetLoads(String assetPath) async {
+  try {
+    await rootBundle.load(assetPath);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// A holly/mistletoe corner accent built from the randomly-picked motif in
+/// [_christmasCornerSprigAssets], shown in its own native color. Fixed
+/// footprint so whichever motif is picked this session reads with the same
+/// visual weight; [flip] mirrors it horizontally for the opposite corner.
+/// Kept subtle (0.6 opacity) to match the painter-drawn accent it replaces,
+/// rather than standing out as a focal illustration.
+class _ChristmasCornerSprig extends StatefulWidget {
+  const _ChristmasCornerSprig({required this.flip});
+
+  final bool flip;
+
+  @override
+  State<_ChristmasCornerSprig> createState() => _ChristmasCornerSprigState();
+}
+
+class _ChristmasCornerSprigState extends State<_ChristmasCornerSprig> {
+  static const double _size = 56;
+
+  late final Future<bool> _assetLoads = _christmasAssetLoads(
+      _christmasCornerSprigAssets[_christmasCornerSprigVariant]);
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _assetLoads,
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        final sprig = Opacity(
+          opacity: 0.6,
+          child: Image.asset(
+            _christmasCornerSprigAssets[_christmasCornerSprigVariant],
+            width: _size,
+            height: _size,
+            fit: BoxFit.contain,
+          ),
+        );
+        return widget.flip ? Transform.flip(flipX: true, child: sprig) : sprig;
+      },
+    );
+  }
+}
+
+/// A wreath/garland backdrop rendered behind [NuLogo] on the Home screen
+/// (Christmas & New Year theme only) — one of [_christmasCenterItemAssets],
+/// picked once per app process via [_christmasCenterItemVariant]. Scaled to
+/// ~1.6x [logoSize] so its edges peek out around the logo lockup, shown at
+/// full opacity/native color — unlike [_ChristmasCornerSprig] this is a
+/// deliberate backdrop, not a subtle accent, so it isn't dimmed down.
+class NuChristmasLogoBackdrop extends StatefulWidget {
+  const NuChristmasLogoBackdrop({super.key, required this.logoSize});
+
+  final double logoSize;
+
+  @override
+  State<NuChristmasLogoBackdrop> createState() =>
+      _NuChristmasLogoBackdropState();
+}
+
+class _NuChristmasLogoBackdropState extends State<NuChristmasLogoBackdrop> {
+  late final Future<bool> _assetLoads = _christmasAssetLoads(
+      _christmasCenterItemAssets[_christmasCenterItemVariant]);
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _assetLoads,
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        return Image.asset(
+          _christmasCenterItemAssets[_christmasCenterItemVariant],
+          width: widget.logoSize * 1.6,
+          fit: BoxFit.contain,
+        );
+      },
+    );
+  }
 }
 
 /// `design/refs/tet_board.png` C01 + `tet_screens_*.png` signature motif:
