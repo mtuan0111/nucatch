@@ -9,6 +9,7 @@ import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
 import '../theme/themes/holo_hud.dart';
+import 'nu_holly_scallop_border.dart';
 import 'nu_pressable.dart';
 
 /// C06 — a secondary action (Start, Top Score, Settings, About, Exit).
@@ -85,8 +86,9 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
         return _buildDoodleNotebook(context, theme, motion);
       case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
       case NuThemeId.tealGlow:
-      case NuThemeId.christmasNewYear:
         return _buildTealGlow(context, theme, motion);
+      case NuThemeId.christmasNewYear:
+        return _buildChristmasNewYear(context, theme, motion);
       case NuThemeId.retroPixel:
         return _buildRetroPixel(context, theme, motion);
       case NuThemeId.boldSwiss:
@@ -627,6 +629,120 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Holly-leaf scalloped pill (`.plans/christmas-button-shape/PLAN.md`) —
+  /// same `gradSecondary` fill / `edgeSecondary` offset-shadow / press-
+  /// translate recipe as [_buildTealGlow] (which this theme bridged to
+  /// before this shape), just clipped to [HollyScallopClipper]'s 3-bump/
+  /// 2-valley top edge with a [HollyBerryPainter] berry in each valley. No
+  /// string lights here — those stay a primary-only accessory.
+  Widget _buildChristmasNewYear(
+      BuildContext context, NuTheme theme, NuMotion motion) {
+    final height = NuSizes.resolve(context).buttonSecondary;
+    final fontSize = height * 0.34;
+    final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+    final onSecondary = theme.onSurface;
+    final radius = height / 2;
+    // Bumps rise *above* a plain pill's top edge, so the paint box (and
+    // everything clipped against it) must be taller than `height` by this
+    // much — see `HollyScallop` class doc.
+    final bumpH = HollyScallop.bumpHeight(radius);
+
+    return Semantics(
+      button: true,
+      enabled: !_disabled,
+      label: label,
+      child: GestureDetector(
+        onTapDown: _disabled ? null : (_) => handlePressDown(),
+        onTapUp: _disabled ? null : (_) => handlePressEnd(),
+        onTapCancel: _disabled ? null : handlePressEnd,
+        onTap: _disabled ? null : widget.onPressed,
+        child: Opacity(
+          opacity: _disabled ? 0.4 : 1,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: pressController,
+              builder: (context, child) {
+                final pressT =
+                    motion.pressCurve.transform(pressController.value);
+                final translateY = lerpDouble(0, 3, pressT)!;
+                return Transform.translate(
+                  offset: Offset(0, translateY),
+                  child: SizedBox(
+                    height: height + bumpH,
+                    width: double.infinity,
+                    child: CustomPaint(
+                      painter: HollyScallopEdgePainter(
+                        radius: radius,
+                        edgeDepth: 4,
+                        edgeColor: theme.edgeSecondary,
+                        disabled: _disabled,
+                      ),
+                      child: ClipPath(
+                        clipper: HollyScallopClipper(radius: radius),
+                        child: Container(
+                          alignment: Alignment.center,
+                          decoration:
+                              BoxDecoration(gradient: theme.gradSecondary),
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: CustomPaint(
+                                    painter: HollyBerryPainter(
+                                      radius: radius,
+                                      color: theme.tertiary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                top: bumpH,
+                                left: 0,
+                                right: 0,
+                                height: height,
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (widget.icon != null) ...[
+                                            Icon(widget.icon,
+                                                size: widget.iconSize,
+                                                color: onSecondary),
+                                            const SizedBox(width: 8),
+                                          ],
+                                          Text(
+                                            label,
+                                            style: theme.label.copyWith(
+                                              fontSize: fontSize,
+                                              color: onSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),

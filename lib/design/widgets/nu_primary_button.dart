@@ -10,6 +10,7 @@ import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
 import '../theme/themes/holo_hud.dart';
+import 'nu_holly_scallop_border.dart';
 import 'nu_pressable.dart';
 
 /// `design/canvas/NuPrimaryButton.dc.html` `size` prop — `auto` resolves
@@ -1066,14 +1067,20 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     );
   }
 
-  /// Teal Glow's pill, unchanged (same gradient fill, edge shadow, idle
-  /// glow, shine streak) — the only Christmas-specific change is swapping
-  /// its plain white top highlight line for a small strand of colored,
-  /// twinkling light bulbs in the same spot, via [_ChristmasLightsPainter].
-  /// Reuses [_pulseController] for the twinkle (already wired to
-  /// `motion.ctaPulse` timing and reduce-motion by [_syncPulse]) so the
-  /// lights animate exactly when the CTA pulse itself is active, and sit as
+  /// Holly-leaf scalloped pill (`.plans/christmas-button-shape/PLAN.md`) —
+  /// top edge gets 3 convex scallop bumps + 2 flat valleys (via
+  /// [HollyScallop]/[HollyScallopClipper]) instead of Teal Glow's plain
+  /// straight edge; bottom/sides stay the ordinary stadium cap. The old
+  /// straight-line twinkling lights strip now dips into each valley
+  /// ([_ChristmasLightsPainter] samples [HollyScallop.topEdgePointAt]), and
+  /// a small red berry ([HollyBerryPainter]) nestles in each valley. Reuses
+  /// [_pulseController] for the twinkle (already wired to `motion.ctaPulse`
+  /// timing and reduce-motion by [_syncPulse]) so the lights animate
+  /// exactly when the CTA pulse itself is active, and sit as
   /// static-but-colorful dots otherwise — no extra animation controller.
+  /// The glossy edge-shadow/glow, previously a `BoxDecoration.boxShadow`
+  /// riding `BorderRadius`, is hand-painted by [HollyScallopEdgePainter]
+  /// since a custom path can't ride that shortcut.
   Widget _buildChristmasNewYear(
       BuildContext context, NuTheme theme, NuMotion motion) {
     final sizes = NuSizes.resolve(context);
@@ -1081,6 +1088,12 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     final iconSize = _iconSizeFor(height);
     final fontSize = height * 0.37; // renderVals(): round(px * 0.37)
     final label = widget.caps ? widget.label.toUpperCase() : widget.label;
+    final radius = height / 2;
+    // Bumps rise *above* a plain pill's top edge, so the paint box (and
+    // everything clipped against it) must be taller than `height` by this
+    // much, or the bump portion of the fill falls outside its own render
+    // bounds and the clip has nothing there to reveal.
+    final bumpH = HollyScallop.bumpHeight(radius);
 
     return Focus(
       focusNode: widget.focusNode,
@@ -1139,80 +1152,96 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
                         motion.ctaPulseCurve.transform(_pulseController.value);
                     return Transform.translate(
                       offset: Offset(0, translateY),
-                      child: Container(
-                        height: height,
+                      child: SizedBox(
+                        height: height + bumpH,
                         width: double.infinity,
-                        decoration: BoxDecoration(
-                          gradient: Gradient.lerp(theme.gradPrimary,
-                              theme.gradPrimaryPressed, pressT),
-                          borderRadius: BorderRadius.circular(height / 2),
-                          boxShadow: _disabled
-                              ? const []
-                              : [
-                                  BoxShadow(
-                                    offset: Offset(0, edgeDepth),
-                                    color: theme.edgePrimary,
-                                  ),
-                                  BoxShadow(
-                                    color: theme.glowPrimary
-                                        .withValues(alpha: glowAlpha),
-                                    blurRadius: glowBlur,
-                                  ),
-                                ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(height / 2),
-                          child: Stack(
-                            children: [
-                              Positioned(
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                height: 14,
-                                child: IgnorePointer(
-                                  child: CustomPaint(
-                                    painter: _ChristmasLightsPainter(
-                                      t: _pulseController.value,
-                                      gold: theme.gold,
-                                      green: theme.easy,
-                                      red: theme.extreme,
-                                      blue: theme.info,
+                        child: CustomPaint(
+                          painter: HollyScallopEdgePainter(
+                            radius: radius,
+                            edgeDepth: edgeDepth,
+                            edgeColor: theme.edgePrimary,
+                            glowColor: theme.glowPrimary,
+                            glowAlpha: glowAlpha,
+                            glowBlur: glowBlur,
+                            disabled: _disabled,
+                          ),
+                          child: ClipPath(
+                            clipper: HollyScallopClipper(radius: radius),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: Gradient.lerp(theme.gradPrimary,
+                                    theme.gradPrimaryPressed, pressT),
+                              ),
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: IgnorePointer(
+                                      child: CustomPaint(
+                                        painter: _ChristmasLightsPainter(
+                                          t: _pulseController.value,
+                                          radius: radius,
+                                          gold: theme.gold,
+                                          green: theme.easy,
+                                          red: theme.extreme,
+                                          blue: theme.info,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
-                              Positioned.fill(
-                                child: IgnorePointer(
-                                    child: _ShineStreak(t: shineT)),
-                              ),
-                              Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 16),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        if (widget.icon != null) ...[
-                                          Icon(widget.icon,
-                                              size: iconSize,
-                                              color: theme.onPrimary),
-                                          const SizedBox(width: 8),
-                                        ],
-                                        Text(
-                                          label,
-                                          style: theme.label.copyWith(
-                                            fontSize: fontSize,
-                                            color: theme.onPrimary,
+                                  Positioned.fill(
+                                    child: IgnorePointer(
+                                      child: CustomPaint(
+                                        painter: HollyBerryPainter(
+                                          radius: radius,
+                                          color: theme.tertiary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: bumpH,
+                                    left: 0,
+                                    right: 0,
+                                    height: height,
+                                    child: IgnorePointer(
+                                        child: _ShineStreak(t: shineT)),
+                                  ),
+                                  Positioned(
+                                    top: bumpH,
+                                    left: 0,
+                                    right: 0,
+                                    height: height,
+                                    child: Center(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 16),
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              if (widget.icon != null) ...[
+                                                Icon(widget.icon,
+                                                    size: iconSize,
+                                                    color: theme.onPrimary),
+                                                const SizedBox(width: 8),
+                                              ],
+                                              Text(
+                                                label,
+                                                style: theme.label.copyWith(
+                                                  fontSize: fontSize,
+                                                  color: theme.onPrimary,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ],
+                                      ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
@@ -1585,6 +1614,7 @@ class _ChristmasLightsPainter extends CustomPainter {
   static const _bulbCount = 6;
 
   final double t;
+  final double radius;
   final Color gold;
   final Color green;
   final Color red;
@@ -1592,6 +1622,7 @@ class _ChristmasLightsPainter extends CustomPainter {
 
   _ChristmasLightsPainter({
     required this.t,
+    required this.radius,
     required this.gold,
     required this.green,
     required this.red,
@@ -1602,24 +1633,25 @@ class _ChristmasLightsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final colors = [gold, green, red, blue];
     final rnd = math.Random(41); // fixed seed: deterministic for goldens
-    final y = size.height * 0.5;
     for (var i = 0; i < _bulbCount; i++) {
       final fx = (i + 0.5) / _bulbCount;
-      final x = size.width * fx;
+      // Dips into each scallop valley instead of a straight line — same
+      // path the shape itself is cut from (`HollyScallop.topEdgePointAt`).
+      final p = HollyScallop.topEdgePointAt(size, radius, fx);
       final phaseSeed = rnd.nextDouble();
       final twinkle =
           0.5 + 0.5 * math.sin((phaseSeed + t) * 2 * math.pi + i * 0.9);
       final opacity = twinkle.clamp(0.0, 1.0);
       final color = colors[i % colors.length];
       canvas.drawCircle(
-        Offset(x, y),
+        p,
         5,
         Paint()
           ..color = color.withValues(alpha: opacity * 0.45)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
       );
       canvas.drawCircle(
-        Offset(x, y),
+        p,
         2.2,
         Paint()..color = color.withValues(alpha: opacity),
       );
@@ -1629,6 +1661,7 @@ class _ChristmasLightsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ChristmasLightsPainter oldDelegate) =>
       oldDelegate.t != t ||
+      oldDelegate.radius != radius ||
       oldDelegate.gold != gold ||
       oldDelegate.green != green ||
       oldDelegate.red != red ||

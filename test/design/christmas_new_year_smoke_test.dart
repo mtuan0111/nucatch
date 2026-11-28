@@ -117,6 +117,27 @@ void main() {
     await _capture(tester, key, 'xmas_buttons');
   });
 
+  testWidgets('primary + secondary buttons render disabled (holly scallop)',
+      (tester) async {
+    final key = GlobalKey();
+    await _sizeSurface(tester, 340, 220);
+    await tester.pumpWidget(_Harness(
+      boundaryKey: key,
+      width: 340,
+      height: 220,
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          NuPrimaryButton(label: 'INSTANT START', icon: Icons.play_arrow),
+          SizedBox(height: 16),
+          NuSecondaryButton(label: 'Settings', icon: Icons.settings),
+        ],
+      ),
+    ));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('keypad renders', (tester) async {
     final key = GlobalKey();
     await _sizeSurface(tester, 340, 420);
