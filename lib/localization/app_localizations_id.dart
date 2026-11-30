@@ -281,6 +281,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Masukkan kode ruangan untuk bergabung dengan permainan yang ada';
 
   @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
+
+  @override
   String get hostRoom => 'Ruangan Tuan Rumah';
 
   @override

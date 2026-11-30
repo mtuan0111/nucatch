@@ -406,7 +406,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     // First, set to initial status to show the requirement
     emit(state.copyWith(
       isMyTurn: event.isMyTurn,
-      isWinner: null,
+      clearIsWinner: true,
       requirementString: requirement,
       expect: expect,
       typing: '',
@@ -777,8 +777,8 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       combatStatus: CombatStatus.intro,
       countDown:
           kCombatCountDown, // Start countdown at 6 (will show 5-4-3-2-1-GO)
-      isWinner: null,
-      gameEndReason: null,
+      clearIsWinner: true,
+      clearGameEndReason: true,
       isRestartRequested: true,
       isPlayerReady: false,
       isOpponentReady: false,

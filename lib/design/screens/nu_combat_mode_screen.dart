@@ -22,6 +22,15 @@ class NuCombatModeScreen extends StatelessWidget {
   final VoidCallback? onCreateRoom;
   final VoidCallback? onJoinRoom;
 
+  /// Same-device "Pass & Play" Combat duel entry point — shown as a third
+  /// card whenever non-null. On phone landscape the three cards sit in a
+  /// horizontally scrollable row instead of an equal-width split, so the
+  /// card stays reachable even where it wouldn't fit abreast of the other
+  /// two; every other orientation/device class still gates it on
+  /// [fitsLocalDuel] (null or a too-small window renders the original
+  /// 2-card layout, no visual change).
+  final VoidCallback? onLocalDuel;
+
   /// Shows the "Advertising room! Waiting for opponent…" toast pinned to
   /// the bottom (`CombatMode.dc.html`'s `showToast` tweak) — the real app
   /// surfaces this right after Create Room starts advertising.
@@ -32,6 +41,7 @@ class NuCombatModeScreen extends StatelessWidget {
     this.onBack,
     this.onCreateRoom,
     this.onJoinRoom,
+    this.onLocalDuel,
     this.toastMessage,
   });
 
@@ -41,6 +51,19 @@ class NuCombatModeScreen extends StatelessWidget {
     final sizes = NuSizes.resolve(context);
     final layout = resolveNuLayout(context);
     final land = layout != NuLayout.portrait;
+
+    // `_phoneLand`'s comfortable-keypad floor (`fitsLocalDuel`) fails right
+    // at the edge for an ordinary phone in landscape (844x390 computes a
+    // key size just under the floor) — rather than silently hiding the
+    // option on a common device size, this orientation always shows all
+    // three cards in a horizontally scrollable row instead of an
+    // equal-width `Expanded` split, so Pass & Play stays reachable by
+    // scrolling even where it wouldn't comfortably fit abreast of the
+    // other two. Tablet landscape / portrait keep the original floor-gated
+    // behavior — tablets always clear the floor anyway.
+    final isPhoneLandscape = layout == NuLayout.landCompact;
+    final showLocalDuel =
+        onLocalDuel != null && (isPhoneLandscape || fitsLocalDuel(context));
 
     final cards = [
       NuChoiceCard(
@@ -57,6 +80,14 @@ class NuCombatModeScreen extends StatelessWidget {
         description: t.joinRoomDescription,
         onPressed: onJoinRoom,
       ),
+      if (showLocalDuel)
+        NuChoiceCard(
+          variant: NuChoiceCardVariant.combat,
+          icon: Icons.people_alt,
+          title: t.combatLocalDuel,
+          description: t.combatLocalDuelDescription,
+          onPressed: onLocalDuel,
+        ),
     ];
 
     return NuBackground(
@@ -93,7 +124,23 @@ class NuCombatModeScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 32), // --nu-space-7
-                      if (land)
+                      if (isPhoneLandscape && showLocalDuel)
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (var i = 0; i < cards.length; i++) ...[
+                                  if (i > 0)
+                                    const SizedBox(width: 24), // --nu-space-6
+                                  SizedBox(width: 300, child: cards[i]),
+                                ],
+                              ],
+                            ),
+                          ),
+                        )
+                      else if (land)
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

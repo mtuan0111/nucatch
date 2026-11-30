@@ -1,0 +1,343 @@
+import 'package:flutter/material.dart';
+import 'package:skeleton_core/skeleton_core.dart';
+
+import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
+import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
+    show Difficulty;
+import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
+import 'package:nucatch/blocs/objects/combat/combat_event.dart';
+import 'package:nucatch/blocs/objects/combat/combat_state.dart';
+import 'package:nucatch/design/screens/nu_difficulty_screen.dart';
+import 'package:nucatch/design/screens/nu_local_duel_screen.dart';
+import 'package:nucatch/design/widgets/nu_number_ring.dart';
+import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/localization/app_localizations.dart';
+import 'package:nucatch/services/local_loopback_combat_service.dart';
+import 'package:nucatch/widgets/countdown_overlay.dart';
+
+/// Reverse lookup for [NuLocalDuelPlayerData.onDigit] — same digit→
+/// [KeyboardOption] mapping `nu_combat_duel_screen_wired.dart`'s own private
+/// `_digitToOption` uses for the remote Combat duel's keypad, duplicated
+/// here (that one is library-private to its own file) rather than exposed
+/// as a shared helper — out of this step's guardline to introduce one.
+const _digitToOption = {
+  0: KeyboardOption.zero,
+  1: KeyboardOption.one,
+  2: KeyboardOption.two,
+  3: KeyboardOption.three,
+  4: KeyboardOption.four,
+  5: KeyboardOption.five,
+  6: KeyboardOption.six,
+  7: KeyboardOption.eleven,
+  8: KeyboardOption.eight,
+  9: KeyboardOption.nine,
+};
+
+/// Wires the Teal Glow redesign's [NuLocalDuelScreen] — a same-device
+/// "Pass & Play" Combat duel — to two independent, real `CombatBloc`
+/// instances linked by [LocalLoopbackCombatService.pair] instead of real
+/// BLE. `lib/navs/combat_nav.dart` points its `LocalDuelState` page here.
+///
+/// Deliberately does NOT use `BlocProvider`/`context.read<CombatBloc>()` for
+/// either side: both halves need a live `CombatBloc` of the exact same
+/// runtime type at once, which is ambiguous with `read<CombatBloc>()` and
+/// would also collide with the ambient `BlocProvider<CombatBloc>`
+/// `CombatNav` already provides for the unrelated remote Host/Join flow.
+/// Instead both instances are held directly as fields here and bound via
+/// `BlocBuilder`/`BlocListener`'s explicit `bloc:` parameter.
+///
+/// End-of-match state: once a side's own `CombatState.hasGameEnded` flips,
+/// that side's half swaps to [NuLocalDuelResultData] — the same
+/// title/score/answer/reason-chip + ready-to-rematch content the remote
+/// flow's `NuYouWinScreenWired` shows, just rendered per half (each stays
+/// in its own seat's rotation) instead of as one shared full-screen page.
+/// "Ready – Play Again" dispatches the real `CombatRestartReady` event on
+/// that side's own bloc; `CombatBloc`'s restart handshake and intro
+/// countdown are entirely transport-agnostic (same messages already
+/// proven over [LocalLoopbackCombatService] by the live turn/life/
+/// game-end traffic above), so no bloc changes were needed to support it
+/// here. The `CountdownOverlay` below mirrors the remote duel screen's own
+/// `combatStatus == intro` handling.
+class NuLocalDuelScreenWired extends StatefulWidget {
+  const NuLocalDuelScreenWired({super.key});
+
+  @override
+  State<NuLocalDuelScreenWired> createState() => _NuLocalDuelScreenWiredState();
+}
+
+class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
+  Difficulty? _difficulty;
+  CombatBloc? _p1Bloc;
+  CombatBloc? _p2Bloc;
+
+  /// Both players' keypad "menu" (pause) key pauses both blocs' tap timers
+  /// together — there is no in-screen menu dialog for this same-device mode
+  /// (unlike the remote Duel's `NuDialog` menu), so this is a plain toggle.
+  bool _paused = false;
+
+  int? _prevP1Point;
+  int? _prevP1Life;
+  NuRingFeedback _p1Feedback = NuRingFeedback.none;
+
+  int? _prevP2Point;
+  int? _prevP2Life;
+  NuRingFeedback _p2Feedback = NuRingFeedback.none;
+
+  void _start(Difficulty difficulty) {
+    if (_difficulty != null) return;
+
+    final pair = LocalLoopbackCombatService.pair();
+    // Deliberately shared between both sides — one device, one speaker, one
+    // vibration motor; not a bug.
+    final audio = context.read<AudioBloc>();
+    final vibration = context.read<VibrationBloc>();
+
+    final p1Bloc = CombatBloc(
+      roomService: pair.host,
+      audioBloc: audio,
+      vibrationBloc: vibration,
+    )..add(CombatGameStarted(
+        difficulty: difficulty,
+        isHost: true,
+        combatStatus: CombatStatus.playing,
+      ));
+    final p2Bloc = CombatBloc(
+      roomService: pair.guest,
+      audioBloc: audio,
+      vibrationBloc: vibration,
+    )..add(CombatGameStarted(
+        difficulty: difficulty,
+        isHost: false,
+        combatStatus: CombatStatus.playing,
+      ));
+
+    // Host always starts the first real turn; the message reaches p2Bloc
+    // automatically over the real loopback wiring.
+    p1Bloc.add(CombatTurnStarted(isMyTurn: true));
+
+    setState(() {
+      _p1Bloc = p1Bloc;
+      _p2Bloc = p2Bloc;
+      _difficulty = difficulty;
+    });
+  }
+
+  void _handleFeedback(CombatState state, {required bool isPlayerOne}) {
+    final prevPoint = isPlayerOne ? _prevP1Point : _prevP2Point;
+    final prevLife = isPlayerOne ? _prevP1Life : _prevP2Life;
+
+    if (prevPoint != null && state.point > prevPoint) {
+      _triggerFeedback(NuRingFeedback.correct, isPlayerOne: isPlayerOne);
+    } else if (prevLife != null && state.lifeRemaining < prevLife) {
+      _triggerFeedback(NuRingFeedback.wrong, isPlayerOne: isPlayerOne);
+    }
+
+    if (isPlayerOne) {
+      _prevP1Point = state.point;
+      _prevP1Life = state.lifeRemaining;
+    } else {
+      _prevP2Point = state.point;
+      _prevP2Life = state.lifeRemaining;
+    }
+  }
+
+  /// Mirrors `NuCombatDuelScreenWired._triggerFeedback` — [NuNumberRing]
+  /// only replays its pulse/shake on a `none` → non-`none` transition, so
+  /// this resets back to `none` once the one-shot animation has had time to
+  /// play.
+  void _triggerFeedback(NuRingFeedback feedback, {required bool isPlayerOne}) {
+    setState(() {
+      if (isPlayerOne) {
+        _p1Feedback = feedback;
+      } else {
+        _p2Feedback = feedback;
+      }
+    });
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (!mounted) return;
+      setState(() {
+        if (isPlayerOne) {
+          _p1Feedback = NuRingFeedback.none;
+        } else {
+          _p2Feedback = NuRingFeedback.none;
+        }
+      });
+    });
+  }
+
+  void _toggleMenu() {
+    final pause = !_paused;
+    if (pause) {
+      _p1Bloc?.add(CombatTapTimerPause());
+      _p2Bloc?.add(CombatTapTimerPause());
+    } else {
+      _p1Bloc?.add(CombatTapTimerResume());
+      _p2Bloc?.add(CombatTapTimerResume());
+    }
+    setState(() => _paused = pause);
+  }
+
+  void _backToMenu() {
+    _p1Bloc?.close();
+    _p2Bloc?.close();
+    context.read<CombatNavCubit>().showSetup();
+  }
+
+  String _reasonText(AppLocalizations t, GameEndReason? reason) {
+    switch (reason) {
+      case GameEndReason.opponentLivesOut:
+        return t.opponentRanOutOfLives;
+      case GameEndReason.myLivesOut:
+      case GameEndReason.timeout:
+        return t.youRanOutOfLives;
+      case GameEndReason.opponentDisconnected:
+        return t.opponentDisconnected;
+      case GameEndReason.opponentAway:
+        return t.opponentWasAway;
+      case GameEndReason.myAway:
+        return t.youWereAway;
+      case null:
+        return '';
+    }
+  }
+
+  NuLocalDuelResultData _resultFor(
+    CombatState state, {
+    required String myLabel,
+    required String opponentLabel,
+    required CombatBloc bloc,
+    required AppLocalizations t,
+  }) {
+    return NuLocalDuelResultData(
+      title: state.isWinner == false ? t.youLose : t.youWin,
+      myLabel: myLabel,
+      myScore: '${state.point}',
+      opponentLabel: opponentLabel,
+      opponentScore: '${state.opponentScore}',
+      answer: state.correctEquationDisplay ?? state.expect ?? '',
+      reasonText: _reasonText(t, state.gameEndReason),
+      youReady: state.isPlayerReady,
+      opponentReady: state.isOpponentReady,
+      readyStatusLabel: t.readyLabel,
+      waitingStatusLabel: t.waitingLabel,
+      readyButtonLabel: t.readyPlayAgain,
+      mainMenuLabel: t.mainMenu,
+      onReady: () => bloc.add(CombatRestartReady(isReady: true)),
+      onMainMenu: _backToMenu,
+    );
+  }
+
+  NuLocalDuelPlayerData _dataFor(
+    CombatState state, {
+    required String label,
+    required String opponentLabel,
+    required bool isPlayerOne,
+    required AppLocalizations t,
+  }) {
+    final bloc = isPlayerOne ? _p1Bloc! : _p2Bloc!;
+    final ringValue =
+        state.isShowExpect ? (state.requirementString ?? '') : state.typing;
+    final canPassTurn =
+        state.isMyTurn && state.isAbleToTap && state.lifeRemaining > 1;
+
+    return NuLocalDuelPlayerData(
+      label: label,
+      level:
+          '${state.levelAndTimeCorrect} / ${state.difficultyModel?.numberTurnEachLevel ?? ''}',
+      score: '${state.point}',
+      stars: state.lifeRemaining < 0 ? 0 : state.lifeRemaining,
+      active: state.isMyTurn,
+      levelLabel: t.level,
+      scoreLabel: t.score,
+      turnLabel: t.yourTurn,
+      ringValue: ringValue,
+      ringProgress: state.tapTimerPercent / 100,
+      ringFeedback: isPlayerOne ? _p1Feedback : _p2Feedback,
+      onDigit: (digit) {
+        final option = _digitToOption[int.parse(digit)];
+        if (option != null) {
+          bloc.add(CombatTap(keyValue: option));
+        }
+      },
+      onShuffle: canPassTurn ? () => bloc.add(CombatTurnPassed()) : null,
+      onMenuOpen: _toggleMenu,
+      result: state.hasGameEnded
+          ? _resultFor(state,
+              myLabel: label, opponentLabel: opponentLabel, bloc: bloc, t: t)
+          : null,
+    );
+  }
+
+  @override
+  void dispose() {
+    _p1Bloc?.close();
+    _p2Bloc?.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final p1Bloc = _p1Bloc;
+    final p2Bloc = _p2Bloc;
+
+    if (_difficulty == null || p1Bloc == null || p2Bloc == null) {
+      return NuDifficultyScreen(
+        onBack: () => context.read<CombatNavCubit>().showSetup(),
+        onEasy: () => _start(Difficulty.easy),
+        onMedium: () => _start(Difficulty.medium),
+        onHard: () => _start(Difficulty.hard),
+        onExtreme: () => _start(Difficulty.extreme),
+        onPickRight: () => _start(Difficulty.pickRight),
+      );
+    }
+
+    return BlocListener<CombatBloc, CombatState>(
+      bloc: p1Bloc,
+      listener: (context, state) => _handleFeedback(state, isPlayerOne: true),
+      child: BlocListener<CombatBloc, CombatState>(
+        bloc: p2Bloc,
+        listener: (context, state) =>
+            _handleFeedback(state, isPlayerOne: false),
+        child: BlocBuilder<CombatBloc, CombatState>(
+          bloc: p1Bloc,
+          builder: (context, p1State) => BlocBuilder<CombatBloc, CombatState>(
+            bloc: p2Bloc,
+            builder: (context, p2State) {
+              const player1Label = 'Player 1';
+              const player2Label = 'Player 2';
+              final introState = p1State.combatStatus == CombatStatus.intro
+                  ? p1State
+                  : (p2State.combatStatus == CombatStatus.intro
+                      ? p2State
+                      : null);
+
+              return Stack(
+                children: [
+                  NuLocalDuelScreen(
+                    player1: _dataFor(
+                      p1State,
+                      label: player1Label,
+                      opponentLabel: player2Label,
+                      isPlayerOne: true,
+                      t: t,
+                    ),
+                    player2: _dataFor(
+                      p2State,
+                      label: player2Label,
+                      opponentLabel: player1Label,
+                      isPlayerOne: false,
+                      t: t,
+                    ),
+                  ),
+                  if (introState != null)
+                    CountdownOverlay(seconds: introState.countDown),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

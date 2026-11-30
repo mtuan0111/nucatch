@@ -281,6 +281,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'मौजूदा गेम में शामिल होने के लिए रूम कोड दर्ज करें';
 
   @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
+
+  @override
   String get hostRoom => 'होस्ट रूम';
 
   @override

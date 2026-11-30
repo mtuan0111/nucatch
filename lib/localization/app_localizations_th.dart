@@ -277,6 +277,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get joinRoomDescription => 'ป้อนรหัสห้องเพื่อเข้าร่วมเกมที่มีอยู่';
 
   @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
+
+  @override
   String get hostRoom => 'ห้องโฮสต์';
 
   @override

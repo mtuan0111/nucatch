@@ -13,11 +13,19 @@ import '../widgets/nu_number_ring.dart';
 import '../widgets/nu_player_panel.dart';
 import '../widgets/nu_progress_bar.dart';
 import '../widgets/nu_toggle.dart';
-import '../widgets/nu_vs_mark.dart';
 
 /// Combat duel — `design/HANDOFF_teal_glow.md` step 7 /
-/// `design/canvas/Duel.dc.html`: a split turn-timer bar, two
-/// [NuPlayerPanel]s with an overlapping [NuVsMark], then either a stacked
+/// `design/canvas/Duel.dc.html`: a split turn-timer bar, then a single
+/// [NuPlayerPanel] for whichever side currently holds [yourTurn] — centered,
+/// with the other side's panel (and the former [NuVsMark] overlap) not built
+/// at all rather than both panels sharing the row. Every [NuPlayerPanel]
+/// theme wraps its name/level/score/stars column in a universal
+/// `FittedBox(scaleDown)` that squeezes hardest when the panel's height is
+/// shortest (`_phoneLand`'s 104px bucket scales it to ~42%); showing one
+/// side at a time reclaims that room for the active panel instead. The panel
+/// swaps instantly when the turn flips — no crossfade/slide, matching the
+/// no-pause-on-reflow precedent elsewhere in Combat (`GamePauseGuard` is
+/// deliberately not used for this). Then either a stacked
 /// [NuNumberRing] + full keypad (`portrait`) or a split left/right keypad
 /// with the ring between them (`landWide`/`landCompact`) — the same
 /// [NuNumberRing] Solo's `NuGameplayScreen` uses, reused here (rather than
@@ -194,6 +202,40 @@ class NuCombatDuelScreen extends StatelessWidget {
   }
 
   Widget _panelsBlock(AppLocalizations t, NuSizes sizes, NuTheme theme) {
+    // FittedBox(scaleDown) never grows past a panel's natural size, so
+    // raising the height past 156 (NuPlayerPanel's own documented natural
+    // default) wouldn't render anything bigger — only buckets below that
+    // (today, just `_phoneLand`'s 104) are actually squeezed and benefit.
+    final soloHeight =
+        sizes.duelPanelHeight < 156 ? 156.0 : sizes.duelPanelHeight;
+    final activePanel = yourTurn
+        ? NuPlayerPanel(
+            key: turnBadgeKey,
+            side: NuPlayerSide.you,
+            label: t.you,
+            level: youLevel,
+            score: youScore,
+            stars: youStars,
+            active: true,
+            height: soloHeight,
+            levelLabel: t.level,
+            scoreLabel: t.score,
+            turnLabel: t.yourTurn,
+          )
+        : NuPlayerPanel(
+            key: opponentPanelKey,
+            side: NuPlayerSide.opponent,
+            label: t.opponent,
+            level: opponentLevel,
+            score: opponentScore,
+            stars: opponentStars,
+            active: true,
+            height: soloHeight,
+            levelLabel: t.level,
+            scoreLabel: t.score,
+            turnLabel: t.yourTurn,
+          );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -202,47 +244,11 @@ class NuCombatDuelScreen extends StatelessWidget {
               you: youTimerFraction, opponent: opponentTimerFraction),
         if (theme.id != NuThemeId.tealGlow)
           const SizedBox(height: 16), // --nu-space-4
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: NuPlayerPanel(
-                    key: turnBadgeKey,
-                    side: NuPlayerSide.you,
-                    label: t.you,
-                    level: youLevel,
-                    score: youScore,
-                    stars: youStars,
-                    active: yourTurn,
-                    height: sizes.duelPanelHeight,
-                    levelLabel: t.level,
-                    scoreLabel: t.score,
-                    turnLabel: t.yourTurn,
-                  ),
-                ),
-                const SizedBox(width: 24), // --nu-space-6
-                Expanded(
-                  child: NuPlayerPanel(
-                    key: opponentPanelKey,
-                    side: NuPlayerSide.opponent,
-                    label: t.opponent,
-                    level: opponentLevel,
-                    score: opponentScore,
-                    stars: opponentStars,
-                    active: !yourTurn,
-                    height: sizes.duelPanelHeight,
-                    levelLabel: t.level,
-                    scoreLabel: t.score,
-                    turnLabel: t.yourTurn,
-                  ),
-                ),
-              ],
-            ),
-            NuVsMark(size: 84 * sizes.duelVsScale),
-          ],
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: nuContentMaxWidth),
+            child: activePanel,
+          ),
         ),
       ],
     );

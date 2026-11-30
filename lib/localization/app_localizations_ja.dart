@@ -268,6 +268,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get joinRoomDescription => 'ルームコードを入力して既存のゲームに参加';
 
   @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
+
+  @override
   String get hostRoom => 'ホストルーム';
 
   @override

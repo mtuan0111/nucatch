@@ -394,6 +394,14 @@
   "@joinRoomDescription": {
     "description": "Description for join room option"
   },
+  "combatLocalDuel": "Pass & Play",
+  "@combatLocalDuel": {
+    "description": "Button for same-device split-screen Combat duel (tablet landscape only)"
+  },
+  "combatLocalDuelDescription": "Two players, one device — split the screen and duel side by side",
+  "@combatLocalDuelDescription": {
+    "description": "Description for the same-device split-screen Combat duel option"
+  },
   "hostRoom": "Host Room",
   "@hostRoom": {
     "description": "Title for host room screen"

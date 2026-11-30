@@ -282,6 +282,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ingresa un código de sala para unirte a un juego existente';
 
   @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
+
+  @override
   String get hostRoom => 'Sala de Anfitrión';
 
   @override

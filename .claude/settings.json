@@ -1,4 +1,5 @@
 {
+  "autoCompactEnabled": true,
   "autoCompactWindow": 250000,
   "permissions": {
     "allow": [

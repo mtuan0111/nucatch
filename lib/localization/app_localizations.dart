@@ -596,6 +596,18 @@ abstract class AppLocalizations {
   /// **'Enter a room code to join an existing game'**
   String get joinRoomDescription;
 
+  /// Button for same-device split-screen Combat duel (tablet landscape only)
+  ///
+  /// In en, this message translates to:
+  /// **'Pass & Play'**
+  String get combatLocalDuel;
+
+  /// Description for the same-device split-screen Combat duel option
+  ///
+  /// In en, this message translates to:
+  /// **'Two players, one device — split the screen and duel side by side'**
+  String get combatLocalDuelDescription;
+
   /// Title for host room screen
   ///
   /// In en, this message translates to:

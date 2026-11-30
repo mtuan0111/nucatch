@@ -16,6 +16,7 @@ import 'package:nucatch/screens/menu_screens/player/nu_combat_restart_confirmati
 import 'package:nucatch/screens/menu_screens/player/nu_difficulty_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_host_room_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_join_room_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_local_duel_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_you_win_screen_wired.dart';
 import 'package:nucatch/services/combat_ble_service.dart';
 import 'package:ble_plat_services/ble_plat_services.dart';
@@ -152,6 +153,10 @@ class _CombatNavState extends State<CombatNav> {
                 if (state is CombatRestartConfirmationState)
                   const MaterialPage(
                       child: NuCombatRestartConfirmationScreenWired()),
+
+                // Same-device "Pass & Play" local duel screen
+                if (state is LocalDuelState)
+                  const MaterialPage(child: NuLocalDuelScreenWired()),
               ],
               onPopPage: (route, result) {
                 if (!route.didPop(result)) {
@@ -167,7 +172,8 @@ class _CombatNavState extends State<CombatNav> {
                   context.read<CombatNavCubit>().showHostRoom();
                 } else if (currentState is CombatPlayingState ||
                     currentState is CombatEndGameState ||
-                    currentState is CombatRestartConfirmationState) {
+                    currentState is CombatRestartConfirmationState ||
+                    currentState is LocalDuelState) {
                   context.read<CombatNavCubit>().showSetup();
                 }
 

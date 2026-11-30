@@ -110,7 +110,6 @@ class NuPlayerPanel extends StatelessWidget {
     final motion = Theme.of(context).extension<NuMotion>()!;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final isYou = side == NuPlayerSide.you;
-    final hasLevel = level.isNotEmpty;
     final showTurn = isYou && active;
     final fill = isYou ? theme.secondary : theme.tertiary;
     final onFill = retroPixelOnColor(theme, fill);
@@ -131,52 +130,15 @@ class NuPlayerPanel extends StatelessWidget {
                 isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
             children: [
               Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: isYou ? Alignment.topLeft : Alignment.topRight,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: isYou
-                        ? CrossAxisAlignment.start
-                        : CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        label,
-                        style: theme.h2.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: onFill),
-                      ),
-                      const SizedBox(height: 5),
-                      if (hasLevel) ...[
-                        _metaRow(theme, Icons.access_time,
-                            '$levelLabel: $level', onFill),
-                        const SizedBox(height: 5),
-                      ],
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.bar_chart, size: 14, color: onFill),
-                          const SizedBox(width: 5),
-                          Text('$scoreLabel: ',
-                              style: _metaStyle(theme, onFill)),
-                          Text(score,
-                              style: _metaStyle(theme, onFill)
-                                  .copyWith(fontWeight: FontWeight.w700)),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: NuStars(
-                          count: stars,
-                          total: stars < 3 ? 3 : stars,
-                          size: 20,
-                          color: onFill,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _content(
+                  theme: theme,
+                  isYou: isYou,
+                  labelStyle: theme.h2.copyWith(
+                      fontSize: 17, fontWeight: FontWeight.w700, color: onFill),
+                  metaColor: onFill,
+                  scoreStyle: _metaStyle(theme, onFill)
+                      .copyWith(fontWeight: FontWeight.w700),
+                  starColor: onFill,
                 ),
               ),
               if (showTurn)
@@ -185,12 +147,9 @@ class NuPlayerPanel extends StatelessWidget {
                     tone: NuChipTone.success,
                     icon: Icons.bolt)
               else
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  color: Colors.black26,
-                  child: Icon(Icons.person, size: 20, color: onFill),
+                _avatarCircle(
+                  decoration: const BoxDecoration(color: Colors.black26),
+                  iconColor: onFill,
                 ),
             ],
           ),
@@ -301,15 +260,12 @@ class NuPlayerPanel extends StatelessWidget {
                 if (showTurn)
                   NuChip(label: turnLabel, tone: NuChipTone.success)
                 else
-                  Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
+                  _avatarCircle(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(color: textColor, width: 1.5),
                     ),
-                    child: Icon(Icons.person, size: 20, color: textColor),
+                    iconColor: textColor,
                   ),
               ],
             ),
@@ -326,7 +282,6 @@ class NuPlayerPanel extends StatelessWidget {
   /// (ink then accent) instead of widening the border.
   Widget _buildDoodleNotebook(NuTheme theme) {
     final isYou = side == NuPlayerSide.you;
-    final hasLevel = level.isNotEmpty;
     final showTurn = isYou && active;
     final accent = isYou ? theme.primary : theme.tertiary;
     final fill = isYou ? theme.primaryContainer : theme.tertiaryContainer;
@@ -356,50 +311,16 @@ class NuPlayerPanel extends StatelessWidget {
             isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment:
-                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    label,
-                    style: theme.h2.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: theme.onSurface),
-                  ),
-                  const SizedBox(height: 5),
-                  if (hasLevel) ...[
-                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
-                        theme.muted),
-                    const SizedBox(height: 5),
-                  ],
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.bar_chart, size: 14, color: theme.muted),
-                      const SizedBox(width: 5),
-                      Text('$scoreLabel: ',
-                          style: _metaStyle(theme, theme.muted)),
-                      Text(score,
-                          style: _metaStyle(theme, theme.onSurface)
-                              .copyWith(fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: NuStars(
-                      count: stars,
-                      total: stars < 3 ? 3 : stars,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
+            child: _content(
+              theme: theme,
+              isYou: isYou,
+              labelStyle: theme.h2.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: theme.onSurface),
+              metaColor: theme.muted,
+              scoreStyle: _metaStyle(theme, theme.onSurface)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           if (showTurn)
@@ -408,16 +329,13 @@ class NuPlayerPanel extends StatelessWidget {
             // here.
             Text(turnLabel, style: theme.caption.copyWith(color: theme.primary))
           else
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
+            _avatarCircle(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: theme.surfaceBright,
                 border: Border.all(color: accent, width: 2),
               ),
-              child: Icon(Icons.person, size: 20, color: accent),
+              iconColor: accent,
             ),
         ],
       ),
@@ -436,7 +354,6 @@ class NuPlayerPanel extends StatelessWidget {
   Widget _buildClayToy(NuTheme theme) {
     const turnTextColor = Color(0xFF5A3D05);
     final isYou = side == NuPlayerSide.you;
-    final hasLevel = level.isNotEmpty;
     final showTurn = isYou && active;
     final fill = isYou ? theme.primaryContainer : theme.tertiaryContainer;
     final textColor = theme.onSurface;
@@ -464,50 +381,16 @@ class NuPlayerPanel extends StatelessWidget {
               isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: isYou ? Alignment.topLeft : Alignment.topRight,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment:
-                      isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      label,
-                      style: theme.h2.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: textColor),
-                    ),
-                    const SizedBox(height: 5),
-                    if (hasLevel) ...[
-                      _metaRow(theme, Icons.access_time, '$levelLabel: $level',
-                          metaColor),
-                      const SizedBox(height: 5),
-                    ],
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.bar_chart, size: 14, color: metaColor),
-                        const SizedBox(width: 5),
-                        Text('$scoreLabel: ',
-                            style: _metaStyle(theme, metaColor)),
-                        Text(score,
-                            style: _metaStyle(theme, textColor)
-                                .copyWith(fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: NuStars(
-                        count: stars,
-                        total: stars < 3 ? 3 : stars,
-                        size: 20,
-                      ),
-                    ),
-                  ],
-                ),
+              child: _content(
+                theme: theme,
+                isYou: isYou,
+                labelStyle: theme.h2.copyWith(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: textColor),
+                metaColor: metaColor,
+                scoreStyle: _metaStyle(theme, textColor)
+                    .copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             if (showTurn)
@@ -531,15 +414,12 @@ class NuPlayerPanel extends StatelessWidget {
                 ),
               )
             else
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
+              _avatarCircle(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.white.withValues(alpha: 0.55),
                 ),
-                child: Icon(Icons.person, size: 20, color: theme.onSurface),
+                iconColor: theme.onSurface,
               ),
           ],
         ),
@@ -552,7 +432,6 @@ class NuPlayerPanel extends StatelessWidget {
   /// outline pill, 1px magenta, uppercase 9px text.
   Widget _buildNeonArcade(NuTheme theme) {
     final isYou = side == NuPlayerSide.you;
-    final hasLevel = level.isNotEmpty;
     final showTurn = isYou && active;
     final accent = isYou ? theme.primary : theme.energy;
 
@@ -576,45 +455,16 @@ class NuPlayerPanel extends StatelessWidget {
             isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment:
-                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                children: [
-                  Text(label,
-                      style: theme.body.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: theme.onSurface)),
-                  const SizedBox(height: 5),
-                  if (hasLevel) ...[
-                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
-                        theme.muted),
-                    const SizedBox(height: 5),
-                  ],
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.bar_chart, size: 14, color: theme.muted),
-                      const SizedBox(width: 5),
-                      Text('$scoreLabel: ',
-                          style: _metaStyle(theme, theme.muted)),
-                      Text(score,
-                          style: theme.h2
-                              .copyWith(fontSize: 18, color: theme.onSurface)),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: NuStars(
-                        count: stars, total: stars < 3 ? 3 : stars, size: 20),
-                  ),
-                ],
-              ),
+            child: _content(
+              theme: theme,
+              isYou: isYou,
+              labelStyle: theme.body.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: theme.onSurface),
+              metaColor: theme.muted,
+              scoreStyle:
+                  theme.h2.copyWith(fontSize: 18, color: theme.onSurface),
             ),
           ),
           if (showTurn)
@@ -642,16 +492,13 @@ class NuPlayerPanel extends StatelessWidget {
               ),
             )
           else
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
+            _avatarCircle(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: theme.surfaceDim,
                 border: Border.all(color: accent, width: 1.5),
               ),
-              child: Icon(Icons.person, size: 20, color: accent),
+              iconColor: accent,
             ),
         ],
       ),
@@ -668,7 +515,6 @@ class NuPlayerPanel extends StatelessWidget {
   /// through it.
   Widget _buildCosmic(NuTheme theme) {
     final isYou = side == NuPlayerSide.you;
-    final hasLevel = level.isNotEmpty;
     final showTurn = isYou && active;
     final accent = isYou ? theme.primary : theme.tertiary;
     final glow = isYou ? theme.glowPrimary : theme.glowTertiary;
@@ -698,50 +544,14 @@ class NuPlayerPanel extends StatelessWidget {
             isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment:
-                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    label,
-                    style: theme.h2.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: textColor),
-                  ),
-                  const SizedBox(height: 5),
-                  if (hasLevel) ...[
-                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
-                        metaColor),
-                    const SizedBox(height: 5),
-                  ],
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.bar_chart, size: 14, color: metaColor),
-                      const SizedBox(width: 5),
-                      Text('$scoreLabel: ',
-                          style: _metaStyle(theme, metaColor)),
-                      Text(score,
-                          style: _metaStyle(theme, textColor)
-                              .copyWith(fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: NuStars(
-                      count: stars,
-                      total: stars < 3 ? 3 : stars,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
+            child: _content(
+              theme: theme,
+              isYou: isYou,
+              labelStyle: theme.h2.copyWith(
+                  fontSize: 17, fontWeight: FontWeight.w700, color: textColor),
+              metaColor: metaColor,
+              scoreStyle: _metaStyle(theme, textColor)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           if (showTurn)
@@ -751,10 +561,7 @@ class NuPlayerPanel extends StatelessWidget {
               icon: Icons.bolt,
             )
           else
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
+            _avatarCircle(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
@@ -765,7 +572,7 @@ class NuPlayerPanel extends StatelessWidget {
                   ],
                 ),
               ),
-              child: Icon(Icons.person, size: 20, color: theme.onPrimary),
+              iconColor: theme.onPrimary,
             ),
         ],
       ),
@@ -774,7 +581,6 @@ class NuPlayerPanel extends StatelessWidget {
 
   Widget _buildTealGlow(NuTheme theme) {
     final isYou = side == NuPlayerSide.you;
-    final hasLevel = level.isNotEmpty;
     final showTurn = isYou && active;
 
     final border = active
@@ -811,50 +617,14 @@ class NuPlayerPanel extends StatelessWidget {
           // guessing a pixel budget that only happens to work at some
           // sizes.
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment:
-                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    label,
-                    style: theme.h2.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: textColor),
-                  ),
-                  const SizedBox(height: 5),
-                  if (hasLevel) ...[
-                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
-                        metaColor),
-                    const SizedBox(height: 5),
-                  ],
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.bar_chart, size: 14, color: metaColor),
-                      const SizedBox(width: 5),
-                      Text('$scoreLabel: ',
-                          style: _metaStyle(theme, metaColor)),
-                      Text(score,
-                          style: _metaStyle(theme, textColor)
-                              .copyWith(fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: NuStars(
-                      count: stars,
-                      total: stars < 3 ? 3 : stars,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
+            child: _content(
+              theme: theme,
+              isYou: isYou,
+              labelStyle: theme.h2.copyWith(
+                  fontSize: 17, fontWeight: FontWeight.w700, color: textColor),
+              metaColor: metaColor,
+              scoreStyle: _metaStyle(theme, textColor)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           if (showTurn)
@@ -864,19 +634,13 @@ class NuPlayerPanel extends StatelessWidget {
               icon: Icons.bolt,
             )
           else
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
+            _avatarCircle(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: isYou ? _avatarYou : _avatarOpponent,
               ),
-              child: Icon(Icons.person,
-                  size: 20,
-                  color: isYou
-                      ? const Color(0xFFE6FFF5)
-                      : const Color(0xFFFFF0F5)),
+              iconColor:
+                  isYou ? const Color(0xFFE6FFF5) : const Color(0xFFFFF0F5),
             ),
         ],
       ),
@@ -893,7 +657,6 @@ class NuPlayerPanel extends StatelessWidget {
   /// own look rather than leaving a stray mint/pink accent.
   Widget _buildChristmasNewYear(NuTheme theme) {
     final isYou = side == NuPlayerSide.you;
-    final hasLevel = level.isNotEmpty;
     final showTurn = isYou && active;
     final accent = isYou ? theme.primary : theme.tertiary;
     final glow = isYou ? theme.glowPrimary : theme.glowTertiary;
@@ -918,50 +681,14 @@ class NuPlayerPanel extends StatelessWidget {
             isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: isYou ? Alignment.topLeft : Alignment.topRight,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment:
-                    isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    label,
-                    style: theme.h2.copyWith(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: textColor),
-                  ),
-                  const SizedBox(height: 5),
-                  if (hasLevel) ...[
-                    _metaRow(theme, Icons.access_time, '$levelLabel: $level',
-                        metaColor),
-                    const SizedBox(height: 5),
-                  ],
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.bar_chart, size: 14, color: metaColor),
-                      const SizedBox(width: 5),
-                      Text('$scoreLabel: ',
-                          style: _metaStyle(theme, metaColor)),
-                      Text(score,
-                          style: _metaStyle(theme, textColor)
-                              .copyWith(fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: NuStars(
-                      count: stars,
-                      total: stars < 3 ? 3 : stars,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
+            child: _content(
+              theme: theme,
+              isYou: isYou,
+              labelStyle: theme.h2.copyWith(
+                  fontSize: 17, fontWeight: FontWeight.w700, color: textColor),
+              metaColor: metaColor,
+              scoreStyle: _metaStyle(theme, textColor)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           if (showTurn)
@@ -971,10 +698,7 @@ class NuPlayerPanel extends StatelessWidget {
               icon: Icons.bolt,
             )
           else
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
+            _avatarCircle(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
@@ -985,7 +709,7 @@ class NuPlayerPanel extends StatelessWidget {
                   ],
                 ),
               ),
-              child: Icon(Icons.person, size: 20, color: theme.onPrimary),
+              iconColor: theme.onPrimary,
             ),
         ],
       ),
@@ -1070,15 +794,14 @@ class NuPlayerPanel extends StatelessWidget {
                   icon: Icons.bolt,
                 )
               else
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
+                _avatarCircle(
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.14),
                     border: Border.all(color: accent, width: 1),
                   ),
-                  child: Icon(Icons.person, size: 18, color: accent),
+                  iconColor: accent,
+                  size: 32,
+                  iconSize: 18,
                 ),
             ],
           ),
@@ -1100,4 +823,79 @@ class NuPlayerPanel extends StatelessWidget {
 
   TextStyle _metaStyle(NuTheme theme, Color color) =>
       theme.caption.copyWith(color: color);
+
+  /// The label/level/score/stars block shared verbatim (same children, same
+  /// order, same `isYou`-driven alignment/scale-down) by every theme whose
+  /// content isn't a genuinely different shape — only [HoloHud] diverges
+  /// (no icon/label score row, a bigger display-style score) and builds its
+  /// own content inline instead of calling this. Colors/fonts are the only
+  /// thing that vary between callers, so they come in as params rather than
+  /// being hardcoded here.
+  Widget _content({
+    required NuTheme theme,
+    required bool isYou,
+    required TextStyle labelStyle,
+    required Color metaColor,
+    required TextStyle scoreStyle,
+    Color? starColor,
+  }) {
+    final hasLevel = level.isNotEmpty;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: isYou ? Alignment.topLeft : Alignment.topRight,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment:
+            isYou ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        children: [
+          Text(label, style: labelStyle),
+          const SizedBox(height: 5),
+          if (hasLevel) ...[
+            _metaRow(
+                theme, Icons.access_time, '$levelLabel: $level', metaColor),
+            const SizedBox(height: 5),
+          ],
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.bar_chart, size: 14, color: metaColor),
+              const SizedBox(width: 5),
+              Text('$scoreLabel: ', style: _metaStyle(theme, metaColor)),
+              Text(score, style: scoreStyle),
+            ],
+          ),
+          const SizedBox(height: 5),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: NuStars(
+              count: stars,
+              total: stars < 3 ? 3 : stars,
+              size: 20,
+              color: starColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The default (not-your-turn) bottom slot — a person icon over
+  /// [decoration], shared verbatim by every theme; only the decoration/icon
+  /// color/size vary, so they come in as params. Covers all 9 themes,
+  /// including [RetroPixel] (a flat-filled square — `decoration` just omits
+  /// `shape`/`border`) and [HoloHud] (32/18 instead of the 36/20 default).
+  Widget _avatarCircle({
+    required Decoration decoration,
+    required Color iconColor,
+    double size = 36,
+    double iconSize = 20,
+  }) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: decoration,
+      child: Icon(Icons.person, size: iconSize, color: iconColor),
+    );
+  }
 }

@@ -29,6 +29,7 @@ class NuCombatModeScreenWired extends StatelessWidget {
       onBack: () => context.read<PlayerNavCubit>().showSelectPlayMode(),
       onCreateRoom: () => context.read<CombatNavCubit>().showHostRoom(),
       onJoinRoom: () => context.read<CombatNavCubit>().showJoinRoom(),
+      onLocalDuel: () => context.read<CombatNavCubit>().showLocalDuel(),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
+import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 
 class CombatState extends TurnState {
@@ -110,7 +111,9 @@ class CombatState extends TurnState {
     bool? isWaitingForOpponent,
     CombatStatus? combatStatus,
     bool? isWinner,
+    bool clearIsWinner = false,
     GameEndReason? gameEndReason,
+    bool clearGameEndReason = false,
     bool? isRestartRequested,
     bool? isPlayerReady,
     bool? isOpponentReady,
@@ -161,8 +164,9 @@ class CombatState extends TurnState {
       opponentInput: opponentInput ?? this.opponentInput,
       isWaitingForOpponent: isWaitingForOpponent ?? this.isWaitingForOpponent,
       combatStatus: combatStatus ?? this.combatStatus,
-      isWinner: isWinner ?? this.isWinner,
-      gameEndReason: gameEndReason ?? this.gameEndReason,
+      isWinner: clearIsWinner ? null : (isWinner ?? this.isWinner),
+      gameEndReason:
+          clearGameEndReason ? null : (gameEndReason ?? this.gameEndReason),
       isRestartRequested: isRestartRequested ?? this.isRestartRequested,
       isPlayerReady: isPlayerReady ?? this.isPlayerReady,
       isOpponentReady: isOpponentReady ?? this.isOpponentReady,
@@ -212,6 +216,24 @@ class CombatState extends TurnState {
   @override
   bool get isAbleToTap =>
       isMyTurn && isGameActive && isExpectNotEmpty && !isFinishTarget;
+
+  /// Combat's tap timer is a fixed per-turn budget — [tapTimerDuration]
+  /// (regular) or [kCombatPickRightTimerPerTurn] (Pick Right) — never
+  /// [difficultyModel]'s [DifficultyModel.timeLimitPerTurn], which is a
+  /// Solo-only concept (memorize-time budget, not a Combat tap-timer
+  /// length). [difficultyModel] is still set here for level-up thresholds
+  /// and the level/turn display, so the inherited [TurnState] getter would
+  /// otherwise silently divide by the wrong denominator (e.g. Easy's 20s)
+  /// while `_startTapTimer` keeps counting down from the fixed 60s/10s
+  /// budget — inflating `tapTimerPercent` past 100% and leaving
+  /// [NuNumberRing]'s countdown arc looking frozen at full until the real
+  /// value finally drops back under the wrong denominator.
+  @override
+  double get effectiveTimerDuration =>
+      difficultyModel?.difficulty == Difficulty.pickRight
+          ? kCombatPickRightTimerPerTurn.toDouble()
+          : tapTimerDuration;
+
   bool get isComplete => myInput == expect;
   bool get hasGameEnded => isWinner != null;
   bool get isOpponentActive => !isMyTurn && isGameActive;

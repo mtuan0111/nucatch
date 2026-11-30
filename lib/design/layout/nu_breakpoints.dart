@@ -23,6 +23,68 @@ NuLayout resolveNuLayout(BuildContext context) {
 bool nuIsTablet(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= 600;
 
+/// [NuKeypad]'s grid (`nu_keypad.dart`'s default `NuKeypadLayout.grid`: 12
+/// keys — digits 1-9, fn, 0, action — at 3 columns, so 4 rows; row gap 16,
+/// column gap 12). `NuKeypad` has no size override — it always reads
+/// [NuSizes.key] itself — so this is only ever used to know its *natural*
+/// height for a fit computation, never to resize it.
+const int nuKeypadGridRows = 4;
+const double nuKeypadGridRowGap = 16;
+
+/// [NuLocalDuelScreen]'s own fixed gap between a half's player panel and
+/// its ring/keypad block (`nu_local_duel_screen.dart`'s `--nu-space-3`).
+const double nuLocalDuelHalfGap = 12;
+
+/// Whether the current window has enough room for [NuLocalDuelScreen]'s
+/// same-device split to keep its keypad at a comfortably tappable size.
+/// Computed live from the real device *and* orientation (not a static
+/// device-class threshold): the failure mode is about how much vertical
+/// space one half gets, which depends on whether the split is left/right
+/// (full height each) or top/bottom (half height each), not on phone vs
+/// tablet alone. Mirrors the chrome `NuLocalDuelScreen` itself applies
+/// (`SafeArea` + `sizes.gutter` padding on every edge + a 1px divider with
+/// `sizes.gutter * 0.3` padding on each side of it) and the same
+/// fits-without-shrinking-vs-must-shrink branch its `_playerHalf` uses
+/// (using the same [NuSizes.localDuelPanelHeight]/[NuSizes.localDuelRingSize]
+/// tokens that screen sizes its panel/ring with), so a `false` here means
+/// that screen's own fallback scaling has already dropped below a
+/// comfortable key size, not just that something must shrink a little.
+bool fitsLocalDuel(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  final padding = MediaQuery.paddingOf(context);
+  final sizes = NuSizes.resolve(context);
+  final isLandscape = size.width > size.height;
+
+  final verticalChrome = padding.top + padding.bottom + sizes.gutter * 2;
+  final horizontalChrome = padding.left + padding.right + sizes.gutter * 2;
+  final dividerChrome = 1 + sizes.gutter * 0.6;
+
+  final availableWidth = size.width - horizontalChrome;
+  final availableHeight = size.height - verticalChrome;
+
+  final halfHeight =
+      isLandscape ? availableHeight : (availableHeight - dividerChrome) / 2;
+  final halfWidth =
+      isLandscape ? (availableWidth - dividerChrome) / 2 : availableWidth;
+  if (halfHeight <= 0 || halfWidth <= 0) return false;
+
+  final keypadNaturalHeight = nuKeypadGridRows * sizes.key +
+      (nuKeypadGridRows - 1) * nuKeypadGridRowGap;
+  final naturalContentHeight = sizes.localDuelPanelHeight +
+      nuLocalDuelHalfGap +
+      sizes.localDuelRingSize +
+      keypadNaturalHeight;
+
+  final fitsWithoutShrinking =
+      sizes.localDuelPanelHeight + nuLocalDuelHalfGap + keypadNaturalHeight <=
+          halfHeight;
+  final scale = fitsWithoutShrinking
+      ? 1.0
+      : (halfHeight / naturalContentHeight).clamp(0.0, 1.0);
+
+  return sizes.key * scale >= sizes.touch;
+}
+
 /// `.nu-content { max-width: 600px }` in `design/canvas/nu.css` — the
 /// content column's cap on every device class, most visible on the `ipad`
 /// portrait class (component-spec "(content max 600)").
@@ -125,6 +187,21 @@ class NuSizes {
   final double duelAnswerWidth;
   final double duelAnswerHeight;
 
+  /// [NuLocalDuelScreen]'s own panel/ring sizing — distinct from
+  /// [duelPanelHeight]/[ringSize] (shared with `nu_combat_duel_screen.dart`/
+  /// `nu_gameplay_screen.dart`/`countdown_overlay.dart`, so those can't be
+  /// shrunk for this screen's sake) because the same-device split halves
+  /// the available height, which the shared tokens were never tuned for.
+  /// Phone-portrait and phone-landscape values are hand-derived
+  /// (`.plans/local-duel-orientation-split/PLAN-LOG.md` Step 6/7) to clear
+  /// [fitsLocalDuel]'s floor under *real* safe-area insets, not the
+  /// zero-padding widget-test environment the original tokens were
+  /// validated against; tablet buckets simply copy [duelPanelHeight]/
+  /// [ringSize]'s existing numbers since tablets already have headroom to
+  /// spare (zero behavior change there).
+  final double localDuelPanelHeight;
+  final double localDuelRingSize;
+
   /// You Win screen only (`design/canvas/YouWin.dc.html` `renderVals()`'s
   /// `D` table, columns 3/4: `NuReward`'s width, and the rematch glass
   /// panel's width).
@@ -178,6 +255,8 @@ class NuSizes {
     required this.duelVsScale,
     required this.duelAnswerWidth,
     required this.duelAnswerHeight,
+    required this.localDuelPanelHeight,
+    required this.localDuelRingSize,
     required this.youWinRewardWidth,
     required this.youWinCardWidth,
   });
@@ -231,6 +310,8 @@ class NuSizes {
     duelVsScale: 1.0,
     duelAnswerWidth: 230,
     duelAnswerHeight: 74,
+    localDuelPanelHeight: 156,
+    localDuelRingSize: 180,
     youWinRewardWidth: 250,
     youWinCardWidth: 310,
   );
@@ -286,6 +367,8 @@ class NuSizes {
     duelVsScale: 1.05,
     duelAnswerWidth: 250,
     duelAnswerHeight: 80,
+    localDuelPanelHeight: 95,
+    localDuelRingSize: 125,
     youWinRewardWidth: 290,
     youWinCardWidth: 350,
   );
@@ -339,6 +422,8 @@ class NuSizes {
     duelVsScale: 1.3,
     duelAnswerWidth: 320,
     duelAnswerHeight: 100,
+    localDuelPanelHeight: 210,
+    localDuelRingSize: 340,
     youWinRewardWidth: 400,
     youWinCardWidth: 480,
   );
@@ -391,6 +476,8 @@ class NuSizes {
     duelVsScale: 1.0,
     duelAnswerWidth: 260,
     duelAnswerHeight: 96,
+    localDuelPanelHeight: 150,
+    localDuelRingSize: 300,
     youWinRewardWidth: 300,
     youWinCardWidth: 420,
   );
@@ -443,6 +530,8 @@ class NuSizes {
     duelVsScale: 1.2,
     duelAnswerWidth: 300,
     duelAnswerHeight: 110,
+    localDuelPanelHeight: 190,
+    localDuelRingSize: 400,
     youWinRewardWidth: 380,
     youWinCardWidth: 480,
   );
@@ -495,6 +584,8 @@ class NuSizes {
     duelVsScale: 0.75,
     duelAnswerWidth: 170,
     duelAnswerHeight: 64,
+    localDuelPanelHeight: 85,
+    localDuelRingSize: 95,
     youWinRewardWidth: 170,
     youWinCardWidth: 320,
   );
@@ -568,6 +659,8 @@ class NuSizes {
       duelVsScale: f(a.duelVsScale, b.duelVsScale),
       duelAnswerWidth: f(a.duelAnswerWidth, b.duelAnswerWidth),
       duelAnswerHeight: f(a.duelAnswerHeight, b.duelAnswerHeight),
+      localDuelPanelHeight: f(a.localDuelPanelHeight, b.localDuelPanelHeight),
+      localDuelRingSize: f(a.localDuelRingSize, b.localDuelRingSize),
       youWinRewardWidth: f(a.youWinRewardWidth, b.youWinRewardWidth),
       youWinCardWidth: f(a.youWinCardWidth, b.youWinCardWidth),
     );

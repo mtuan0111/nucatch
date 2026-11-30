@@ -268,6 +268,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get joinRoomDescription => '输入房间代码以加入现有游戏';
 
   @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
+
+  @override
   String get hostRoom => '房主房间';
 
   @override

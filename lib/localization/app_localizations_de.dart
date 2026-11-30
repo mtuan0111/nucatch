@@ -281,6 +281,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gib einen Raumcode ein, um einem bestehenden Spiel beizutreten';
 
   @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
+
+  @override
   String get hostRoom => 'Host-Raum';
 
   @override

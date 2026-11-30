@@ -281,6 +281,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get joinRoomDescription => 'Nhập mã phòng để tham gia trận đấu';
 
   @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
+
+  @override
   String get hostRoom => 'Phòng Chủ';
 
   @override

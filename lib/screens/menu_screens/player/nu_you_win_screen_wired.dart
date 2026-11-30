@@ -87,7 +87,7 @@ class NuYouWinScreenWired extends StatelessWidget {
             children: [
               NuYouWinScreen(
                 onBack: () => _returnToMenu(context),
-                title: state.isWinner == false ? null : t.youWin,
+                title: state.isWinner == false ? t.youLose : t.youWin,
                 youScore: '${state.point}',
                 opponentScore: '${state.opponentScore}',
                 answer: state.correctEquationDisplay ?? state.expect ?? '',
