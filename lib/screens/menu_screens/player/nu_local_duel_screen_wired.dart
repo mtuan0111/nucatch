@@ -89,8 +89,6 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   int? _prevP2Life;
   NuRingFeedback _p2Feedback = NuRingFeedback.none;
 
-  CombatState? _prevCombatStateForTutorial;
-
   @override
   void initState() {
     super.initState();
@@ -180,14 +178,13 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
     _difficulty = seed.difficulty;
     // Both blocs are brand-new instances — any "previous state" cached from
     // the blocs this just replaced would otherwise get diffed against the
-    // new ones' first real emission (e.g. `_handleTutorialProgress`
-    // mistaking the fresh seed for "just scored" if the old bloc's last
-    // point happened to be lower).
+    // new ones' first real emission (e.g. `_handleFeedback` mistaking the
+    // fresh seed for "just scored" if the old bloc's last point happened to
+    // be lower).
     _prevP1Point = null;
     _prevP1Life = null;
     _prevP2Point = null;
     _prevP2Life = null;
-    _prevCombatStateForTutorial = null;
   }
 
   void _seedTutorialLocalDuel(TutorialCombatSeed seed) {
@@ -195,10 +192,6 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   }
 
   void _handleTutorialProgress(BuildContext context, CombatState state) {
-    final previous = _prevCombatStateForTutorial;
-    _prevCombatStateForTutorial = state;
-    if (previous == null) return;
-
     final tutorialCubit = context.read<TutorialCubit>();
     final tutorial = tutorialCubit.state;
     if (!tutorial.isActive ||
@@ -206,14 +199,23 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       return;
     }
 
+    // Checked against the seeded resting value (never a delta against the
+    // previous emission): reseeding swaps in a brand-new `CombatBloc`, and
+    // this listener's resubscription to it can race the seed event's own
+    // emission closely enough to miss it outright, making the real action's
+    // emission the first one this listener ever observes for the lesson.
+    // A delta against a possibly-missed prior state would then silently
+    // never fire — `point`/`isPlayerReady` are never set by the seed
+    // itself, so testing the absolute value is just as correct and immune
+    // to that race.
     switch (tutorial.lesson.key) {
       case 'LocalDuelTap':
-        if (state.point > previous.point) {
+        if (state.point > 0) {
           tutorialCubit.onActionResolved();
         }
         break;
       case 'LocalDuelRematch':
-        if (!previous.isPlayerReady && state.isPlayerReady) {
+        if (state.isPlayerReady) {
           tutorialCubit.onActionResolved();
         }
         break;

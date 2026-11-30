@@ -31,6 +31,7 @@ import 'package:nucatch/services/combat_ble_service.dart';
 import 'package:nucatch/services/fcm_service.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_gameplay_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_local_duel_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_pick_right_gameplay_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_select_play_mode_screen_wired.dart';
 import 'package:nucatch/widgets/global_tour_wrapper.dart';
@@ -222,8 +223,7 @@ void main() {
       if (cardWidget.onNext != null) {
         // nextLabel is the raw (non-uppercased) string passed to the
         // widget; NuPrimaryButton renders it UPPERCASE.
-        expect(
-            inCard(cardWidget.nextLabel?.toUpperCase() ?? nextText),
+        expect(inCard(cardWidget.nextLabel?.toUpperCase() ?? nextText),
             findsOneWidget,
             reason: '$label: Next button not tappable');
       }
@@ -315,6 +315,36 @@ void main() {
             reason: '$label: game not set up with "${seed.requirementString}"');
       }
       if (lesson.combatSeed case final seed?) {
+        if (lesson.hostScreen == TutorialHostScreen.localDuelScreen) {
+          // Local Duel seeds two independent `CombatBloc` instances held as
+          // plain State fields (`_p1Bloc`/`_p2Bloc`), not provided ambiently
+          // — there's no `BlocProvider.of<CombatBloc>` to read here. For an
+          // already-ended seed (`isWinner != null`) this checks the real
+          // rendered result text, unconditional on `state.hasGameEnded`. For
+          // a live seed there is no externally-observable rendering of the
+          // raw requirement to assert on: `SeedTutorialCombat` sets
+          // `status: TurnStatus.playing` (not `initial`), so
+          // `TurnState.isShowExpect` is always false and the ring shows
+          // `state.typing` (empty), never `requirementString` — by design,
+          // not something this check can or should assert past "the screen
+          // loaded". The seed's actual numeric correctness is instead proven
+          // downstream, by the real tap-to-answer on `LocalDuelTap` only
+          // being able to advance because tapping the key matching
+          // `expect` registers as correct.
+          final ok = await waitUntil(() {
+            final screen = find.byType(NuLocalDuelScreenWired);
+            if (screen.evaluate().isEmpty) return false;
+            if (seed.isWinner != null) {
+              return find.text(appL10n.youWin).evaluate().isNotEmpty &&
+                  find.text(appL10n.youLose).evaluate().isNotEmpty;
+            }
+            return true;
+          }, maxSeconds: 10);
+          expect(ok, isTrue,
+              reason: '$label: local duel screen not showing the expected '
+                  'seeded state');
+          return;
+        }
         final ok = await waitUntil(() {
           final screen = find.byType(NuCombatDuelScreenWired);
           if (screen.evaluate().isEmpty) return false;
@@ -391,6 +421,18 @@ void main() {
         expect(await waitFor(key, maxSeconds: 10), isTrue,
             reason: '$label: highlighted key not tappable');
         await tester.tap(key.first);
+      } else if (before.phase == TutorialPhase.explain &&
+          lesson.interaction == TutorialInteraction.tapButton &&
+          lesson.spotlight == TutorialSpotlight.localDuelReadyButton) {
+        // LocalDuelRematch reuses `tapButton` but has no
+        // `requiredButtonIndex` (that field is Pick Right's own) — it has
+        // exactly one real target, the Ready button, found by spotlight
+        // instead of an index.
+        final button =
+            find.byKey(TourKeys.localDuelReadyButtonKey).hitTestable();
+        expect(await waitFor(button, maxSeconds: 10), isTrue,
+            reason: '$label: highlighted Ready button not tappable');
+        await tester.tap(button.first);
       } else if (before.phase == TutorialPhase.explain &&
           lesson.interaction == TutorialInteraction.tapButton) {
         final button = find
