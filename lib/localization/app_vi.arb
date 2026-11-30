@@ -804,6 +804,15 @@
   "tourRuleCombatWinResult": "Bạn thắng! Làm đối thủ hết mạng sẽ kết thúc trận đấu với phần thắng thuộc về bạn.",
   "tourRuleCombatWrapUpTitle": "Hoàn thành Hướng dẫn!",
   "tourRuleCombatWrapUpDesc": "Đó là tất cả — Chơi đơn, Chọn Đúng, và Chế độ đối kháng. Chúc bạn may mắn!",
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
   "menuGreeting": "Thử thách trí nhớ và kỹ năng tính toán của bạn ngay lúc này!",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"

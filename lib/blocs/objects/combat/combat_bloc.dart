@@ -1798,9 +1798,10 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
 
     emit(CombatState(
       isHost: true,
-      isMyTurn: true,
-      isGameActive: true,
-      combatStatus: CombatStatus.playing,
+      isMyTurn: event.isWinner == null,
+      isGameActive: event.isWinner == null,
+      combatStatus:
+          event.isWinner == null ? CombatStatus.playing : CombatStatus.ended,
       difficultyModel: DifficultyModel.getModel(event.difficulty),
       level: event.level,
       lifeRemaining: event.lifeRemaining,
@@ -1813,9 +1814,11 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       typing: '',
       tapTimerRemaining: event.tapTimerSeconds ?? tapTimerDuration,
       isTutorial: true,
+      isWinner: event.isWinner,
+      gameEndReason: event.gameEndReason,
     ));
 
-    if (event.startTimer) {
+    if (event.startTimer && event.isWinner == null) {
       _startTapTimer(event.tapTimerSeconds);
     }
   }

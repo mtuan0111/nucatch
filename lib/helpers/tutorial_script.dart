@@ -1,19 +1,26 @@
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
     show Difficulty;
+import 'package:nucatch/blocs/objects/combat/combat_state.dart'
+    show GameEndReason;
 import 'package:nucatch/helpers/combat_tutorial_script.dart';
 import 'package:nucatch/helpers/const.dart' show KeyboardOption;
 import 'package:nucatch/helpers/tutorial_seeds.dart';
 
-enum TutorialArc { regular, pickRight, combat }
+enum TutorialArc { regular, pickRight, combat, localDuel }
 
 /// Which screen hosts `TutorialOverlay` for a given lesson. Combat spans two
 /// screens (the live match, then the end-game summary); regular/pick-right
 /// share `playScreen`/`gameOverScreen` since both live inside `PlayScreen`.
+/// `localDuelScreen` is the same-device "Pass & Play" screen — unlike remote
+/// Combat it never leaves that one screen (live play and its per-half result
+/// panel both render inside `NuLocalDuelScreenWired`), so it only needs one
+/// host value.
 enum TutorialHostScreen {
   playScreen,
   gameOverScreen,
   combatPlayScreen,
   combatGameEndScreen,
+  localDuelScreen,
 }
 
 enum TutorialSpotlight {
@@ -33,6 +40,7 @@ enum TutorialSpotlight {
   opponentLifePanel,
   gameOverSummary,
   combatResult,
+  localDuelReadyButton,
   wholeScreen,
 }
 
@@ -373,10 +381,69 @@ class TutorialScript {
     ),
   ];
 
+  static const List<TutorialLessonData> _localDuelLessons = [
+    TutorialLessonData(
+      key: 'LocalDuelWelcome',
+      arc: TutorialArc.localDuel,
+      hostScreen: TutorialHostScreen.localDuelScreen,
+      spotlight: TutorialSpotlight.wholeScreen,
+      combatSeed: TutorialCombatSeed(
+        requirementString: '4',
+        expect: '4',
+        level: 1,
+      ),
+    ),
+    TutorialLessonData(
+      key: 'LocalDuelTap',
+      arc: TutorialArc.localDuel,
+      hostScreen: TutorialHostScreen.localDuelScreen,
+      spotlight: TutorialSpotlight.keypadKey,
+      spotlightKey: KeyboardOption.four,
+      interaction: TutorialInteraction.tapKey,
+      requiredKey: KeyboardOption.four,
+      hasResultBeat: true,
+      resultSpotlight: TutorialSpotlight.wholeScreen,
+      // Same turn as LocalDuelWelcome, set up again so arriving here with
+      // Previous is still your turn with a "4" to tap.
+      combatSeed: TutorialCombatSeed(
+        requirementString: '4',
+        expect: '4',
+        level: 1,
+      ),
+    ),
+    TutorialLessonData(
+      key: 'LocalDuelRematch',
+      arc: TutorialArc.localDuel,
+      hostScreen: TutorialHostScreen.localDuelScreen,
+      spotlight: TutorialSpotlight.localDuelReadyButton,
+      interaction: TutorialInteraction.tapButton,
+      // Seeds both halves straight into their own post-match result panel
+      // (`isWinner` set here, mirrored onto the opponent's bloc by the
+      // wired screen) — no real second match is ever played out during the
+      // practice, only the real `CombatRestartReady` tap itself.
+      combatSeed: TutorialCombatSeed(
+        requirementString: '4',
+        expect: '4',
+        level: 1,
+        lifeRemaining: 3,
+        opponentLives: 0,
+        isWinner: true,
+        gameEndReason: GameEndReason.opponentLivesOut,
+      ),
+    ),
+    TutorialLessonData(
+      key: 'LocalDuelWrapUp',
+      arc: TutorialArc.localDuel,
+      hostScreen: TutorialHostScreen.localDuelScreen,
+      spotlight: TutorialSpotlight.wholeScreen,
+    ),
+  ];
+
   static const List<TutorialLessonData> lessons = [
     ..._regularLessons,
     ..._pickRightLessons,
     ..._combatLessons,
+    ..._localDuelLessons,
   ];
 
   static int get length => lessons.length;

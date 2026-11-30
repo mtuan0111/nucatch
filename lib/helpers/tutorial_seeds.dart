@@ -1,4 +1,7 @@
-import 'package:nucatch/blocs/navs/player/player_nav_state.dart' show Difficulty;
+import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
+    show Difficulty;
+import 'package:nucatch/blocs/objects/combat/combat_state.dart'
+    show GameEndReason;
 
 /// Pure seed data for `SeedTutorialTurn` (regular + pick-right arcs). No
 /// Flutter/bloc imports — mirrors `tutorial_scenarios.dart`'s "pure,
@@ -71,6 +74,13 @@ class TutorialCombatSeed {
   final double? tapTimerSeconds;
   final bool startTimer;
 
+  /// Non-null seeds straight into a finished match (`combatStatus.ended`)
+  /// instead of a live turn — used by the Local Duel rematch lesson, which
+  /// demos the post-match "Ready – Play Again" panel rather than any real
+  /// gameplay.
+  final bool? isWinner;
+  final GameEndReason? gameEndReason;
+
   const TutorialCombatSeed({
     this.difficulty = Difficulty.easy,
     required this.requirementString,
@@ -81,5 +91,7 @@ class TutorialCombatSeed {
     this.opponentScore = 0,
     this.tapTimerSeconds,
     this.startTimer = false,
+    this.isWinner,
+    this.gameEndReason,
   });
 }

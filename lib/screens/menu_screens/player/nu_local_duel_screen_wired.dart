@@ -7,13 +7,19 @@ import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
 import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
 import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/combat/combat_state.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/screens/nu_difficulty_screen.dart';
 import 'package:nucatch/design/screens/nu_local_duel_screen.dart';
 import 'package:nucatch/design/widgets/nu_number_ring.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/tour_keys.dart';
+import 'package:nucatch/helpers/tutorial_script.dart';
+import 'package:nucatch/helpers/tutorial_seeds.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/services/local_loopback_combat_service.dart';
 import 'package:nucatch/widgets/countdown_overlay.dart';
+import 'package:nucatch/widgets/tutorial_overlay.dart';
 
 /// Reverse lookup for [NuLocalDuelPlayerData.onDigit] — same digit→
 /// [KeyboardOption] mapping `nu_combat_duel_screen_wired.dart`'s own private
@@ -82,6 +88,137 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   int? _prevP2Point;
   int? _prevP2Life;
   NuRingFeedback _p2Feedback = NuRingFeedback.none;
+
+  CombatState? _prevCombatStateForTutorial;
+
+  @override
+  void initState() {
+    super.initState();
+    final tutorial = context.read<TutorialCubit>().state;
+    if (tutorial.isActive &&
+        tutorial.lesson.hostScreen == TutorialHostScreen.localDuelScreen &&
+        tutorial.lesson.combatSeed != null) {
+      // Direct field assignment, not `setState` — this runs before the
+      // first `build()`, which will already read these once assigned.
+      _applyTutorialSeed(tutorial.lesson.combatSeed!);
+    }
+  }
+
+  /// [GameEndReason] has no "my"/"opponent" perspective of its own — mirrors
+  /// `combat_bloc.dart`'s private `_stringToGameEndReason(swapPerspective:
+  /// true)` mapping so player 2's seeded result reads correctly from their
+  /// own side (if player 1 lost because *their* lives ran out, player 2 won
+  /// because the *opponent's* lives ran out).
+  GameEndReason? _swapPerspective(GameEndReason? reason) {
+    switch (reason) {
+      case GameEndReason.myLivesOut:
+        return GameEndReason.opponentLivesOut;
+      case GameEndReason.opponentLivesOut:
+        return GameEndReason.myLivesOut;
+      case GameEndReason.myAway:
+        return GameEndReason.opponentAway;
+      case GameEndReason.opponentAway:
+        return GameEndReason.myAway;
+      case null:
+      case GameEndReason.opponentDisconnected:
+      case GameEndReason.timeout:
+        return reason;
+    }
+  }
+
+  /// Seeds both halves for the in-game tutorial's `localDuel` arc, bypassing
+  /// the real difficulty-picker and match-start flow entirely (mirrors how
+  /// `nu_combat_duel_screen_wired.dart`'s `_seedTutorialCombat` bypasses
+  /// real BLE pairing) — player 1 always gets [seed] itself; player 2 only
+  /// gets seeded (into the perspective-mirrored opposite result) when
+  /// [seed] seeds straight into a finished match (`LocalDuelRematch`).
+  /// Welcome/Tap leave player 2 at its default, inactive "waiting" state.
+  void _applyTutorialSeed(TutorialCombatSeed seed) {
+    final pair = LocalLoopbackCombatService.pair();
+    final audio = context.read<AudioBloc>();
+    final vibration = context.read<VibrationBloc>();
+
+    final p1Bloc = CombatBloc(
+      roomService: pair.host,
+      audioBloc: audio,
+      vibrationBloc: vibration,
+    )..add(SeedTutorialCombat(
+        difficulty: seed.difficulty,
+        requirementString: seed.requirementString,
+        expect: seed.expect,
+        level: seed.level,
+        lifeRemaining: seed.lifeRemaining,
+        opponentLives: seed.opponentLives,
+        opponentScore: seed.opponentScore,
+        tapTimerSeconds: seed.tapTimerSeconds,
+        startTimer: seed.startTimer,
+        isWinner: seed.isWinner,
+        gameEndReason: seed.gameEndReason,
+      ));
+    final p2Bloc = CombatBloc(
+      roomService: pair.guest,
+      audioBloc: audio,
+      vibrationBloc: vibration,
+    );
+    if (seed.isWinner != null) {
+      p2Bloc.add(SeedTutorialCombat(
+        difficulty: seed.difficulty,
+        requirementString: seed.requirementString,
+        expect: seed.expect,
+        level: seed.level,
+        lifeRemaining: seed.opponentLives,
+        opponentLives: seed.lifeRemaining,
+        isWinner: !seed.isWinner!,
+        gameEndReason: _swapPerspective(seed.gameEndReason),
+      ));
+    }
+
+    _p1Bloc?.close();
+    _p2Bloc?.close();
+    _p1Bloc = p1Bloc;
+    _p2Bloc = p2Bloc;
+    _difficulty = seed.difficulty;
+    // Both blocs are brand-new instances — any "previous state" cached from
+    // the blocs this just replaced would otherwise get diffed against the
+    // new ones' first real emission (e.g. `_handleTutorialProgress`
+    // mistaking the fresh seed for "just scored" if the old bloc's last
+    // point happened to be lower).
+    _prevP1Point = null;
+    _prevP1Life = null;
+    _prevP2Point = null;
+    _prevP2Life = null;
+    _prevCombatStateForTutorial = null;
+  }
+
+  void _seedTutorialLocalDuel(TutorialCombatSeed seed) {
+    setState(() => _applyTutorialSeed(seed));
+  }
+
+  void _handleTutorialProgress(BuildContext context, CombatState state) {
+    final previous = _prevCombatStateForTutorial;
+    _prevCombatStateForTutorial = state;
+    if (previous == null) return;
+
+    final tutorialCubit = context.read<TutorialCubit>();
+    final tutorial = tutorialCubit.state;
+    if (!tutorial.isActive ||
+        tutorial.lesson.hostScreen != TutorialHostScreen.localDuelScreen) {
+      return;
+    }
+
+    switch (tutorial.lesson.key) {
+      case 'LocalDuelTap':
+        if (state.point > previous.point) {
+          tutorialCubit.onActionResolved();
+        }
+        break;
+      case 'LocalDuelRematch':
+        if (!previous.isPlayerReady && state.isPlayerReady) {
+          tutorialCubit.onActionResolved();
+        }
+        break;
+    }
+  }
 
   void _start(Difficulty difficulty) {
     if (_difficulty != null) return;
@@ -207,6 +344,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
     required String opponentLabel,
     required CombatBloc bloc,
     required AppLocalizations t,
+    required bool isPlayerOne,
   }) {
     return NuLocalDuelResultData(
       title: state.isWinner == false ? t.youLose : t.youWin,
@@ -224,6 +362,11 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       mainMenuLabel: t.mainMenu,
       onReady: () => bloc.add(CombatRestartReady(isReady: true)),
       onMainMenu: _backToMenu,
+      // Only player 1's button ever carries the spotlight key — a
+      // `GlobalKey` can only back one mounted widget at a time, and both
+      // halves' result panels can be on screen together (the in-game
+      // tutorial's rematch lesson seeds both at once).
+      readyButtonKey: isPlayerOne ? TourKeys.localDuelReadyButtonKey : null,
     );
   }
 
@@ -261,9 +404,20 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       },
       onShuffle: canPassTurn ? () => bloc.add(CombatTurnPassed()) : null,
       onMenuOpen: _toggleMenu,
+      // Only player 1's keypad ever carries spotlight keys — same
+      // single-mounted-widget constraint as `readyButtonKey` above.
+      digitKeys: isPlayerOne
+          ? (TourKeys.keypadKeys.map(
+              (option, key) => MapEntry(keyboardArray[option]!, key),
+            )..removeWhere((digit, _) => digit < 0 || digit > 9))
+          : null,
       result: state.hasGameEnded
           ? _resultFor(state,
-              myLabel: label, opponentLabel: opponentLabel, bloc: bloc, t: t)
+              myLabel: label,
+              opponentLabel: opponentLabel,
+              bloc: bloc,
+              t: t,
+              isPlayerOne: isPlayerOne)
           : null,
     );
   }
@@ -278,6 +432,24 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+
+    // Wraps the whole screen (including the difficulty-picker branch below,
+    // which the very first seed needs to skip past) so Previous/Next
+    // between localDuel lessons reseeds both halves the same way
+    // `nu_combat_duel_screen_wired.dart`'s own top-level listener does.
+    return BlocListener<TutorialCubit, TutorialState>(
+      listenWhen: (previous, current) =>
+          current.isActive &&
+          current.lesson.hostScreen == TutorialHostScreen.localDuelScreen &&
+          current.lesson.combatSeed != null &&
+          (previous.seedToken != current.seedToken || !previous.isActive),
+      listener: (context, state) =>
+          _seedTutorialLocalDuel(state.lesson.combatSeed!),
+      child: _buildBody(context, t),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, AppLocalizations t) {
     final p1Bloc = _p1Bloc;
     final p2Bloc = _p2Bloc;
 
@@ -292,50 +464,58 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       );
     }
 
-    return BlocListener<CombatBloc, CombatState>(
-      bloc: p1Bloc,
-      listener: (context, state) => _handleFeedback(state, isPlayerOne: true),
-      child: BlocListener<CombatBloc, CombatState>(
-        bloc: p2Bloc,
-        listener: (context, state) =>
-            _handleFeedback(state, isPlayerOne: false),
-        child: BlocBuilder<CombatBloc, CombatState>(
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CombatBloc, CombatState>(
           bloc: p1Bloc,
-          builder: (context, p1State) => BlocBuilder<CombatBloc, CombatState>(
-            bloc: p2Bloc,
-            builder: (context, p2State) {
-              const player1Label = 'Player 1';
-              const player2Label = 'Player 2';
-              final introState = p1State.combatStatus == CombatStatus.intro
-                  ? p1State
-                  : (p2State.combatStatus == CombatStatus.intro
-                      ? p2State
-                      : null);
+          listener: (context, state) =>
+              _handleFeedback(state, isPlayerOne: true),
+        ),
+        BlocListener<CombatBloc, CombatState>(
+          bloc: p2Bloc,
+          listener: (context, state) =>
+              _handleFeedback(state, isPlayerOne: false),
+        ),
+        BlocListener<CombatBloc, CombatState>(
+          bloc: p1Bloc,
+          listener: (context, state) => _handleTutorialProgress(context, state),
+        ),
+      ],
+      child: BlocBuilder<CombatBloc, CombatState>(
+        bloc: p1Bloc,
+        builder: (context, p1State) => BlocBuilder<CombatBloc, CombatState>(
+          bloc: p2Bloc,
+          builder: (context, p2State) {
+            const player1Label = 'Player 1';
+            const player2Label = 'Player 2';
+            final introState = p1State.combatStatus == CombatStatus.intro
+                ? p1State
+                : (p2State.combatStatus == CombatStatus.intro ? p2State : null);
 
-              return Stack(
-                children: [
-                  NuLocalDuelScreen(
-                    player1: _dataFor(
-                      p1State,
-                      label: player1Label,
-                      opponentLabel: player2Label,
-                      isPlayerOne: true,
-                      t: t,
-                    ),
-                    player2: _dataFor(
-                      p2State,
-                      label: player2Label,
-                      opponentLabel: player1Label,
-                      isPlayerOne: false,
-                      t: t,
-                    ),
+            return Stack(
+              children: [
+                NuLocalDuelScreen(
+                  player1: _dataFor(
+                    p1State,
+                    label: player1Label,
+                    opponentLabel: player2Label,
+                    isPlayerOne: true,
+                    t: t,
                   ),
-                  if (introState != null)
-                    CountdownOverlay(seconds: introState.countDown),
-                ],
-              );
-            },
-          ),
+                  player2: _dataFor(
+                    p2State,
+                    label: player2Label,
+                    opponentLabel: player1Label,
+                    isPlayerOne: false,
+                    t: t,
+                  ),
+                ),
+                if (introState != null)
+                  CountdownOverlay(seconds: introState.countDown),
+                const TutorialOverlay(),
+              ],
+            );
+          },
         ),
       ),
     );

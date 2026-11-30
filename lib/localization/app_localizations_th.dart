@@ -816,6 +816,38 @@ class AppLocalizationsTh extends AppLocalizations {
       'นั่นคือทั้งหมด — โหมดเล่นคนเดียว, เลือกคำตอบที่ถูก, และ โหมดต่อสู้ ขอให้โชคดี!';
 
   @override
+  String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
+
+  @override
+  String get tourRuleLocalDuelWelcomeDesc =>
+      'No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.';
+
+  @override
+  String get tourRuleLocalDuelTapTitle => 'Your Turn, Your Side';
+
+  @override
+  String get tourRuleLocalDuelTapDesc =>
+      'Tap your target on your own keypad, just like Combat — your opponent\'s half stays untouched.';
+
+  @override
+  String get tourRuleLocalDuelTapResult =>
+      'Correct! Your score ticks up on your own half of the screen.';
+
+  @override
+  String get tourRuleLocalDuelRematchTitle => 'Ready for Round Two?';
+
+  @override
+  String get tourRuleLocalDuelRematchDesc =>
+      'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
+
+  @override
+  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+
+  @override
+  String get tourRuleLocalDuelWrapUpDesc =>
+      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+
+  @override
   String get menuGreeting => 'ทดสอบความจำและทักษะคณิตศาสตร์ของคุณวันนี้!';
 
   @override

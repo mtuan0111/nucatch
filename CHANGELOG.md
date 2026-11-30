@@ -1,3 +1,56 @@
+## Released on: 30/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 105          | 1                 | 2.8.18  |
+| iOS      | 104          | 1                 | 2.8.18  |
+
+### Release note:
+- Added local duel combat mode (1-v-1 on a single device, phone and tablet layouts); general improvements and bug fixes
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.18 - 105 / 2.8.18 - 104 _ Added local duel combat mode; general improvements and bug fixes`
+
+#### Brief for Store's new update:
+
+_ New: Local Duel mode — challenge a friend to 1-v-1 Combat on a single device, with layouts tuned for phone and tablet.
+_ General improvements and bug fixes for a smoother experience.
+_ Mới: Chế độ Đấu tay đôi tại chỗ — thử tài 1 chọi 1 với bạn ngay trên một thiết bị, bố cục được tối ưu cho điện thoại và máy tính bảng.
+_ Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.18.1 --build-number=105 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.18 --build-number=104.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.18 --build-number=105 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.18 --build-number=104 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.18.1 build_number:105)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.18 build_number:104.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.18 build_number:105 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.18 build_number:104 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 24/11/2026
 ### Version:
 | Platform | Build Number | Test Build Number | Version |

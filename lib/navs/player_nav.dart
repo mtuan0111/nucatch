@@ -35,7 +35,8 @@ class _PlayerNavState extends State<PlayerNav> {
       final tutorial = context.read<TutorialCubit>().state;
       if (!tutorial.isActive) return;
       final playerNavCubit = context.read<PlayerNavCubit>();
-      if (tutorial.lesson.arc == TutorialArc.combat) {
+      if (tutorial.lesson.arc == TutorialArc.combat ||
+          tutorial.lesson.arc == TutorialArc.localDuel) {
         playerNavCubit.selectPlayMode(PlayMode.combat);
       } else if (tutorial.lesson.hostScreen == TutorialHostScreen.playScreen) {
         playerNavCubit.showPlay(playMode: PlayMode.solo);
@@ -65,13 +66,19 @@ class _PlayerNavState extends State<PlayerNav> {
                 previous.lesson.hostScreen != TutorialHostScreen.playScreen ||
                 (previous.seedToken != current.seedToken &&
                     context.read<PlayerNavCubit>().state is GameOverState));
-        // Cross-arc hand-off into Combat, skipping Setup/Host/SetDifficulty.
-        final enteringCombat = current.lesson.arc == TutorialArc.combat &&
-            (!previous.isActive || previous.lesson.arc != TutorialArc.combat);
+        // Cross-arc hand-off into Combat, skipping Setup/Host/SetDifficulty
+        // — localDuel shares the same hand-off (it also lives under
+        // `CombatNav`, skipping straight to its own screen instead).
+        final enteringCombat = (current.lesson.arc == TutorialArc.combat ||
+                current.lesson.arc == TutorialArc.localDuel) &&
+            (!previous.isActive ||
+                (previous.lesson.arc != TutorialArc.combat &&
+                    previous.lesson.arc != TutorialArc.localDuel));
         return enteringPlayScreen || enteringCombat;
       },
       listener: (context, state) {
-        if (state.lesson.arc == TutorialArc.combat) {
+        if (state.lesson.arc == TutorialArc.combat ||
+            state.lesson.arc == TutorialArc.localDuel) {
           context.read<PlayerNavCubit>().selectPlayMode(PlayMode.combat);
         } else {
           context.read<PlayerNavCubit>().showPlay(playMode: PlayMode.solo);

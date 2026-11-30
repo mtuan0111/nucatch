@@ -54,6 +54,12 @@ class NuLocalDuelPlayerData {
   final VoidCallback? onShuffle;
   final VoidCallback? onMenuOpen;
 
+  /// Optional tour-spotlight keys for this half's keypad digits — same
+  /// `Map<int, Key>` shape [NuKeypad.digitKeys] takes, forwarded straight
+  /// through. Only ever non-null while the in-game tutorial is seeding this
+  /// half (see `nu_local_duel_screen_wired.dart`).
+  final Map<int, Key>? digitKeys;
+
   /// Non-null once this player's match has ended — [_playerHalf] swaps this
   /// half's live gameplay panel/ring/keypad for [NuLocalDuelResultData]'s
   /// result + rematch content instead, still inside the same half-box and
@@ -75,6 +81,7 @@ class NuLocalDuelPlayerData {
     this.onDigit,
     this.onShuffle,
     this.onMenuOpen,
+    this.digitKeys,
     this.result,
   });
 }
@@ -117,6 +124,11 @@ class NuLocalDuelResultData {
   final VoidCallback? onReady;
   final VoidCallback? onMainMenu;
 
+  /// Optional tour-spotlight key for the "Ready – Play Again" button —
+  /// only ever non-null while the in-game tutorial's rematch lesson is
+  /// seeding this half (see `nu_local_duel_screen_wired.dart`).
+  final Key? readyButtonKey;
+
   const NuLocalDuelResultData({
     this.title = 'You Win!',
     this.myLabel = 'Player 1',
@@ -133,6 +145,7 @@ class NuLocalDuelResultData {
     this.mainMenuLabel = 'Main menu',
     this.onReady,
     this.onMainMenu,
+    this.readyButtonKey,
   });
 }
 
@@ -285,6 +298,7 @@ class NuLocalDuelScreen extends StatelessWidget {
         onDigit: data.active ? (d) => data.onDigit?.call('$d') : null,
         onFn: data.active ? data.onShuffle : null,
         onAction: data.active ? data.onMenuOpen : null,
+        digitKeys: data.digitKeys,
       ),
     );
 
@@ -404,6 +418,7 @@ class NuLocalDuelScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12), // --nu-space-3
                         NuPrimaryButton(
+                          key: result.readyButtonKey,
                           label: result.readyButtonLabel,
                           caps: false,
                           size: NuButtonSize.compact,

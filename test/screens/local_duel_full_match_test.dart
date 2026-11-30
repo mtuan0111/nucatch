@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/theme/nu_theme_id.dart';
 import 'package:nucatch/design/theme/nu_theme_registry.dart';
 import 'package:nucatch/design/widgets/nu_keypad.dart';
@@ -28,7 +29,10 @@ class _SilentVibration implements VibrationBloc {
 /// Wraps [NuLocalDuelScreenWired] with the ambient ctx it reads
 /// (`context.read<AudioBloc>()`/`context.read<VibrationBloc>()` in
 /// `_start()`, `context.read<CombatNavCubit>()` for the difficulty screen's
-/// back action and the end-dialog's "Main menu" button) plus the
+/// back action and the end-dialog's "Main menu" button, `context.read<
+/// TutorialCubit>()` in `initState()` to check whether a practice lesson
+/// seeded this screen — inactive by default here, same ambient-provider
+/// assumption as every other `*ScreenWired` class) plus the
 /// MaterialApp/theme/localization shell every `Nu*` screen needs — same
 /// `NuThemeRegistry.of(NuThemeId.tealGlow)` + `AppLocalizations.delegate`
 /// wiring as `test/design/nu_difficulty_screen_test.dart`.
@@ -46,7 +50,10 @@ Widget _wrap(Widget child) {
         value: _SilentVibration(),
         child: BlocProvider<CombatNavCubit>(
           create: (_) => CombatNavCubit(),
-          child: child,
+          child: BlocProvider<TutorialCubit>(
+            create: (_) => TutorialCubit(),
+            child: child,
+          ),
         ),
       ),
     ),

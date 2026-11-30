@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.17.1",
-            "versionCode": 104,
+            "versionName": "2.8.18.1",
+            "versionCode": 105,
             "releaseNotes": {
-                "en-US": "General improvements and bug fixes for a smoother experience.",
-                "vi-VN": "Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
+                "en-US": "New: Local Duel mode — challenge a friend to 1-v-1 Combat on a single device, with layouts tuned for phone and tablet. General improvements and bug fixes for a smoother experience.",
+                "vi-VN": "Mới: Chế độ Đấu tay đôi tại chỗ — thử tài 1 chọi 1 với bạn ngay trên một thiết bị, bố cục được tối ưu cho điện thoại và máy tính bảng. Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.17",
-            "versionCode": 104,
+            "versionName": "2.8.18",
+            "versionCode": 105,
             "releaseNotes": {
-                "en-US": "General improvements and bug fixes for a smoother experience.",
-                "vi-VN": "Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
+                "en-US": "New: Local Duel mode — challenge a friend to 1-v-1 Combat on a single device, with layouts tuned for phone and tablet. General improvements and bug fixes for a smoother experience.",
+                "vi-VN": "Mới: Chế độ Đấu tay đôi tại chỗ — thử tài 1 chọi 1 với bạn ngay trên một thiết bị, bố cục được tối ưu cho điện thoại và máy tính bảng. Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.17",
-            "buildNumber": "103.1",
+            "versionName": "2.8.18",
+            "buildNumber": "104.1",
             "releaseNotes": {
-                "en-US": "General improvements and bug fixes for a smoother experience.",
-                "vi-VN": "Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
+                "en-US": "New: Local Duel mode — challenge a friend to 1-v-1 Combat on a single device, with layouts tuned for phone and tablet. General improvements and bug fixes for a smoother experience.",
+                "vi-VN": "Mới: Chế độ Đấu tay đôi tại chỗ — thử tài 1 chọi 1 với bạn ngay trên một thiết bị, bố cục được tối ưu cho điện thoại và máy tính bảng. Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.17",
-            "buildNumber": "103",
+            "versionName": "2.8.18",
+            "buildNumber": "104",
             "releaseNotes": {
-                "en-US": "General improvements and bug fixes for a smoother experience.",
-                "vi-VN": "Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
+                "en-US": "New: Local Duel mode — challenge a friend to 1-v-1 Combat on a single device, with layouts tuned for phone and tablet. General improvements and bug fixes for a smoother experience.",
+                "vi-VN": "Mới: Chế độ Đấu tay đôi tại chỗ — thử tài 1 chọi 1 với bạn ngay trên một thiết bị, bố cục được tối ưu cho điện thoại và máy tính bảng. Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-11-24T00:00:00+07:00",
+        "lastUpdated": "2026-11-30T00:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

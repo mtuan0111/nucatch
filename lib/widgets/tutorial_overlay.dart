@@ -72,6 +72,8 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
         return getRectForKeys([TourKeys.gameOverSummaryKey]);
       case TutorialSpotlight.combatResult:
         return getRectForKeys([TourKeys.combatResultKey]);
+      case TutorialSpotlight.localDuelReadyButton:
+        return getRectForKeys([TourKeys.localDuelReadyButtonKey]);
       case TutorialSpotlight.wholeScreen:
         return Rect.zero;
     }

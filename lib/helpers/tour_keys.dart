@@ -60,6 +60,10 @@ class TourKeys {
   /// The trophy / answer / reason block on `CombatGameEndScreen`.
   static GlobalKey combatResultKey = GlobalKey();
 
+  /// The "Ready – Play Again" button on the Local Duel screen's per-half
+  /// result panel (`NuLocalDuelResultData`).
+  static GlobalKey localDuelReadyButtonKey = GlobalKey();
+
   /// Regenerates every key. Integration tests that call `app.main()` more
   /// than once within a single test binary reuse stale `GlobalKey`s across
   /// fresh widget trees, which Flutter can silently fail to reattach — call
@@ -84,6 +88,7 @@ class TourKeys {
     combatModeCardKey = GlobalKey();
     gameOverSummaryKey = GlobalKey();
     combatResultKey = GlobalKey();
+    localDuelReadyButtonKey = GlobalKey();
   }
 }
 

@@ -74,6 +74,7 @@ abstract final class TourProgress {
       TutorialArc.regular => lang(context).tourChapterRegular,
       TutorialArc.pickRight => lang(context).pickRightTitle,
       TutorialArc.combat => lang(context).combatMode,
+      TutorialArc.localDuel => lang(context).combatLocalDuel,
     };
     return '$part · $position / $count';
   }

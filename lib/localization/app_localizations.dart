@@ -1550,6 +1550,60 @@ abstract class AppLocalizations {
   /// **'That\'s everything — Solo, Pick Right, and Combat. Good luck out there!'**
   String get tourRuleCombatWrapUpDesc;
 
+  /// In-game tutorial: local duel welcome title
+  ///
+  /// In en, this message translates to:
+  /// **'Pass & Play, Same Device'**
+  String get tourRuleLocalDuelWelcomeTitle;
+
+  /// In-game tutorial: local duel welcome description
+  ///
+  /// In en, this message translates to:
+  /// **'No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.'**
+  String get tourRuleLocalDuelWelcomeDesc;
+
+  /// In-game tutorial: local duel tap title
+  ///
+  /// In en, this message translates to:
+  /// **'Your Turn, Your Side'**
+  String get tourRuleLocalDuelTapTitle;
+
+  /// In-game tutorial: local duel tap description
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your target on your own keypad, just like Combat — your opponent\'s half stays untouched.'**
+  String get tourRuleLocalDuelTapDesc;
+
+  /// In-game tutorial: local duel tap result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Correct! Your score ticks up on your own half of the screen.'**
+  String get tourRuleLocalDuelTapResult;
+
+  /// In-game tutorial: local duel rematch title
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for Round Two?'**
+  String get tourRuleLocalDuelRematchTitle;
+
+  /// In-game tutorial: local duel rematch description
+  ///
+  /// In en, this message translates to:
+  /// **'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.'**
+  String get tourRuleLocalDuelRematchDesc;
+
+  /// In-game tutorial: local duel wrap-up title
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorial Complete!'**
+  String get tourRuleLocalDuelWrapUpTitle;
+
+  /// In-game tutorial: local duel wrap-up description
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!'**
+  String get tourRuleLocalDuelWrapUpDesc;
+
   /// Greeting message on the main menu
   ///
   /// In en, this message translates to:

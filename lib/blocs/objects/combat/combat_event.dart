@@ -278,6 +278,11 @@ class SeedTutorialCombat extends CombatEvent {
   final double? tapTimerSeconds;
   final bool startTimer;
 
+  /// Non-null seeds straight into a finished match instead of a live turn
+  /// — see `TutorialCombatSeed.isWinner`.
+  final bool? isWinner;
+  final GameEndReason? gameEndReason;
+
   SeedTutorialCombat({
     this.difficulty = Difficulty.easy,
     required this.requirementString,
@@ -289,6 +294,8 @@ class SeedTutorialCombat extends CombatEvent {
     this.opponentScore = 0,
     this.tapTimerSeconds,
     this.startTimer = false,
+    this.isWinner,
+    this.gameEndReason,
   });
 }
 

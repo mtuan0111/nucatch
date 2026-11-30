@@ -1072,6 +1072,42 @@
   "@tourRuleCombatWrapUpDesc": {
     "description": "In-game tutorial: combat wrap-up description"
   },
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "@tourRuleLocalDuelWelcomeTitle": {
+    "description": "In-game tutorial: local duel welcome title"
+  },
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "@tourRuleLocalDuelWelcomeDesc": {
+    "description": "In-game tutorial: local duel welcome description"
+  },
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "@tourRuleLocalDuelTapTitle": {
+    "description": "In-game tutorial: local duel tap title"
+  },
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "@tourRuleLocalDuelTapDesc": {
+    "description": "In-game tutorial: local duel tap description"
+  },
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "@tourRuleLocalDuelTapResult": {
+    "description": "In-game tutorial: local duel tap result beat"
+  },
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "@tourRuleLocalDuelRematchTitle": {
+    "description": "In-game tutorial: local duel rematch title"
+  },
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "@tourRuleLocalDuelRematchDesc": {
+    "description": "In-game tutorial: local duel rematch description"
+  },
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "@tourRuleLocalDuelWrapUpTitle": {
+    "description": "In-game tutorial: local duel wrap-up title"
+  },
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
+  "@tourRuleLocalDuelWrapUpDesc": {
+    "description": "In-game tutorial: local duel wrap-up description"
+  },
   "menuGreeting": "Test your memory and math skills today!",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"

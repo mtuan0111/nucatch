@@ -46,6 +46,14 @@ String tutorialLessonTitle(BuildContext context, TutorialLessonData lesson) {
       return lang(context).tourRuleCombatWinTitle;
     case 'CombatWrapUp':
       return lang(context).tourRuleCombatWrapUpTitle;
+    case 'LocalDuelWelcome':
+      return lang(context).tourRuleLocalDuelWelcomeTitle;
+    case 'LocalDuelTap':
+      return lang(context).tourRuleLocalDuelTapTitle;
+    case 'LocalDuelRematch':
+      return lang(context).tourRuleLocalDuelRematchTitle;
+    case 'LocalDuelWrapUp':
+      return lang(context).tourRuleLocalDuelWrapUpTitle;
   }
   return lesson.key;
 }
@@ -113,6 +121,16 @@ String tutorialLessonDescription(
           : lang(context).tourRuleCombatWinDesc;
     case 'CombatWrapUp':
       return lang(context).tourRuleCombatWrapUpDesc;
+    case 'LocalDuelWelcome':
+      return lang(context).tourRuleLocalDuelWelcomeDesc;
+    case 'LocalDuelTap':
+      return useResult
+          ? lang(context).tourRuleLocalDuelTapResult
+          : lang(context).tourRuleLocalDuelTapDesc;
+    case 'LocalDuelRematch':
+      return lang(context).tourRuleLocalDuelRematchDesc;
+    case 'LocalDuelWrapUp':
+      return lang(context).tourRuleLocalDuelWrapUpDesc;
   }
   return '';
 }

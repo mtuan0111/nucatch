@@ -42,8 +42,11 @@ class _CombatNavState extends State<CombatNav> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final tutorial = context.read<TutorialCubit>().state;
-      if (tutorial.isActive && tutorial.lesson.arc == TutorialArc.combat) {
+      if (!tutorial.isActive) return;
+      if (tutorial.lesson.arc == TutorialArc.combat) {
         context.read<CombatNavCubit>().showPlaying();
+      } else if (tutorial.lesson.arc == TutorialArc.localDuel) {
+        context.read<CombatNavCubit>().showLocalDuel();
       }
     });
   }
@@ -83,6 +86,20 @@ class _CombatNavState extends State<CombatNav> {
                     !previous.isActive),
             listener: (context, state) {
               context.read<CombatNavCubit>().showPlaying();
+            },
+          ),
+          // localDuel-arc entry gate: same idea as combat's own gate above,
+          // landing straight on the same-device "Pass & Play" screen
+          // instead — it never visits the real difficulty picker either
+          // (`nu_local_duel_screen_wired.dart` seeds both halves directly).
+          BlocListener<TutorialCubit, TutorialState>(
+            listenWhen: (previous, current) =>
+                current.isActive &&
+                current.lesson.arc == TutorialArc.localDuel &&
+                (previous.lesson.arc != TutorialArc.localDuel ||
+                    !previous.isActive),
+            listener: (context, state) {
+              context.read<CombatNavCubit>().showLocalDuel();
             },
           ),
           // Previous back into a lesson played on the live match screen
