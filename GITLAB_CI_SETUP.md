@@ -498,7 +498,7 @@ Edit the version in `.gitlab-ci.yml`:
 
 ```yaml
 variables:
-  FLUTTER_VERSION: "3.24.5"  # Change this
+  FLUTTER_VERSION: "3.50.1"  # Change this
 ```
 
 ### Adding Pre-deployment Tests

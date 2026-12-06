@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **NuCatch** is a Flutter mental-math game: players match a target number/expression against a time limit across difficulty levels, with solo and 1-v-1 Combat modes, leaderboards, a two-part onboarding tour, AdMob, and Firebase. State management is the BLoC pattern (`flutter_bloc`). The UI is built on **Teal Glow**, a from-scratch `Nu*` design system (`lib/design/`) that replaced the original skeleton_core-styled screens — see "Design system" below. It supports phones and tablets in both orientations; foldable-specific layout (hinge-splitting, fold-aware keypad clamping) shipped against the pre-redesign screens and has **not** been re-ported to the current Nu screens yet — see `docs/FOLDABLE_SUPPORT_PLAN.md` §5c.
 
-CI pins **Flutter 3.24.5** (`.gitlab-ci.yml`); the Dart SDK constraint is `>=3.2.5 <4.0.0`. The code uses Dart 3 records and patterns.
+CI pins **Flutter 3.50.1** (`.gitlab-ci.yml`); the Dart SDK constraint is `>=3.2.5 <4.0.0`. The code uses Dart 3 records and patterns.
 
 ## Where things are documented
 
