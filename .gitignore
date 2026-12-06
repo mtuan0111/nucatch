@@ -82,3 +82,8 @@ AuthKey_*.p8
 **/fastlane/Preview.html
 **/fastlane/test_output/
 **/fastlane/README.md.bak
+
+# Agent-tree working artifacts (contracts/specs) — ephemeral, not shared knowledge.
+# docs/build-issues/*.md is intentionally NOT ignored — that's committed team knowledge.
+.agents/handoffs/
+.agents/specs/

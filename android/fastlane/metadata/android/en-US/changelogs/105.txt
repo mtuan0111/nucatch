@@ -1,0 +1,2 @@
+• New: Local Duel mode — challenge a friend to 1-v-1 Combat on a single device, with layouts tuned for phone and tablet.
+• General improvements and bug fixes for a smoother experience.
