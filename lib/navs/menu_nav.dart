@@ -37,6 +37,38 @@ class MenuNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final settingBloc = context.read<SettingBloc>();
 
+    // A root-scoped AudioBloc for menu background music, separate from the
+    // per-game AudioBloc `playScreenBuilder` creates below for SFX — this
+    // one lives as long as `MenuNav` itself (the whole app's menu root, see
+    // `main.dart`'s `menuNavBuilder`), so a looping track survives
+    // navigating between Home/Settings/About/TopScore.
+    return BlocProvider<AudioBloc>(
+      create: (context) {
+        final settingState = settingBloc.state;
+        return AudioBloc()
+          ..add(SetAudioVolume(
+              volume: settingState.isMuted ? 0.0 : settingState.vol / 10));
+      },
+      child: BlocListener<SettingBloc, SettingState>(
+        listenWhen: (previous, current) =>
+            previous.vol != current.vol || previous.isMuted != current.isMuted,
+        listener: (context, state) {
+          context.read<AudioBloc>().add(
+              SetAudioVolume(volume: state.isMuted ? 0.0 : state.vol / 10));
+        },
+        child: _MenuNavCore(settingBloc: settingBloc),
+      ),
+    );
+  }
+}
+
+class _MenuNavCore extends StatelessWidget {
+  final SettingBloc settingBloc;
+
+  const _MenuNavCore({required this.settingBloc});
+
+  @override
+  Widget build(BuildContext context) {
     return core_nav.MenuNav(
       menuScreenBuilder: (_) => const NuHomeScreenWired(),
       menuArrayBuilder: (ctx) => menuArray(ctx),

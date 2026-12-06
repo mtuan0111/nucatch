@@ -36,6 +36,9 @@ class NuHomeScreenWired extends StatefulWidget {
 }
 
 class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
+  static const _menuMusicAsset =
+      'cyberwave-orchestra-puzzle-game-loop-bright-casual-video-game-music-249201.mp3';
+
   final AuthServices _authServices = AuthServices();
   Difficulty? _savedDifficulty;
   String _version = '';
@@ -54,6 +57,16 @@ class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
     context.read<TurnRecordedListBloc>().add(
           LoadDataByPeriod(period: RankingPeriod.all, userId: _currentUserId),
         );
+    // `NuHomeScreenWired` is the base page of `MenuNav`'s internal
+    // `Navigator` (see `lib/navs/menu_nav.dart`) and is never disposed while
+    // the app is running, so this fires once per app session.
+    context.read<AudioBloc>().add(PlayMusic(asset: _menuMusicAsset));
+  }
+
+  @override
+  void dispose() {
+    context.read<AudioBloc>().add(StopMusic());
+    super.dispose();
   }
 
   Future<void> _loadSavedDifficulty() async {
