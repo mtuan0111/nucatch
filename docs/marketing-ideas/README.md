@@ -1,0 +1,122 @@
+# Marketing / growth idea pipeline
+
+A `marketing-agent` (`.claude/agents/marketing-agent.md`) proposes one idea a day for making
+NuCatch better — either a new feature/mechanic tied to its core purpose (faster number reaction,
+sharper mental calculation, brain health) or an improvement to something that already exists
+(UI, animation, interaction polish, which is valid purely for making the app more fun/impressive
+— no cognitive-training angle required) — and, once you approve one, drives it all the way
+through implementation and a live store release with no further human checkpoint. This doc is
+the spec: schema, lifecycle, operator commands, and the unattended-automation setup.
+
+## Daily cycle (runs at 5am via launchd — see "Automation" below)
+
+1. **Always generate.** Read every past idea in `ideas.json` (especially `reject` entries and
+   their `feedback`) and brainstorm several candidates — new-feature and existing-feature-polish
+   alike — before picking the single best one on merit, no fixed quota between the two
+   categories. A rejection only rules out that specific pitch, not the whole feature it touched.
+   Write the chosen idea up: a dated report under `reports/` (including an "Also considered"
+   section for the runners-up), plus a `pending` entry appended to `ideas.json`. This happens
+   every day regardless of backlog — ideas stack up.
+2. **Always try to dispatch.** Look at every idea with `status: "approve"`. If at least one
+   exists, and nothing is currently `inProgress`, pick the highest `priority` (ties → earliest
+   `approvedAt`) and run it end-to-end: hand to `project-manager` → implement/build/QA → write a
+   new `CHANGELOG.md` release block (auto-bumped build numbers, same version string) →
+   `git commit` + `git push` → `fastlane deploy_staging` then `deploy_production` (iOS always
+   `submit:true`, plus `auto_release:true` so it goes live the moment Apple approves; store
+   screenshots are re-captured and uploaded automatically whenever the release's diff touches
+   more than 10% of `lib/design/` + wired-screen lines, otherwise left alone) → mark `done`. If
+   QA/build fails twice (project-manager's retry cap) or any release step fails, mark `blocked`
+   instead and stop — it does not retry automatically.
+3. **Notify.** A push notification goes out for a newly raised idea, a completed release, or a
+   `blocked` run, since nobody is watching this at 5am.
+
+**There is no release-time human gate.** The only checkpoint in the entire pipeline is the
+status change you make from `pending` to `approve`. Once you approve something, it ships itself
+— implementation, QA, versioning, git push, and both store releases — the next time it's the
+highest-priority approved idea in the stack.
+
+## `ideas.json` schema
+
+```json
+{
+  "id": "2026-12-09-01",
+  "date": "2026-12-09",
+  "title": "Short idea title",
+  "status": "pending | approve | reject | done | blocked",
+  "priority": 0,
+  "docPath": "docs/marketing-ideas/reports/2026-12-09-01-short-slug.md",
+  "feedback": "",
+  "inProgress": false,
+  "approvedAt": null,
+  "release": { "version": "2.8.18", "androidBuild": 106, "iosBuild": 105 },
+  "history": [
+    { "at": "2026-12-09T05:00:00+07:00", "event": "created" }
+  ]
+}
+```
+
+- `priority` is **0** for `pending`, `reject`, and `done`. It is only meaningful while
+  `status: "approve"` — you set it yourself in `/marketing-review` when you approve an idea
+  (plain integer, higher = more urgent, no fixed max). If the idea later flips to `blocked`, it
+  **keeps** its priority number so it resurfaces at the same urgency once you un-block it.
+- `inProgress` is a safety flag so a second same-day run can't double-dispatch an idea that's
+  mid-release; it's cleared when the idea reaches `done` or `blocked`.
+- `feedback` is where your reject reason goes — the agent reads every rejected idea's feedback
+  before proposing anything new, specifically to avoid raising something similar again.
+- `release` is only populated once `status` reaches `done`.
+
+## Status lifecycle
+
+```
+pending --(you approve, set priority)--> approve --(dispatch succeeds)--> done
+   |                                        |
+   +--(you reject, with feedback)--> reject |
+                                             +--(build/QA/release fails twice)--> blocked
+                                                        |
+                                             (you fix the blocker, flip back to approve)
+```
+
+## Reviewing and approving ideas
+
+Run `/marketing-review` any time. It lists every `pending`/`blocked` idea plus the current
+`approve` stack ordered by priority, and lets you:
+- approve a `pending` idea (you give it a priority number),
+- reject a `pending` idea (you give feedback),
+- re-prioritize or re-approve a `blocked` idea after you've looked into why it failed.
+
+You can also hand-edit `ideas.json` directly — `/marketing-review` is a convenience layer over
+the same file, not the only way in.
+
+## Automation (launchd)
+
+- Driver script: `tool/marketing/run_daily.sh` — invokes
+  `claude -p "..." --agent marketing-agent --dangerously-skip-permissions` from the repo root and
+  logs to `docs/marketing-ideas/logs/`.
+- Schedule: `~/Library/LaunchAgents/com.nucatch.marketing-agent.plist`, fires daily at 5:00am
+  local time while this Mac is on and logged in.
+- **Pause it:** `launchctl unload ~/Library/LaunchAgents/com.nucatch.marketing-agent.plist`
+- **Resume it:** `launchctl load ~/Library/LaunchAgents/com.nucatch.marketing-agent.plist`
+- **Run it right now (manual trigger, doesn't wait for 5am):**
+  `bash tool/marketing/run_daily.sh`
+- **Remove it entirely:**
+  `launchctl unload ~/Library/LaunchAgents/com.nucatch.marketing-agent.plist && rm ~/Library/LaunchAgents/com.nucatch.marketing-agent.plist`
+
+### Operational prerequisites
+
+- This Mac must be powered on and logged in at 5am (launchd user agents don't run while logged
+  out). If the machine sleeps, `pmset repeat wakeorpoweron MTWRFSU 04:55:00` wakes it just before
+  the job fires.
+- Codesigning for release builds needs the login keychain unlocked. If the keychain is locked at
+  5am, the fastlane step will fail and the idea will land in `blocked` with the reason logged
+  under `docs/marketing-ideas/logs/`.
+- `.env.fastlane` must stay valid (store credentials, signing config) — `fastlane check_env`
+  runs as the first step of every dispatch and blocks (→ `blocked` status) if it fails.
+
+### What "fully automatic" really means here
+
+Once you approve an idea, this pipeline writes code, commits, pushes, and **submits a real
+production release to both the Play Store and the App Store — including auto-releasing the iOS
+build the instant Apple approves it** — with no further confirmation from you. The only brake in
+the whole system is whether you flip an idea's status to `approve` in the first place. Treat that
+one action with the same weight you'd give `fastlane deploy_production submit:true`, because
+that is, on a delay, exactly what it triggers.
