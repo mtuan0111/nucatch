@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nuCatch Home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&amp;family=Nunito:ital,wght@0,800;0,900;1,900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<main lang="{{lang}}" class="{{screenCls}}" style="padding-top:{{padTop}}">
+<div aria-hidden="true" class="nu-digits">
+<span class="nu-anim-drift" style="left:6%; top:14%; font-size:calc(var(--md-sys-typescale-headline-medium-size) * 1.1); animation-delay:-2s">7</span>
+<span class="nu-anim-drift" style="left:85%; top:8%; font-size:var(--md-sys-typescale-headline-small-size); animation-delay:-6s">3</span>
+<span class="nu-anim-drift" style="left:88%; top:38%; font-size:var(--md-sys-typescale-headline-medium-size); animation-delay:-9s">9</span>
+<span class="nu-anim-drift" style="left:4%; top:50%; font-size:var(--md-sys-typescale-headline-small-size); animation-delay:-4s">2</span>
+<span class="nu-anim-drift" style="left:90%; top:66%; font-size:var(--md-sys-typescale-title-medium-size); animation-delay:-11s">5</span>
+<span class="nu-anim-drift" style="left:7%; top:82%; font-size:var(--md-sys-typescale-headline-medium-size); animation-delay:-7s">8</span>
+</div>
+
+<sc-if value="{{showHero}}" hint-placeholder-val="{{ true }}">
+<div class="nu-stack" style="position:relative; align-items:center">
+<h1 style="margin:0; line-height:0"><dc-import name="NuLogo" variant="full" size="{{logo}}" hint-size="180px,180px"></dc-import></h1>
+<h2 class="nu-text-title" style="margin-top:var(--nu-space-4)">{{t.welcome}}</h2>
+<p class="nu-text-body" style="margin-top:2px; text-align:center">{{t.tagline}}</p>
+<div class="nu-row" style="gap:var(--nu-space-2); margin-top:var(--nu-space-3)">
+<dc-import name="NuChip" label="{{t.best}}" value="980" tone="tertiary" icon="star" iconColor="var(--nu-color-gold)" hint-size="104px,30px"></dc-import>
+<dc-import name="NuChip" label="{{t.level}}" value="3-1" tone="primary" icon="clock" iconColor="var(--nu-color-primary-bright)" hint-size="104px,30px"></dc-import>
+</div>
+</div>
+</sc-if>
+
+<!-- Portrait -->
+<sc-if value="{{portrait}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Main menu" class="nu-content" style="margin-top:var(--nu-space-6); gap:var(--nu-space-4)">
+<dc-import name="NuPrimaryButton" label="{{t.instant}}" icon="smile" href="{{h.game}}" hint-size="100%,62px"></dc-import>
+<div style="height:var(--nu-space-1)"></div>
+<dc-import name="NuSecondaryButton" label="{{t.start}}" icon="play" href="{{h.select}}" hint-size="100%,52px"></dc-import>
+<dc-import name="NuSecondaryButton" label="{{t.top}}" icon="trophy" href="{{h.top}}" hint-size="100%,52px"></dc-import>
+<dc-import name="NuSecondaryButton" label="{{t.settings}}" icon="gear" href="#" hint-size="100%,52px"></dc-import>
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--nu-space-3)">
+<dc-import name="NuSecondaryButton" label="{{t.about}}" icon="info" href="#" hint-size="100%,52px"></dc-import>
+<dc-import name="NuSecondaryButton" label="{{t.exit}}" icon="exit" href="#" hint-size="100%,52px"></dc-import>
+</div>
+</nav>
+</sc-if>
+
+<!-- Landscape (tablet / iPad) -->
+<sc-if value="{{landWide}}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Main menu" class="nu-stack" style="position:relative; align-items:center; gap:var(--nu-space-5); margin-top:var(--nu-space-6)">
+<div style="width:calc(var(--nu-size-button-primary) * 7.5)"><dc-import name="NuPrimaryButton" label="{{t.instant}}" icon="smile" href="{{h.game}}" hint-size="100%,64px"></dc-import></div>
+<div style="width:calc(var(--nu-size-button-secondary) * 13); margin-top:var(--nu-space-1); display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--nu-space-4)">
+<dc-import name="NuSecondaryButton" label="{{t.start}}" icon="play" href="{{h.select}}" hint-size="100%,52px"></dc-import>
+<dc-import name="NuSecondaryButton" label="{{t.top}}" icon="trophy" href="{{h.top}}" hint-size="100%,52px"></dc-import>
+<dc-import name="NuSecondaryButton" label="{{t.settings}}" icon="gear" href="#" hint-size="100%,52px"></dc-import>
+</div>
+<div class="nu-row" style="gap:var(--nu-space-4)">
+<div style="width:calc(var(--nu-size-button-secondary) * 4.2)"><dc-import name="NuSecondaryButton" label="{{t.about}}" icon="info" href="#" hint-size="100%,52px"></dc-import></div>
+<div style="width:calc(var(--nu-size-button-secondary) * 4.2)"><dc-import name="NuSecondaryButton" label="{{t.exit}}" icon="exit" href="#" hint-size="100%,52px"></dc-import></div>
+<button type="button" aria-label="Language" class="nu-icon-button"><dc-import name="NuIcon" icon="globe" size="22" color="var(--md-sys-color-primary)" hint-size="22px,22px"></dc-import></button>
+</div>
+</nav>
+</sc-if>
+
+<!-- Landscape (phone, compact): hero left, menu right -->
+<sc-if value="{{landCompact}}" hint-placeholder-val="{{ false }}">
+<div class="nu-cols" style="flex-grow:1; align-items:center; gap:var(--nu-space-6)">
+<div class="nu-stack" style="align-items:center">
+<h1 style="margin:0; line-height:0"><dc-import name="NuLogo" variant="full" size="{{logo}}" hint-size="130px,130px"></dc-import></h1>
+<h2 class="nu-text-title" style="margin-top:var(--nu-space-2)">{{t.welcome}}</h2>
+<p class="nu-text-body" style="margin-top:2px; text-align:center">{{t.tagline}}</p>
+<div class="nu-row" style="gap:var(--nu-space-2); margin-top:var(--nu-space-2)">
+<dc-import name="NuChip" label="{{t.best}}" value="980" tone="tertiary" icon="star" iconColor="var(--nu-color-gold)" hint-size="96px,26px"></dc-import>
+<dc-import name="NuChip" label="{{t.level}}" value="3-1" tone="primary" icon="clock" iconColor="var(--nu-color-primary-bright)" hint-size="96px,26px"></dc-import>
+</div>
+</div>
+<nav aria-label="Main menu" class="nu-stack" style="gap:var(--nu-space-3)">
+<dc-import name="NuPrimaryButton" label="{{t.instant}}" icon="smile" href="{{h.game}}" hint-size="100%,50px"></dc-import>
+<div style="height:2px"></div>
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--nu-space-3)">
+<dc-import name="NuSecondaryButton" label="{{t.start}}" icon="play" href="{{h.select}}" iconSize="15" hint-size="100%,42px"></dc-import>
+<dc-import name="NuSecondaryButton" label="{{t.top}}" icon="trophy" href="{{h.top}}" iconSize="15" hint-size="100%,42px"></dc-import>
+<dc-import name="NuSecondaryButton" label="{{t.settings}}" icon="gear" href="#" iconSize="15" hint-size="100%,42px"></dc-import>
+<dc-import name="NuSecondaryButton" label="{{t.about}}" icon="info" href="#" iconSize="15" hint-size="100%,42px"></dc-import>
+</div>
+<dc-import name="NuSecondaryButton" label="{{t.exit}}" icon="exit" href="#" iconSize="15" hint-size="100%,42px"></dc-import>
+<span class="nu-text-caption" style="text-align:center">{{t.version}}</span>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{showFooter}}" hint-placeholder-val="{{ true }}">
+<div class="nu-stack nu-push-down" style="position:relative; align-items:center; gap:var(--nu-space-2)">
+<sc-if value="{{portrait}}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="Restart tour" class="nu-icon-button"><dc-import name="NuIcon" icon="compass" size="22" color="var(--md-sys-color-primary)" hint-size="22px,22px"></dc-import></button></sc-if>
+<span class="nu-text-caption">{{t.version}}</span>
+</div>
+</sc-if>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","iphone69","ipad","tabletLand","ipadLand","phoneLand"],"default":"phone"},"lang":{"editor":"enum","options":["en","vi"],"default":"en"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      phone: ['nu-screen--phone', '', 0, 180, '32px'], iphone69: ['nu-screen--iphone69', 'iPhone69', 0, 200, '40px'], ipad: ['nu-screen--ipad', 'iPad', 0, 300, '88px'],
+      tabletLand: ['nu-screen--tablet-land', 'Tab10', 1, 170, '28px'], ipadLand: ['nu-screen--ipad-land', 'iPadLand', 1, 240, '48px'], phoneLand: ['nu-screen--phone-land', 'PhoneLand', 2, 130, '12px']
+    };
+    const d = D[this.props.device ?? 'phone'] || D.phone;
+    const lang = this.props.lang ?? 'en';
+    const S = {
+      en: { welcome: 'Welcome!', tagline: 'Test your memory and math skills today!', instant: 'Instant Start', start: 'Start', top: 'Top score', settings: 'Settings', about: 'About', exit: 'Exit', version: 'Version: 2.8.13', best: 'Best', level: 'Level' },
+      vi: { welcome: 'Chào mừng!', tagline: 'Thử thách trí nhớ và kỹ năng tính toán của bạn ngay lúc này!', instant: 'Bắt đầu nhanh', start: 'Bắt đầu', top: 'Điểm cao nhất', settings: 'Cài đặt', about: 'Giới thiệu', exit: 'Thoát', version: 'Phiên bản: 2.8.13', best: 'Cao nhất', level: 'Cấp độ' }
+    };
+    const p = d[1];
+    return {
+      lang: lang, t: S[lang] || S.en,
+      screenCls: 'nu-screen nu-screen--center ' + d[0],
+      portrait: d[2] === 0, landWide: d[2] === 1, landCompact: d[2] === 2,
+      showHero: d[2] !== 2, showFooter: d[2] !== 2,
+      logo: d[3], padTop: d[4],
+      h: { game: p + 'Gameplay.dc.html', select: p + 'SelectMode.dc.html', top: p + 'TopScore.dc.html' }
+    };
+  }
+}
+</script>
+</body>
+</html>

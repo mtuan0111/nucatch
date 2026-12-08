@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nuCatch Gameplay</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,800;0,900;1,900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<main lang="{{lang}}" class="{{screenCls}}">
+<div aria-hidden="true" class="nu-digits">
+<span style="left:5%; top:30%; font-size:var(--md-sys-typescale-display-small-size)">0</span>
+<span style="left:85%; top:24%; font-size:var(--md-sys-typescale-display-small-size)">5</span>
+<span style="left:88%; top:44%; font-size:var(--md-sys-typescale-headline-medium-size)">1</span>
+</div>
+
+<div class="nu-content" style="max-width:{{hudMax}}"><dc-import name="NuHud" level="3-1" score="60" progress="72" stars="3" levelLabel="{{t.level}}" scoreLabel="{{t.score}}" hint-size="100%,90px"></dc-import></div>
+
+<!-- Portrait -->
+<sc-if value="{{portrait}}" hint-placeholder-val="{{ true }}">
+<div style="position:relative; align-self:center; margin-top:var(--nu-space-3)"><dc-import name="NuNumberRing" value="34" progress="75" size="{{ring}}" hint-size="230px,230px"></dc-import></div>
+<p class="nu-text-title" style="position:relative; margin-top:var(--nu-space-3); text-align:center; font-size:var(--md-sys-typescale-title-medium-size); color:var(--nu-color-primary-bright)">{{t.cue}}</p>
+<div class="nu-row nu-push-down" style="position:relative; align-self:center; width:100%; max-width:{{padMax}}; align-items:flex-end; gap:10px">
+<div class="nu-grow"><dc-import name="NuKeypad" action="pause" hint-size="100%,301px"></dc-import></div>
+<div class="nu-stack" style="gap:10px; padding-bottom:var(--nu-space-1)">
+<button type="button" aria-label="{{t.sound}}" class="nu-icon-button nu-icon-button--small"><dc-import name="NuIcon" icon="sound" size="18" color="var(--md-sys-color-inverse-surface)" hint-size="18px,18px"></dc-import></button>
+<button type="button" aria-label="{{t.vibrate}}" class="nu-icon-button nu-icon-button--small"><dc-import name="NuIcon" icon="vibrate" size="18" color="var(--md-sys-color-inverse-surface)" hint-size="18px,18px"></dc-import></button>
+</div>
+</div>
+</sc-if>
+
+<!-- Landscape: split keypad left / right, number in the middle -->
+<sc-if value="{{land}}" hint-placeholder-val="{{ false }}">
+<div class="nu-row" style="position:relative; flex-grow:1; justify-content:space-between; align-items:center">
+<dc-import name="NuKeypad" layout="left" hint-size="160px,230px"></dc-import>
+<div class="nu-stack" style="align-items:center; gap:var(--nu-space-2)">
+<dc-import name="NuNumberRing" value="34" progress="75" size="{{ring}}" hint-size="280px,280px"></dc-import>
+<p class="nu-text-title" style="text-align:center; font-size:var(--md-sys-typescale-title-medium-size); color:var(--nu-color-primary-bright)">{{t.cue}}</p>
+</div>
+<div class="nu-stack" style="align-items:flex-end; gap:var(--nu-space-3)">
+<dc-import name="NuKeypad" layout="right" action="pause" hint-size="160px,230px"></dc-import>
+</div>
+<div class="nu-stack" style="position:absolute; right:calc(var(--nu-gutter) * -0.8); bottom:0; gap:8px">
+<button type="button" aria-label="{{t.sound}}" class="nu-icon-button nu-icon-button--small"><dc-import name="NuIcon" icon="sound" size="16" color="var(--md-sys-color-inverse-surface)" hint-size="16px,16px"></dc-import></button>
+<button type="button" aria-label="{{t.vibrate}}" class="nu-icon-button nu-icon-button--small"><dc-import name="NuIcon" icon="vibrate" size="16" color="var(--md-sys-color-inverse-surface)" hint-size="16px,16px"></dc-import></button>
+</div>
+</div>
+</sc-if>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","iphone69","ipad","tabletLand","ipadLand","phoneLand"],"default":"phone"},"lang":{"editor":"enum","options":["en","vi"],"default":"en"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      phone: ['nu-screen--phone', 0, 230, '100%', '0px'], iphone69: ['nu-screen--iphone69', 0, 260, '100%', '0px'], ipad: ['nu-screen--ipad', 0, 340, '600px', '-72px'],
+      tabletLand: ['nu-screen--tablet-land', 1, 300, '560px', '0px'], ipadLand: ['nu-screen--ipad-land', 1, 400, '640px', '0px'], phoneLand: ['nu-screen--phone-land', 1, 190, '440px', '0px']
+    };
+    const d = D[this.props.device ?? 'phone'] || D.phone;
+    const lang = this.props.lang ?? 'en';
+    const S = {
+      en: { cue: 'Catch it!', sound: 'Sound on', vibrate: 'Vibrate on', level: 'Level', score: 'Score' },
+      vi: { cue: 'Bắt lấy!', sound: 'Bật âm thanh', vibrate: 'Bật rung', level: 'Cấp độ', score: 'Điểm số' }
+    };
+    return {
+      lang: lang, t: S[lang] || S.en,
+      screenCls: 'nu-screen ' + d[0],
+      portrait: d[1] === 0, land: d[1] === 1,
+      ring: d[2], hudMax: d[3],
+      padMax: d[0] === 'nu-screen--ipad' ? '660px' : '100%'
+    };
+  }
+}
+</script>
+</body>
+</html>

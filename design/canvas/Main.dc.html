@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nuCatch Component Board – Teal Glow</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&amp;family=Nunito:ital,wght@0,700;0,800;0,900;1,900&amp;family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="nu-board" style="position:relative; width:1760px; height:1000px; padding:20px 28px 24px; display:flex; flex-direction:column; gap:12px">
+
+<header class="nu-row" style="height:88px; justify-content:space-between">
+<h1 style="margin:0; font-family:var(--nu-font-ui); font-weight:400; font-size:56px; line-height:60px; color:#FFFFFF"><span style="font-family:'Baloo 2',sans-serif; font-weight:800; color:var(--md-sys-color-primary); text-shadow:0 0 18px rgba(61,245,168,0.55)">nuCatch</span> · Component Board · <span style="font-weight:700; color:var(--md-sys-color-primary); text-shadow:0 0 18px rgba(61,245,168,0.6)">TEAL GLOW</span></h1>
+<dc-import name="NuLogo" variant="mark" size="76" hint-size="76px,76px"></dc-import>
+</header>
+
+<!-- ROW 1 -->
+<div style="display:grid; grid-template-columns:294fr 248fr 162fr 207fr 191fr 178fr; gap:13px; height:217px">
+<section class="nu-board-cell">
+<div class="nu-board-tag">[C01] Background Motif &amp; Palette</div>
+<div aria-hidden="true" class="nu-digits"><span style="left:30px; top:44px; font-size:26px; opacity:0.35">nu</span><span style="left:96px; top:56px; font-size:22px; opacity:0.3">9</span><span style="left:20px; top:92px; font-size:18px; opacity:0.3">7</span><span style="left:70px; top:84px; font-size:20px; opacity:0.3">5</span><span style="left:150px; top:90px; font-size:30px; opacity:0.35">5</span></div>
+<div class="nu-row" style="position:relative; justify-content:flex-end; gap:22px; margin-top:-2px">
+<div class="nu-stack" style="align-items:center; gap:4px"><span style="width:50px; height:50px; border-radius:50%; background:var(--nu-color-digit); box-shadow:var(--nu-glow-primary)"></span><span class="nu-board-note" style="color:#E6F5F1">Neon Mint</span></div>
+<div class="nu-stack" style="align-items:center; gap:4px"><span style="width:50px; height:50px; border-radius:50%; background:var(--nu-color-energy); box-shadow:0 0 14px rgba(198,255,61,0.5)"></span><span class="nu-board-note" style="color:#E6F5F1">Energy Lime</span></div>
+</div>
+<div class="nu-row" style="position:relative; justify-content:space-between">
+<div class="nu-stack" style="align-items:center; gap:4px"><span style="width:50px; height:50px; border-radius:50%; background:#031B1C; border:1px solid var(--md-sys-color-outline-variant)"></span><span class="nu-board-note" style="color:#E6F5F1">#031B1C</span></div>
+<div class="nu-stack" style="align-items:center; gap:4px"><span style="width:50px; height:50px; border-radius:50%; background:var(--md-sys-color-surface-bright)"></span><span class="nu-board-note" style="color:#E6F5F1">#0C4A42</span></div>
+<div class="nu-stack" style="align-items:center; gap:4px"><span style="width:50px; height:50px; border-radius:50%; background:var(--md-sys-color-primary); box-shadow:var(--nu-glow-primary)"></span><span class="nu-board-note" style="color:#E6F5F1">#4DF8A9</span></div>
+<div class="nu-stack" style="align-items:center; gap:4px"><span style="width:50px; height:50px; border-radius:50%; background:var(--nu-color-gold); box-shadow:var(--nu-glow-gold)"></span><span class="nu-board-note" style="color:#E6F5F1">#FFC83D</span></div>
+<div class="nu-stack" style="align-items:center; gap:4px"><span style="width:50px; height:50px; border-radius:50%; background:var(--md-sys-color-tertiary); box-shadow:var(--nu-glow-tertiary)"></span><span class="nu-board-note" style="color:#E6F5F1">#FA5B93</span></div>
+</div>
+</section>
+
+<section class="nu-board-cell">
+<div class="nu-board-tag">[C02-C03] Navigation &amp; Screen Title</div>
+<div style="margin-top:28px"><dc-import name="NuScreenHeader" title="Select Play Mode" back="#" hint-size="100%,48px"></dc-import></div>
+</section>
+
+<section class="nu-board-cell" style="align-items:center; gap:0">
+<div class="nu-board-tag" style="align-self:flex-start">[C04] Type Scale</div>
+<span class="nu-num" style="font-size:56px; line-height:60px; text-shadow:0 0 16px rgba(61,245,168,0.5)">34</span>
+<span class="nu-text-title" style="font-size:25px">Solo Mode</span>
+<span class="nu-text-body" style="font-size:18px">Play alone...</span>
+<span style="font-size:15px; font-weight:700; color:var(--md-sys-color-primary)">LABEL</span>
+<span class="nu-text-caption" style="font-size:14px">Version 2.8.13</span>
+</section>
+
+<section class="nu-board-cell">
+<div class="nu-board-tag">[C28] Icon Set</div>
+<div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px 6px; justify-items:center; margin-top:14px; filter:drop-shadow(0 0 6px rgba(61,245,168,0.5))">
+<dc-import name="NuIcon" icon="play" size="40" color="var(--md-sys-color-primary)" hint-size="40px,40px"></dc-import>
+<dc-import name="NuIcon" icon="star" size="40" color="var(--md-sys-color-primary)" hint-size="40px,40px"></dc-import>
+<dc-import name="NuIcon" icon="gear" size="40" color="var(--md-sys-color-primary)" hint-size="40px,40px"></dc-import>
+<dc-import name="NuIcon" icon="info" size="40" color="var(--md-sys-color-primary)" hint-size="40px,40px"></dc-import>
+<dc-import name="NuIcon" icon="trophy" size="40" color="var(--md-sys-color-primary)" hint-size="40px,40px"></dc-import>
+<dc-import name="NuIcon" icon="shuffle" size="40" color="var(--md-sys-color-primary)" hint-size="40px,40px"></dc-import>
+<dc-import name="NuIcon" icon="pause" size="40" color="var(--md-sys-color-primary)" hint-size="40px,40px"></dc-import>
+<dc-import name="NuIcon" icon="trash" size="40" color="var(--md-sys-color-primary)" hint-size="40px,40px"></dc-import>
+</div>
+</section>
+
+<section class="nu-board-cell" style="gap:6px">
+<div class="nu-board-tag">[C05] Primary Button</div>
+<span class="nu-board-note">DEFAULT</span>
+<div style="padding:0 6px"><dc-import name="NuPrimaryButton" label="Instant Start" icon="smile" size="compact" href="#" hint-size="100%,52px"></dc-import></div>
+<span class="nu-board-note" style="margin-top:8px">PRESSED</span>
+<div style="padding:0 6px"><dc-import name="NuPrimaryButton" label="Pressed" icon="" size="compact" pressed="{{ true }}" href="#" hint-size="100%,52px"></dc-import></div>
+</section>
+
+<section class="nu-board-cell" style="gap:14px; --nu-size-button-secondary:42px">
+<div class="nu-board-tag">[C06] Secondary Buttons</div>
+<dc-import name="NuSecondaryButton" label="Start" icon="play" href="#" iconSize="15" hint-size="100%,42px"></dc-import>
+<dc-import name="NuSecondaryButton" label="Top score" icon="trophy" href="#" iconSize="15" hint-size="100%,42px"></dc-import>
+<dc-import name="NuSecondaryButton" label="Settings" icon="gear" href="#" iconSize="15" hint-size="100%,42px"></dc-import>
+</section>
+</div>
+
+<!-- ROW 2 -->
+<div style="display:grid; grid-template-columns:294fr 220fr 203fr 188fr 161fr 213fr; gap:13px; height:197px">
+<section class="nu-board-cell" style="--nu-size-chip:34px">
+<div class="nu-board-tag">[C07-C10] Interactive Link &amp; Chips</div>
+<div class="nu-row" style="gap:10px; margin-top:12px">
+<dc-import name="NuChip" label="Best" value="980" tone="tertiary" hint-size="100px,34px"></dc-import>
+<dc-import name="NuChip" label="Last played" value="" tone="info" hint-size="120px,34px"></dc-import>
+<dc-import name="NuChip" label="5s" value="" tone="timer" hint-size="34px,34px"></dc-import>
+</div>
+<div class="nu-row" style="gap:14px; margin-top:4px">
+<dc-import name="NuLinkButton" label="Difficulty Setting" icon="" variant="text" href="#" hint-size="140px,24px"></dc-import>
+<dc-import name="NuChip" label="Your Turn" value="" tone="gold" icon="sparkle" hint-size="120px,34px"></dc-import>
+</div>
+</section>
+
+<section class="nu-board-cell" style="--nu-size-chip:28px; --md-sys-typescale-label-large-size:15px">
+<div class="nu-board-tag">[C11] Segmented Tabs</div>
+<div style="margin-top:34px"><dc-import name="NuTabs" items="In a day,In a week,All time" selected="1" hint-size="100%,48px"></dc-import></div>
+</section>
+
+<section class="nu-board-cell" style="gap:10px; --nu-size-card:64px; --md-sys-typescale-title-large-size:19px; --md-sys-typescale-label-medium-size:13px">
+<div class="nu-board-tag">[C08] Mode Cards</div>
+<dc-import name="NuChoiceCard" variant="solo" title="Solo Mode" desc="Play alone and challenge" href="#" hint-size="100%,64px"></dc-import>
+<dc-import name="NuChoiceCard" variant="combat" title="Combat Mode" desc="Play with another player" href="#" hint-size="100%,64px"></dc-import>
+</section>
+
+<section class="nu-board-cell" style="--nu-size-card-compact:58px; --md-sys-typescale-title-large-size:18px">
+<div class="nu-board-tag">[C08-B] Difficulty Cards</div>
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; padding:0 14px">
+<dc-import name="NuChoiceCard" variant="easy" layout="tile" title="Easy" desc="" href="#" hint-size="100%,58px"></dc-import>
+<dc-import name="NuChoiceCard" variant="medium" layout="tile" title="Medium" desc="" href="#" hint-size="100%,58px"></dc-import>
+<dc-import name="NuChoiceCard" variant="hard" layout="tile" title="Hard" desc="" href="#" hint-size="100%,58px"></dc-import>
+<dc-import name="NuChoiceCard" variant="extreme" layout="tile" title="Extreme" desc="" href="#" hint-size="100%,58px"></dc-import>
+</div>
+</section>
+
+<section class="nu-board-cell">
+<div class="nu-board-tag">[C09] Info Panel</div>
+<div class="nu-glass nu-stack" style="padding:12px 14px; gap:2px; border-radius:var(--md-sys-shape-corner-medium); --nu-size-button-link:30px">
+<span style="font-size:18px; line-height:22px">Author:<br>BOM<br>Version 2.8.13</span>
+<div style="margin-top:8px"><dc-import name="NuLinkButton" label="Check for Updates" icon="restart" iconSize="14" href="#" hint-size="130px,30px"></dc-import></div>
+</div>
+</section>
+
+<section class="nu-board-cell" style="gap:6px; --md-sys-typescale-label-large-size:16px">
+<div class="nu-board-tag">[C12-C15] Inputs &amp; Controls</div>
+<dc-import name="NuToggle" label="Toggle" on="{{ true }}" hint-size="100%,32px"></dc-import>
+<dc-import name="NuSlider" label="Slider" value="8" hint-size="100%,30px"></dc-import>
+<dc-import name="NuTextField" label="Text Field" placeholder="Anonymous" hint-size="100%,36px"></dc-import>
+<dc-import name="NuDropdown" label="Dropdown" options="English,Tiếng Việt" hint-size="100%,36px"></dc-import>
+</section>
+</div>
+
+<!-- ROW 3 -->
+<div style="display:grid; grid-template-columns:294fr 204fr 187fr 204fr 177fr 213fr; gap:13px; height:193px">
+<section class="nu-board-cell" style="--nu-size-key:52px">
+<div class="nu-board-tag">[C16] Keypad States</div>
+<div class="nu-row" style="justify-content:space-around">
+<div class="nu-stack" style="align-items:center; gap:8px"><button type="button" class="nu-key" style="width:52px">1</button><span class="nu-board-note" style="color:#E6F5F1">Default</span></div>
+<div class="nu-stack" style="align-items:center; gap:8px"><button type="button" class="nu-key is-pressed" style="width:52px">1</button><span class="nu-board-note" style="color:#E6F5F1">Pressed</span></div>
+<div class="nu-stack" style="align-items:center; gap:8px"><button type="button" class="nu-key is-disabled" disabled style="width:52px">1</button><span class="nu-board-note" style="color:#E6F5F1">Disabled</span></div>
+</div>
+<div class="nu-row" style="justify-content:space-around">
+<button type="button" aria-label="Shuffle" class="nu-key nu-key--fn" style="width:52px; height:44px"><dc-import name="NuIcon" icon="shuffle" size="24" color="#FFFFFF" hint-size="24px,24px"></dc-import></button>
+<button type="button" aria-label="Delete" class="nu-key nu-key--fn" style="width:52px; height:44px"><dc-import name="NuIcon" icon="backspace" size="24" color="#FFFFFF" hint-size="24px,24px"></dc-import></button>
+<button type="button" aria-label="Submit" class="nu-key is-disabled" disabled style="width:52px; height:44px"><dc-import name="NuIcon" icon="check" size="24" color="#FFFFFF" hint-size="24px,24px"></dc-import></button>
+<button type="button" aria-label="Pause" class="nu-key nu-key--success" style="width:52px; height:44px"><dc-import name="NuIcon" icon="pause" size="22" color="#FFFFFF" hint-size="22px,22px"></dc-import></button>
+</div>
+</section>
+
+<section class="nu-board-cell" style="--nu-size-key:36px">
+<div class="nu-board-tag">[C16-B] Keypad (3×3)</div>
+<div class="nu-keypad" style="grid-template-columns:repeat(3, 40px); gap:12px 10px; align-self:center; margin-top:4px">
+<button type="button" class="nu-key">1</button><button type="button" class="nu-key">2</button><button type="button" class="nu-key">3</button>
+<button type="button" class="nu-key">4</button><button type="button" class="nu-key">5</button><button type="button" class="nu-key">6</button>
+<button type="button" class="nu-key">7</button><button type="button" class="nu-key">8</button><button type="button" class="nu-key">9</button>
+</div>
+</section>
+
+<section class="nu-board-cell" style="align-items:center; gap:4px">
+<div class="nu-board-tag" style="align-self:flex-start">[C17] Countdown Display</div>
+<dc-import name="NuStars" count="3" total="3" size="20" hint-size="70px,20px"></dc-import>
+<dc-import name="NuNumberRing" value="34" progress="78" size="118" hint-size="118px,118px"></dc-import>
+</section>
+
+<section class="nu-board-cell">
+<div class="nu-board-tag">[C18] Answer Input</div>
+<div class="nu-row" style="gap:12px">
+<div class="nu-stack" style="align-items:center; gap:4px"><dc-import name="NuAnswerInput" value="5" status="idle" width="56" height="50" hint-size="56px,50px"></dc-import><span class="nu-board-note" style="color:#E6F5F1">Idle</span></div>
+<div class="nu-stack" style="gap:8px; flex-grow:1; align-items:center">
+<span class="nu-board-note" style="color:#E6F5F1">Correct</span>
+<dc-import name="NuAnswerInput" value="53" status="correct" width="110" height="42" hint-size="110px,42px"></dc-import>
+<dc-import name="NuAnswerInput" value="48" status="wrong" width="110" height="42" hint-size="110px,42px"></dc-import>
+<span class="nu-board-note" style="color:#E6F5F1">Wrong</span>
+</div>
+</div>
+</section>
+
+<section class="nu-board-cell" style="--md-sys-typescale-body-large-size:16px">
+<div class="nu-board-tag">[C19] HUD Elements</div>
+<div style="margin-top:6px"><dc-import name="NuHud" level="3 - 1" score="60" progress="72" stars="2" hint-size="100%,80px"></dc-import></div>
+<div class="nu-row" style="justify-content:center"><dc-import name="NuStars" shape="heart" count="2" total="3" size="18" color="var(--md-sys-color-tertiary)" hint-size="60px,18px"></dc-import></div>
+</section>
+
+<section class="nu-board-cell" style="--nu-size-row:38px; --md-sys-typescale-label-large-size:16px">
+<div class="nu-board-tag">[C20] Rank Badges &amp; Row</div>
+<div class="nu-row" style="justify-content:center; gap:4px">
+<dc-import name="NuRankBadge" rank="1" width="62" hint-size="62px,57px"></dc-import>
+<dc-import name="NuRankBadge" rank="2" width="62" hint-size="62px,52px"></dc-import>
+<dc-import name="NuRankBadge" rank="3" width="62" hint-size="62px,52px"></dc-import>
+</div>
+<dc-import name="NuLeaderRow" rank="4" player="SumSprinter" mode="" score="806" hint-size="100%,38px"></dc-import>
+</section>
+</div>
+
+<!-- ROW 4 -->
+<div style="display:grid; grid-template-columns:262fr 233fr 203fr 188fr 177fr 213fr; gap:13px; height:192px">
+<section class="nu-board-cell">
+<div class="nu-board-tag">[C21-C22] Player Battle panels</div>
+<div style="position:relative; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px; --md-sys-typescale-title-medium-size:18px">
+<dc-import name="NuPlayerPanel" side="you" label="You" level="" score="6" stars="2" active="{{ false }}" height="120" hint-size="100%,120px"></dc-import>
+<dc-import name="NuPlayerPanel" side="opponent" label="Opponent" level="" score="4" stars="1" active="{{ false }}" height="120" hint-size="100%,120px"></dc-import>
+<div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(0.8)"><dc-import name="NuVs" hint-size="84px,84px"></dc-import></div>
+</div>
+</section>
+
+<section class="nu-board-cell" style="--nu-size-key:50px">
+<div class="nu-board-tag">[C23-C24] Lobby Elements</div>
+<div class="nu-row" style="justify-content:space-around">
+<dc-import name="NuRoomCode" code="4729" layout="grid" hint-size="100px,112px"></dc-import>
+<dc-import name="NuRadar" tone="primary" size="118" hint-size="118px,118px"></dc-import>
+</div>
+</section>
+
+<section class="nu-board-cell" style="align-items:center; gap:0">
+<div class="nu-board-tag" style="align-self:flex-start">[C25] Win Reward Display</div>
+<dc-import name="NuReward" kind="win" width="150" hint-size="150px,108px"></dc-import>
+<span style="font-size:17px; margin-top:-8px">You Win!</span>
+<span class="nu-num" style="font-size:20px">6 – 4</span>
+</section>
+
+<section class="nu-board-cell" style="align-items:center">
+<div class="nu-board-tag" style="align-self:flex-start">[C25-B] Level-Up FX</div>
+<dc-import name="NuReward" kind="levelUp" width="170" points="+20" combo="COMBO ×3" hint-size="170px,122px"></dc-import>
+</section>
+
+<section class="nu-board-cell" style="align-items:center">
+<div class="nu-board-tag" style="align-self:flex-start">[C26] Pause Modal</div>
+<div style="--nu-size-button-secondary:34px; --nu-size-button-primary:36px"><dc-import name="NuDialog" title="Paused" primary="Resume" secondary="Quit" width="130" hint-size="130px,140px"></dc-import></div>
+</section>
+
+<section class="nu-board-cell" style="gap:16px">
+<div class="nu-board-tag">[C27-C29] Notification &amp; Divider</div>
+<dc-import name="NuToast" message="Advertising room! Waiting..." hint-size="100%,48px"></dc-import>
+<dc-import name="NuDivider" spark="{{ true }}" hint-size="100%,24px"></dc-import>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1760,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

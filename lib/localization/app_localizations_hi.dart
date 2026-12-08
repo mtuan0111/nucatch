@@ -15,6 +15,101 @@ class AppLocalizationsHi extends AppLocalizations {
   String get instantStart => 'तत्काल शुरुआत';
 
   @override
+  String get welcome => 'Welcome!';
+
+  @override
+  String get tagline => 'Test your memory and math skills today!';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get topScore => 'Top score';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get exit => 'Exit';
+
+  @override
+  String version(String version) {
+    return 'Version: $version';
+  }
+
+  @override
+  String get best => 'Best';
+
+  @override
+  String get level => 'Level';
+
+  @override
+  String get catchIt => 'Catch it!';
+
+  @override
+  String get score => 'Score';
+
+  @override
+  String get gameOver => 'Game Over';
+
+  @override
+  String get answerWas => 'The answer was';
+
+  @override
+  String get anonymous => 'Anonymous';
+
+  @override
+  String get playAgain => 'Play Again';
+
+  @override
+  String get difficultySetting => 'Difficulty Setting';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get sound => 'Sound';
+
+  @override
+  String get vibrate => 'Vibrate';
+
+  @override
+  String get restart => 'Restart';
+
+  @override
+  String get mainMenu => 'Main menu';
+
+  @override
+  String get difficultySub => 'Choose how hard the numbers get';
+
+  @override
+  String get easy => 'Easy';
+
+  @override
+  String get medium => 'Medium';
+
+  @override
+  String get hard => 'Hard';
+
+  @override
+  String get extreme => 'Extreme';
+
+  @override
+  String get pickRightDesc => 'Choose the correct answer';
+
+  @override
+  String get noScoresYet => 'No scores yet';
+
+  @override
+  String get lastPlayedLabel => 'Last played';
+
+  @override
   String get selectLevel => 'स्तर चुनें';
 
   @override
@@ -184,6 +279,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get joinRoomDescription =>
       'मौजूदा गेम में शामिल होने के लिए रूम कोड दर्ज करें';
+
+  @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
 
   @override
   String get hostRoom => 'होस्ट रूम';
@@ -403,6 +505,32 @@ class AppLocalizationsHi extends AppLocalizations {
       'सुनिश्चित करें कि डिवाइस 10 मीटर से कम दूरी पर हैं';
 
   @override
+  String get soundOn => 'Sound on';
+
+  @override
+  String get menuTitle => 'Menu';
+
+  @override
+  String get returnToMenu => 'Return to Menu';
+
+  @override
+  String get readyPlayAgain => 'Ready – Play Again';
+
+  @override
+  String get readyLabel => 'Ready';
+
+  @override
+  String get waitingLabel => 'Waiting';
+
+  @override
+  String get connectedViaBluetooth => 'Connected via Bluetooth';
+
+  @override
+  String connectingTo(String name) {
+    return 'Connecting to $name...';
+  }
+
+  @override
   String get tourButtonLabel => 'टूर शुरू करें';
 
   @override
@@ -410,28 +538,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourWelcomeDesc =>
-      'स्वागत है! यह संक्षिप्त टूर आपको **NuCatch** के साथ सहज शुरुआत करने में मदद करेगा। हम आपको सभी **मुख्य विशेषताएं** दिखाएंगे ताकि आप सीधे खेलना शुरू कर सकें।';
+      'एक छोटा टूर: पहले **मेन्यू**, फिर एक छोटा **अभ्यास गेम**।\nआप इसे कभी भी छोड़ सकते हैं।';
 
   @override
-  String get tourStartTitle => 'प्रारंभ - अपना खेल शुरू करें';
+  String get tourStartTitle => 'शुरू करें';
 
   @override
   String get tourStartDesc =>
-      'शुरू करने के लिए **स्टार्ट बटन** पर टैप करें। फिर आप व्यक्तिगत गणितीय चुनौतियों के लिए **सोलो मोड**, या **ब्लूटूथ** के माध्यम से रियल-टाइम मल्टीप्लेयर लड़ाइयों के लिए **कॉम्बैट मोड** के बीच चयन करेंगे।';
+      'खेलने का तरीका चुनने के लिए **शुरू करें** पर टैप करें।';
 
   @override
-  String get tourInstantStartTitle => 'इंस्टेंट स्टार्ट - त्वरित खेल';
+  String get tourInstantStartTitle => 'तत्काल शुरुआत';
 
   @override
   String get tourInstantStartDesc =>
-      'क्या आप तुरंत शुरुआत करना चाहते हैं? जिस कठिनाई स्तर पर आपने पिछली बार खेला था, उसी स्तर पर तुरंत एकल गेम शुरू करने के लिए **इंस्टेंट स्टार्ट** बटन पर टैप करें!';
+      'पिछली बार वाली कठिनाई पर सीधे एक **सोलो** गेम शुरू करें।';
 
   @override
-  String get tourSoloTitle => 'सोलो मोड - अकेले खेलें';
+  String get tourSoloTitle => 'खेलने के दो तरीके';
 
   @override
   String get tourSoloDesc =>
-      '**सोलो मोड** में, खुद को चुनौती दें। **4 कठिनाई स्तरों** में से चुनें। आप **3 जीवन** से शुरू करते हैं - प्रत्येक गलत उत्तर या समय समाप्त होने पर 1 जीवन कम हो जाता है। **अधिक कठिनाई** का अर्थ है अधिक अंक!';
+      '**सोलो मोड**: अकेले खेलें और अपना सर्वश्रेष्ठ स्कोर तोड़ें।\n**कॉम्बैट मोड**: पास के दोस्त को **Bluetooth** से चुनौती दें — एक रूम बनाता है, दूसरा जुड़ता है।';
 
   @override
   String get tourCombatTitle => 'कॉम्बैट मोड - ब्लूटूथ मल्टीप्लेयर';
@@ -455,11 +583,11 @@ class AppLocalizationsHi extends AppLocalizations {
       '**रूम से जुड़ें** आपको **अतिथि** बनाता है। आप आस-पास के कमरों को स्कैन करेंगे, एक का चयन करेंगे और **तैयार** पर टैप करेंगे। मेजबान कठिनाई चुनता है, और आप शुरू में दूसरे खेलते हैं।';
 
   @override
-  String get tourLeaderboardTitle => 'लीडरबोर्ड - रैंकिंग';
+  String get tourLeaderboardTitle => 'और भी बहुत कुछ';
 
   @override
   String get tourLeaderboardDesc =>
-      'यहां अपनी प्रगति को ट्रैक करें! **वैश्विक रैंकिंग**, अपने **व्यक्तिगत रिकॉर्ड** और **आंकड़े** देखें। दोस्तों के साथ तुलना करें और देखें कि आप समय के साथ कैसे सुधार कर रहे हैं।';
+      '**शीर्ष स्कोर** में रैंकिंग देखें।\n**सेटिंग्स** में नाम, थीम, आवाज़ और भाषा बदलें।\n**के बारे में** में नियम पढ़ें।\nआगे: एक छोटा **अभ्यास गेम**!';
 
   @override
   String get tourSettingsTitle => 'सेटिंग्स - वैयक्तिकृत करें';
@@ -473,7 +601,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourAboutDesc =>
-      'Discover the ancient legend behind the tower and learn the rules of the game.';
+      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
 
   @override
   String get tourNext => 'अगला';
@@ -495,5 +623,439 @@ class AppLocalizationsHi extends AppLocalizations {
       'टूर को रीसेट कर दिया गया है। शुरू करने के लिए मुख्य मेनू पर लौटें।';
 
   @override
-  String get menuGreeting => 'Test your memory and math skills today!';
+  String get tourRuleRegularWelcomeTitle => 'क्लासिक मोड';
+
+  @override
+  String get tourRuleRegularWelcomeDesc =>
+      'नंबर याद रखें, फिर समय खत्म होने से पहले उसे टाइप करें।\nआपके पास **3 लाइफ** हैं — अगर सभी खत्म हो जाएं तो खेल खत्म हो जाएगा।';
+
+  @override
+  String get tourRuleRegularLivesTitle => 'आपकी लाइफ';
+
+  @override
+  String get tourRuleRegularLivesDesc =>
+      'आप **3 लाइफ** के साथ शुरू करते हैं। सभी खोने से खेल खत्म हो जाता है — इसलिए सावधानी से खेलें!';
+
+  @override
+  String get tourRuleRegularMemorizeTitle => 'इसे याद रखें';
+
+  @override
+  String get tourRuleRegularMemorizeDesc =>
+      'ध्यान से देखें — नंबर स्क्रीन पर छिपने से पहले बस कुछ पल के लिए चमकता है।';
+
+  @override
+  String get tourRuleRegularTypeBackTitle => 'इसे टाइप करें';
+
+  @override
+  String get tourRuleRegularTypeBackDesc =>
+      'अब कीपैड पर वह अंक टैप करें जो आपने अभी देखा है।';
+
+  @override
+  String get tourRuleRegularScoringTitle => 'शानदार!';
+
+  @override
+  String get tourRuleRegularScoringDesc =>
+      'पॉइंट कमाने के लिए सही उत्तर देते रहें।';
+
+  @override
+  String get tourRuleRegularScoringResult =>
+      'आपने अभी एक पॉइंट कमाया! हर सही उत्तर आपके स्कोर में जुड़ता है।';
+
+  @override
+  String get tourRuleRegularTimerTitle => 'समय को हराएं';
+
+  @override
+  String get tourRuleRegularTimerDesc =>
+      'टाइमर बार पर नज़र रखें — यदि आपके टाइप करने से पहले यह खत्म हो गया, तो आप एक लाइफ खो देंगे।';
+
+  @override
+  String get tourRuleRegularTimerResult =>
+      'समय समाप्त! समय खत्म होने से आपको एक लाइफ गंवानी पड़ती है, बिल्कुल गलत टैप की तरह।';
+
+  @override
+  String get tourRuleRegularResetTitle => 'नया चाहिए?';
+
+  @override
+  String get tourRuleRegularResetDesc =>
+      'एक मुश्किल चुनौती छोड़कर नई पाने के लिए **रीसेट** टैप करें — लेकिन इसमें हमेशा एक लाइफ जाती है।';
+
+  @override
+  String get tourRuleRegularLevelUpTitle => 'लेवल पार करना';
+
+  @override
+  String get tourRuleRegularLevelUpDesc =>
+      'पर्याप्त बारी का सही उत्तर दें और आप लेवल ऊपर कर लेंगे।';
+
+  @override
+  String get tourRuleRegularLevelUpResult =>
+      'लेवल अप! नंबर यहाँ से थोड़े कठिन हो जाते हैं।\nएक भी लाइफ खोए बिना एक लेवल पूरा करें और एक **बोनस लाइफ** अर्जित करें।';
+
+  @override
+  String get tourRuleRegularGameOverTitle => 'खेल खत्म';
+
+  @override
+  String get tourRuleRegularGameOverDesc =>
+      'केवल 1 लाइफ बची होने पर, एक और चूक खेल को सच में खत्म कर देती है। देखें क्या होता है।';
+
+  @override
+  String get tourRuleRegularWrapUpTitle => 'यह क्लासिक है!';
+
+  @override
+  String get tourRuleRegularWrapUpDesc =>
+      'अब आइए सही चुनें मोड आज़माएं — खेलने का एक अलग तरीका।';
+
+  @override
+  String get tourRulePickRightWelcomeTitle => 'सही चुनें मोड';
+
+  @override
+  String get tourRulePickRightWelcomeDesc =>
+      'यहाँ आपको टाइप नहीं करना है — **सही उत्तर** पर टैप करें।\nअन्य विकल्प चकमा देने के लिए हैं।';
+
+  @override
+  String get tourRulePickRightOptionsTitle => 'सोच-समझकर चुनें';
+
+  @override
+  String get tourRulePickRightOptionsDesc =>
+      'इनमें से एक सही है — बाकी चकमा देने के लिए हैं।';
+
+  @override
+  String get tourRulePickRightCorrectTitle => 'सही पर टैप करें';
+
+  @override
+  String get tourRulePickRightCorrectDesc =>
+      'उस बटन पर टैप करें जो आपको सही लगता है।';
+
+  @override
+  String get tourRulePickRightCorrectResult =>
+      'सही! आपने एक पॉइंट अर्जित किया।';
+
+  @override
+  String get tourRulePickRightWrongTitle => 'उफ़!';
+
+  @override
+  String get tourRulePickRightWrongDesc =>
+      'इस बार, किसी अलग बटन पर टैप करने का प्रयास करें।';
+
+  @override
+  String get tourRulePickRightWrongResult =>
+      'गलत चुनाव — सही उत्तर हाईलाइट हो जाता है, और आप एक लाइफ खो देते हैं।';
+
+  @override
+  String get tourRulePickRightTimerTitle => 'यह टाइमर तेज़ है';
+
+  @override
+  String get tourRulePickRightTimerDesc =>
+      'सही चुनें मोड का टाइमर जल्दी खत्म हो जाता है। देखें अगर आप धीमे हैं तो क्या होता है।';
+
+  @override
+  String get tourRulePickRightTimerResult =>
+      'फिर से समय समाप्त — बिना किसी लाइफ के, यह खेल खत्म है।';
+
+  @override
+  String get tourRulePickRightWrapUpTitle => 'यह सही चुनें है!';
+
+  @override
+  String get tourRulePickRightWrapUpDesc =>
+      'अब आइए कॉम्बैट मोड आज़माएं — जहाँ आप एक असली प्रतिद्वंद्वी के खिलाफ खेलते हैं।';
+
+  @override
+  String get tourRuleCombatWelcomeTitle => 'कॉम्बैट में स्वागत है';
+
+  @override
+  String get tourRuleCombatWelcomeDesc =>
+      'आप और प्रतिद्वंद्वी बारी-बारी से खेलते हैं।\nयह बैज दिखाता है कि **किसकी बारी** है — होस्ट के रूप में, आप पहले जाएंगे।';
+
+  @override
+  String get tourRuleCombatTurnOrderTitle => 'किसकी बारी है?';
+
+  @override
+  String get tourRuleCombatTurnOrderDesc =>
+      'यह बैज दिखाता है कि किसकी बारी है। होस्ट के रूप में, आप पहले जाएंगे।';
+
+  @override
+  String get tourRuleCombatYourTurnTitle => 'आपकी बारी';
+
+  @override
+  String get tourRuleCombatYourTurnDesc =>
+      'अपनी बारी पूरी करने के लिए दिखाए गए अंक पर टैप करें।';
+
+  @override
+  String get tourRuleCombatOpponentTurnTitle => 'प्रतिद्वंद्वी की बारी';
+
+  @override
+  String get tourRuleCombatOpponentTurnDesc =>
+      'अब देखें — आपका प्रतिद्वंद्वी अपनी बारी चलता है।';
+
+  @override
+  String get tourRuleCombatOpponentTurnResult =>
+      'आपके प्रतिद्वंद्वी ने सही उत्तर दिया! बारी वापस आपके पास आ जाती है।';
+
+  @override
+  String get tourRuleCombatOpponentLifeLostTitle => 'एक लाइफ गई';
+
+  @override
+  String get tourRuleCombatOpponentLifeLostDesc =>
+      'देखें क्या होता है जब आपका प्रतिद्वंद्वी एक टैप चूक जाता है।';
+
+  @override
+  String get tourRuleCombatOpponentLifeLostResult =>
+      'आपके प्रतिद्वंद्वी ने एक लाइफ खो दी — आप देखेंगे कि उनकी लाइफ कम हो जाती है, बिल्कुल वैसे जैसे आपकी होती।';
+
+  @override
+  String get tourRuleCombatTimerTitle => 'सबके पास टाइमर है';
+
+  @override
+  String get tourRuleCombatTimerDesc =>
+      'आपका टाइमर यहाँ भी उसी तरह काम करता है — चूकने पर आप भी एक लाइफ खो देंगे।';
+
+  @override
+  String get tourRuleCombatTimerResult =>
+      'समय समाप्त! कॉम्बैट में लाइफ खोना सोलो मोड की तरह ही काम करता है।';
+
+  @override
+  String get tourRuleCombatWinTitle => 'जीत!';
+
+  @override
+  String get tourRuleCombatWinDesc =>
+      'देखें क्या होता है जब आपके प्रतिद्वंद्वी की लाइफ खत्म हो जाती है।';
+
+  @override
+  String get tourRuleCombatWinResult =>
+      'आप जीत गए! प्रतिद्वंद्वी की लाइफ खत्म करने से मैच आपके पक्ष में खत्म हो जाता है।';
+
+  @override
+  String get tourRuleCombatWrapUpTitle => 'ट्यूटोरियल पूर्ण!';
+
+  @override
+  String get tourRuleCombatWrapUpDesc =>
+      'यह सब कुछ है — सोलो मोड, सही चुनें, और कॉम्बैट। आपको शुभकामनाएं!';
+
+  @override
+  String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
+
+  @override
+  String get tourRuleLocalDuelWelcomeDesc =>
+      'No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.';
+
+  @override
+  String get tourRuleLocalDuelTapTitle => 'Your Turn, Your Side';
+
+  @override
+  String get tourRuleLocalDuelTapDesc =>
+      'Tap your target on your own keypad, just like Combat — your opponent\'s half stays untouched.';
+
+  @override
+  String get tourRuleLocalDuelTapResult =>
+      'Correct! Your score ticks up on your own half of the screen.';
+
+  @override
+  String get tourRuleLocalDuelRematchTitle => 'Ready for Round Two?';
+
+  @override
+  String get tourRuleLocalDuelRematchDesc =>
+      'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
+
+  @override
+  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+
+  @override
+  String get tourRuleLocalDuelWrapUpDesc =>
+      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+
+  @override
+  String get menuGreeting => 'आज ही अपनी याददाश्त और गणित कौशल को परखें!';
+
+  @override
+  String get accountSectionTitle => 'खाता';
+
+  @override
+  String get signInTitle => 'साइन इन करें';
+
+  @override
+  String get signInSubtitle =>
+      'अपने स्कोर और रैंक सुरक्षित रखें — साइन इन करके उन्हें नए डिवाइस पर ले जाएँ।';
+
+  @override
+  String get signInWithGoogle => 'Google के साथ जारी रखें';
+
+  @override
+  String get signInWithApple => 'Apple के साथ जारी रखें';
+
+  @override
+  String get signOut => 'साइन आउट';
+
+  @override
+  String signedInAs(String account) {
+    return '$account के रूप में साइन इन';
+  }
+
+  @override
+  String get playingAsGuest => 'अतिथि के रूप में खेल रहे हैं';
+
+  @override
+  String get signInAction => 'साइन इन करें';
+
+  @override
+  String get linkSuccessMessage =>
+      'साइन इन हो गया। आपके स्कोर अब आपके खाते में सहेजे जाते हैं।';
+
+  @override
+  String get linkConflictTitle => 'खाता पहले से उपयोग में है';
+
+  @override
+  String get linkConflictMessage =>
+      'यह खाता पहले से मौजूद है। इस पर स्विच करने से आपके मौजूदा अतिथि स्कोर छूट जाएँगे।';
+
+  @override
+  String get linkConflictSwitch => 'खाता बदलें';
+
+  @override
+  String get authError => 'साइन इन विफल रहा। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get authErrorCancelled => 'साइन इन रद्द किया गया।';
+
+  @override
+  String get authErrorNetwork =>
+      'कोई कनेक्शन नहीं। अपना नेटवर्क जाँचें और पुनः प्रयास करें।';
+
+  @override
+  String get authErrorCredentialRejected =>
+      'साइन इन अस्वीकृत हुआ। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get authErrorProviderDisabled => 'यह साइन-इन विधि अभी उपलब्ध नहीं है।';
+
+  @override
+  String get authErrorAppleUnavailable =>
+      'इस डिवाइस पर Apple से साइन इन उपलब्ध नहीं है।';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'बहुत अधिक प्रयास। कृपया थोड़ी देर बाद पुनः प्रयास करें।';
+
+  @override
+  String get authErrorAlreadyLinked => 'यह खाता पहले से लिंक है।';
+
+  @override
+  String get authErrorAccountDisabled => 'यह खाता अक्षम कर दिया गया है।';
+
+  @override
+  String get authErrorAccountExistsDifferentCredential =>
+      'वह ईमेल पहले से किसी अन्य साइन-इन विधि में उपयोग हो रहा है।';
+
+  @override
+  String get authErrorLinkConflict => 'यह खाता पहले से किसी और का है।';
+
+  @override
+  String get opponentPausedTitle => 'प्रतिद्वंद्वी ने रोका';
+
+  @override
+  String get opponentPausedBody =>
+      'प्रतिद्वंद्वी ने अपना फ़ोन मोड़ा या बंद किया। उनके लौटने पर राउंड फिर शुरू होगा।';
+
+  @override
+  String get opponentAwayTooLongBody =>
+      'प्रतिद्वंद्वी एक मिनट से ज़्यादा समय से दूर हैं। जीत का दावा करें या इंतज़ार करें।';
+
+  @override
+  String get claimWin => 'जीत का दावा करें';
+
+  @override
+  String get opponentWasAway => 'प्रतिद्वंद्वी बहुत देर तक दूर रहे';
+
+  @override
+  String get youWereAway => 'आप बहुत देर तक दूर रहे';
+
+  @override
+  String get tourChapterRegular => 'क्लासिक';
+
+  @override
+  String get tourRuleRegularTypeBackResult => 'सही — यह एक **पॉइंट** है!';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get fontSize => 'Font size';
+
+  @override
+  String get theme => 'थीम';
+
+  @override
+  String get themeTealGlow => 'टील ग्लो';
+
+  @override
+  String get themeNeonArcade => 'नियॉन आर्केड';
+
+  @override
+  String get themeClayToy => 'क्ले टॉय';
+
+  @override
+  String get themeCosmic => 'कॉस्मिक';
+
+  @override
+  String get themeRetroPixel => 'रेट्रो पिक्सेल';
+
+  @override
+  String get themeBoldSwiss => 'बोल्ड स्विस';
+
+  @override
+  String get themeDoodleNotebook => 'डूडल नोटबुक';
+
+  @override
+  String get themeHoloHud => 'होलो एचयूडी';
+
+  @override
+  String get volume => 'Volume';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get thankYou => 'Thank you for playing';
+
+  @override
+  String get authorName => 'Author';
+
+  @override
+  String get appUpdates => 'App Updates';
+
+  @override
+  String get checkForUpdates => 'Check for Updates';
+
+  @override
+  String get tapToCheckUpdates =>
+      'Tap the button below to check for app updates.';
+
+  @override
+  String get checkingForUpdates => 'Checking for updates...';
+
+  @override
+  String get usingLatestVersion => 'You\'re using the latest version!';
+
+  @override
+  String newVersionAvailable(String version, String forceMessage) {
+    return 'New version $version is available! $forceMessage';
+  }
+
+  @override
+  String get thisUpdateRequired => 'This update is required.';
+
+  @override
+  String unableToCheckUpdates(String error) {
+    return 'Unable to check for updates. $error';
+  }
+
+  @override
+  String get tryAgainLater => 'Please try again later.';
+
+  @override
+  String get updatePostponed => 'Update available but postponed.';
+
+  @override
+  String get connectWithUs => 'Connect with us';
+
+  @override
+  String get share => 'Share';
 }

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuLogo</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<span style="display:inline-flex; align-items:center; justify-content:center; width:{{size}}px; height:{{size}}px; font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<sc-if value="{{full}}" hint-placeholder-val="{{ true }}"><img src="/_blob/27ada90e251b771029598ef9a9938b1c" alt="nuCatch – Catch the numbers" style="width:100%; height:100%; object-fit:contain; filter:{{glow}}"></sc-if>
+<sc-if value="{{mark}}" hint-placeholder-val="{{ false }}"><img src="/_blob/d3fb7ee4e70b909ae152bd4869164048" alt="nuCatch" style="width:100%; height:100%; object-fit:contain; filter:{{glow}}"></sc-if>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"int","default":150,"min":40,"max":360},"variant":{"editor":"enum","options":["full","mark"],"default":"full"},"glow":{"editor":"boolean","default":true},"$preview":{"width":150,"height":150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'full';
+    return {
+      size: Number(this.props.size ?? 150),
+      full: v !== 'mark', mark: v === 'mark',
+      glow: (this.props.glow ?? true) ? 'drop-shadow(0 0 14px rgba(61,245,168,0.45))' : 'none'
+    };
+  }
+}
+</script>
+</body>
+</html>

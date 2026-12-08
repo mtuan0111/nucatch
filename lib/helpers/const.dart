@@ -17,6 +17,13 @@ export 'package:skeleton_core/skeleton_core.dart'
 const diffShowLevelMilisecond = 250;
 const double tapTimerDuration = 60.0; // Seconds for each tap countdown
 
+// Feature flags
+// Account sign-in (Google/Apple) in Settings — off until the flow is
+// implemented. Override at build time with
+// --dart-define=ENABLE_ACCOUNT_SIGN_IN=true
+const bool kEnableAccountSignIn =
+    bool.fromEnvironment('ENABLE_ACCOUNT_SIGN_IN', defaultValue: false);
+
 // BLE Combat Mode constants
 const String kBleAppPrefix = 'nucatch';
 const String kBlePlayerNamePrefix = 'Nuca';
@@ -89,6 +96,31 @@ enum KeyboardOption {
   zero,
   mainMenu,
 }
+
+/// Which half of a gamepad-split numeric keypad a widget instance renders
+/// in landscape — see `RegularModeControls.gamepadSide` and
+/// `CombatPlayScreen._buildKeyboard`'s `side` parameter. Two clusters sit
+/// at the screen's outer edges with the game content centered between
+/// them; [gamepadClusterRows] says which keys each one holds.
+enum GamepadKeypadSide { left, right }
+
+/// The keys of one gamepad cluster, row by row: 1–5 on the left, 6–0 on the
+/// right, in reading order, 2 wide × 3 tall, with Reset and Pause closing
+/// each side. Every key appears once — the earlier split duplicated the
+/// middle column (2/5/8/0) on both sides, which read as a bug.
+List<List<KeyboardOption>> gamepadClusterRows(GamepadKeypadSide side) =>
+    switch (side) {
+      GamepadKeypadSide.left => const [
+          [KeyboardOption.one, KeyboardOption.two],
+          [KeyboardOption.three, KeyboardOption.four],
+          [KeyboardOption.five, KeyboardOption.reset],
+        ],
+      GamepadKeypadSide.right => const [
+          [KeyboardOption.six, KeyboardOption.eleven],
+          [KeyboardOption.eight, KeyboardOption.nine],
+          [KeyboardOption.zero, KeyboardOption.mainMenu],
+        ],
+    };
 
 const Map<KeyboardOption, int> keyboardArray = {
   KeyboardOption.one: 1,

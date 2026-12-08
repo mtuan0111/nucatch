@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeleton_core/skeleton_core.dart';
+import 'package:nucatch/blocs/objects/timer_pause.dart';
 import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/combat/combat_state.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
@@ -18,6 +19,23 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
   final VibrationBloc _vibrationBloc;
   StreamSubscription? _messageSubscription;
   Timer? _tapTimer;
+
+  /// Reasons currently holding the tap timer; `state.isTimerPaused` mirrors
+  /// [TimerPauseHolds.isPaused]. Cleared whenever a brand-new combat state
+  /// is emitted.
+  final TimerPauseHolds _pauseHolds = TimerPauseHolds();
+
+  /// How long the opponent may stay paused before this player can claim
+  /// the win (plan §4.3).
+  static const Duration opponentAwayLimit = Duration(seconds: 60);
+
+  /// `pause_update` sequence: [_pauseSeq] numbers this device's updates
+  /// (never reset, so it only grows); [_lastPeerPauseSeq] is the newest one
+  /// seen from the opponent. [_lastSentPaused] drops repeats.
+  int _pauseSeq = 0;
+  int _lastPeerPauseSeq = 0;
+  bool? _lastSentPaused;
+  Timer? _opponentAwayTimer;
 
   // Debounce timer for typing_update messages to prevent BLE flooding
   Timer? _typingUpdateDebounceTimer;
@@ -58,11 +76,21 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     on<CombatNumberReset>(_onCombatResetNewNumber);
     on<CombatTapTimerTick>(_onCombatTapTimerTick);
     on<CombatTapTimerTimeout>(_onCombatTapTimerTimeout);
+    on<CombatTapTimerPause>(_onCombatTapTimerPause);
+    on<CombatTapTimerResume>(_onCombatTapTimerResume);
+    on<CombatLocalPauseChanged>(_onCombatLocalPauseChanged);
+    on<CombatOpponentPauseReceived>(_onCombatOpponentPauseReceived);
+    on<CombatOpponentTapTimerSync>(_onCombatOpponentTapTimerSync);
+    on<CombatOpponentAwayTooLong>(_onCombatOpponentAwayTooLong);
+    on<CombatOpponentResumeFinished>(_onCombatOpponentResumeFinished);
+    on<CombatClaimWinAfterAway>(_onCombatClaimWinAfterAway);
     on<CombatOpponentSuccessReceived>(_onCombatOpponentSuccessReceived);
     on<CombatOpponentLifeUpdate>(_onCombatOpponentLifeUpdate);
     on<CombatBlocReset>(_onCombatBlocReset);
     on<CombatPickRightButtonTap>(_onCombatPickRightButtonTap);
     on<CombatChangeDifficultyReceived>(_onCombatChangeDifficultyReceived);
+    on<CombatTurnPassed>(_onCombatTurnPassed);
+    on<SeedTutorialCombat>(_onSeedTutorialCombat);
 
     // Listen to BLE messages
     _messageSubscription = _roomService.incomingDataStream.listen((data) {
@@ -74,6 +102,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
   Future<void> close() async {
     _messageSubscription?.cancel();
     _tapTimer?.cancel();
+    _opponentAwayTimer?.cancel();
     _typingUpdateDebounceTimer?.cancel();
     // Clean up BLE connections and stream subscriptions
     await _roomService.reset();
@@ -237,6 +266,17 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
           case CombatMessageType.opponentDisconnected:
             add(CombatOpponentDisconnected());
             break;
+          case CombatMessageType.pauseUpdate:
+            add(CombatOpponentPauseReceived(
+              paused: data['paused'] as bool? ?? false,
+              seq: (data['seq'] as num?)?.toInt() ?? 0,
+            ));
+            break;
+          case CombatMessageType.tapTimerSync:
+            add(CombatOpponentTapTimerSync(
+              remaining: (data['remaining'] as num?)?.toDouble() ?? 0.0,
+            ));
+            break;
         }
       }
     } catch (e) {
@@ -265,6 +305,8 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     final combatStatus = event.combatStatus ??
         (event.isHost ? CombatStatus.hostSelecting : CombatStatus.waiting);
 
+    _pauseHolds.clear();
+    _resetPauseSync();
     emit(CombatState(
       isHost: event.isHost,
       difficultyModel: DifficultyModel.models[event.difficulty],
@@ -364,7 +406,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     // First, set to initial status to show the requirement
     emit(state.copyWith(
       isMyTurn: event.isMyTurn,
-      isWinner: null,
+      clearIsWinner: true,
       requirementString: requirement,
       expect: expect,
       typing: '',
@@ -375,6 +417,14 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       countDown: 0, // Reset countdown when turn starts
       isGameActive: true, // Mark game as active when turn starts
       pickRightJustCorrect: false, // Reset animation flag - new equations ready
+      // Placeholder until _startTapTimer() below drives it (my turn), or
+      // until the active device's tap_timer_sync ticks arrive (not my turn)
+      // — see _onCombatOpponentTapTimerSync.
+      tapTimerRemaining: event.isMyTurn
+          ? state.tapTimerRemaining
+          : (isPickRight
+              ? kCombatPickRightTimerPerTurn.toDouble()
+              : tapTimerDuration),
     ));
     debugPrint(
         '🎬 [Combat] pickRightJustCorrect → FALSE (turn started, equations: ${state.equations})');
@@ -409,8 +459,13 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       status: TurnStatus.playing, // Now allow typing/tapping
     ));
 
-    // Start tap timer when typing begins
-    _startTapTimer();
+    // Start tap timer when typing begins — only the active player's device
+    // runs the authoritative timer; the other device mirrors it via
+    // tap_timer_sync (_onCombatOpponentTapTimerSync) instead of running its
+    // own independent clock.
+    if (event.isMyTurn) {
+      _startTapTimer();
+    }
   }
 
   Future<void> _onCombatTurnReceived(
@@ -419,6 +474,11 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
   ) async {
     debugPrint(
         '🎮 [Combat] TurnReceived - isHost: ${state.isHost}, isMyTurn: ${event.isMyTurn}');
+
+    // Calculate show time based on level (similar to solo mode)
+    // Skip for Pick Right mode - equations ARE the buttons, no memorization needed
+    final isPickRight =
+        state.difficultyModel?.difficulty == Difficulty.pickRight;
 
     // Receive challenge from opponent - NO new message sent
     // First, set to initial status to show the requirement
@@ -436,12 +496,15 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       isGameActive: true, // Mark game as active when turn received
       pickRightJustCorrect: false, // Reset animation flag - new equations ready
       selectedOption: null, // Clear selection highlight
+      // Placeholder until _startTapTimer() below drives it (my turn), or
+      // until the active device's tap_timer_sync ticks arrive (not my turn)
+      // — see _onCombatOpponentTapTimerSync.
+      tapTimerRemaining: event.isMyTurn
+          ? state.tapTimerRemaining
+          : (isPickRight
+              ? kCombatPickRightTimerPerTurn.toDouble()
+              : tapTimerDuration),
     ));
-
-    // Calculate show time based on level (similar to solo mode)
-    // Skip for Pick Right mode - equations ARE the buttons, no memorization needed
-    final isPickRight =
-        state.difficultyModel?.difficulty == Difficulty.pickRight;
 
     if (!isPickRight) {
       final level = state.level;
@@ -458,8 +521,13 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       status: TurnStatus.playing, // Now allow typing/tapping
     ));
 
-    // Start tap timer when typing begins
-    _startTapTimer();
+    // Start tap timer when typing begins — only the active player's device
+    // runs the authoritative timer; the other device mirrors it via
+    // tap_timer_sync (_onCombatOpponentTapTimerSync) instead of running its
+    // own independent clock.
+    if (event.isMyTurn) {
+      _startTapTimer();
+    }
   }
 
   Future<void> _onCombatOpponentMoveReceived(
@@ -529,11 +597,13 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     debugPrint(
         '🏁 [Combat] Game ended - isWinner: ${event.isWinner}, reason: ${event.reason}, sendMessage: ${event.sendMessage}, correctEquation: $finalCorrectEquation, existing: ${state.correctEquationDisplay}');
 
+    _opponentAwayTimer?.cancel();
     emit(state.copyWith(
       combatStatus: CombatStatus.ended,
       isWinner: event.isWinner,
       gameEndReason: event.reason,
       isGameActive: false,
+      opponentPause: OpponentPause.none,
       // BLE-provided value always overrides; otherwise keep existing or use new
       correctEquationDisplay: event.correctEquation ??
           (state.correctEquationDisplay ?? finalCorrectEquation),
@@ -558,11 +628,13 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     CombatOpponentDisconnected event,
     Emitter<CombatState> emit,
   ) async {
+    _opponentAwayTimer?.cancel();
     emit(state.copyWith(
       combatStatus: CombatStatus.ended,
       isWinner: true,
       gameEndReason: GameEndReason.opponentDisconnected,
       isGameActive: false,
+      opponentPause: OpponentPause.none,
     ));
   }
 
@@ -705,8 +777,8 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
       combatStatus: CombatStatus.intro,
       countDown:
           kCombatCountDown, // Start countdown at 6 (will show 5-4-3-2-1-GO)
-      isWinner: null,
-      gameEndReason: null,
+      clearIsWinner: true,
+      clearGameEndReason: true,
       isRestartRequested: true,
       isPlayerReady: false,
       isOpponentReady: false,
@@ -1248,35 +1320,83 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
 
   // ===== Tap Timer Methods =====
 
-  void _startTapTimer() {
+  /// Ticks are mirrored to the opponent at most every 3rd tick (~300ms,
+  /// `kAnimationDurationFast` == 100ms) instead of every single tick — tight
+  /// enough that the mirrored bar on the other device looks continuous,
+  /// loose enough not to flood BLE over a timer that can run up to 60s.
+  static const int _tapTimerSyncEveryNTicks = 3;
+
+  void _sendTapTimerSync(double remaining) {
+    _sendMessage({
+      'type': _messageTypeToString(CombatMessageType.tapTimerSync),
+      'remaining': remaining,
+    });
+  }
+
+  void _startTapTimer([double? startingSeconds]) {
     _tapTimer?.cancel();
     const tickDuration = Duration(milliseconds: kAnimationDurationFast);
     final isPickRight =
         state.difficultyModel?.difficulty == Difficulty.pickRight;
-    double remainingTime = isPickRight
-        ? kCombatPickRightTimerPerTurn.toDouble()
-        : tapTimerDuration;
+    double remainingTime = startingSeconds ??
+        (isPickRight
+            ? kCombatPickRightTimerPerTurn.toDouble()
+            : tapTimerDuration);
 
+    // Only ever called on the active player's device now (see
+    // _onCombatTurnStarted/_onCombatTurnReceived) — broadcast immediately so
+    // a reset (e.g. _onCombatTap's per-digit reset) reaches the opponent's
+    // mirrored view without waiting on the throttled ticks below.
+    _sendTapTimerSync(remainingTime);
+
+    int ticksSinceSync = 0;
     _tapTimer = Timer.periodic(tickDuration, (timer) {
       if (isClosed) {
         timer.cancel();
         return;
       }
 
+      if (state.isTimerPaused) {
+        // Don't tick (or broadcast) when paused — e.g. while a tutorial
+        // "explain" beat is showing (see CombatTapTimerPause/Resume below,
+        // which TurnBloc's real countdown already supported but this
+        // bloc's didn't until the in-game tutorial's combat arc needed
+        // it). The opponent's mirrored value simply freezes in place,
+        // which is correct.
+        return;
+      }
+
       remainingTime -= tickDuration.inMilliseconds / 1000.0;
+      ticksSinceSync++;
 
       if (remainingTime <= 0) {
         timer.cancel();
         add(CombatTapTimerTick(0));
+        _sendTapTimerSync(0);
         add(CombatTapTimerTimeout());
       } else {
         add(CombatTapTimerTick(remainingTime));
+        if (ticksSinceSync >= _tapTimerSyncEveryNTicks) {
+          ticksSinceSync = 0;
+          _sendTapTimerSync(remainingTime);
+        }
       }
     });
   }
 
   void _stopTapTimer() {
     _tapTimer?.cancel();
+  }
+
+  /// The opponent's authoritative tap timer, while it's not my turn —
+  /// mirrors their value directly instead of this device running its own
+  /// independent clock (see `_startTapTimer`).
+  void _onCombatOpponentTapTimerSync(
+    CombatOpponentTapTimerSync event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed || state.isMyTurn) return;
+    emit(state.copyWith(tapTimerRemaining: event.remaining));
   }
 
   void _onCombatTapTimerTick(
@@ -1440,6 +1560,46 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     }
   }
 
+  Future<void> _onCombatTurnPassed(
+    CombatTurnPassed event,
+    Emitter<CombatState> emit,
+  ) async {
+    if (isClosed || state.isLoading) return;
+    if (!state.isMyTurn || !state.isAbleToTap || state.lifeRemaining <= 1) {
+      return;
+    }
+
+    _stopTapTimer();
+    add(CombatLostLife());
+    _vibrationBloc.add(VibrateMultiple());
+
+    final requirement = state.requirementString ?? '';
+    final expect = state.expect ?? '';
+    final equations = state.equations;
+    final correctIndex = state.correctIndex;
+
+    await Future.delayed(const Duration(milliseconds: kAnimationDurationSlow));
+    if (isClosed) return;
+
+    emit(state.copyWith(
+      isMyTurn: false,
+      isWaitingForOpponent: true,
+      typing: '',
+      selectedOption: null,
+      pickRightJustCorrect: false,
+    ));
+
+    final isHostTurn = state.isHost ? false : true;
+    await _sendMessage({
+      'type': _messageTypeToString(CombatMessageType.turnStart),
+      'isHostTurn': isHostTurn,
+      'requirement': requirement,
+      'expect': expect,
+      'equations': equations,
+      'correctIndex': correctIndex,
+    });
+  }
+
   // Reset bloc to fresh initial state
   Future<void> _onCombatBlocReset(
     CombatBlocReset event,
@@ -1452,6 +1612,8 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     _tapTimer = null;
 
     // Reset to fresh initial state
+    _pauseHolds.clear();
+    _resetPauseSync();
     emit(const CombatState());
 
     debugPrint('✅ [Combat] CombatBloc reset complete');
@@ -1463,6 +1625,8 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     GameEndReason.myLivesOut: 'my_lives_out',
     GameEndReason.opponentDisconnected: 'opponent_disconnected',
     GameEndReason.timeout: 'timeout',
+    GameEndReason.opponentAway: 'opponent_away',
+    GameEndReason.myAway: 'my_away',
   };
 
   static const Map<String, GameEndReason> _stringToGameEndReasonMap = {
@@ -1470,6 +1634,8 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     'my_lives_out': GameEndReason.myLivesOut,
     'opponent_disconnected': GameEndReason.opponentDisconnected,
     'timeout': GameEndReason.timeout,
+    'opponent_away': GameEndReason.opponentAway,
+    'my_away': GameEndReason.myAway,
   };
 
   static const Map<CombatMessageType, String> _messageTypeToStringMap = {
@@ -1482,6 +1648,8 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     CombatMessageType.restartReady: 'restart_ready',
     CombatMessageType.changeDifficulty: 'change_difficulty',
     CombatMessageType.opponentDisconnected: 'opponent_disconnected',
+    CombatMessageType.pauseUpdate: 'pause_update',
+    CombatMessageType.tapTimerSync: 'tap_timer_sync',
   };
 
   static const Map<String, CombatMessageType> _stringToMessageTypeMap = {
@@ -1494,6 +1662,8 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     'restart_ready': CombatMessageType.restartReady,
     'change_difficulty': CombatMessageType.changeDifficulty,
     'opponent_disconnected': CombatMessageType.opponentDisconnected,
+    'pause_update': CombatMessageType.pauseUpdate,
+    'tap_timer_sync': CombatMessageType.tapTimerSync,
   };
 
   // Helper function to convert GameEndReason enum to string for message transmission
@@ -1512,6 +1682,147 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     return _stringToMessageTypeMap[type];
   }
 
+  void _onCombatTapTimerPause(
+    CombatTapTimerPause event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed) return;
+    _pauseHolds.hold(event.reason);
+    emit(state.copyWith(isTimerPaused: _pauseHolds.isPaused));
+  }
+
+  void _onCombatTapTimerResume(
+    CombatTapTimerResume event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed) return;
+    _pauseHolds.release(event.reason);
+    emit(state.copyWith(isTimerPaused: _pauseHolds.isPaused));
+  }
+
+  /// Forgets any in-flight pause sync — for a brand-new combat state.
+  void _resetPauseSync() {
+    _opponentAwayTimer?.cancel();
+    _opponentAwayTimer = null;
+    _lastSentPaused = null;
+    _lastPeerPauseSeq = 0;
+  }
+
+  Future<void> _onCombatLocalPauseChanged(
+    CombatLocalPauseChanged event,
+    Emitter<CombatState> emit,
+  ) async {
+    if (isClosed || _lastSentPaused == event.paused) return;
+    // A pause only matters mid-round; a resume always goes out so the
+    // opponent never stays held by a pause they already saw.
+    if (event.paused && state.combatStatus != CombatStatus.playing) return;
+    if (!event.paused && _lastSentPaused == null) return;
+    _lastSentPaused = event.paused;
+    await _sendMessage({
+      'type': _messageTypeToString(CombatMessageType.pauseUpdate),
+      'paused': event.paused,
+      'seq': ++_pauseSeq,
+    });
+  }
+
+  void _onCombatOpponentPauseReceived(
+    CombatOpponentPauseReceived event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed || event.seq <= _lastPeerPauseSeq) return;
+    _lastPeerPauseSeq = event.seq;
+
+    if (event.paused) {
+      if (state.combatStatus != CombatStatus.playing) return;
+      _pauseHolds.hold(TimerPauseReason.opponent);
+      _opponentAwayTimer?.cancel();
+      _opponentAwayTimer = Timer(opponentAwayLimit, () {
+        if (!isClosed) add(CombatOpponentAwayTooLong());
+      });
+      emit(state.copyWith(
+        opponentPause: OpponentPause.away,
+        isTimerPaused: _pauseHolds.isPaused,
+      ));
+      return;
+    }
+
+    _opponentAwayTimer?.cancel();
+    if (state.opponentPause == OpponentPause.none) return;
+    // Still held: the opponent hold is released when this device's copy of
+    // the 3-2-1 finishes (CombatOpponentResumeFinished), in step with theirs.
+    emit(state.copyWith(opponentPause: OpponentPause.resuming));
+  }
+
+  void _onCombatOpponentAwayTooLong(
+    CombatOpponentAwayTooLong event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed || state.opponentPause != OpponentPause.away) return;
+    emit(state.copyWith(opponentPause: OpponentPause.awayTooLong));
+  }
+
+  void _onCombatOpponentResumeFinished(
+    CombatOpponentResumeFinished event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed || state.opponentPause != OpponentPause.resuming) return;
+    _pauseHolds.release(TimerPauseReason.opponent);
+    emit(state.copyWith(
+      opponentPause: OpponentPause.none,
+      isTimerPaused: _pauseHolds.isPaused,
+    ));
+  }
+
+  void _onCombatClaimWinAfterAway(
+    CombatClaimWinAfterAway event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed || state.opponentPause != OpponentPause.awayTooLong) return;
+    _pauseHolds.release(TimerPauseReason.opponent);
+    add(CombatGameEnded(
+      isWinner: true,
+      reason: GameEndReason.opponentAway,
+      sendMessage: true,
+    ));
+  }
+
+  void _onSeedTutorialCombat(
+    SeedTutorialCombat event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed) return;
+
+    _stopTapTimer();
+    _pauseHolds.clear();
+    _resetPauseSync();
+
+    emit(CombatState(
+      isHost: true,
+      isMyTurn: event.isWinner == null,
+      isGameActive: event.isWinner == null,
+      combatStatus:
+          event.isWinner == null ? CombatStatus.playing : CombatStatus.ended,
+      difficultyModel: DifficultyModel.getModel(event.difficulty),
+      level: event.level,
+      lifeRemaining: event.lifeRemaining,
+      opponentLives: event.opponentLives,
+      opponentScore: event.opponentScore,
+      point: event.point,
+      requirementString: event.requirementString,
+      expect: event.expect,
+      status: TurnStatus.playing,
+      typing: '',
+      tapTimerRemaining: event.tapTimerSeconds ?? tapTimerDuration,
+      isTutorial: true,
+      isWinner: event.isWinner,
+      gameEndReason: event.gameEndReason,
+    ));
+
+    if (event.startTimer && event.isWinner == null) {
+      _startTapTimer(event.tapTimerSeconds);
+    }
+  }
+
   // Helper function to convert string to GameEndReason enum
   // If swapPerspective is true, swaps "my" and "opponent" reasons
   GameEndReason? _stringToGameEndReason(String? reasonString,
@@ -1528,6 +1839,10 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
           return GameEndReason.opponentLivesOut;
         case GameEndReason.opponentLivesOut:
           return GameEndReason.myLivesOut;
+        case GameEndReason.opponentAway:
+          return GameEndReason.myAway;
+        case GameEndReason.myAway:
+          return GameEndReason.opponentAway;
         default:
           return reason;
       }

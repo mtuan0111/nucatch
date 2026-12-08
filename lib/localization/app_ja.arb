@@ -8,6 +8,10 @@
   "@instantStart": {
     "description": "クイックゲーム開始のためのインスタントスタートボタン"
   },
+  "lastPlayedLabel": "前回プレイ",
+  "@lastPlayedLabel": {
+    "description": "Badge shown on the difficulty the player used most recently (smart default)"
+  },
   "selectLevel": "レベルを選択",
   "@selectLevel": {
     "description": "Prompt for user to select the game level"
@@ -537,21 +541,21 @@
   },
   "tourButtonLabel": "ツアーを開始",
   "tourWelcomeTitle": "NuCatchへようこそ！",
-  "tourWelcomeDesc": "歓迎します！この短いツアーで **NuCatch** の基本を学びましょう。 今すぐプレイを始められるよう、**主な機能**をすべてご案内します。",
-  "tourStartTitle": "スタート - ゲームを開始",
-  "tourStartDesc": "**スタートボタン**をタップしてください。その後、**ソロモード**か、**Bluetooth**を使った**対戦モード**を選択します。",
+  "tourWelcomeDesc": "かんたんなツアーです。まず**メニュー**、次に短い**練習ゲーム**。\nいつでもスキップできます。",
+  "tourStartTitle": "スタート",
+  "tourStartDesc": "**スタート**をタップして、遊び方を選びましょう。",
   "tourInstantStartTitle": "インスタントスタート",
-  "tourInstantStartDesc": "**インスタントスタート**ボタンをタップすると、前回と同じ難易度ですぐにソロゲームを開始できます。 スコアを伸ばす最速の手段です！",
-  "tourSoloTitle": "ソロモード",
-  "tourSoloDesc": "**ソロモード**で自分自身に挑戦！ **4つの難易度**から選べます。**ライフは3つ** - 不正解や時間切れで1つ減ります。**難易度が高い**ほど高得点！",
+  "tourInstantStartDesc": "前回と同じ難易度で、すぐに**ソロ**ゲームを始めます。",
+  "tourSoloTitle": "2つの遊び方",
+  "tourSoloDesc": "**ソロモード**：ひとりで遊んで自己ベストを更新。\n**対戦モード**：近くの友だちと**Bluetooth**で対戦 — ひとりがルームを作り、もうひとりが参加します。",
   "tourCombatTitle": "対戦モード - Bluetooth通信",
   "tourCombatDesc": "**Bluetooth**を使って友達と**対戦モード**！**2人のプレイヤー**が交互に数式を解きます。**WiFi不要**。10メートル以内でプレイ。",
   "tourCreateRoomTitle": "対戦モード → ルーム作成",
   "tourCreateRoomDesc": "**ルーム作成**で**ホスト**になります。Bluetoothを許可してゲストを待ち、**難易度**を選択。あなたが先攻です。",
   "tourJoinRoomTitle": "対戦モード → ルーム参加",
   "tourJoinRoomDesc": "**ルーム参加**で**ゲスト**になります。近くのルームから選び、**準備完了**をタップ。あなたは後攻です。",
-  "tourLeaderboardTitle": "リーダーボード",
-  "tourLeaderboardDesc": "進捗を確認！**グローバルランキング**や**自己ベスト**、**統計**を見られます。友達と競い合いましょう。",
+  "tourLeaderboardTitle": "ほかにもいろいろ",
+  "tourLeaderboardDesc": "**最高スコア**でランキングを確認できます。\n**設定**で名前・テーマ・サウンド・言語を変更できます。\n**アプリについて**でルールを確認できます。\n次は短い**練習ゲーム**です！",
   "tourSettingsTitle": "設定 - カスタマイズ",
   "tourSettingsDesc": "**ユーザー名**、**テーマ**、**サウンド**、**言語**などを変更できます。このツアーは設定からいつでも再開できます。",
   "tourNext": "次へ",
@@ -562,10 +566,213 @@
   "confirmRestart": "本当にゲームを再起動しますか？",
   "tourRestartFromSettings": "ツアーを再確認",
   "tourResetMessage": "ツアーがリセットされました。メインメニューから始めましょう。",
+  "tourRuleRegularWelcomeTitle": "クラシックモード",
+  "tourRuleRegularWelcomeDesc": "数字を覚えて、時間切れになる前に入力してください。\n**ライフは3つ**あります — すべて失うとゲームオーバーです。",
+  "tourRuleRegularLivesTitle": "ライフについて",
+  "tourRuleRegularLivesDesc": "**ライフ3つ**でスタートします。すべて失うとゲーム終了 — 慎重にプレイしましょう！",
+  "tourRuleRegularMemorizeTitle": "覚えましょう",
+  "tourRuleRegularMemorizeDesc": "よく見てください — 数字は画面に一瞬だけ表示されてから消えます。",
+  "tourRuleRegularTypeBackTitle": "入力しましょう",
+  "tourRuleRegularTypeBackDesc": "今見た数字をキーパッドでタップしてください。",
+  "tourRuleRegularScoringTitle": "いいですね！",
+  "tourRuleRegularScoringDesc": "正解を続けてポイントを獲得しましょう。",
+  "tourRuleRegularScoringResult": "ポイント獲得！正解するたびにスコアが増えます。",
+  "tourRuleRegularTimerTitle": "時間に注意",
+  "tourRuleRegularTimerDesc": "タイムバーを見てください — 入力が終わる前に時間切れになると、ライフを1つ失います。",
+  "tourRuleRegularTimerResult": "時間切れです！時間を使い果たすと、間違えた時と同じようにライフを1つ失います。",
+  "tourRuleRegularResetTitle": "リセットしますか？",
+  "tourRuleRegularResetDesc": "**リセット**をタップすると難しい問題をスキップして新しい問題にできますが、必ずライフを1つ消費します。",
+  "tourRuleRegularLevelUpTitle": "レベルアップ",
+  "tourRuleRegularLevelUpDesc": "正しい答えを続けるとレベルアップします。",
+  "tourRuleRegularLevelUpResult": "レベルアップ！ここからは少し難しくなります。\nライフを失わずにレベルをクリアすると、**ボーナスライフ**を獲得できます。",
+  "tourRuleRegularGameOverTitle": "ゲームオーバー",
+  "tourRuleRegularGameOverDesc": "ライフが残り1つの時、もう一度間違えると本当にゲームオーバーです。何が起こるか見てみましょう。",
+  "tourRuleRegularWrapUpTitle": "クラシックの遊び方",
+  "tourRuleRegularWrapUpDesc": "次は正しい方を選べモードを試してみましょう — 違う遊び方です。",
+  "tourRulePickRightWelcomeTitle": "正しい方を選べ",
+  "tourRulePickRightWelcomeDesc": "ここでは入力はしません — **正しい答え**をタップしてください。\n他の選択肢はダミーです。",
+  "tourRulePickRightOptionsTitle": "よく考えて選ぼう",
+  "tourRulePickRightOptionsDesc": "1つが正解で、残りはダミーです。",
+  "tourRulePickRightCorrectTitle": "正解をタップ",
+  "tourRulePickRightCorrectDesc": "正しいと思うボタンをタップしてください。",
+  "tourRulePickRightCorrectResult": "正解です！ポイントを獲得しました。",
+  "tourRulePickRightWrongTitle": "おっと！",
+  "tourRulePickRightWrongDesc": "今度は違うボタンをタップしてみてください。",
+  "tourRulePickRightWrongResult": "間違いです — 正解がハイライトされ、ライフを1つ失います。",
+  "tourRulePickRightTimerTitle": "タイマーが速い",
+  "tourRulePickRightTimerDesc": "正しい方を選べモードの時間はすぐに無くなります。遅すぎるとどうなるか見てみましょう。",
+  "tourRulePickRightTimerResult": "また時間切れです — ライフが残っていないので、ゲームオーバーです。",
+  "tourRulePickRightWrapUpTitle": "これが正しい方を選べ！",
+  "tourRulePickRightWrapUpDesc": "次は対戦モードを試してみましょう — 実際の相手と対戦します。",
+  "tourRuleCombatWelcomeTitle": "対戦モードへ",
+  "tourRuleCombatWelcomeDesc": "あなたと相手が交互にプレイします。\nこのバッジは**誰のターン**かを示します — ホストとして、あなたが先攻です。",
+  "tourRuleCombatTurnOrderTitle": "誰のターン？",
+  "tourRuleCombatTurnOrderDesc": "このバッジが誰のターンかを示します。ホストとして、あなたが先攻です。",
+  "tourRuleCombatYourTurnTitle": "あなたのターン",
+  "tourRuleCombatYourTurnDesc": "表示された数字をタップして、ターンを完了してください。",
+  "tourRuleCombatOpponentTurnTitle": "相手のターン",
+  "tourRuleCombatOpponentTurnDesc": "さあ見てみましょう — 相手のターンになります。",
+  "tourRuleCombatOpponentTurnResult": "相手が正解しました！すぐにあなたのターンが回ってきます。",
+  "tourRuleCombatOpponentLifeLostTitle": "ライフを失った",
+  "tourRuleCombatOpponentLifeLostDesc": "相手がタップを外したら何が起こるか見てみましょう。",
+  "tourRuleCombatOpponentLifeLostResult": "相手がライフを失いました — 自分のように相手のライフカウントが下がるのが見えます。",
+  "tourRuleCombatTimerTitle": "全員にタイマーあり",
+  "tourRuleCombatTimerDesc": "あなたのタイマーもここで同じように動きます — 時間切れでライフを失います。",
+  "tourRuleCombatTimerResult": "時間切れ！対戦でライフを失うのもソロモードと同じです。",
+  "tourRuleCombatWinTitle": "勝利！",
+  "tourRuleCombatWinDesc": "相手のライフがなくなるとどうなるか見てみましょう。",
+  "tourRuleCombatWinResult": "あなたの勝ち！相手のライフをゼロにすると、あなたの勝利で試合が終わります。",
+  "tourRuleCombatWrapUpTitle": "チュートリアル完了",
+  "tourRuleCombatWrapUpDesc": "これで全てです — ソロモード、正しい方を選べ、そして対戦。頑張ってください！",
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
   "pickRightTitle": "正しい方を選べ",
   "pickRightDescription": "正しい数式を選択してください！5秒タイマーのクイック選択ゲーム。",
-  "menuGreeting": "Test your memory and math skills today!",
+  "menuGreeting": "今日も記憶力と計算力を試してみましょう！",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"
-  }
+  },
+  "accountSectionTitle": "アカウント",
+  "@accountSectionTitle": {
+    "description": "Settings section header for the signed-in account"
+  },
+  "signInTitle": "サインイン",
+  "@signInTitle": {
+    "description": "Title of the sign-in sheet"
+  },
+  "signInSubtitle": "スコアとランクを安全に保存 — サインインすると新しい端末でも引き継げます。",
+  "@signInSubtitle": {
+    "description": "Explains why signing in is worth it"
+  },
+  "signInWithGoogle": "Google で続行",
+  "@signInWithGoogle": {
+    "description": "Google sign-in button label"
+  },
+  "signInWithApple": "Apple で続行",
+  "@signInWithApple": {
+    "description": "Apple sign-in button label"
+  },
+  "signOut": "サインアウト",
+  "@signOut": {
+    "description": "Sign out button label"
+  },
+  "signedInAs": "{account} でサインイン中",
+  "@signedInAs": {
+    "description": "Shows which account is signed in",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "playingAsGuest": "ゲストとしてプレイ中",
+  "@playingAsGuest": {
+    "description": "Shown when the session is still anonymous"
+  },
+  "signInAction": "サインイン",
+  "@signInAction": {
+    "description": "Button that opens the sign-in sheet"
+  },
+  "linkSuccessMessage": "サインインしました。スコアはアカウントに保存されます。",
+  "@linkSuccessMessage": {
+    "description": "Toast after a guest session is upgraded in place"
+  },
+  "linkConflictTitle": "このアカウントは使用中です",
+  "@linkConflictTitle": {
+    "description": "Title of the account-conflict dialog"
+  },
+  "linkConflictMessage": "このアカウントは既に存在します。切り替えると現在のゲストスコアは引き継がれません。",
+  "@linkConflictMessage": {
+    "description": "Explains that switching abandons guest progress"
+  },
+  "linkConflictSwitch": "アカウントを切り替える",
+  "@linkConflictSwitch": {
+    "description": "Confirm switching to the existing account"
+  },
+  "authError": "サインインに失敗しました。もう一度お試しください。",
+  "@authError": {
+    "description": "Generic auth failure"
+  },
+  "authErrorCancelled": "サインインをキャンセルしました。",
+  "@authErrorCancelled": {
+    "description": "User dismissed the provider sheet"
+  },
+  "authErrorNetwork": "接続がありません。ネットワークを確認してください。",
+  "@authErrorNetwork": {
+    "description": "No usable network connection"
+  },
+  "authErrorCredentialRejected": "サインインが拒否されました。もう一度お試しください。",
+  "@authErrorCredentialRejected": {
+    "description": "Firebase rejected the provider token"
+  },
+  "authErrorProviderDisabled": "このサインイン方法は現在利用できません。",
+  "@authErrorProviderDisabled": {
+    "description": "Provider not configured/enabled"
+  },
+  "authErrorAppleUnavailable": "この端末では Apple でサインインできません。",
+  "@authErrorAppleUnavailable": {
+    "description": "Apple sign-in unavailable on this device"
+  },
+  "authErrorTooManyRequests": "試行回数が多すぎます。しばらくしてからお試しください。",
+  "@authErrorTooManyRequests": {
+    "description": "Rate limited"
+  },
+  "authErrorAlreadyLinked": "このアカウントは既にリンクされています。",
+  "@authErrorAlreadyLinked": {
+    "description": "Provider already linked to this account"
+  },
+  "authErrorAccountDisabled": "このアカウントは無効になっています。",
+  "@authErrorAccountDisabled": {
+    "description": "Account disabled by an administrator"
+  },
+  "authErrorAccountExistsDifferentCredential": "そのメールアドレスは別のサインイン方法で使用されています。",
+  "@authErrorAccountExistsDifferentCredential": {
+    "description": "Identity belongs to an account with another provider"
+  },
+  "authErrorLinkConflict": "このアカウントは既に他のユーザーのものです。",
+  "@authErrorLinkConflict": {
+    "description": "Identity already belongs to another account"
+  },
+  "opponentPausedTitle": "相手が一時停止中",
+  "@opponentPausedTitle": {
+    "description": "Overlay title in combat when the opponent paused mid-round"
+  },
+  "opponentPausedBody": "相手がスマホを折りたたむか閉じました。戻るとラウンドが再開します。",
+  "@opponentPausedBody": {
+    "description": "Overlay body in combat while the opponent is away"
+  },
+  "opponentAwayTooLongBody": "相手が1分以上離れています。勝利を申請するか、待ち続けてください。",
+  "@opponentAwayTooLongBody": {
+    "description": "Overlay body once the opponent has been away over a minute"
+  },
+  "claimWin": "勝利を申請",
+  "@claimWin": {
+    "description": "Button to claim the combat win after the opponent stayed away too long"
+  },
+  "opponentWasAway": "相手の離席が長すぎました",
+  "@opponentWasAway": {
+    "description": "Combat end reason: opponent stayed paused too long"
+  },
+  "youWereAway": "離席が長すぎました",
+  "@youWereAway": {
+    "description": "Combat end reason: this player stayed paused too long"
+  },
+  "tourChapterRegular": "クラシック",
+  "tourRuleRegularTypeBackResult": "正解 — **1ポイント**獲得です！",
+  "theme": "テーマ",
+  "themeTealGlow": "ティールグロウ",
+  "themeNeonArcade": "ネオンアーケード",
+  "themeClayToy": "クレイトイ",
+  "themeCosmic": "コズミック",
+  "themeRetroPixel": "レトロピクセル",
+  "themeBoldSwiss": "ボールドスイス",
+  "themeDoodleNotebook": "ドゥードルノート",
+  "themeHoloHud": "ホロHUD"
 }

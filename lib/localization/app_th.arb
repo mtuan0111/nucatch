@@ -537,21 +537,21 @@
   },
   "tourButtonLabel": "เริ่มทัวร์แนะนำ",
   "tourWelcomeTitle": "ยินดีต้อนรับสู่ NuCatch!",
-  "tourWelcomeDesc": "ยินดีต้อนรับ! ทัวร์สั้นๆ นี้จะช่วยให้คุณใช้งาน **NuCatch** ได้อย่างราบรื่น เราจะแสดงให้คุณเห็นถึง **คุณสมบัติหลัก** ดังนั้นคุณจะพร้อมดำดิ่งสู่เกมทันที",
-  "tourStartTitle": "เริ่มต้น - เข้าสู่เกมของคุณ",
-  "tourStartDesc": "แตะ **ปุ่มเริ่ม** เพื่อเปิด หลังจากนั้นเลือก **โหมดเล่นคนเดียว** หรือ **โหมดแบทเทิล** ผ่าน **บลูทูธ**",
-  "tourInstantStartTitle": "เริ่มต้นเกมแบบรวดเร็ว",
-  "tourInstantStartDesc": "แตะปุ่ม **เริ่มต้นทันที** เพื่อเล่นเกมเดี่ยวในระดับความยากล่าสุดที่คุณเล่น มันคือทางลัดที่เร็วที่สุดในการสะสมคะแนนต่อ!",
-  "tourSoloTitle": "โหมดเล่นคนเดียว",
-  "tourSoloDesc": "ใน **โหมดเล่นคนเดียว**, ท้าทายตัวคุณเอง เลือกระหว่าง **4 ระดับความยาก** จะเริ่มด้วย **3 ชีวิต** การตอบผิดจะเสีย 1 ชีวิต **ยากขึ้น** จะยิ่งได้คะแนนเยอะขึ้น!",
+  "tourWelcomeDesc": "ทัวร์สั้นๆ: เริ่มจาก**เมนู** แล้วตามด้วย**เกมฝึกเล่น**สั้นๆ\nข้ามได้ทุกเมื่อ",
+  "tourStartTitle": "เริ่ม",
+  "tourStartDesc": "แตะ **เริ่ม** เพื่อเลือกวิธีเล่น",
+  "tourInstantStartTitle": "เริ่มทันที",
+  "tourInstantStartDesc": "เข้าเกม**เล่นคนเดียว**ทันทีด้วยระดับความยากที่คุณเล่นครั้งล่าสุด",
+  "tourSoloTitle": "เล่นได้สองแบบ",
+  "tourSoloDesc": "**โหมดเล่นคนเดียว**: เล่นคนเดียวและทำลายสถิติของคุณ\n**โหมดต่อสู้**: ท้าเพื่อนที่อยู่ใกล้ผ่าน **Bluetooth** — คนหนึ่งสร้างห้อง อีกคนเข้าร่วม",
   "tourCombatTitle": "โหมดแบทเทิล - มัลติเพลเยอร์ผ่านบลูทูธ",
   "tourCombatDesc": "**โหมดแบทเทิล** ให้คุณสู้กับเพื่อนผ่าน **บลูทูธ**! **ผู้เล่น 2 คน** สลับกันแก้โจทย์ **ไม่ต้องใช้ไวไฟ**, แค่อยู่ในระยะ **10 เมตร**",
   "tourCreateRoomTitle": "โหมดแบทเทิล → สร้างห้อง",
   "tourCreateRoomDesc": "**สร้างห้อง** ทำให้คุณเป็น **โฮสต์** หลังอนุญาตการใช้บลูทูธ, รอให้เพื่อนเข้ามา, หลังจากนั้นให้คุณเลือก **ระดับความยาก** โดยเจ้าของห้องได้เล่นก่อน",
   "tourJoinRoomTitle": "โหมดแบทเทิล → เข้าร่วมห้อง",
   "tourJoinRoomDesc": "**เข้าร่วมห้อง** ทำให้คุณเป็น **ผู้มาเยือน**. กดสแกนห้องรอบๆและกดเข้าร่วม, แตะ **พร้อมเล่น** แล้วโฮสต์จะเลือกระดับ และคุณได้เล่นเป็นคนถัดไป",
-  "tourLeaderboardTitle": "ตารางคะแนน",
-  "tourLeaderboardDesc": "ดูคะแนนและอันดับของคุณ! รวมถึง **สถิติ** เปรียบเทียบกับเพื่อนของคุณ",
+  "tourLeaderboardTitle": "ยังมีอีกมาก",
+  "tourLeaderboardDesc": "**คะแนนสูงสุด** แสดงอันดับ\n**การตั้งค่า** ใช้เปลี่ยนชื่อ ธีม เสียง และภาษา\n**เกี่ยวกับ** อธิบายกติกา\nต่อไป: **เกมฝึกเล่น**สั้นๆ!",
   "tourSettingsTitle": "ตั้งค่า",
   "tourSettingsDesc": "จัดการทุกอย่างตรงนี้! ทั้ง **ชื่อผู้ใช้**, **ธีม**, **เสียง**, **ภาษา** สามารถกดดูทัวร์นี้ได้ทุกเวลาในนี้",
   "tourNext": "ถัดไป",
@@ -562,10 +562,213 @@
   "confirmRestart": "คุณแน่ใจหรือว่าต้องการเริ่มเกมใหม่?",
   "tourRestartFromSettings": "เริ่มต้นทัวร์ใหม่",
   "tourResetMessage": "รีเซ็ตทัวร์แล้ว กลับไปที่เมนูหลัก.",
+  "tourRuleRegularWelcomeTitle": "โหมดแบบคลาสสิก",
+  "tourRuleRegularWelcomeDesc": "จดจำตัวเลข แล้วพิมพ์กลับก่อนหมดเวลา\nคุณมี **3 ชีวิต** — หากสูญเสียทั้งหมดเกมจะจบลง",
+  "tourRuleRegularLivesTitle": "ชีวิตของคุณ",
+  "tourRuleRegularLivesDesc": "คุณเริ่มต้นด้วย **3 ชีวิต** หากสูญเสียทั้งหมดเกมจะจบ — เล่นอย่างระมัดระวัง!",
+  "tourRuleRegularMemorizeTitle": "จดจำให้ดี",
+  "tourRuleRegularMemorizeDesc": "จับตาดูให้ดี — ตัวเลขจะกะพริบบนหน้าจอชั่วครู่ก่อนจะซ่อนไป",
+  "tourRuleRegularTypeBackTitle": "พิมพ์กลับ",
+  "tourRuleRegularTypeBackDesc": "ตอนนี้แตะตัวเลขที่คุณเพิ่งเห็นบนแป้นพิมพ์",
+  "tourRuleRegularScoringTitle": "เยี่ยม!",
+  "tourRuleRegularScoringDesc": "ตอบถูกต่อไปเพื่อสะสมคะแนน",
+  "tourRuleRegularScoringResult": "คุณได้คะแนนแล้ว! ทุกคำตอบที่ถูกจะเพิ่มคะแนนของคุณ",
+  "tourRuleRegularTimerTitle": "แข่งกับเวลา",
+  "tourRuleRegularTimerDesc": "ดูแถบเวลา — หากหมดเวลาก่อนที่คุณจะพิมพ์เสร็จ คุณจะเสียชีวิต",
+  "tourRuleRegularTimerResult": "หมดเวลา! การหมดเวลาจะทำให้คุณเสียชีวิต เหมือนกับการแตะผิด",
+  "tourRuleRegularResetTitle": "ต้องการเริ่มใหม่?",
+  "tourRuleRegularResetDesc": "แตะ **เริ่มใหม่** เพื่อข้ามความท้าทายที่ยากเพื่อรับคำถามใหม่ — แต่จะเสียหนึ่งชีวิตเสมอ",
+  "tourRuleRegularLevelUpTitle": "อัปเลเวล",
+  "tourRuleRegularLevelUpDesc": "ตอบถูกหลายๆ ตาแล้วคุณจะอัปเลเวล",
+  "tourRuleRegularLevelUpResult": "อัปเลเวล! ตัวเลขจะยากขึ้นเล็กน้อยจากตรงนี้\nเคลียร์ระดับโดยไม่เสียชีวิตเพื่อรับ **ชีวิตโบนัส**",
+  "tourRuleRegularGameOverTitle": "จบเกม",
+  "tourRuleRegularGameOverDesc": "เมื่อเหลือเพียง 1 ชีวิต พลาดอีกครั้งเกมจะจบลงจริงๆ ดูสิว่าจะเกิดอะไรขึ้น",
+  "tourRuleRegularWrapUpTitle": "นั่นคือแบบคลาสสิก!",
+  "tourRuleRegularWrapUpDesc": "ตอนนี้มาลองโหมดเลือกคำตอบที่ถูก — วิธีเล่นที่แตกต่างออกไป",
+  "tourRulePickRightWelcomeTitle": "เลือกคำตอบที่ถูก",
+  "tourRulePickRightWelcomeDesc": "ที่นี่คุณไม่ต้องพิมพ์ — แตะ **คำตอบที่ถูกต้อง**\nตัวเลือกอื่นเป็นเพียงตัวลวง",
+  "tourRulePickRightOptionsTitle": "เลือกอย่างชาญฉลาด",
+  "tourRulePickRightOptionsDesc": "ข้อหนึ่งถูกต้อง — ที่เหลือเป็นตัวลวง",
+  "tourRulePickRightCorrectTitle": "แตะให้ถูก",
+  "tourRulePickRightCorrectDesc": "แตะปุ่มที่คุณคิดว่าถูกต้อง",
+  "tourRulePickRightCorrectResult": "ถูกต้อง! คุณได้รับคะแนน",
+  "tourRulePickRightWrongTitle": "อุ๊ย!",
+  "tourRulePickRightWrongDesc": "ครั้งนี้ ลองแตะปุ่มอื่นดู",
+  "tourRulePickRightWrongResult": "เลือกผิด — คำตอบที่ถูกต้องจะถูกเน้น และคุณสูญเสียชีวิต",
+  "tourRulePickRightTimerTitle": "เวลาเร็วกว่า",
+  "tourRulePickRightTimerDesc": "เวลาในโหมดเลือกคำตอบที่ถูกจะหมดเร็วมาก ดูว่าจะเกิดอะไรขึ้นถ้าคุณช้าไป",
+  "tourRulePickRightTimerResult": "หมดเวลาอีกแล้ว — เมื่อไม่เหลือชีวิต นั่นคือจบเกม",
+  "tourRulePickRightWrapUpTitle": "นั่นคือเลือกคำตอบที่ถูก!",
+  "tourRulePickRightWrapUpDesc": "ตอนนี้มาลองโหมดต่อสู้ — ซึ่งคุณจะได้เล่นแข่งกับคู่ต่อสู้จริงๆ",
+  "tourRuleCombatWelcomeTitle": "ยินดีต้อนรับสู่โหมดต่อสู้",
+  "tourRuleCombatWelcomeDesc": "คุณและคู่ต่อสู้สลับตากันเล่น\nป้ายนี้แสดงว่า **ตาใคร** — ในฐานะโฮสต์ คุณได้เริ่มก่อน",
+  "tourRuleCombatTurnOrderTitle": "ตาใคร?",
+  "tourRuleCombatTurnOrderDesc": "ป้ายนี้แสดงว่าถึงตาใคร ในฐานะโฮสต์ คุณเริ่มก่อน",
+  "tourRuleCombatYourTurnTitle": "ตาคุณ",
+  "tourRuleCombatYourTurnDesc": "แตะตัวเลขที่แสดงเพื่อให้จบตาของคุณ",
+  "tourRuleCombatOpponentTurnTitle": "ตาคู่ต่อสู้",
+  "tourRuleCombatOpponentTurnDesc": "คราวนี้ดูให้ดี — คู่ต่อสู้ของคุณกำลังเล่น",
+  "tourRuleCombatOpponentTurnResult": "คู่ต่อสู้ของคุณตอบถูก! ตาจะกลับมาที่คุณทันที",
+  "tourRuleCombatOpponentLifeLostTitle": "เสียชีวิตหนึ่งชีวิต",
+  "tourRuleCombatOpponentLifeLostDesc": "ดูว่าเกิดอะไรขึ้นเมื่อคู่ต่อสู้แตะผิด",
+  "tourRuleCombatOpponentLifeLostResult": "คู่ต่อสู้เสียชีวิต — คุณจะเห็นจำนวนชีวิตของพวกเขาลดลง เหมือนกับของคุณ",
+  "tourRuleCombatTimerTitle": "ทุกคนมีตัวจับเวลา",
+  "tourRuleCombatTimerDesc": "ตัวจับเวลาของคุณทำงานเหมือนกันที่นี่ — พลาดแล้วคุณก็เสียชีวิตเช่นกัน",
+  "tourRuleCombatTimerResult": "หมดเวลา! การเสียชีวิตในโหมดต่อสู้ทำงานเหมือนโหมดเล่นคนเดียว",
+  "tourRuleCombatWinTitle": "ชัยชนะ!",
+  "tourRuleCombatWinDesc": "ดูว่าเกิดอะไรขึ้นเมื่อคู่ต่อสู้ของคุณชีวิตหมด",
+  "tourRuleCombatWinResult": "คุณชนะ! การทำให้ชีวิตคู่ต่อสู้หมดจะเป็นการจบเกมโดยที่คุณเป็นฝ่ายชนะ",
+  "tourRuleCombatWrapUpTitle": "สอนเล่นเสร็จสิ้น!",
+  "tourRuleCombatWrapUpDesc": "นั่นคือทั้งหมด — โหมดเล่นคนเดียว, เลือกคำตอบที่ถูก, และ โหมดต่อสู้ ขอให้โชคดี!",
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
   "pickRightTitle": "เลือกคำตอบที่ถูก",
   "pickRightDescription": "เลือกสมการที่ถูกต้อง เกมเดาสุ่มภายในเวลา 5 วินาที",
-  "menuGreeting": "Test your memory and math skills today!",
+  "menuGreeting": "ทดสอบความจำและทักษะคณิตศาสตร์ของคุณวันนี้!",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"
-  }
+  },
+  "accountSectionTitle": "บัญชี",
+  "@accountSectionTitle": {
+    "description": "Settings section header for the signed-in account"
+  },
+  "signInTitle": "เข้าสู่ระบบ",
+  "@signInTitle": {
+    "description": "Title of the sign-in sheet"
+  },
+  "signInSubtitle": "เก็บคะแนนและอันดับของคุณไว้ — เข้าสู่ระบบเพื่อใช้ต่อบนเครื่องใหม่",
+  "@signInSubtitle": {
+    "description": "Explains why signing in is worth it"
+  },
+  "signInWithGoogle": "ดำเนินการต่อด้วย Google",
+  "@signInWithGoogle": {
+    "description": "Google sign-in button label"
+  },
+  "signInWithApple": "ดำเนินการต่อด้วย Apple",
+  "@signInWithApple": {
+    "description": "Apple sign-in button label"
+  },
+  "signOut": "ออกจากระบบ",
+  "@signOut": {
+    "description": "Sign out button label"
+  },
+  "signedInAs": "เข้าสู่ระบบเป็น {account}",
+  "@signedInAs": {
+    "description": "Shows which account is signed in",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "playingAsGuest": "กำลังเล่นแบบผู้เยี่ยมชม",
+  "@playingAsGuest": {
+    "description": "Shown when the session is still anonymous"
+  },
+  "signInAction": "เข้าสู่ระบบ",
+  "@signInAction": {
+    "description": "Button that opens the sign-in sheet"
+  },
+  "linkSuccessMessage": "เข้าสู่ระบบแล้ว คะแนนของคุณถูกบันทึกในบัญชีแล้ว",
+  "@linkSuccessMessage": {
+    "description": "Toast after a guest session is upgraded in place"
+  },
+  "linkConflictTitle": "บัญชีนี้ถูกใช้งานแล้ว",
+  "@linkConflictTitle": {
+    "description": "Title of the account-conflict dialog"
+  },
+  "linkConflictMessage": "บัญชีนี้มีอยู่แล้ว การสลับไปใช้จะทิ้งคะแนนผู้เยี่ยมชมปัจจุบันไว้",
+  "@linkConflictMessage": {
+    "description": "Explains that switching abandons guest progress"
+  },
+  "linkConflictSwitch": "สลับบัญชี",
+  "@linkConflictSwitch": {
+    "description": "Confirm switching to the existing account"
+  },
+  "authError": "เข้าสู่ระบบไม่สำเร็จ โปรดลองอีกครั้ง",
+  "@authError": {
+    "description": "Generic auth failure"
+  },
+  "authErrorCancelled": "ยกเลิกการเข้าสู่ระบบแล้ว",
+  "@authErrorCancelled": {
+    "description": "User dismissed the provider sheet"
+  },
+  "authErrorNetwork": "ไม่มีการเชื่อมต่อ โปรดตรวจสอบเครือข่ายแล้วลองใหม่",
+  "@authErrorNetwork": {
+    "description": "No usable network connection"
+  },
+  "authErrorCredentialRejected": "การเข้าสู่ระบบถูกปฏิเสธ โปรดลองอีกครั้ง",
+  "@authErrorCredentialRejected": {
+    "description": "Firebase rejected the provider token"
+  },
+  "authErrorProviderDisabled": "วิธีเข้าสู่ระบบนี้ยังไม่พร้อมใช้งาน",
+  "@authErrorProviderDisabled": {
+    "description": "Provider not configured/enabled"
+  },
+  "authErrorAppleUnavailable": "ไม่รองรับการเข้าสู่ระบบด้วย Apple บนอุปกรณ์นี้",
+  "@authErrorAppleUnavailable": {
+    "description": "Apple sign-in unavailable on this device"
+  },
+  "authErrorTooManyRequests": "พยายามหลายครั้งเกินไป โปรดรอสักครู่แล้วลองใหม่",
+  "@authErrorTooManyRequests": {
+    "description": "Rate limited"
+  },
+  "authErrorAlreadyLinked": "บัญชีนี้เชื่อมโยงไว้แล้ว",
+  "@authErrorAlreadyLinked": {
+    "description": "Provider already linked to this account"
+  },
+  "authErrorAccountDisabled": "บัญชีนี้ถูกปิดใช้งาน",
+  "@authErrorAccountDisabled": {
+    "description": "Account disabled by an administrator"
+  },
+  "authErrorAccountExistsDifferentCredential": "อีเมลนี้ถูกใช้กับวิธีเข้าสู่ระบบอื่นแล้ว",
+  "@authErrorAccountExistsDifferentCredential": {
+    "description": "Identity belongs to an account with another provider"
+  },
+  "authErrorLinkConflict": "บัญชีนี้เป็นของผู้ใช้รายอื่นแล้ว",
+  "@authErrorLinkConflict": {
+    "description": "Identity already belongs to another account"
+  },
+  "opponentPausedTitle": "คู่แข่งหยุดชั่วคราว",
+  "@opponentPausedTitle": {
+    "description": "Overlay title in combat when the opponent paused mid-round"
+  },
+  "opponentPausedBody": "คู่แข่งพับหรือปิดโทรศัพท์ รอบจะเล่นต่อเมื่อกลับมา",
+  "@opponentPausedBody": {
+    "description": "Overlay body in combat while the opponent is away"
+  },
+  "opponentAwayTooLongBody": "คู่แข่งไม่อยู่นานกว่าหนึ่งนาทีแล้ว รับชัยชนะ หรือรอต่อ",
+  "@opponentAwayTooLongBody": {
+    "description": "Overlay body once the opponent has been away over a minute"
+  },
+  "claimWin": "รับชัยชนะ",
+  "@claimWin": {
+    "description": "Button to claim the combat win after the opponent stayed away too long"
+  },
+  "opponentWasAway": "คู่แข่งไม่อยู่นานเกินไป",
+  "@opponentWasAway": {
+    "description": "Combat end reason: opponent stayed paused too long"
+  },
+  "youWereAway": "คุณไม่อยู่นานเกินไป",
+  "@youWereAway": {
+    "description": "Combat end reason: this player stayed paused too long"
+  },
+  "tourChapterRegular": "แบบคลาสสิก",
+  "tourRuleRegularTypeBackResult": "ถูกต้อง — ได้ **คะแนน** แล้ว!",
+  "theme": "ธีม",
+  "themeTealGlow": "ทีลโกลว์",
+  "themeNeonArcade": "นีออนอาเขต",
+  "themeClayToy": "ของเล่นดินเหนียว",
+  "themeCosmic": "จักรวาล",
+  "themeRetroPixel": "พิกเซลเรโทร",
+  "themeBoldSwiss": "สวิสหนา",
+  "themeDoodleNotebook": "สมุดขีดเขียน",
+  "themeHoloHud": "โฮโลฮัด"
 }

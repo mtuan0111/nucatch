@@ -15,6 +15,101 @@ class AppLocalizationsDe extends AppLocalizations {
   String get instantStart => 'Sofortstart';
 
   @override
+  String get welcome => 'Welcome!';
+
+  @override
+  String get tagline => 'Test your memory and math skills today!';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get topScore => 'Top score';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get exit => 'Exit';
+
+  @override
+  String version(String version) {
+    return 'Version: $version';
+  }
+
+  @override
+  String get best => 'Best';
+
+  @override
+  String get level => 'Level';
+
+  @override
+  String get catchIt => 'Catch it!';
+
+  @override
+  String get score => 'Score';
+
+  @override
+  String get gameOver => 'Game Over';
+
+  @override
+  String get answerWas => 'The answer was';
+
+  @override
+  String get anonymous => 'Anonymous';
+
+  @override
+  String get playAgain => 'Play Again';
+
+  @override
+  String get difficultySetting => 'Difficulty Setting';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get sound => 'Sound';
+
+  @override
+  String get vibrate => 'Vibrate';
+
+  @override
+  String get restart => 'Restart';
+
+  @override
+  String get mainMenu => 'Main menu';
+
+  @override
+  String get difficultySub => 'Choose how hard the numbers get';
+
+  @override
+  String get easy => 'Easy';
+
+  @override
+  String get medium => 'Medium';
+
+  @override
+  String get hard => 'Hard';
+
+  @override
+  String get extreme => 'Extreme';
+
+  @override
+  String get pickRightDesc => 'Choose the correct answer';
+
+  @override
+  String get noScoresYet => 'No scores yet';
+
+  @override
+  String get lastPlayedLabel => 'Last played';
+
+  @override
   String get selectLevel => 'Level wählen';
 
   @override
@@ -25,7 +120,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get yourScoreIs => 'Deine aktuelle Punktzahl ist';
 
   @override
-  String get theCorrectIs => 'Das Richtige ist';
+  String get theCorrectIs => 'Die richtige Antwort war';
 
   @override
   String get whichOneIsCorrect => 'Welche ist richtig?';
@@ -184,6 +279,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get joinRoomDescription =>
       'Gib einen Raumcode ein, um einem bestehenden Spiel beizutreten';
+
+  @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
 
   @override
   String get hostRoom => 'Host-Raum';
@@ -406,6 +508,32 @@ class AppLocalizationsDe extends AppLocalizations {
       'Stelle sicher, dass die Geräte weniger als 10 Meter entfernt sind';
 
   @override
+  String get soundOn => 'Sound on';
+
+  @override
+  String get menuTitle => 'Menu';
+
+  @override
+  String get returnToMenu => 'Return to Menu';
+
+  @override
+  String get readyPlayAgain => 'Ready – Play Again';
+
+  @override
+  String get readyLabel => 'Ready';
+
+  @override
+  String get waitingLabel => 'Waiting';
+
+  @override
+  String get connectedViaBluetooth => 'Connected via Bluetooth';
+
+  @override
+  String connectingTo(String name) {
+    return 'Connecting to $name...';
+  }
+
+  @override
   String get tourButtonLabel => 'Tour Starten';
 
   @override
@@ -413,28 +541,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tourWelcomeDesc =>
-      'Willkommen! Diese kurze Tour hilft dir, reibungslos mit **NuCatch** zu beginnen. Wir zeigen dir alle **Hauptfunktionen**, damit du sofort einsteigen und losspielen kannst.';
+      'Eine kurze Tour: zuerst das **Menü**, dann ein kurzes **Übungsspiel**.\nDu kannst sie jederzeit überspringen.';
 
   @override
-  String get tourStartTitle => 'Start - Beginne dein Spiel';
+  String get tourStartTitle => 'Starten';
 
   @override
   String get tourStartDesc =>
-      'Tippe auf den **Start-Button**, um zu beginnen. Du wählst dann zwischen dem **Solo-Modus** für einzelne Mathe-Herausforderungen oder dem **Kampf-Modus** für Echtzeit-Multiplayer über **Bluetooth**.';
+      'Tippe auf **Starten**, um zu wählen, wie du spielen möchtest.';
 
   @override
   String get tourInstantStartTitle => 'Sofortstart';
 
   @override
   String get tourInstantStartDesc =>
-      'Tippe auf den Button **Sofortstart**, um sofort ein Solo-Spiel mit dem gleichen Schwierigkeitsgrad wie beim letzten Mal zu beginnen. Es ist der schnellste Weg, um deinen Fortschritt fortzusetzen!';
+      'Starte direkt ein **Solo**-Spiel mit dem Schwierigkeitsgrad, den du zuletzt gespielt hast.';
 
   @override
-  String get tourSoloTitle => 'Solo-Modus';
+  String get tourSoloTitle => 'Zwei Arten zu spielen';
 
   @override
   String get tourSoloDesc =>
-      'Fordere dich im **Solo-Modus** heraus. Wähle aus **4 Schwierigkeitsgraden**. Du startest mit **3 Leben** - jede falsche Antwort oder Zeitüberschreitung kostet 1 Leben. **Höhere Schwierigkeit** bedeutet mehr Punkte!';
+      '**Solo-Modus**: Spiele allein und knacke deinen Rekord.\n**Kampf-Modus**: Fordere einen Freund in der Nähe per **Bluetooth** heraus — einer erstellt einen Raum, der andere tritt bei.';
 
   @override
   String get tourCombatTitle => 'Kampf-Modus - Bluetooth Multiplayer';
@@ -458,11 +586,11 @@ class AppLocalizationsDe extends AppLocalizations {
       '**Raum Beitreten** macht dich zum **Gast**. Du scannst nach Räumen in der Nähe, wählst einen aus und tippst auf **Bereit**. Der Gastgeber wählt die Schwierigkeit, und du spielst als Zweiter.';
 
   @override
-  String get tourLeaderboardTitle => 'Bestenliste';
+  String get tourLeaderboardTitle => 'Noch mehr entdecken';
 
   @override
   String get tourLeaderboardDesc =>
-      'Verfolge hier deinen Fortschritt! Sieh dir **globale Ranglisten**, deine **persönlichen Rekorde** und **Statistiken** an. Vergleiche dich mit Freunden und beobachte, wie du dich verbesserst.';
+      '**Bestenliste** zeigt die Ranglisten.\nUnter **Einstellungen** änderst du Name, Design, Ton und Sprache.\n**Über** erklärt die Regeln.\nAls Nächstes: ein kurzes **Übungsspiel**!';
 
   @override
   String get tourSettingsTitle => 'Einstellungen';
@@ -476,7 +604,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tourAboutDesc =>
-      'Discover the ancient legend behind the tower and learn the rules of the game.';
+      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
 
   @override
   String get tourNext => 'Weiter';
@@ -498,5 +626,443 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Tour wurde zurückgesetzt. Kehre zum Hauptmenü zurück, um zu beginnen.';
 
   @override
-  String get menuGreeting => 'Test your memory and math skills today!';
+  String get tourRuleRegularWelcomeTitle => 'Klassisch';
+
+  @override
+  String get tourRuleRegularWelcomeDesc =>
+      'Merke dir die Zahl und tippe sie dann ein, bevor die Zeit abläuft.\nDu hast **3 Leben** — verlierst du sie alle, endet das Spiel.';
+
+  @override
+  String get tourRuleRegularLivesTitle => 'Deine Leben';
+
+  @override
+  String get tourRuleRegularLivesDesc =>
+      'Du startest mit **3 Leben**. Sie alle zu verlieren beendet das Spiel — also spiel sorgfältig!';
+
+  @override
+  String get tourRuleRegularMemorizeTitle => 'Merken';
+
+  @override
+  String get tourRuleRegularMemorizeDesc =>
+      'Schau genau hin — die Zahl blinkt nur kurz auf dem Bildschirm auf, bevor sie verschwindet.';
+
+  @override
+  String get tourRuleRegularTypeBackTitle => 'Tippe es ein';
+
+  @override
+  String get tourRuleRegularTypeBackDesc =>
+      'Tippe nun die Ziffer, die du gerade gesehen hast, auf dem Tastenfeld ein.';
+
+  @override
+  String get tourRuleRegularScoringTitle => 'Super!';
+
+  @override
+  String get tourRuleRegularScoringDesc =>
+      'Beantworte weiter richtig, um Punkte zu sammeln.';
+
+  @override
+  String get tourRuleRegularScoringResult =>
+      'Du hast einen Punkt gewonnen! Jede richtige Antwort erhöht deine Punktzahl.';
+
+  @override
+  String get tourRuleRegularTimerTitle => 'Schlage die Zeit';
+
+  @override
+  String get tourRuleRegularTimerDesc =>
+      'Achte auf den Zeitbalken — wenn er abläuft, bevor du fertig bist, verlierst du ein Leben.';
+
+  @override
+  String get tourRuleRegularTimerResult =>
+      'Zeit abgelaufen! Keine Zeit mehr zu haben kostet dich ein Leben, genau wie ein falsches Tippen.';
+
+  @override
+  String get tourRuleRegularResetTitle => 'Brauchst du eine neue?';
+
+  @override
+  String get tourRuleRegularResetDesc =>
+      'Tippe auf **Neu starten**, um eine knifflige Aufgabe durch eine neue zu ersetzen — das kostet aber immer ein Leben.';
+
+  @override
+  String get tourRuleRegularLevelUpTitle => 'Levelaufstieg';
+
+  @override
+  String get tourRuleRegularLevelUpDesc =>
+      'Beantworte genug Runden richtig und du steigst im Level auf.';
+
+  @override
+  String get tourRuleRegularLevelUpResult =>
+      'Levelaufstieg! Die Zahlen werden von hier an etwas schwieriger.\nBeende ein Level, ohne ein Leben zu verlieren, um ein **Bonus-Leben** zu erhalten.';
+
+  @override
+  String get tourRuleRegularGameOverTitle => 'Spiel vorbei';
+
+  @override
+  String get tourRuleRegularGameOverDesc =>
+      'Mit nur 1 verbleibenden Leben beendet ein weiterer Fehler das Spiel wirklich. Schau, was passiert.';
+
+  @override
+  String get tourRuleRegularWrapUpTitle => 'Das ist Klassisch!';
+
+  @override
+  String get tourRuleRegularWrapUpDesc =>
+      'Probieren wir nun den Modus Richtig Wählen aus — eine andere Art zu spielen.';
+
+  @override
+  String get tourRulePickRightWelcomeTitle => 'Richtig Wählen';
+
+  @override
+  String get tourRulePickRightWelcomeDesc =>
+      'Hier tippst du nichts ein — tippe auf die **richtige Antwort**.\nDie anderen Optionen sind Lockvögel.';
+
+  @override
+  String get tourRulePickRightOptionsTitle => 'Wähle klug';
+
+  @override
+  String get tourRulePickRightOptionsDesc =>
+      'Einer davon ist richtig — die anderen sind Lockvögel.';
+
+  @override
+  String get tourRulePickRightCorrectTitle => 'Tippe auf die richtige';
+
+  @override
+  String get tourRulePickRightCorrectDesc =>
+      'Tippe auf den Button, den du für richtig hältst.';
+
+  @override
+  String get tourRulePickRightCorrectResult =>
+      'Richtig! Du hast einen Punkt verdient.';
+
+  @override
+  String get tourRulePickRightWrongTitle => 'Hoppla!';
+
+  @override
+  String get tourRulePickRightWrongDesc =>
+      'Versuche diesmal, auf einen anderen Button zu tippen.';
+
+  @override
+  String get tourRulePickRightWrongResult =>
+      'Falsche Wahl — die richtige Antwort wird hervorgehoben und du verlierst ein Leben.';
+
+  @override
+  String get tourRulePickRightTimerTitle => 'Timer ist schneller';
+
+  @override
+  String get tourRulePickRightTimerDesc =>
+      'Der Timer im Modus Richtig Wählen läuft schnell ab. Schau, was passiert, wenn du zu langsam bist.';
+
+  @override
+  String get tourRulePickRightTimerResult =>
+      'Wieder Zeit abgelaufen — ohne verbleibende Leben heißt das Spiel vorbei.';
+
+  @override
+  String get tourRulePickRightWrapUpTitle => 'Das ist Richtig Wählen!';
+
+  @override
+  String get tourRulePickRightWrapUpDesc =>
+      'Probieren wir nun den Kampf-Modus aus — hier spielst du gegen einen echten Gegner.';
+
+  @override
+  String get tourRuleCombatWelcomeTitle => 'Willkommen zum Kampf';
+
+  @override
+  String get tourRuleCombatWelcomeDesc =>
+      'Du und ein Gegner seid abwechselnd an der Reihe.\nDieses Abzeichen zeigt, **wer dran ist** — als Host beginnst du.';
+
+  @override
+  String get tourRuleCombatTurnOrderTitle => 'Wer ist dran?';
+
+  @override
+  String get tourRuleCombatTurnOrderDesc =>
+      'Dieses Abzeichen zeigt, wer dran ist. Als Host beginnst du.';
+
+  @override
+  String get tourRuleCombatYourTurnTitle => 'Du bist dran';
+
+  @override
+  String get tourRuleCombatYourTurnDesc =>
+      'Tippe auf die angezeigte Ziffer, um deinen Zug zu beenden.';
+
+  @override
+  String get tourRuleCombatOpponentTurnTitle => 'Gegner ist dran';
+
+  @override
+  String get tourRuleCombatOpponentTurnDesc =>
+      'Schau nun zu — dein Gegner ist an der Reihe.';
+
+  @override
+  String get tourRuleCombatOpponentTurnResult =>
+      'Dein Gegner hat richtig geantwortet! Du bist direkt wieder an der Reihe.';
+
+  @override
+  String get tourRuleCombatOpponentLifeLostTitle => 'Ein Leben weniger';
+
+  @override
+  String get tourRuleCombatOpponentLifeLostDesc =>
+      'Schau, was passiert, wenn dein Gegner einen Tipp verfehlt.';
+
+  @override
+  String get tourRuleCombatOpponentLifeLostResult =>
+      'Dein Gegner hat ein Leben verloren — du siehst, wie seine Lebensanzeige sinkt, genau wie deine es würde.';
+
+  @override
+  String get tourRuleCombatTimerTitle => 'Jeder hat einen Timer';
+
+  @override
+  String get tourRuleCombatTimerDesc =>
+      'Dein Timer funktioniert hier genauso — verpasse ihn und du verlierst auch ein Leben.';
+
+  @override
+  String get tourRuleCombatTimerResult =>
+      'Zeit abgelaufen! Ein Leben im Kampf zu verlieren funktioniert genau wie im Solo-Modus.';
+
+  @override
+  String get tourRuleCombatWinTitle => 'Sieg!';
+
+  @override
+  String get tourRuleCombatWinDesc =>
+      'Schau, was passiert, wenn dein Gegner keine Leben mehr hat.';
+
+  @override
+  String get tourRuleCombatWinResult =>
+      'Du gewinnst! Wenn dein Gegner keine Leben mehr hat, endet das Match zu deinen Gunsten.';
+
+  @override
+  String get tourRuleCombatWrapUpTitle => 'Tutorial beendet!';
+
+  @override
+  String get tourRuleCombatWrapUpDesc =>
+      'Das ist alles — Solo-Modus, Richtig Wählen und Kampf-Modus. Viel Glück da draußen!';
+
+  @override
+  String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
+
+  @override
+  String get tourRuleLocalDuelWelcomeDesc =>
+      'No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.';
+
+  @override
+  String get tourRuleLocalDuelTapTitle => 'Your Turn, Your Side';
+
+  @override
+  String get tourRuleLocalDuelTapDesc =>
+      'Tap your target on your own keypad, just like Combat — your opponent\'s half stays untouched.';
+
+  @override
+  String get tourRuleLocalDuelTapResult =>
+      'Correct! Your score ticks up on your own half of the screen.';
+
+  @override
+  String get tourRuleLocalDuelRematchTitle => 'Ready for Round Two?';
+
+  @override
+  String get tourRuleLocalDuelRematchDesc =>
+      'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
+
+  @override
+  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+
+  @override
+  String get tourRuleLocalDuelWrapUpDesc =>
+      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+
+  @override
+  String get menuGreeting =>
+      'Teste heute dein Gedächtnis und deine Rechenkünste!';
+
+  @override
+  String get accountSectionTitle => 'Konto';
+
+  @override
+  String get signInTitle => 'Anmelden';
+
+  @override
+  String get signInSubtitle =>
+      'Sichere deine Punkte und deinen Rang – melde dich an, um sie auf ein neues Gerät mitzunehmen.';
+
+  @override
+  String get signInWithGoogle => 'Mit Google fortfahren';
+
+  @override
+  String get signInWithApple => 'Mit Apple fortfahren';
+
+  @override
+  String get signOut => 'Abmelden';
+
+  @override
+  String signedInAs(String account) {
+    return 'Angemeldet als $account';
+  }
+
+  @override
+  String get playingAsGuest => 'Als Gast spielen';
+
+  @override
+  String get signInAction => 'Anmelden';
+
+  @override
+  String get linkSuccessMessage =>
+      'Angemeldet. Deine Punkte werden jetzt in deinem Konto gespeichert.';
+
+  @override
+  String get linkConflictTitle => 'Konto wird bereits verwendet';
+
+  @override
+  String get linkConflictMessage =>
+      'Dieses Konto existiert bereits. Beim Wechsel gehen deine aktuellen Gast-Punkte verloren.';
+
+  @override
+  String get linkConflictSwitch => 'Konto wechseln';
+
+  @override
+  String get authError => 'Anmeldung fehlgeschlagen. Bitte versuche es erneut.';
+
+  @override
+  String get authErrorCancelled => 'Anmeldung abgebrochen.';
+
+  @override
+  String get authErrorNetwork =>
+      'Keine Verbindung. Prüfe dein Netzwerk und versuche es erneut.';
+
+  @override
+  String get authErrorCredentialRejected =>
+      'Die Anmeldung wurde abgelehnt. Bitte versuche es erneut.';
+
+  @override
+  String get authErrorProviderDisabled =>
+      'Diese Anmeldemethode ist derzeit nicht verfügbar.';
+
+  @override
+  String get authErrorAppleUnavailable =>
+      'Mit Apple anmelden ist auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'Zu viele Versuche. Bitte warte kurz und versuche es erneut.';
+
+  @override
+  String get authErrorAlreadyLinked => 'Dieses Konto ist bereits verknüpft.';
+
+  @override
+  String get authErrorAccountDisabled => 'Dieses Konto wurde deaktiviert.';
+
+  @override
+  String get authErrorAccountExistsDifferentCredential =>
+      'Diese E-Mail wird bereits mit einer anderen Anmeldemethode verwendet.';
+
+  @override
+  String get authErrorLinkConflict =>
+      'Dieses Konto gehört bereits jemand anderem.';
+
+  @override
+  String get opponentPausedTitle => 'Gegner pausiert';
+
+  @override
+  String get opponentPausedBody =>
+      'Das Handy des Gegners wurde zugeklappt oder geschlossen. Die Runde geht weiter, sobald er zurück ist.';
+
+  @override
+  String get opponentAwayTooLongBody =>
+      'Der Gegner ist seit über einer Minute weg. Sieg beanspruchen oder weiter warten.';
+
+  @override
+  String get claimWin => 'Sieg beanspruchen';
+
+  @override
+  String get opponentWasAway => 'Gegner war zu lange weg';
+
+  @override
+  String get youWereAway => 'Du warst zu lange weg';
+
+  @override
+  String get tourChapterRegular => 'Klassisch';
+
+  @override
+  String get tourRuleRegularTypeBackResult =>
+      'Richtig — das gibt einen **Punkt**!';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get fontSize => 'Font size';
+
+  @override
+  String get theme => 'Design';
+
+  @override
+  String get themeTealGlow => 'Türkis-Glanz';
+
+  @override
+  String get themeNeonArcade => 'Neon-Arcade';
+
+  @override
+  String get themeClayToy => 'Knetfigur';
+
+  @override
+  String get themeCosmic => 'Kosmisch';
+
+  @override
+  String get themeRetroPixel => 'Retro-Pixel';
+
+  @override
+  String get themeBoldSwiss => 'Schweizer Stil';
+
+  @override
+  String get themeDoodleNotebook => 'Kritzelheft';
+
+  @override
+  String get themeHoloHud => 'Holo-HUD';
+
+  @override
+  String get volume => 'Volume';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get thankYou => 'Thank you for playing';
+
+  @override
+  String get authorName => 'Author';
+
+  @override
+  String get appUpdates => 'App Updates';
+
+  @override
+  String get checkForUpdates => 'Check for Updates';
+
+  @override
+  String get tapToCheckUpdates =>
+      'Tap the button below to check for app updates.';
+
+  @override
+  String get checkingForUpdates => 'Checking for updates...';
+
+  @override
+  String get usingLatestVersion => 'You\'re using the latest version!';
+
+  @override
+  String newVersionAvailable(String version, String forceMessage) {
+    return 'New version $version is available! $forceMessage';
+  }
+
+  @override
+  String get thisUpdateRequired => 'This update is required.';
+
+  @override
+  String unableToCheckUpdates(String error) {
+    return 'Unable to check for updates. $error';
+  }
+
+  @override
+  String get tryAgainLater => 'Please try again later.';
+
+  @override
+  String get updatePostponed => 'Update available but postponed.';
+
+  @override
+  String get connectWithUs => 'Connect with us';
+
+  @override
+  String get share => 'Share';
 }

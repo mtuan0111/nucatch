@@ -547,7 +547,7 @@ jobs:
           <plist version="1.0">
           <dict>
               <key>method</key>
-              <string>app-store</string>
+              <string>app-store-connect</string>
               <key>teamID</key>
               <string>$TEAM_ID</string>
               <key>signingCertificate</key>
@@ -591,6 +591,16 @@ jobs:
           echo "Target version: ${{ steps.version.outputs.VERSION_NAME }} (${{ steps.version.outputs.BUILD_NUMBER }})"
           echo "Note: Version will be set during xcodebuild archive, not Flutter build"
 
+          # Disable the Swift Package Manager to avoid CocoaPods issues
+          flutter config --no-enable-swift-package-manager
+
+          # Run pod deintegrate
+          cd ios
+          rm -rf Pods Podfile.lock
+          pod deintegrate
+          pod install
+          cd ..
+          
           # Build the iOS app without code signing
           npm run refresh && flutter build ios --release \
             --no-codesign \
@@ -598,6 +608,11 @@ jobs:
 
           echo "✅ Flutter build completed (version will be set in archive step)"
 
+      - name: Disable the Swift Package Manager
+        run: |
+          # Disable the Swift Package Manager by flutter
+          flutter config --no-enable-swift-package-manager
+          
       - name: Create xcarchive and export IPA
         if: steps.check_build.outputs.ACTION == 'BUILD'
         run: |
@@ -640,7 +655,6 @@ jobs:
           # Clean up any previous archives and builds to force rebuild
           rm -rf "$ARCHIVE_PATH"
           rm -rf "ios/build"
-          rm -rf "build/ios"
 
           echo "Setting version: MARKETING_VERSION=${{ steps.version.outputs.VERSION_NAME }}, CURRENT_PROJECT_VERSION=${{ steps.version.outputs.BUILD_NUMBER }}"
 
@@ -655,12 +669,18 @@ jobs:
             echo "⚠️ WARNING: Info.plist not found at ios/Runner/Info.plist"
           fi
 
-          # Clean build first to ensure version flags are applied
+          # # Clean build first to ensure version flags are applied
           echo "=== Cleaning Xcode build ==="
           xcodebuild clean \
             -workspace "$WORKSPACE" \
             -scheme "$SCHEME" \
             -configuration Release
+
+          # Scope code signing to only the main target using xcconfig
+          echo "CODE_SIGN_STYLE=Manual" >> ios/Flutter/Release.xcconfig
+          echo "CODE_SIGN_IDENTITY=iPhone Distribution" >> ios/Flutter/Release.xcconfig
+          echo "DEVELOPMENT_TEAM=$TEAM_ID" >> ios/Flutter/Release.xcconfig
+          echo "PROVISIONING_PROFILE_SPECIFIER=$PROFILE_NAME" >> ios/Flutter/Release.xcconfig
 
           echo "=== Creating archive with version flags ==="
           xcodebuild archive \
@@ -670,10 +690,6 @@ jobs:
             -archivePath "$ARCHIVE_PATH" \
             -destination 'generic/platform=iOS' \
             -allowProvisioningUpdates \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="iPhone Distribution" \
-            DEVELOPMENT_TEAM="$TEAM_ID" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
             CURRENT_PROJECT_VERSION="${{ steps.version.outputs.BUILD_NUMBER }}" \
             MARKETING_VERSION="${{ steps.version.outputs.VERSION_NAME }}" \
             PRODUCT_BUNDLE_IDENTIFIER="${{ env.IOS_BUNDLE_IDENTIFIER }}"

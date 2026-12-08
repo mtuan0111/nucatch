@@ -8,6 +8,136 @@
   "@instantStart": {
     "description": "Nút bắt đầu nhanh để khởi động trò chơi ngay lập tức"
   },
+  "welcome": "Chào mừng!",
+  "@welcome": {
+    "description": "Lời chào ở phần giới thiệu màn hình chính"
+  },
+  "tagline": "Thử thách trí nhớ và kỹ năng tính toán của bạn ngay lúc này!",
+  "@tagline": {
+    "description": "Phụ đề dưới lời chào ở màn hình chính"
+  },
+  "start": "Bắt đầu",
+  "@start": {
+    "description": "Nút trên màn hình chính: đi tới chọn chế độ chơi"
+  },
+  "topScore": "Điểm cao nhất",
+  "@topScore": {
+    "description": "Nút trên màn hình chính: mở bảng xếp hạng"
+  },
+  "settings": "Cài đặt",
+  "@settings": {
+    "description": "Nút trên màn hình chính: mở cài đặt ứng dụng"
+  },
+  "about": "Giới thiệu",
+  "@about": {
+    "description": "Nút trên màn hình chính: mở màn hình giới thiệu"
+  },
+  "exit": "Thoát",
+  "@exit": {
+    "description": "Nút trên màn hình chính: thoát ứng dụng"
+  },
+  "version": "Phiên bản: {version}",
+  "@version": {
+    "description": "Chú thích phiên bản ở chân màn hình chính",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2.8.13"
+      }
+    }
+  },
+  "best": "Cao nhất",
+  "@best": {
+    "description": "Nhãn chip trên màn hình chính: điểm cao nhất của người chơi"
+  },
+  "level": "Cấp độ",
+  "@level": {
+    "description": "Nhãn chip trên màn hình chính: cấp độ hiện tại của người chơi"
+  },
+  "catchIt": "Bắt lấy!",
+  "@catchIt": {
+    "description": "Gameplay screen cue text, shown below the number ring"
+  },
+  "score": "Điểm số",
+  "@score": {
+    "description": "Gameplay screen HUD label for the player's current score"
+  },
+  "gameOver": "Kết thúc trò chơi",
+  "@gameOver": {
+    "description": "Game Over screen hero title"
+  },
+  "answerWas": "Đáp án đúng là",
+  "@answerWas": {
+    "description": "Game Over screen: label before the correct answer"
+  },
+  "anonymous": "Ẩn danh",
+  "@anonymous": {
+    "description": "Game Over screen: fallback player name when none is set"
+  },
+  "playAgain": "Chơi lại",
+  "@playAgain": {
+    "description": "Game Over screen: primary button that restarts the same mode/difficulty"
+  },
+  "difficultySetting": "Cài đặt độ khó",
+  "@difficultySetting": {
+    "description": "Game Over screen: link button that opens difficulty selection"
+  },
+  "paused": "Tạm dừng",
+  "@paused": {
+    "description": "Title of the Gameplay screen's pause dialog"
+  },
+  "resume": "Tiếp tục",
+  "@resume": {
+    "description": "Pause dialog: primary button that resumes the game"
+  },
+  "sound": "Âm thanh",
+  "@sound": {
+    "description": "Pause dialog: sound toggle label"
+  },
+  "vibrate": "Rung",
+  "@vibrate": {
+    "description": "Pause dialog: vibration toggle label"
+  },
+  "restart": "Chơi lại",
+  "@restart": {
+    "description": "Pause dialog: button that restarts the current game"
+  },
+  "mainMenu": "Trang chính",
+  "@mainMenu": {
+    "description": "Pause dialog: button that returns to the main menu"
+  },
+  "difficultySub": "Chọn mức độ khó của các con số",
+  "@difficultySub": {
+    "description": "Difficulty screen subtitle"
+  },
+  "easy": "Dễ",
+  "@easy": {
+    "description": "Difficulty screen: short Easy card title (distinct from difficultyEasyTitle's \"Easy Mode\")"
+  },
+  "medium": "Trung bình",
+  "@medium": {
+    "description": "Difficulty screen: short Medium card title (distinct from difficultyMediumTitle's \"Medium Mode\")"
+  },
+  "hard": "Khó",
+  "@hard": {
+    "description": "Difficulty screen: short Hard card title (distinct from difficultyHardTitle's \"Hard Mode\")"
+  },
+  "extreme": "Cực kỳ khó",
+  "@extreme": {
+    "description": "Difficulty screen: short Extreme card title (distinct from difficultyExtremeTitle's \"Extreme Mode\")"
+  },
+  "pickRightDesc": "Chọn đáp án đúng",
+  "@pickRightDesc": {
+    "description": "Difficulty screen: short description on the Pick Right card"
+  },
+  "noScoresYet": "Chưa có điểm số nào",
+  "@noScoresYet": {
+    "description": "Top score screen: empty state when there are no recorded turns"
+  },
+  "lastPlayedLabel": "Chơi gần nhất",
+  "@lastPlayedLabel": {
+    "description": "Badge shown on the difficulty the player used most recently (smart default)"
+  },
   "selectLevel": "Chọn cấp độ",
   "@selectLevel": {
     "description": "Hướng dẫn người dùng chọn cấp độ của trò chơi"
@@ -553,23 +683,61 @@
   "@distanceWarning": {
     "description": "Cảnh báo về khoảng cách thiết bị cho Nearby Connections"
   },
+  "soundOn": "Bật âm thanh",
+  "@soundOn": {
+    "description": "Duel menu dialog: sound toggle label"
+  },
+  "menuTitle": "Menu",
+  "@menuTitle": {
+    "description": "Duel menu dialog title"
+  },
+  "returnToMenu": "Về menu",
+  "@returnToMenu": {
+    "description": "You Win screen: link button back to the main menu"
+  },
+  "readyPlayAgain": "Sẵn sàng - Chơi lại",
+  "@readyPlayAgain": {
+    "description": "You Win screen: rematch button, combined \"ready\" + \"play again\""
+  },
+  "readyLabel": "Sẵn sàng",
+  "@readyLabel": {
+    "description": "Standalone ready-state label (ready-indicator circles, rematch avatars)"
+  },
+  "waitingLabel": "Đang chờ",
+  "@waitingLabel": {
+    "description": "Standalone waiting-state label (ready-indicator circles, rematch avatars)"
+  },
+  "connectedViaBluetooth": "Đã kết nối qua Bluetooth",
+  "@connectedViaBluetooth": {
+    "description": "Host Room screen: connection status once a guest is connected"
+  },
+  "connectingTo": "Đang kết nối tới {name}...",
+  "@connectingTo": {
+    "description": "Join Room screen: status while connecting to a selected host",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Player-1234"
+      }
+    }
+  },
   "tourButtonLabel": "Bắt đầu Hướng dẫn",
   "tourWelcomeTitle": "Chào mừng đến với NuCatch!",
-  "tourWelcomeDesc": "Chào bạn! Đây là hướng dẫn ngắn để bạn bắt đầu chơi **NuCatch**. Chúng tôi sẽ chỉ cho bạn tất cả các **tính năng chính** để bạn có thể sẵn sàng ngay lập tức.",
-  "tourStartTitle": "Bắt đầu - Vào Game",
-  "tourStartDesc": "Nhấn **Nút Bắt Đầu** để chơi. Bạn có thể chọn giữa **Chế độ Solo** để chơi một mình, hoặc **Chế độ Đối Kháng** cho Bluetooth nhiều người chơi.",
-  "tourInstantStartTitle": "Bắt Đầu Nhanh",
-  "tourInstantStartDesc": "Nhấn nút **Bắt Đầu Nhanh** để vào ngay trò chơi solo với cùng mức độ khó như lần trước. Đây là cách nhanh nhất để tiếp tục!",
-  "tourSoloTitle": "Chế độ Solo",
-  "tourSoloDesc": "Ở **Chế độ Solo**, hãy thử thách chính mình. Chọn giữa **4 mức độ khó**. Trò chơi cung cấp **3 mạng** - mỗi câu hỏi sai bạn sẽ mất 1 mạng. **Khó hơn** tức là sẽ nhiều điểm hơn!",
+  "tourWelcomeDesc": "Một chuyến tham quan nhanh: trước hết là **menu**, sau đó là một **ván chơi thử** ngắn.\nBạn có thể bỏ qua bất cứ lúc nào.",
+  "tourStartTitle": "Bắt đầu",
+  "tourStartDesc": "Nhấn **Bắt đầu** để chọn cách chơi.",
+  "tourInstantStartTitle": "Bắt đầu nhanh",
+  "tourInstantStartDesc": "Vào ngay một ván **Chơi đơn** với độ khó bạn chơi lần trước.",
+  "tourSoloTitle": "Hai cách chơi",
+  "tourSoloDesc": "**Chơi đơn**: chơi một mình và phá kỷ lục của bạn.\n**Chế độ đối kháng**: thách đấu bạn bè ở gần qua **Bluetooth** — một người tạo phòng, người kia tham gia.",
   "tourCombatTitle": "Chế độ Đối Kháng - Qua Bluetooth",
   "tourCombatDesc": "**Chế độ Đối Kháng** cho phép bạn kết nối với bạn bè thông qua **Bluetooth**! Hai người sẽ lần lượt giải các phương trình - **không cần thiết có Mạng**, chỉ cần thiết bị trong phạm vi 10 mét.",
   "tourCreateRoomTitle": "Chế độ Đối Kháng → Tạo Phòng",
   "tourCreateRoomDesc": "**Tạo Phòng** biến bạn thành **Chủ Phòng**. Sau khi chia sẻ Bluetooth, hãy chờ khách kết nối với bạn và chọn **mức độ khó**. Bạn chơi trước.",
   "tourJoinRoomTitle": "Chế độ Đối Kháng → Vào Phòng",
   "tourJoinRoomDesc": "**Vào Phòng** khiến bạn là **Khách**. Hãy quét xung quanh phòng hiển thị, chọn và ấn **Sẵn Sàng**. Bạn chơi sau người tạo phòng.",
-  "tourLeaderboardTitle": "Bảng Xếp Hạng",
-  "tourLeaderboardDesc": "Theo dõi kỷ lục của bạn trong trang này! Cả điểm số **toàn cầu** cũng như **kỷ lục cá nhân** của bạn, và **thống kê**. Hãy khoe bạn bè !",
+  "tourLeaderboardTitle": "Còn nhiều điều để khám phá",
+  "tourLeaderboardDesc": "**Điểm cao nhất** hiển thị bảng xếp hạng.\n**Cài đặt** để đổi tên, giao diện, âm thanh và ngôn ngữ.\n**Giới thiệu** giải thích luật chơi.\nTiếp theo: một **ván chơi thử** ngắn!",
   "tourSettingsTitle": "Cài Đặt",
   "tourSettingsDesc": "Mọi thay đổi hiển thị ở đây! Từ **tên**, **giao diện**, **âm thanh**, **ngôn ngữ**.",
   "tourNext": "Tiếp theo",
@@ -578,8 +746,229 @@
   "tourFinish": "Hoàn thành",
   "tourRestartFromSettings": "Khởi động lại hướng dẫn",
   "tourResetMessage": "Đã tạo lại hướng dẫn. Xin quay về Màn hình Chính để xem.",
+  "tourRuleRegularWelcomeTitle": "Chế độ Cổ điển",
+  "tourRuleRegularWelcomeDesc": "Ghi nhớ số, sau đó nhập lại trước khi hết giờ.\nBạn có **3 mạng** — mất hết là trò chơi kết thúc.",
+  "tourRuleRegularLivesTitle": "Mạng của bạn",
+  "tourRuleRegularLivesDesc": "Bạn bắt đầu với **3 mạng**. Mất hết thì trò chơi kết thúc — hãy chơi cẩn thận!",
+  "tourRuleRegularMemorizeTitle": "Hãy ghi nhớ",
+  "tourRuleRegularMemorizeDesc": "Nhìn kỹ nhé — con số nhấp nháy trên màn hình một lúc rồi ẩn đi.",
+  "tourRuleRegularTypeBackTitle": "Nhập lại số",
+  "tourRuleRegularTypeBackDesc": "Bây giờ hãy chạm vào chữ số bạn vừa thấy trên bàn phím.",
+  "tourRuleRegularScoringTitle": "Tuyệt!",
+  "tourRuleRegularScoringDesc": "Tiếp tục trả lời đúng để kiếm điểm.",
+  "tourRuleRegularScoringResult": "Bạn vừa được một điểm! Mỗi câu trả lời đúng cộng vào điểm số của bạn.",
+  "tourRuleRegularTimerTitle": "Nhanh tay lên",
+  "tourRuleRegularTimerDesc": "Chú ý thanh thời gian — nếu hết giờ trước khi bạn nhập xong, bạn sẽ mất một mạng.",
+  "tourRuleRegularTimerResult": "Hết giờ! Hết thời gian sẽ làm bạn mất mạng, giống như khi nhập sai.",
+  "tourRuleRegularResetTitle": "Muốn thử lại?",
+  "tourRuleRegularResetDesc": "Chạm **Làm mới** để bỏ qua thử thách khó và nhận số mới — nhưng luôn tốn một mạng.",
+  "tourRuleRegularLevelUpTitle": "Tăng cấp độ",
+  "tourRuleRegularLevelUpDesc": "Trả lời đúng đủ số lượt và bạn sẽ thăng cấp.",
+  "tourRuleRegularLevelUpResult": "Tăng cấp! Các con số sẽ khó hơn một chút từ đây.\nHoàn thành cấp độ mà không mất mạng nào để nhận **mạng thưởng**.",
+  "tourRuleRegularGameOverTitle": "Kết thúc trò chơi",
+  "tourRuleRegularGameOverDesc": "Khi chỉ còn 1 mạng, sai một lần nữa trò chơi sẽ thực sự kết thúc. Hãy xem chuyện gì xảy ra.",
+  "tourRuleRegularWrapUpTitle": "Đó là Cổ điển!",
+  "tourRuleRegularWrapUpDesc": "Bây giờ hãy thử chế độ Chọn Đúng — một cách chơi khác.",
+  "tourRulePickRightWelcomeTitle": "Chế độ Chọn Đúng",
+  "tourRulePickRightWelcomeDesc": "Ở đây bạn không cần nhập — hãy chạm vào **đáp án đúng**.\nCác lựa chọn khác là mồi nhử.",
+  "tourRulePickRightOptionsTitle": "Chọn thận trọng",
+  "tourRulePickRightOptionsDesc": "Một trong số này là đúng — những cái còn lại là mồi nhử.",
+  "tourRulePickRightCorrectTitle": "Chạm đáp án đúng",
+  "tourRulePickRightCorrectDesc": "Chạm vào nút mà bạn nghĩ là đúng.",
+  "tourRulePickRightCorrectResult": "Chính xác! Bạn đã ghi được một điểm.",
+  "tourRulePickRightWrongTitle": "Ôi không!",
+  "tourRulePickRightWrongDesc": "Lần này, hãy thử chạm vào một nút khác.",
+  "tourRulePickRightWrongResult": "Chọn sai — đáp án đúng được tô sáng, và bạn mất một mạng.",
+  "tourRulePickRightTimerTitle": "Thời gian trôi nhanh",
+  "tourRulePickRightTimerDesc": "Thời gian của chế độ Chọn Đúng hết rất nhanh. Hãy xem điều gì xảy ra nếu bạn quá chậm.",
+  "tourRulePickRightTimerResult": "Lại hết giờ — khi không còn mạng nào, đó là Kết thúc trò chơi.",
+  "tourRulePickRightWrapUpTitle": "Đó là Chọn Đúng!",
+  "tourRulePickRightWrapUpDesc": "Bây giờ hãy thử Chế độ đối kháng — nơi bạn chơi với Đối thủ thật.",
+  "tourRuleCombatWelcomeTitle": "Chào mừng Đối kháng",
+  "tourRuleCombatWelcomeDesc": "Bạn và đối thủ sẽ thay phiên nhau.\nHuy hiệu này cho biết **đến lượt ai** — với tư cách là chủ phòng, bạn đi trước.",
+  "tourRuleCombatTurnOrderTitle": "Đến lượt ai?",
+  "tourRuleCombatTurnOrderDesc": "Huy hiệu này cho biết đến lượt ai. Là chủ phòng, bạn đi trước.",
+  "tourRuleCombatYourTurnTitle": "Lượt của bạn",
+  "tourRuleCombatYourTurnDesc": "Chạm vào chữ số hiển thị để hoàn thành lượt của bạn.",
+  "tourRuleCombatOpponentTurnTitle": "Lượt đối thủ",
+  "tourRuleCombatOpponentTurnDesc": "Bây giờ hãy xem — đối thủ của bạn thực hiện lượt của họ.",
+  "tourRuleCombatOpponentTurnResult": "Đối thủ của bạn trả lời đúng! Lượt được chuyển lại cho bạn.",
+  "tourRuleCombatOpponentLifeLostTitle": "Mất một mạng",
+  "tourRuleCombatOpponentLifeLostDesc": "Xem điều gì xảy ra khi đối thủ bỏ lỡ một lần chạm.",
+  "tourRuleCombatOpponentLifeLostResult": "Đối thủ của bạn đã mất một mạng — bạn sẽ thấy số mạng của họ giảm, giống như của bạn vậy.",
+  "tourRuleCombatTimerTitle": "Ai cũng có bộ đếm giờ",
+  "tourRuleCombatTimerDesc": "Bộ đếm giờ của bạn hoạt động tương tự ở đây — hết giờ là mất mạng.",
+  "tourRuleCombatTimerResult": "Hết giờ! Mất mạng trong Đối kháng giống như trong Chơi đơn.",
+  "tourRuleCombatWinTitle": "Chiến thắng!",
+  "tourRuleCombatWinDesc": "Hãy xem điều gì xảy ra khi đối thủ của bạn hết mạng.",
+  "tourRuleCombatWinResult": "Bạn thắng! Làm đối thủ hết mạng sẽ kết thúc trận đấu với phần thắng thuộc về bạn.",
+  "tourRuleCombatWrapUpTitle": "Hoàn thành Hướng dẫn!",
+  "tourRuleCombatWrapUpDesc": "Đó là tất cả — Chơi đơn, Chọn Đúng, và Chế độ đối kháng. Chúc bạn may mắn!",
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
   "menuGreeting": "Thử thách trí nhớ và kỹ năng tính toán của bạn ngay lúc này!",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"
-  }
+  },
+  "accountSectionTitle": "Tài khoản",
+  "@accountSectionTitle": {
+    "description": "Settings section header for the signed-in account"
+  },
+  "signInTitle": "Đăng nhập",
+  "@signInTitle": {
+    "description": "Title of the sign-in sheet"
+  },
+  "signInSubtitle": "Giữ an toàn điểm số và thứ hạng — đăng nhập để mang chúng sang thiết bị mới.",
+  "@signInSubtitle": {
+    "description": "Explains why signing in is worth it"
+  },
+  "signInWithGoogle": "Tiếp tục với Google",
+  "@signInWithGoogle": {
+    "description": "Google sign-in button label"
+  },
+  "signInWithApple": "Tiếp tục với Apple",
+  "@signInWithApple": {
+    "description": "Apple sign-in button label"
+  },
+  "signOut": "Đăng xuất",
+  "@signOut": {
+    "description": "Sign out button label"
+  },
+  "signedInAs": "Đã đăng nhập bằng {account}",
+  "@signedInAs": {
+    "description": "Shows which account is signed in",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "playingAsGuest": "Đang chơi với tư cách khách",
+  "@playingAsGuest": {
+    "description": "Shown when the session is still anonymous"
+  },
+  "signInAction": "Đăng nhập",
+  "@signInAction": {
+    "description": "Button that opens the sign-in sheet"
+  },
+  "linkSuccessMessage": "Đã đăng nhập. Điểm số của bạn giờ được lưu vào tài khoản.",
+  "@linkSuccessMessage": {
+    "description": "Toast after a guest session is upgraded in place"
+  },
+  "linkConflictTitle": "Tài khoản đã được sử dụng",
+  "@linkConflictTitle": {
+    "description": "Title of the account-conflict dialog"
+  },
+  "linkConflictMessage": "Tài khoản này đã tồn tại. Chuyển sang tài khoản đó sẽ bỏ lại điểm số khách hiện tại.",
+  "@linkConflictMessage": {
+    "description": "Explains that switching abandons guest progress"
+  },
+  "linkConflictSwitch": "Chuyển tài khoản",
+  "@linkConflictSwitch": {
+    "description": "Confirm switching to the existing account"
+  },
+  "authError": "Đăng nhập thất bại. Vui lòng thử lại.",
+  "@authError": {
+    "description": "Generic auth failure"
+  },
+  "authErrorCancelled": "Đã hủy đăng nhập.",
+  "@authErrorCancelled": {
+    "description": "User dismissed the provider sheet"
+  },
+  "authErrorNetwork": "Không có kết nối. Hãy kiểm tra mạng và thử lại.",
+  "@authErrorNetwork": {
+    "description": "No usable network connection"
+  },
+  "authErrorCredentialRejected": "Đăng nhập bị từ chối. Vui lòng thử lại.",
+  "@authErrorCredentialRejected": {
+    "description": "Firebase rejected the provider token"
+  },
+  "authErrorProviderDisabled": "Phương thức đăng nhập này hiện không khả dụng.",
+  "@authErrorProviderDisabled": {
+    "description": "Provider not configured/enabled"
+  },
+  "authErrorAppleUnavailable": "Đăng nhập bằng Apple không khả dụng trên thiết bị này.",
+  "@authErrorAppleUnavailable": {
+    "description": "Apple sign-in unavailable on this device"
+  },
+  "authErrorTooManyRequests": "Quá nhiều lần thử. Vui lòng đợi một lát rồi thử lại.",
+  "@authErrorTooManyRequests": {
+    "description": "Rate limited"
+  },
+  "authErrorAlreadyLinked": "Tài khoản này đã được liên kết.",
+  "@authErrorAlreadyLinked": {
+    "description": "Provider already linked to this account"
+  },
+  "authErrorAccountDisabled": "Tài khoản này đã bị vô hiệu hóa.",
+  "@authErrorAccountDisabled": {
+    "description": "Account disabled by an administrator"
+  },
+  "authErrorAccountExistsDifferentCredential": "Email đó đã được dùng với phương thức đăng nhập khác.",
+  "@authErrorAccountExistsDifferentCredential": {
+    "description": "Identity belongs to an account with another provider"
+  },
+  "authErrorLinkConflict": "Tài khoản này đã thuộc về người khác.",
+  "@authErrorLinkConflict": {
+    "description": "Identity already belongs to another account"
+  },
+  "opponentPausedTitle": "Đối thủ tạm dừng",
+  "@opponentPausedTitle": {
+    "description": "Overlay title in combat when the opponent paused mid-round"
+  },
+  "opponentPausedBody": "Đối thủ đã gập hoặc đóng điện thoại. Ván đấu tiếp tục khi họ quay lại.",
+  "@opponentPausedBody": {
+    "description": "Overlay body in combat while the opponent is away"
+  },
+  "opponentAwayTooLongBody": "Đối thủ đã rời đi hơn một phút. Nhận chiến thắng hoặc tiếp tục chờ.",
+  "@opponentAwayTooLongBody": {
+    "description": "Overlay body once the opponent has been away over a minute"
+  },
+  "claimWin": "Nhận chiến thắng",
+  "@claimWin": {
+    "description": "Button to claim the combat win after the opponent stayed away too long"
+  },
+  "opponentWasAway": "Đối thủ rời đi quá lâu",
+  "@opponentWasAway": {
+    "description": "Combat end reason: opponent stayed paused too long"
+  },
+  "youWereAway": "Bạn đã rời đi quá lâu",
+  "@youWereAway": {
+    "description": "Combat end reason: this player stayed paused too long"
+  },
+  "tourChapterRegular": "Cổ điển",
+  "tourRuleRegularTypeBackResult": "Chính xác — bạn được **điểm**!",
+  "name": "Tên người chơi",
+  "fontSize": "Kích thước phông chữ",
+  "theme": "Giao diện",
+  "themeTealGlow": "Ánh Lam Ngọc",
+  "themeNeonArcade": "Arcade Neon",
+  "themeClayToy": "Đất Nặn",
+  "themeCosmic": "Vũ Trụ",
+  "themeRetroPixel": "Pixel Cổ Điển",
+  "themeBoldSwiss": "Swiss Đậm",
+  "themeDoodleNotebook": "Sổ Tay Vẽ Nháp",
+  "themeHoloHud": "HUD Toàn Ảnh",
+  "volume": "Âm lượng",
+  "language": "Ngôn ngữ",
+  "thankYou": "Cảm ơn bạn!",
+  "authorName": "Tác giả",
+  "appUpdates": "Cập nhật ứng dụng",
+  "checkForUpdates": "Kiểm tra cập nhật",
+  "tapToCheckUpdates": "Nhấn vào nút bên dưới để kiểm tra cập nhật ứng dụng.",
+  "checkingForUpdates": "Đang kiểm tra cập nhật...",
+  "usingLatestVersion": "Bạn đang sử dụng phiên bản mới nhất!",
+  "newVersionAvailable": "Phiên bản mới {version} đã có! {forceMessage}",
+  "thisUpdateRequired": "Bản cập nhật này là bắt buộc.",
+  "unableToCheckUpdates": "Không thể kiểm tra cập nhật. {error}",
+  "tryAgainLater": "Vui lòng thử lại sau.",
+  "updatePostponed": "Có bản cập nhật nhưng đã hoãn lại.",
+  "connectWithUs": "Kết nối với chúng tôi",
+  "share": "Chia sẻ"
 }

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - deployment_production
+      - deployment_production_android
 
 env:
   ENV_TRACK: production # Production release track
@@ -11,7 +12,7 @@ env:
   KEY_PROPERTIES_BASE64: ${{ secrets.KEY_PROPERTIES_BASE64_PRD }}
   SERVICE_ACCOUNT_JSON_BASE64: ${{ secrets.SERVICE_ACCOUNT_JSON_BASE64_PRD }}
   ANDROID_PACKAGE_NAME: ${{ vars.ANDROID_PACKAGE_NAME_PRD }}
-  KEYSTORE_FILE_NAME: ${{ vars.KEYSTORE_FILE_NAME_PRD }}.keystore # Nusaresearch
+  KEYSTORE_FILE_NAME: ${{ vars.KEYSTORE_FILE_NAME_PRD }}.jks # Nusaresearch
 
 jobs:
   deploy-production:
@@ -259,16 +260,68 @@ jobs:
       - name: Decode keystore
         if: steps.check_build.outputs.ACTION == 'BUILD'
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/${{ env.KEYSTORE_FILE_NAME }}
+          echo "$KEYSTORE_BASE64" | base64 -d > ${{ env.KEYSTORE_FILE_NAME }}
           echo "$KEY_PROPERTIES_BASE64" | base64 -d > android/keystore.properties
           echo "$SERVICE_ACCOUNT_JSON_BASE64" | base64 -d > android/service_account.json
 
           echo "Firebase CLI authenticate with key ID: $(jq -r .client_id android/service_account.json)"
 
+          # Debug information
+          ls -al
+
+          ls -al android
+
+          # validate decode file
+          echo "Validate decode file:"
+          cat android/service_account.json
+          cat android/keystore.properties
+          cat ${{ env.KEYSTORE_FILE_NAME }}
+
         env:
           KEYSTORE_BASE64: ${{ env.KEYSTORE_BASE64 }}
           KEY_PROPERTIES_BASE64: ${{ env.KEY_PROPERTIES_BASE64 }}
           SERVICE_ACCOUNT_JSON_BASE64: ${{ env.SERVICE_ACCOUNT_JSON_BASE64 }}
+
+      - name: Verify Keystore Credentials
+        run: |
+          # Replace 'key.jks' with the exact path your decode step uses
+
+          # read the alias, storepass, keypass from keystore.properties
+
+          export KEYSTORE_ALIAS=
+          export KEYSTORE_STOREPASS=
+          export KEYSTORE_KEYPASS=
+
+          while IFS='=' read -r key value; do
+            if [ "$key" = "key.keyAlias" ]; then
+              KEYSTORE_ALIAS="$value"
+              if [ -z "$KEYSTORE_ALIAS" ]; then
+                echo "KEYSTORE_ALIAS not found"
+              fi
+            fi
+            if [ "$key" = "key.storePassword" ]; then
+              KEYSTORE_STOREPASS="$value"
+              if [ -z "$KEYSTORE_STOREPASS" ]; then
+                echo "KEYSTORE_STOREPASS not found"
+              fi
+            fi
+            if [ "$key" = "key.keyPassword" ]; then
+              KEYSTORE_KEYPASS="$value"
+              if [ -z "$KEYSTORE_KEYPASS" ]; then
+                echo "KEYSTORE_KEYPASS not found"
+              fi
+            fi
+          done < key.properties
+
+          echo "KEYSTORE_ALIAS: $KEYSTORE_ALIAS"
+          echo "KEYSTORE_STOREPASS: $KEYSTORE_STOREPASS"
+          echo "KEYSTORE_KEYPASS: $KEYSTORE_KEYPASS"
+
+          keytool -list -v \
+            -keystore key.jks \
+            -alias "$KEYSTORE_ALIAS" \
+            -storepass "$KEYSTORE_STOREPASS" \
+            -keypass "$KEYSTORE_KEYPASS"
 
       - name: Setup SSH for private repos
         if: steps.check_build.outputs.ACTION == 'BUILD'

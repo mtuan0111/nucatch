@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
+import 'package:nucatch/helpers/game_layout.dart';
 
 /// Three-button vertical layout for Pick Right difficulty mode
 /// Displays three equations for the player to choose from
@@ -19,6 +20,12 @@ class PickRightButtons extends StatefulWidget {
   final bool showCorrectAnswer; // Show correct answer after wrong pick
   final int? correctIndex; // Index of the correct button (0, 1, or 2)
 
+  /// Optional externally-owned keys (always length 3) for each button —
+  /// used by the in-game rule tutorial (`TourKeys.pickRightButtonKeys`) to
+  /// spotlight a specific option. Falls back to internally-created keys
+  /// when not supplied.
+  final List<GlobalKey>? buttonKeys;
+
   const PickRightButtons({
     super.key,
     required this.equations,
@@ -28,6 +35,7 @@ class PickRightButtons extends StatefulWidget {
     this.isCorrectAnimating = false,
     this.showCorrectAnswer = false,
     this.correctIndex,
+    this.buttonKeys,
   });
 
   @override
@@ -36,7 +44,12 @@ class PickRightButtons extends StatefulWidget {
 
 class _PickRightButtonsState extends State<PickRightButtons>
     with SingleTickerProviderStateMixin {
-  final List<GlobalKey> _buttonKeys = [GlobalKey(), GlobalKey(), GlobalKey()];
+  List<GlobalKey> get _buttonKeys => widget.buttonKeys ?? _ownButtonKeys;
+  final List<GlobalKey> _ownButtonKeys = [
+    GlobalKey(),
+    GlobalKey(),
+    GlobalKey()
+  ];
   late AnimationController _entranceController;
   late Animation<double> _entranceOpacity;
   late Animation<double> _entranceScale;
@@ -160,23 +173,27 @@ class _PickRightButtonsState extends State<PickRightButtons>
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOut,
       opacity: buttonOpacity,
-      child: CustomElevatedButton(
-        key: buttonKey,
-        onPressed: canTap
-            ? () {
-                final position = _getButtonCenter(buttonKey);
-                widget.onButtonTap(buttonIndex, position);
-              }
-            : null,
-        backgroundColor: backgroundColor,
-        shapeAt: RoundedWithShapeAt.all,
-        buttonRadius: kBorderRadiusL,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            vertical: kSpaceL,
-            horizontal: kSpaceM,
-          ),
+      // Padding scales with the button: short pills (a Fold's bottom pane
+      // in tabletop posture) would otherwise lose the equation to the
+      // button's default 20-on-every-side padding.
+      child: LayoutBuilder(
+        builder: (context, constraints) => CustomElevatedButton(
+          key: buttonKey,
+          padding: keypadKeyPadding(constraints.maxHeight),
+          onPressed: canTap
+              ? () {
+                  final position = _getButtonCenter(buttonKey);
+                  widget.onButtonTap(buttonIndex, position);
+                }
+              : null,
+          backgroundColor: backgroundColor,
+          shapeAt: RoundedWithShapeAt.all,
+          buttonRadius: kBorderRadiusL,
           child: Center(
+            // Font size stays fixed at the theme's titleLarge — never scaled
+            // down (that made text unreadably tiny in the narrow
+            // gamepad-split edge clusters). If an equation doesn't fit on one
+            // line at that size, it wraps to a second line instead.
             child: Text(
               equation,
               style: AppTextStyles.titleLarge(context).copyWith(

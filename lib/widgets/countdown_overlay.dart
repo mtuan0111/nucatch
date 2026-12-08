@@ -4,21 +4,29 @@ import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 import 'package:timer_count_down/timer_count_down.dart';
 
+import 'package:nucatch/design/nu_design.dart';
+
 /// Shared countdown overlay widget used before game starts.
 ///
-/// Displays a blurred full-screen backdrop with an animated countdown circle
-/// positioned at the top center of the screen.
+/// Displays a blurred full-screen backdrop with an animated [NuNumberRing]
+/// countdown — the same ring widget the live gameplay screens use for their
+/// turn timer (`NuGameplayScreen`/`NuCombatDuelScreen`), so the "3-2-1-GO"
+/// intro/resume beat looks like it belongs to the same screen rather than a
+/// one-off circle. The ring's own `size` comes from [NuSizes.ringSize] —
+/// the same per-device/orientation sizing the live ring already uses — so
+/// phone vs tablet vs landscape are handled for free, no separate scale
+/// factor needed.
 ///
 /// Used consistently across Solo mode and Combat mode.
 /// Should be placed inside a [Stack] as a [Positioned.fill] overlay.
-class CountdownOverlay extends StatelessWidget {
+class CountdownOverlay extends StatefulWidget {
   /// Number of seconds for the countdown.
   final int seconds;
 
   /// Called when the countdown finishes.
   final VoidCallback? onFinished;
 
-  /// Optional child widgets to show below the countdown circle (e.g. status badges).
+  /// Optional child widgets to show below the countdown ring (e.g. status badges).
   final List<Widget>? bottomChildren;
 
   const CountdownOverlay({
@@ -28,160 +36,79 @@ class CountdownOverlay extends StatelessWidget {
     this.bottomChildren,
   });
 
-  /// Determines the gradient color based on remaining time.
-  /// Automatically scales thresholds based on total countdown seconds.
-  Gradient _getCountdownGradient(double time, int totalSeconds) {
-    final greenThreshold = totalSeconds * 0.75;
-    final blueThreshold = totalSeconds * 0.50;
+  @override
+  State<CountdownOverlay> createState() => _CountdownOverlayState();
+}
 
-    if (time >= greenThreshold) {
-      return LinearGradient(
-        colors: [Colors.green.shade300, Colors.green.shade700],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      );
-    }
-    if (time >= blueThreshold) {
-      return LinearGradient(
-        colors: [Colors.blue.shade300, Colors.blue.shade700],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      );
-    }
-    if (time >= 1) {
-      return LinearGradient(
-        colors: [Colors.orange.shade300, Colors.orange.shade700],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      );
-    }
-    return LinearGradient(
-      colors: [Colors.red.shade300, Colors.red.shade700],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    );
-  }
-
+class _CountdownOverlayState extends State<CountdownOverlay> {
   @override
   Widget build(BuildContext context) {
     final readyText = "${coreLang(context).ready}!!";
     final goText = coreLang(context).go;
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final sizes = NuSizes.resolve(context);
 
     return Positioned.fill(
       child: ClipRect(
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 8.0, sigmaY: 8.0),
-          child: Container(
+          // The dimmed backdrop covers (and blocks taps on) the whole window;
+          // DisplayFeatureSubScreen keeps the ring itself in one pane, off
+          // a Surface Duo hinge or a half-opened fold.
+          child: ColoredBox(
             color: Colors.black.withValues(alpha: 0.3),
-            alignment: Alignment.center,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Countdown(
-                  seconds: seconds,
-                  interval: const Duration(milliseconds: 10),
-                  build: (BuildContext context, double time) {
-                    final secondProgress = time - time.floor();
-                    final gradient = _getCountdownGradient(time, seconds);
+            child: DisplayFeatureSubScreen(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Countdown(
+                      seconds: widget.seconds,
+                      interval: const Duration(milliseconds: 200),
+                      build: (BuildContext context, double time) {
+                        // Sawtooth 1→0 within each second (not the overall
+                        // countdown) — `NuNumberRing`'s own progress
+                        // semantics (1 = full, 0 = time's up) match this
+                        // directly, and its built-in tween smooths the
+                        // per-second reset into a "tick" rather than a
+                        // jarring snap.
 
-                    return AnimatedScale(
-                      duration:
-                          const Duration(milliseconds: kAnimationDurationSlow),
-                      scale: time > 0.5 ? 1.0 : 5,
-                      curve: Curves.easeOutQuart,
-                      child: AnimatedOpacity(
-                        duration: const Duration(
-                            milliseconds: kAnimationDurationSlow),
-                        opacity: time > 0.5 ? 1.0 : 0.0,
-                        curve: Curves.easeOutQuart,
-                        child: Container(
-                          width: kCountdownCircleSize,
-                          height: kCountdownCircleSize,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: gradient,
-                          ),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              // Background button shape
-                              Positioned.fill(
-                                child: CustomElevatedButton(
-                                  buttonRadius: kBorderRadiusCircular,
-                                  shapeAt: RoundedWithShapeAt.all,
-                                  gradient:
-                                      LinearGradient(colors: gradient.colors),
+                        final showNumber = time >= 1;
+
+                        return AnimatedScale(
+                          duration: motion.numberIn,
+                          scale: time > 0.5 ? 1.0 : 5,
+                          curve: Curves.easeOutQuart,
+                          child: AnimatedOpacity(
+                            duration: motion.numberIn,
+                            opacity: time > 0.5 ? 1.0 : 0.0,
+                            curve: Curves.easeOutQuart,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                NuNumberRing(
+                                  value: showNumber
+                                      ? time.truncate().toString()
+                                      : showNumber
+                                          ? readyText
+                                          : goText,
+                                  progress: time / widget.seconds,
+                                  size: sizes.ringSize,
                                 ),
-                              ),
-                              // Circular progress indicator
-                              SizedBox(
-                                width: kCountdownCircleInnerSize,
-                                height: kCountdownCircleInnerSize,
-                                child: CircularProgressIndicator(
-                                  value: secondProgress,
-                                  strokeWidth: kProgressStrokeWidth,
-                                  backgroundColor: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withValues(alpha: 0.3),
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    Theme.of(context).colorScheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                              // Text content
-                              Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (time >= 1)
-                                    AnimatedDefaultTextStyle(
-                                      duration:
-                                          const Duration(milliseconds: 300),
-                                      style:
-                                          AppTextStyles.forCountdown(context),
-                                      child: Text(
-                                        time.truncate().toString(),
-                                        style:
-                                            AppTextStyles.forCountdown(context),
-                                      ),
-                                    ),
-                                  if (time >= 1)
-                                    AnimatedDefaultTextStyle(
-                                      duration:
-                                          const Duration(milliseconds: 300),
-                                      style: AppTextStyles.forCountdownReady(
-                                          context),
-                                      child: Text(
-                                        readyText,
-                                        style: AppTextStyles.forCountdownReady(
-                                            context),
-                                      ),
-                                    )
-                                  else
-                                    AnimatedDefaultTextStyle(
-                                      duration:
-                                          const Duration(milliseconds: 300),
-                                      style:
-                                          AppTextStyles.forCountdownGo(context),
-                                      child: Text(
-                                        goText,
-                                        style: AppTextStyles.forCountdownGo(
-                                            context),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                  onFinished: onFinished ?? () {},
+                        );
+                      },
+                      onFinished: widget.onFinished ?? () {},
+                    ),
+                    // Optional bottom children (e.g. combat status badges)
+                    if (widget.bottomChildren != null)
+                      ...widget.bottomChildren!,
+                  ],
                 ),
-                // Optional bottom children (e.g. combat status badges)
-                if (bottomChildren != null) ...bottomChildren!,
-              ],
+              ),
             ),
           ),
         ),

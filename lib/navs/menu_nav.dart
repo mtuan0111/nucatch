@@ -23,9 +23,9 @@ import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/navs/player_nav.dart';
 import 'package:nucatch/navs/top_score_nav.dart';
-import 'package:nucatch/screens/menu_screens/about_screen.dart';
-import 'package:nucatch/screens/menu_screen.dart';
-import 'package:nucatch/screens/menu_screens/setting_screen.dart';
+import 'package:nucatch/screens/menu_screens/nu_about_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/nu_home_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/nu_settings_screen_wired.dart';
 import 'package:nucatch/helpers/const.dart';
 
 /// Nucatch-specific MenuNav that delegates to skeleton_core's
@@ -37,8 +37,40 @@ class MenuNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final settingBloc = context.read<SettingBloc>();
 
+    // A root-scoped AudioBloc for menu background music, separate from the
+    // per-game AudioBloc `playScreenBuilder` creates below for SFX — this
+    // one lives as long as `MenuNav` itself (the whole app's menu root, see
+    // `main.dart`'s `menuNavBuilder`), so a looping track survives
+    // navigating between Home/Settings/About/TopScore.
+    return BlocProvider<AudioBloc>(
+      create: (context) {
+        final settingState = settingBloc.state;
+        return AudioBloc()
+          ..add(SetAudioVolume(
+              volume: settingState.isMuted ? 0.0 : settingState.vol / 10));
+      },
+      child: BlocListener<SettingBloc, SettingState>(
+        listenWhen: (previous, current) =>
+            previous.vol != current.vol || previous.isMuted != current.isMuted,
+        listener: (context, state) {
+          context.read<AudioBloc>().add(
+              SetAudioVolume(volume: state.isMuted ? 0.0 : state.vol / 10));
+        },
+        child: _MenuNavCore(settingBloc: settingBloc),
+      ),
+    );
+  }
+}
+
+class _MenuNavCore extends StatelessWidget {
+  final SettingBloc settingBloc;
+
+  const _MenuNavCore({required this.settingBloc});
+
+  @override
+  Widget build(BuildContext context) {
     return core_nav.MenuNav(
-      menuScreenBuilder: (_) => const MenuScreen(),
+      menuScreenBuilder: (_) => const NuHomeScreenWired(),
       menuArrayBuilder: (ctx) => menuArray(ctx),
       playScreenBuilder: (ctx, navState) {
         final settingState = settingBloc.state;
@@ -104,8 +136,8 @@ class MenuNav extends StatelessWidget {
           child: const TopScoreNav(),
         );
       },
-      settingScreenBuilder: (ctx, title) => SettingScreen(title: title),
-      aboutScreenBuilder: (ctx, title) => AboutScreen(title: title),
+      settingScreenBuilder: (ctx, title) => const NuSettingsScreenWired(),
+      aboutScreenBuilder: (ctx, title) => const NuAboutScreenWired(),
     );
   }
 }

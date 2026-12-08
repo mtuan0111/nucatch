@@ -4,6 +4,7 @@ import 'package:skeleton_core/skeleton_core.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/blocs/objects/combat/combat_state.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/blocs/objects/timer_pause.dart';
 
 abstract class CombatEvent {}
 
@@ -113,11 +114,59 @@ class CombatTapTimerTick extends CombatEvent {
 
 class CombatTapTimerTimeout extends CombatEvent {}
 
-class CombatTapTimerPause extends CombatEvent {}
+class CombatTapTimerPause extends CombatEvent {
+  final TimerPauseReason reason;
 
-class CombatTapTimerResume extends CombatEvent {}
+  CombatTapTimerPause([this.reason = TimerPauseReason.menu]);
+}
+
+/// Releases [reason]'s hold; the timer runs again only once no other
+/// [TimerPauseReason] still holds it.
+class CombatTapTimerResume extends CombatEvent {
+  final TimerPauseReason reason;
+
+  CombatTapTimerResume([this.reason = TimerPauseReason.menu]);
+}
 
 class CombatTapTimerReset extends CombatEvent {}
+
+/// A `tap_timer_sync` from the opponent's device, while it's not my turn —
+/// mirrors their authoritative remaining time directly instead of this
+/// device running its own independent clock. See `_startTapTimer`.
+class CombatOpponentTapTimerSync extends CombatEvent {
+  final double remaining;
+
+  CombatOpponentTapTimerSync({required this.remaining});
+}
+
+// ===== Mid-round pause sync (both players pause together) =====
+
+/// This device's guarded pause began (`paused: true` — the player folded,
+/// closed or left the app, or the window changed shape) or its resume
+/// countdown started (`false`). Sent to the opponent as `pause_update`.
+class CombatLocalPauseChanged extends CombatEvent {
+  final bool paused;
+
+  CombatLocalPauseChanged({required this.paused});
+}
+
+/// A `pause_update` from the opponent. [seq] increases with every update
+/// they send, so duplicated or out-of-order packets are ignored.
+class CombatOpponentPauseReceived extends CombatEvent {
+  final bool paused;
+  final int seq;
+
+  CombatOpponentPauseReceived({required this.paused, required this.seq});
+}
+
+/// The opponent has been away longer than `CombatBloc.opponentAwayLimit`.
+class CombatOpponentAwayTooLong extends CombatEvent {}
+
+/// The shared 3-2-1 after the opponent came back has finished here.
+class CombatOpponentResumeFinished extends CombatEvent {}
+
+/// This player claims the win after the opponent stayed away too long.
+class CombatClaimWinAfterAway extends CombatEvent {}
 
 // ===== Combat-Specific Network Events =====
 
@@ -205,6 +254,50 @@ class CombatRestartReadyReceived extends CombatEvent {
 class CombatBlocReset extends CombatEvent {}
 
 class CombatChangeDifficultyReceived extends CombatEvent {}
+
+/// The current player gave up their unanswered challenge via the keypad's
+/// shuffle key — costs a life (same cost as Solo's shuffle) and passes the
+/// SAME requirement/expect to the opponent instead of generating a new one.
+class CombatTurnPassed extends CombatEvent {}
+
+/// Seeds a deterministic, `isTutorial:true` combat match — always as host,
+/// always already "paired" with a scripted opponent (see
+/// `CombatTutorialDriver`) — without ever calling
+/// `CombatBleService.startAdvertising`/`requestPermissions`. The in-game
+/// tutorial's combat arc never visits `HostRoomScreen`/`JoinRoomScreen`, so
+/// those real BLE calls are simply never invoked.
+class SeedTutorialCombat extends CombatEvent {
+  final Difficulty difficulty;
+  final String requirementString;
+  final String expect;
+  final int level;
+  final int point;
+  final int lifeRemaining;
+  final int opponentLives;
+  final int opponentScore;
+  final double? tapTimerSeconds;
+  final bool startTimer;
+
+  /// Non-null seeds straight into a finished match instead of a live turn
+  /// — see `TutorialCombatSeed.isWinner`.
+  final bool? isWinner;
+  final GameEndReason? gameEndReason;
+
+  SeedTutorialCombat({
+    this.difficulty = Difficulty.easy,
+    required this.requirementString,
+    required this.expect,
+    this.level = 1,
+    this.point = 0,
+    this.lifeRemaining = kCombatInitialLives,
+    this.opponentLives = kCombatInitialLives,
+    this.opponentScore = 0,
+    this.tapTimerSeconds,
+    this.startTimer = false,
+    this.isWinner,
+    this.gameEndReason,
+  });
+}
 
 // ===== Legacy aliases for backward compatibility =====
 typedef TurnStarted = CombatTurnStarted;

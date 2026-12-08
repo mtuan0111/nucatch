@@ -1,5 +1,6 @@
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
+import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 
 class CombatState extends TurnState {
@@ -41,6 +42,10 @@ class CombatState extends TurnState {
   final bool
       wantsChangeDifficulty; // Host wants to change difficulty when both ready
 
+  /// The opponent's side of a mid-round pause (they folded or closed their
+  /// phone, or left the app). See [OpponentPause].
+  final OpponentPause opponentPause;
+
   const CombatState({
     // Combat-specific parameters
     this.isHost = false,
@@ -63,6 +68,7 @@ class CombatState extends TurnState {
     this.pickRightJustCorrect = false,
     this.correctEquationDisplay,
     this.wantsChangeDifficulty = false,
+    this.opponentPause = OpponentPause.none,
     // TurnState parameters
     super.level = 0,
     super.timesCorrect = 0,
@@ -88,6 +94,8 @@ class CombatState extends TurnState {
     super.equations,
     super.questionExpression,
     super.pickRightShowCorrect,
+    super.isTutorial,
+    super.tutorialGeneration,
   });
 
   @override
@@ -103,7 +111,9 @@ class CombatState extends TurnState {
     bool? isWaitingForOpponent,
     CombatStatus? combatStatus,
     bool? isWinner,
+    bool clearIsWinner = false,
     GameEndReason? gameEndReason,
+    bool clearGameEndReason = false,
     bool? isRestartRequested,
     bool? isPlayerReady,
     bool? isOpponentReady,
@@ -114,6 +124,7 @@ class CombatState extends TurnState {
     String? correctEquationDisplay,
     bool clearCorrectEquationDisplay = false,
     bool? wantsChangeDifficulty,
+    OpponentPause? opponentPause,
     // TurnState parameters
     int? level,
     int? timesCorrect,
@@ -139,6 +150,8 @@ class CombatState extends TurnState {
     List<String>? equations,
     String? questionExpression,
     bool? pickRightShowCorrect,
+    bool? isTutorial,
+    int? tutorialGeneration,
   }) {
     return CombatState(
       // Combat-specific
@@ -151,8 +164,9 @@ class CombatState extends TurnState {
       opponentInput: opponentInput ?? this.opponentInput,
       isWaitingForOpponent: isWaitingForOpponent ?? this.isWaitingForOpponent,
       combatStatus: combatStatus ?? this.combatStatus,
-      isWinner: isWinner ?? this.isWinner,
-      gameEndReason: gameEndReason ?? this.gameEndReason,
+      isWinner: clearIsWinner ? null : (isWinner ?? this.isWinner),
+      gameEndReason:
+          clearGameEndReason ? null : (gameEndReason ?? this.gameEndReason),
       isRestartRequested: isRestartRequested ?? this.isRestartRequested,
       isPlayerReady: isPlayerReady ?? this.isPlayerReady,
       isOpponentReady: isOpponentReady ?? this.isOpponentReady,
@@ -166,6 +180,7 @@ class CombatState extends TurnState {
           : (correctEquationDisplay ?? this.correctEquationDisplay),
       wantsChangeDifficulty:
           wantsChangeDifficulty ?? this.wantsChangeDifficulty,
+      opponentPause: opponentPause ?? this.opponentPause,
       // TurnState
       level: level ?? this.level,
       timesCorrect: timesCorrect ?? this.timesCorrect,
@@ -191,6 +206,8 @@ class CombatState extends TurnState {
       equations: equations ?? this.equations,
       questionExpression: questionExpression ?? this.questionExpression,
       pickRightShowCorrect: pickRightShowCorrect ?? this.pickRightShowCorrect,
+      isTutorial: isTutorial ?? this.isTutorial,
+      tutorialGeneration: tutorialGeneration ?? this.tutorialGeneration,
     );
   }
 
@@ -199,6 +216,24 @@ class CombatState extends TurnState {
   @override
   bool get isAbleToTap =>
       isMyTurn && isGameActive && isExpectNotEmpty && !isFinishTarget;
+
+  /// Combat's tap timer is a fixed per-turn budget — [tapTimerDuration]
+  /// (regular) or [kCombatPickRightTimerPerTurn] (Pick Right) — never
+  /// [difficultyModel]'s [DifficultyModel.timeLimitPerTurn], which is a
+  /// Solo-only concept (memorize-time budget, not a Combat tap-timer
+  /// length). [difficultyModel] is still set here for level-up thresholds
+  /// and the level/turn display, so the inherited [TurnState] getter would
+  /// otherwise silently divide by the wrong denominator (e.g. Easy's 20s)
+  /// while `_startTapTimer` keeps counting down from the fixed 60s/10s
+  /// budget — inflating `tapTimerPercent` past 100% and leaving
+  /// [NuNumberRing]'s countdown arc looking frozen at full until the real
+  /// value finally drops back under the wrong denominator.
+  @override
+  double get effectiveTimerDuration =>
+      difficultyModel?.difficulty == Difficulty.pickRight
+          ? kCombatPickRightTimerPerTurn.toDouble()
+          : tapTimerDuration;
+
   bool get isComplete => myInput == expect;
   bool get hasGameEnded => isWinner != null;
   bool get isOpponentActive => !isMyTurn && isGameActive;
@@ -230,6 +265,8 @@ enum GameEndReason {
   myLivesOut, // I ran out of lives
   opponentDisconnected, // Opponent disconnected
   timeout, // Timeout
+  opponentAway, // Opponent paused mid-round too long; I claimed the win
+  myAway, // I paused mid-round too long; opponent claimed the win
 }
 
 enum CombatMessageType {
@@ -242,4 +279,23 @@ enum CombatMessageType {
   restartReady, // Player ready for restart
   changeDifficulty, // Host wants to change difficulty after game over
   opponentDisconnected, // Opponent disconnected
+  pauseUpdate, // My mid-round pause started/ended (folded, closed, left app)
+  tapTimerSync, // My authoritative tap-timer remaining time, while it's my turn
+}
+
+/// Where the opponent's mid-round pause is, from this device's view. Both
+/// timers are held by [TimerPauseReason.opponent] from [away] until the
+/// [resuming] countdown finishes.
+enum OpponentPause {
+  none,
+
+  /// Opponent folded/closed their phone or left the app.
+  away,
+
+  /// [away] for longer than `CombatBloc.opponentAwayLimit`: this player may
+  /// claim the win.
+  awayTooLong,
+
+  /// Opponent is back; both devices are running the same 3-2-1.
+  resuming,
 }

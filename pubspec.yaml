@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 2.0.0+30
+version: 2.0.0+9999
 
 environment:
   sdk: '>=3.2.5 <4.0.0'
@@ -44,17 +44,27 @@ dependencies:
   super_tooltip: ^2.0.8
   # Shared BLE Platform Services (includes flutter_reactive_ble and ble_peripheral)
   ble_plat_services:
-    path: ../ble_plat_services
-    # git:
-    #   url: git@github.com:mtuan0111/blue_plat_services.git
-    #   ref: main
+    git:
+      url: git@github.com:mtuan0111/blue_plat_services.git
+      ref: main
   # google_mobile_ads: ^5.2.0
   # Common game-shell package
   skeleton_core:
-    path: ../skeleton_core
+    git:
+      url: git@github.com:mtuan0111/skeleton_core.git
+      ref: deployment_production
   google_generative_ai: ^0.4.7
   flutter_local_notifications: ^21.0.0
   firebase_messaging: ^16.1.2
+  cloud_firestore: ^6.6.0
+  liquid_glass_easy: ^5.2.0
+  flutter_svg: ^2.3.2
+  # flutter_bloc: ^9.1.1
+  # font_awesome_flutter: ^11.0.0
+
+dependency_overrides:
+  skeleton_core:
+    path: ../skeleton_core
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +76,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -81,7 +93,9 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/
+    - assets/images/christmas/
     - assets/sounds/
+    - design/lottieFiles/
     - .env
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
@@ -121,6 +135,26 @@ flutter:
     - family: Dancing Script
       fonts:
         - asset: assets/fonts/Dancing_Script/DancingScript-VariableFont_wght.ttf
+
+    - family: Baloo 2
+      fonts:
+        - asset: assets/fonts/Baloo_2/Baloo2-VariableFont_wght.ttf
+
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito/Nunito-VariableFont_wght.ttf
+
+    - family: Audiowide
+      fonts:
+        - asset: assets/fonts/Audiowide/Audiowide-Regular.ttf
+
+    - family: Exo 2
+      fonts:
+        - asset: assets/fonts/Exo_2/Exo2-VariableFont_wght.ttf
+
+    - family: Lexend
+      fonts:
+        - asset: assets/fonts/Lexend/Lexend-VariableFont_wght.ttf
 
     - family: Roboto Mono
       fonts:

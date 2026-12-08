@@ -1,0 +1,507 @@
+/* ==========================================================================
+   nuCatch · Teal Glow — design system (source: design/refs/teal_board.png)
+   Tokens follow Material 3 naming (md.sys.*) so they map 1:1 to Flutter
+   ColorScheme / TextTheme; theme-specific extras live under --nu-*.
+   Every screen and component reads ONLY these variables.
+   Device classes (.nu-screen--*) override size / type tokens only — never colors.
+   ========================================================================== */
+
+:root {
+  /* ---------- Color · Material 3 system roles ---------- */
+  --md-sys-color-primary: #4DF8A9;
+  --md-sys-color-on-primary: #05302A;
+  --md-sys-color-primary-container: #1A5541;
+  --md-sys-color-on-primary-container: #9FEAD0;
+  --md-sys-color-secondary: #248A8E;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #1F6468;
+  --md-sys-color-on-secondary-container: #DDF6F2;
+  --md-sys-color-tertiary: #FA5B93;
+  --md-sys-color-on-tertiary: #2A0212;
+  --md-sys-color-tertiary-container: #461326;
+  --md-sys-color-on-tertiary-container: #FF8FB4;
+  --md-sys-color-error: #FF6B4A;               /* wrong answer — orange-red on the board */
+  --md-sys-color-on-error: #2A0A04;
+  --md-sys-color-error-container: #3A1E16;
+  --md-sys-color-on-error-container: #FFB49E;
+  --md-sys-color-surface: #062A2A;
+  --md-sys-color-surface-dim: #011111;
+  --md-sys-color-surface-bright: #0C4A42;
+  --md-sys-color-surface-container-lowest: #021C1E;
+  --md-sys-color-surface-container-low: #0D2E30;
+  --md-sys-color-surface-container: #0F3A3B;
+  --md-sys-color-surface-container-high: #1E3A3C;
+  --md-sys-color-surface-container-highest: #24484A;
+  --md-sys-color-on-surface: #FFFFFF;
+  --md-sys-color-on-surface-variant: #C9E6DE;
+  --md-sys-color-outline: rgba(255, 255, 255, 0.28);
+  --md-sys-color-outline-variant: rgba(255, 255, 255, 0.14);
+  --md-sys-color-inverse-surface: #E6F5F1;
+  --md-sys-color-inverse-on-surface: #062A2A;
+  --md-sys-color-inverse-primary: #1A9775;
+  --md-sys-color-scrim: rgba(0, 0, 0, 0.6);
+
+  /* ---------- Color · nuCatch extensions ---------- */
+  --nu-color-primary-bright: #5FE8B5;
+  --nu-color-energy: #C6FF3D;
+  --nu-color-gold: #FFC83D;
+  --nu-color-gold-edge: #B8740A;
+  --nu-color-success: #4BC257;
+  --nu-color-success-container: #2A7733;
+  --nu-color-info: #4A77CC;
+  --nu-color-info-container: #2D4A74;
+  --nu-color-easy: #90F358;
+  --nu-color-medium: #40E5D7;
+  --nu-color-hard: #EDB23E;
+  --nu-color-extreme: #FA5B93;
+  --nu-color-muted: #9CC7BC;
+  --nu-color-digit: #3DF5A8;
+  --nu-color-empty: #1F3B3E;
+  --nu-color-track: #123537;
+  --nu-color-vs-hot: #F0601E;
+  --nu-color-radar: #56A091;
+
+  /* bottom "candy" edges (solid shadow, blur 0) */
+  --nu-edge-primary: #1A9775;
+  --nu-edge-secondary: #164756;
+  --nu-edge-link: #123E42;
+  --nu-edge-key: #0E4A3E;
+  --nu-edge-success: #0D4008;
+  --nu-edge-combat: #8A1240;
+  --nu-edge-dark: #0A1C1D;
+
+  /* gradients */
+  --nu-grad-background: radial-gradient(130% 75% at 50% 18%, #0C4A42 0%, #062A2A 50%, #031B1C 100%);
+  --nu-grad-board: radial-gradient(90% 80% at 50% 0%, #03383C 0%, #022224 45%, #011111 100%);
+  --nu-grad-panel: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  --nu-grad-primary: linear-gradient(180deg, #8BFFC9 0%, #64F8AE 40%, #43E79E 100%);
+  --nu-grad-primary-pressed: linear-gradient(180deg, #3FC98C 0%, #2BA977 100%);
+  --nu-grad-secondary: linear-gradient(180deg, #34A2A7 0%, #248A8E 45%, #226D73 100%);
+  --nu-grad-link: linear-gradient(180deg, #3A9AA0 0%, #2C858C 45%, #1F6468 100%);
+  --nu-grad-key: linear-gradient(180deg, #4FA290 0%, #429083 35%, #227F6D 100%);
+  --nu-grad-key-pressed: linear-gradient(180deg, #6BC2A6 0%, #509B86 100%);
+  --nu-grad-key-fn: linear-gradient(180deg, #4C9C8C 0%, #3B8676 100%);
+  --nu-grad-success: linear-gradient(180deg, #4FAF5A 0%, #3B9646 40%, #2A7733 100%);
+  --nu-grad-combat: linear-gradient(180deg, #FF7FAA 0%, #EE3E7E 45%, #D42F6C 100%);
+  --nu-grad-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+  --nu-grad-progress: linear-gradient(180deg, #7DF2A6, #45C47B);
+  --nu-grad-progress-opponent: linear-gradient(180deg, #FF8FB4, #E23A74);
+  --nu-grad-vs: linear-gradient(180deg, #FFF0B0 0%, #FFB13D 45%, #F0601E 100%);
+  --nu-grad-easy: linear-gradient(180deg, #B5FF85 0%, #90F358 50%, #6CD236 100%);
+  --nu-grad-medium: linear-gradient(180deg, #7AF5EA 0%, #40E5D7 50%, #22BFB2 100%);
+  --nu-grad-hard: linear-gradient(180deg, #FFCF6E 0%, #EDB23E 50%, #CF8E1E 100%);
+  --nu-grad-extreme: linear-gradient(180deg, #FF8DB5 0%, #FA5B93 50%, #D93A73 100%);
+
+  /* ---------- Elevation (edge + highlight + glow) ---------- */
+  --nu-elev-primary: 0 5px 0 var(--nu-edge-primary), inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 0 22px rgba(61, 245, 168, 0.55);
+  --nu-elev-primary-pressed: 0 2px 0 var(--nu-edge-primary), inset 0 2px 6px rgba(0, 0, 0, 0.25), 0 0 12px rgba(61, 245, 168, 0.35);
+  --nu-elev-secondary: 0 4px 0 var(--nu-edge-secondary), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --nu-elev-link: 0 4px 0 var(--nu-edge-link), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  --nu-elev-key: 0 5px 0 var(--nu-edge-key), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  --nu-elev-key-pressed: 0 1px 0 var(--nu-edge-key), 0 0 16px rgba(61, 245, 168, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  --nu-elev-success: 0 5px 0 var(--nu-edge-success), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  --nu-elev-combat: 0 6px 0 var(--nu-edge-combat), inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 0 26px rgba(255, 77, 141, 0.45);
+  --nu-elev-card: 0 6px 0 var(--nu-edge-primary), inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 0 26px rgba(61, 245, 168, 0.5);
+  --nu-elev-tile: 0 5px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  --nu-elev-dark: 0 5px 0 var(--nu-edge-dark), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --nu-elev-glass: 0 10px 24px rgba(0, 0, 0, 0.35);
+  --nu-elev-round: 0 3px 8px rgba(0, 0, 0, 0.4);
+  --nu-glow-primary: 0 0 22px rgba(61, 245, 168, 0.55);
+  --nu-glow-tertiary: 0 0 20px rgba(255, 77, 141, 0.45);
+  --nu-glow-gold: 0 0 14px rgba(255, 200, 61, 0.55);
+
+  /* ---------- Typography ---------- */
+  --nu-font-display: 'Nunito', system-ui, sans-serif;
+  --nu-font-ui: 'Roboto Condensed', system-ui, sans-serif;
+  --md-sys-typescale-display-large-size: 84px;
+  --md-sys-typescale-display-medium-size: 76px;
+  --md-sys-typescale-display-small-size: 52px;
+  --md-sys-typescale-headline-large-size: 44px;
+  --md-sys-typescale-headline-medium-size: 32px;
+  --md-sys-typescale-headline-small-size: 26px;
+  --md-sys-typescale-title-large-size: 25px;
+  --md-sys-typescale-title-medium-size: 21px;
+  --md-sys-typescale-title-small-size: 19px;
+  --md-sys-typescale-body-large-size: 19px;
+  --md-sys-typescale-body-medium-size: 17px;
+  --md-sys-typescale-body-small-size: 15px;
+  --md-sys-typescale-label-large-size: 18px;
+  --md-sys-typescale-label-medium-size: 16px;
+  --md-sys-typescale-label-small-size: 13px;
+  --nu-weight-regular: 400;
+  --nu-weight-medium: 500;
+  --nu-weight-bold: 700;
+  --nu-weight-heavy: 900;
+
+  /* ---------- Spacing ---------- */
+  --nu-space-1: 4px;
+  --nu-space-2: 8px;
+  --nu-space-3: 12px;
+  --nu-space-4: 16px;
+  --nu-space-5: 20px;
+  --nu-space-6: 24px;
+  --nu-space-7: 32px;
+  --nu-space-8: 48px;
+  --nu-gutter: var(--nu-space-4);
+
+  /* ---------- Shape ---------- */
+  --md-sys-shape-corner-extra-small: 8px;
+  --md-sys-shape-corner-small: 12px;
+  --md-sys-shape-corner-medium: 16px;
+  --md-sys-shape-corner-large: 18px;
+  --md-sys-shape-corner-extra-large: 22px;
+  --md-sys-shape-corner-full: 999px;
+
+  /* ---------- Component sizes ---------- */
+  --nu-size-touch: 44px;
+  --nu-size-icon-button: 36px;
+  --nu-size-button-primary: 62px;
+  --nu-size-button-secondary: 52px;
+  --nu-size-button-link: 46px;
+  --nu-size-chip: 30px;
+  --nu-size-key: 62px;
+  --nu-size-card: 104px;
+  --nu-size-card-compact: 80px;
+  --nu-size-progress: 11px;
+  --nu-size-podium: 70px;
+  --nu-size-row: 46px;
+
+  /* ---------- Motion ---------- */
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --nu-motion-press: 80ms;
+  --nu-motion-release: 120ms;
+  --nu-motion-enter: 450ms;
+  --nu-motion-pulse: 2s;
+  --nu-motion-shine: 3s;
+  --nu-motion-orbit: 18s;
+  --nu-motion-sweep: 2.4s;
+}
+
+html, body { background: var(--md-sys-color-surface-dim); }
+a { color: inherit; text-decoration: none; }
+
+/* ==========================================================================
+   Screens · device classes (size + type tokens only)
+   ========================================================================== */
+.nu-screen {
+  position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--nu-grad-background);
+  font-family: var(--nu-font-ui); color: var(--md-sys-color-on-surface);
+  display: flex; flex-direction: column;
+}
+.nu-screen--center { align-items: center; }
+
+/* phone portrait 390×844 — root tokens */
+.nu-screen--phone { width: 390px; height: 844px; padding: var(--nu-space-5) var(--nu-gutter) var(--nu-space-6); }
+
+/* iPhone 6.9" portrait 440×956 */
+.nu-screen--iphone69 {
+  width: 440px; height: 956px; padding: var(--nu-space-6) 20px 28px;
+  --nu-gutter: 20px;
+  --nu-size-button-primary: 66px; --nu-size-button-secondary: 54px; --nu-size-key: 68px;
+  --nu-size-card: 112px; --nu-size-card-compact: 86px; --nu-size-chip: 32px;
+  --md-sys-typescale-display-large-size: 92px; --md-sys-typescale-display-medium-size: 82px;
+  --md-sys-typescale-headline-small-size: 28px; --md-sys-typescale-title-large-size: 26px;
+  --md-sys-typescale-body-medium-size: 18px;
+}
+
+/* iPad 13" portrait 1032×1376 — tablet scale: text ×1.2, controls ×1.3 */
+.nu-screen--ipad {
+  width: 1032px; height: 1376px; padding: var(--nu-space-8) 32px var(--nu-space-8);
+  --nu-gutter: 32px; --nu-size-touch: 52px; --nu-size-icon-button: 44px;
+  --nu-size-button-primary: 72px; --nu-size-button-secondary: 60px; --nu-size-button-link: 54px;
+  --nu-size-chip: 36px; --nu-size-key: 80px; --nu-size-card: 128px; --nu-size-card-compact: 96px;
+  --nu-size-progress: 13px; --nu-size-podium: 84px; --nu-size-row: 56px;
+  --md-sys-typescale-display-large-size: 108px; --md-sys-typescale-display-medium-size: 92px; --md-sys-typescale-display-small-size: 64px;
+  --md-sys-typescale-headline-large-size: 54px; --md-sys-typescale-headline-medium-size: 40px; --md-sys-typescale-headline-small-size: 32px;
+  --md-sys-typescale-title-large-size: 30px; --md-sys-typescale-title-medium-size: 25px; --md-sys-typescale-title-small-size: 23px;
+  --md-sys-typescale-body-large-size: 23px; --md-sys-typescale-body-medium-size: 20px; --md-sys-typescale-body-small-size: 18px;
+  --md-sys-typescale-label-large-size: 22px; --md-sys-typescale-label-medium-size: 19px; --md-sys-typescale-label-small-size: 16px;
+}
+
+/* Android 10" landscape 1280×800 */
+.nu-screen--tablet-land {
+  width: 1280px; height: 800px; padding: 28px 40px 28px;
+  --nu-gutter: 40px; --nu-size-touch: 48px; --nu-size-icon-button: 40px;
+  --nu-size-button-primary: 64px; --nu-size-button-secondary: 52px; --nu-size-button-link: 48px;
+  --nu-size-chip: 32px; --nu-size-key: 72px; --nu-size-card: 112px; --nu-size-card-compact: 88px;
+  --nu-size-progress: 12px; --nu-size-podium: 72px; --nu-size-row: 52px;
+  --md-sys-typescale-display-large-size: 100px; --md-sys-typescale-display-medium-size: 80px; --md-sys-typescale-display-small-size: 56px;
+  --md-sys-typescale-headline-large-size: 46px; --md-sys-typescale-headline-medium-size: 34px; --md-sys-typescale-headline-small-size: 28px;
+  --md-sys-typescale-title-large-size: 26px; --md-sys-typescale-title-medium-size: 22px; --md-sys-typescale-title-small-size: 20px;
+  --md-sys-typescale-body-large-size: 20px; --md-sys-typescale-body-medium-size: 18px; --md-sys-typescale-body-small-size: 16px;
+  --md-sys-typescale-label-large-size: 19px; --md-sys-typescale-label-medium-size: 17px; --md-sys-typescale-label-small-size: 14px;
+}
+
+/* iPad 13" landscape 1376×1032 */
+.nu-screen--ipad-land {
+  width: 1376px; height: 1032px; padding: 40px 56px 40px;
+  --nu-gutter: 56px; --nu-size-touch: 52px; --nu-size-icon-button: 44px;
+  --nu-size-button-primary: 72px; --nu-size-button-secondary: 60px; --nu-size-button-link: 54px;
+  --nu-size-chip: 36px; --nu-size-key: 88px; --nu-size-card: 128px; --nu-size-card-compact: 96px;
+  --nu-size-progress: 13px; --nu-size-podium: 84px; --nu-size-row: 56px;
+  --md-sys-typescale-display-large-size: 120px; --md-sys-typescale-display-medium-size: 92px; --md-sys-typescale-display-small-size: 64px;
+  --md-sys-typescale-headline-large-size: 54px; --md-sys-typescale-headline-medium-size: 40px; --md-sys-typescale-headline-small-size: 32px;
+  --md-sys-typescale-title-large-size: 30px; --md-sys-typescale-title-medium-size: 25px; --md-sys-typescale-title-small-size: 23px;
+  --md-sys-typescale-body-large-size: 23px; --md-sys-typescale-body-medium-size: 20px; --md-sys-typescale-body-small-size: 18px;
+  --md-sys-typescale-label-large-size: 22px; --md-sys-typescale-label-medium-size: 19px; --md-sys-typescale-label-small-size: 16px;
+}
+
+/* phone landscape 844×390 — compact */
+.nu-screen--phone-land {
+  width: 844px; height: 390px; padding: 12px 24px 12px;
+  --nu-gutter: 24px; --nu-size-touch: 40px; --nu-size-icon-button: 34px;
+  --nu-size-button-primary: 50px; --nu-size-button-secondary: 42px; --nu-size-button-link: 40px;
+  --nu-size-chip: 26px; --nu-size-key: 52px; --nu-size-card: 84px; --nu-size-card-compact: 62px;
+  --nu-size-progress: 9px; --nu-size-podium: 52px; --nu-size-row: 40px;
+  --md-sys-typescale-display-large-size: 64px; --md-sys-typescale-display-medium-size: 56px; --md-sys-typescale-display-small-size: 40px;
+  --md-sys-typescale-headline-large-size: 34px; --md-sys-typescale-headline-medium-size: 26px; --md-sys-typescale-headline-small-size: 22px;
+  --md-sys-typescale-title-large-size: 20px; --md-sys-typescale-title-medium-size: 18px; --md-sys-typescale-title-small-size: 16px;
+  --md-sys-typescale-body-large-size: 16px; --md-sys-typescale-body-medium-size: 15px; --md-sys-typescale-body-small-size: 13px;
+  --md-sys-typescale-label-large-size: 16px; --md-sys-typescale-label-medium-size: 14px; --md-sys-typescale-label-small-size: 12px;
+}
+
+.nu-stack { display: flex; flex-direction: column; }
+.nu-row { display: flex; align-items: center; }
+.nu-grow { flex-grow: 1; }
+.nu-push-down { margin-top: auto; }
+.nu-content { position: relative; width: 100%; max-width: 600px; align-self: center; display: flex; flex-direction: column; }
+.nu-cols { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--nu-space-7); }
+
+.nu-digits { position: absolute; inset: 0; pointer-events: none; font-family: var(--nu-font-display); font-weight: var(--nu-weight-heavy); color: var(--nu-color-digit); }
+.nu-digits > span { position: absolute; opacity: 0.13; }
+
+/* ==========================================================================
+   Text
+   ========================================================================== */
+.nu-text-hero { margin: 0; font-family: var(--nu-font-display); font-weight: 800; font-size: var(--md-sys-typescale-headline-medium-size); line-height: 1.2; }
+.nu-text-title { margin: 0; font-family: var(--nu-font-display); font-weight: 800; font-size: var(--md-sys-typescale-headline-small-size); line-height: 1.25; }
+.nu-text-win { margin: 0; font-family: var(--nu-font-ui); font-weight: var(--nu-weight-bold); font-style: italic; font-size: var(--md-sys-typescale-headline-large-size); line-height: 1.1; color: #FF6FA2; text-shadow: 0 0 14px rgba(255, 77, 141, 0.7), 0 3px 0 var(--nu-edge-combat); }
+.nu-text-body { margin: 0; font-size: var(--md-sys-typescale-body-medium-size); line-height: 1.35; color: var(--md-sys-color-on-surface-variant); }
+.nu-text-caption { font-size: var(--md-sys-typescale-body-small-size); line-height: 1.3; color: var(--nu-color-muted); }
+.nu-text-overline { font-size: var(--md-sys-typescale-body-small-size); font-weight: var(--nu-weight-medium); letter-spacing: 2px; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+.nu-num { font-family: var(--nu-font-display); font-weight: var(--nu-weight-heavy); font-variant-numeric: tabular-nums; }
+.nu-num--display { font-size: var(--md-sys-typescale-display-medium-size); line-height: 1.05; text-shadow: 0 0 20px rgba(61, 245, 168, 0.55); }
+.nu-num--large { font-size: var(--md-sys-typescale-display-small-size); line-height: 1.08; }
+.nu-num--medium { font-size: calc(var(--md-sys-typescale-display-small-size) * 0.58); line-height: 1.15; }
+
+/* ==========================================================================
+   Buttons (C05 · C06 · C07)
+   ========================================================================== */
+.nu-btn {
+  box-sizing: border-box; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: var(--nu-space-2);
+  font-family: var(--nu-font-ui); color: var(--md-sys-color-on-surface); text-decoration: none; white-space: nowrap;
+  transition: transform var(--nu-motion-release) var(--md-sys-motion-easing-standard), box-shadow var(--nu-motion-release);
+}
+.nu-btn:active { transform: translateY(3px); transition-duration: var(--nu-motion-press); }
+.nu-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+
+.nu-btn--primary {
+  position: relative; overflow: hidden; width: 100%; height: var(--nu-size-button-primary);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--nu-grad-primary); box-shadow: var(--nu-elev-primary);
+  color: var(--md-sys-color-on-primary); font-weight: var(--nu-weight-bold); font-size: calc(var(--nu-size-button-primary) * 0.37);
+}
+.nu-btn--primary:active, .nu-btn--primary.is-pressed { background: var(--nu-grad-primary-pressed); box-shadow: var(--nu-elev-primary-pressed); transform: translateY(3px); }
+.nu-btn--secondary {
+  width: 100%; height: var(--nu-size-button-secondary); border-radius: var(--md-sys-shape-corner-full);
+  background: var(--nu-grad-secondary); box-shadow: var(--nu-elev-secondary);
+  color: var(--md-sys-color-on-secondary); font-weight: var(--nu-weight-bold); font-size: calc(var(--nu-size-button-secondary) * 0.34);
+}
+.nu-btn--link {
+  height: var(--nu-size-button-link); padding: 0 var(--nu-space-4); border-radius: var(--md-sys-shape-corner-full);
+  border: 1px solid rgba(120, 220, 210, 0.35); background: var(--nu-grad-link); box-shadow: var(--nu-elev-link);
+  font-size: calc(var(--nu-size-button-link) * 0.38); font-weight: var(--nu-weight-regular);
+}
+.nu-btn--text { height: auto; padding: 0; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; font-size: var(--md-sys-typescale-label-large-size); color: var(--md-sys-color-inverse-surface); }
+.nu-btn--caps { text-transform: uppercase; letter-spacing: 0.3px; }
+.nu-btn__shine { position: absolute; top: 0; left: 0; width: 24%; height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.6), rgba(255,255,255,0)); transform: translateX(-160%) skewX(-20deg); pointer-events: none; }
+.nu-btn__label { position: relative; }
+
+.nu-icon-button {
+  width: var(--nu-size-touch); height: var(--nu-size-touch); flex-shrink: 0; padding: 0; box-sizing: border-box;
+  border-radius: var(--md-sys-shape-corner-full); border: 1px solid var(--md-sys-color-outline-variant);
+  background: radial-gradient(circle at 40% 30%, #2A4A4B 0%, #14302F 100%); box-shadow: var(--nu-elev-round);
+  color: var(--md-sys-color-inverse-surface); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.nu-icon-button--small { width: var(--nu-size-icon-button); height: var(--nu-size-icon-button); }
+
+/* ==========================================================================
+   Header (C02 · C03)
+   ========================================================================== */
+.nu-header { position: relative; display: flex; align-items: center; height: calc(var(--nu-size-touch) + 4px); }
+.nu-header__title { position: absolute; left: calc(var(--nu-size-touch) + 12px); right: calc(var(--nu-size-touch) + 12px); text-align: center; }
+
+/* ==========================================================================
+   Choice card (C08 mode cards · C08-B difficulty tiles)
+   ========================================================================== */
+.nu-card {
+  position: relative; overflow: hidden; box-sizing: border-box; min-height: var(--nu-size-card);
+  padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-3) var(--nu-space-3);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  display: flex; align-items: center; gap: var(--nu-space-3); color: var(--md-sys-color-on-surface);
+}
+.nu-card--compact { min-height: var(--nu-size-card-compact); border-radius: var(--md-sys-shape-corner-large); }
+.nu-card__icon { width: calc(var(--nu-size-card) * 0.54); height: calc(var(--nu-size-card) * 0.54); flex-shrink: 0; border-radius: var(--md-sys-shape-corner-full); display: flex; align-items: center; justify-content: center; }
+.nu-card--compact .nu-card__icon { width: calc(var(--nu-size-card-compact) * 0.62); height: calc(var(--nu-size-card-compact) * 0.62); border-radius: var(--md-sys-shape-corner-medium); }
+.nu-card__body { position: relative; display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0; }
+.nu-card__title { font-weight: var(--nu-weight-bold); font-size: var(--md-sys-typescale-title-large-size); line-height: 1.15; white-space: nowrap; display: flex; align-items: center; gap: var(--nu-space-2); }
+.nu-card__desc { font-size: var(--md-sys-typescale-label-medium-size); line-height: 1.25; }
+.nu-card__index { position: absolute; right: 44px; top: -6px; font-family: var(--nu-font-display); font-weight: var(--nu-weight-heavy); font-size: calc(var(--nu-size-card-compact) * 0.8); opacity: 0.14; pointer-events: none; }
+
+.nu-card--primary { background: var(--nu-grad-primary); box-shadow: var(--nu-elev-card); color: var(--md-sys-color-on-primary); }
+.nu-card--primary .nu-card__icon { background: #1E8A63; color: #E6FFF5; }
+.nu-card--primary .nu-card__desc { color: #0A4436; }
+.nu-card--tertiary { background: var(--nu-grad-combat); box-shadow: var(--nu-elev-combat); color: var(--md-sys-color-on-tertiary); }
+.nu-card--tertiary .nu-card__icon { background: #A8245A; color: #FFE6EF; }
+.nu-card--outline-tertiary { background: var(--nu-grad-glass); border: 1.5px solid rgba(255, 77, 141, 0.55); box-shadow: 0 6px 0 #1C0910, 0 0 18px rgba(255, 77, 141, 0.25); }
+.nu-card--outline-tertiary .nu-card__icon { background: rgba(255, 77, 141, 0.2); border: 1px solid rgba(255, 77, 141, 0.5); color: var(--md-sys-color-on-tertiary-container); }
+.nu-card--outline-tertiary .nu-card__desc { color: var(--md-sys-color-inverse-surface); }
+.nu-card--secondary { background: var(--nu-grad-secondary); box-shadow: var(--nu-elev-secondary); color: var(--md-sys-color-on-secondary); }
+.nu-card--secondary .nu-card__icon { background: rgba(255, 255, 255, 0.22); }
+.nu-card--secondary .nu-card__desc { color: var(--md-sys-color-on-secondary-container); }
+/* difficulty tiles: solid candy colors, dark text (board C08-B) */
+.nu-card--easy, .nu-card--medium, .nu-card--hard, .nu-card--extreme { box-shadow: var(--nu-elev-tile); color: #10261A; }
+.nu-card--easy { background: var(--nu-grad-easy); }
+.nu-card--medium { background: var(--nu-grad-medium); color: #062C2A; }
+.nu-card--hard { background: var(--nu-grad-hard); color: #2B1700; }
+.nu-card--extreme { background: var(--nu-grad-extreme); color: #2A0212; }
+.nu-card--easy .nu-card__icon, .nu-card--medium .nu-card__icon, .nu-card--hard .nu-card__icon, .nu-card--extreme .nu-card__icon { background: rgba(255, 255, 255, 0.32); }
+
+.nu-level-bars { display: flex; align-items: flex-end; gap: 4px; height: 26px; }
+.nu-level-bars > span { width: 6px; border-radius: 2px; background: rgba(0, 0, 0, 0.18); }
+.nu-level-bars > span.is-on { background: currentColor; }
+
+/* ==========================================================================
+   Chips, tabs, controls, panels (C07–C15)
+   ========================================================================== */
+.nu-chip {
+  height: var(--nu-size-chip); padding: 0 var(--nu-space-3); box-sizing: border-box;
+  border-radius: var(--md-sys-shape-corner-full); display: inline-flex; align-items: center; gap: 6px;
+  font-size: calc(var(--nu-size-chip) * 0.53); white-space: nowrap;
+  background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-inverse-surface);
+}
+.nu-chip__value { font-weight: var(--nu-weight-bold); color: var(--md-sys-color-primary); font-variant-numeric: tabular-nums; }
+.nu-chip--primary { color: var(--nu-color-primary-bright); border-color: rgba(61, 245, 168, 0.35); }
+.nu-chip--success { background: var(--nu-grad-success); border: none; color: #FFFFFF; box-shadow: 0 0 10px rgba(75, 194, 87, 0.45), inset 0 1px 0 rgba(255,255,255,0.3); }
+.nu-chip--tertiary { background: rgba(250, 91, 147, 0.18); border: 1.5px solid #FF6FA2; color: var(--md-sys-color-on-tertiary-container); box-shadow: var(--nu-glow-tertiary); }
+.nu-chip--tertiary .nu-chip__value { color: #FFFFFF; }
+.nu-chip--info { background: var(--nu-color-info-container); border-color: rgba(120, 160, 230, 0.6); color: #FFFFFF; text-transform: uppercase; }
+.nu-chip--gold { background: rgba(245, 221, 59, 0.16); border: 1.5px solid rgba(255, 200, 61, 0.7); color: var(--nu-color-gold); box-shadow: var(--nu-glow-gold); }
+.nu-chip--timer { width: var(--nu-size-chip); padding: 0; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #FFF0B0, #E3A92C); color: #3A2500; font-weight: var(--nu-weight-bold); border: none; box-shadow: var(--nu-glow-gold); }
+
+.nu-tabs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; height: calc(var(--nu-size-chip) + 20px); padding: var(--nu-space-1); box-sizing: border-box;
+  border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container-low);
+  border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.nu-tabs--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nu-tab { height: 100%; border: none; border-radius: var(--md-sys-shape-corner-full); background: transparent; color: var(--md-sys-color-inverse-surface); font-family: var(--nu-font-ui); font-size: var(--md-sys-typescale-label-large-size); cursor: pointer; }
+.nu-tab.is-selected { background: linear-gradient(180deg, #7DFFC6 0%, #4DF8A9 100%); box-shadow: var(--nu-glow-primary), inset 0 1px 0 rgba(255,255,255,0.5); color: var(--md-sys-color-on-primary); font-weight: var(--nu-weight-bold); }
+
+.nu-switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; box-sizing: border-box; border-radius: var(--md-sys-shape-corner-full); background: var(--nu-color-empty); border: 1px solid var(--md-sys-color-outline-variant); }
+.nu-switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--md-sys-color-on-surface-variant); }
+.nu-switch.is-on { background: linear-gradient(180deg, #4DF8A9, #2EC98A); box-shadow: var(--nu-glow-primary); }
+.nu-switch.is-on::after { left: auto; right: 2px; background: #F2FFE6; }
+
+.nu-slider { position: relative; height: 28px; flex-grow: 1; }
+.nu-slider__track { position: absolute; left: 0; right: 0; top: 11px; height: 6px; border-radius: var(--md-sys-shape-corner-full); background: var(--nu-color-empty); }
+.nu-slider__fill { position: absolute; left: 0; top: 11px; height: 6px; border-radius: var(--md-sys-shape-corner-full); background: linear-gradient(90deg, #2EC98A, #4DF8A9); box-shadow: 0 0 8px rgba(61,245,168,0.6); }
+.nu-slider__thumb { position: absolute; top: 1px; width: 26px; height: 26px; margin-left: -13px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #8BFFC9, #2EC98A); border: 2px solid #E6FFF5; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: var(--nu-weight-bold); color: var(--md-sys-color-on-primary); }
+
+.nu-field { height: 40px; box-sizing: border-box; padding: 0 var(--nu-space-3); border-radius: var(--md-sys-shape-corner-extra-small); border: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-inverse-surface); font-family: var(--nu-font-ui); font-size: var(--md-sys-typescale-label-medium-size); display: flex; align-items: center; gap: var(--nu-space-2); }
+.nu-field input, .nu-field select { flex-grow: 1; min-width: 0; height: 100%; border: none; background: transparent; color: inherit; font: inherit; appearance: none; outline: none; }
+.nu-field:focus-within { border-color: var(--md-sys-color-primary); }
+
+.nu-glass { box-sizing: border-box; border-radius: var(--md-sys-shape-corner-extra-large); background: var(--nu-grad-glass); border: 1px solid var(--md-sys-color-outline); box-shadow: var(--nu-elev-glass); }
+
+/* ==========================================================================
+   Game (C16–C24)
+   ========================================================================== */
+.nu-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--nu-space-4) var(--nu-space-3); }
+.nu-keypad--cluster { grid-template-columns: repeat(2, var(--nu-size-key)); gap: var(--nu-space-4) var(--nu-space-3); }
+.nu-keypad--cluster .nu-key { width: var(--nu-size-key); }
+.nu-key {
+  height: var(--nu-size-key); padding: 0; border: none; border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--nu-grad-key); box-shadow: var(--nu-elev-key); color: #FFFFFF;
+  font-family: var(--nu-font-display); font-weight: var(--nu-weight-heavy); font-size: calc(var(--nu-size-key) * 0.48);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: transform var(--nu-motion-release), box-shadow var(--nu-motion-release);
+}
+.nu-key:active, .nu-key.is-pressed { transform: translateY(4px) scale(0.96); background: var(--nu-grad-key-pressed); box-shadow: var(--nu-elev-key-pressed); transition-duration: var(--nu-motion-press); }
+.nu-key:disabled, .nu-key.is-disabled { opacity: 0.4; box-shadow: none; cursor: default; }
+.nu-key--fn { background: var(--nu-grad-key-fn); }
+.nu-key--success { background: var(--nu-grad-success); box-shadow: var(--nu-elev-success); }
+
+.nu-progress { position: relative; display: flex; height: var(--nu-size-progress); border-radius: var(--md-sys-shape-corner-full); overflow: hidden; background: var(--nu-color-track); border: 1px solid rgba(255, 255, 255, 0.08); }
+.nu-progress__fill { background: var(--nu-grad-progress); box-shadow: 0 0 8px rgba(95, 196, 118, 0.6); border-radius: var(--md-sys-shape-corner-full); }
+.nu-progress__fill--opponent { background: var(--nu-grad-progress-opponent); border-radius: 0; }
+
+.nu-answer { box-sizing: border-box; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3); display: flex; align-items: center; justify-content: center; gap: var(--nu-space-2); font-family: var(--nu-font-display); font-weight: var(--nu-weight-heavy); font-variant-numeric: tabular-nums; }
+.nu-answer--correct { background: #0B3A2C; border: 2px solid var(--md-sys-color-primary); color: var(--nu-color-primary-bright); box-shadow: var(--nu-glow-primary); }
+.nu-answer--wrong { background: var(--md-sys-color-error-container); border: 2px solid var(--md-sys-color-error); color: var(--md-sys-color-error); box-shadow: 0 0 16px rgba(255, 107, 74, 0.4); }
+.nu-caret { width: 3px; height: 0.85em; background: var(--md-sys-color-primary); box-shadow: 0 0 6px var(--md-sys-color-primary); }
+
+.nu-player { box-sizing: border-box; padding: var(--nu-space-3); border-radius: var(--md-sys-shape-corner-medium); display: flex; flex-direction: column; gap: 5px; }
+.nu-player--you { background: linear-gradient(180deg, rgba(61, 245, 168, 0.3), rgba(61, 245, 168, 0.1)); border: 1px solid rgba(61, 245, 168, 0.5); }
+.nu-player--opponent { align-items: flex-end; text-align: right; background: linear-gradient(180deg, rgba(255, 77, 141, 0.3), rgba(255, 77, 141, 0.1)); border: 1px solid rgba(255, 77, 141, 0.5); }
+.nu-player.is-active { border: 2px solid #9FFFD6; box-shadow: var(--nu-glow-primary); }
+.nu-player--opponent.is-active { border-color: #FFC2D6; box-shadow: var(--nu-glow-tertiary); }
+.nu-avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.nu-avatar--you { background: radial-gradient(circle at 40% 30%, #9ED8C2, #4E8E7C); color: #E6FFF5; }
+.nu-avatar--opponent { background: radial-gradient(circle at 40% 30%, #FFC2D6, #E0688F); color: #FFF0F5; }
+
+.nu-rank-row { box-sizing: border-box; display: flex; align-items: center; gap: var(--nu-space-3); border-radius: var(--md-sys-shape-corner-full); background: var(--nu-grad-glass); border: 1px solid rgba(255, 255, 255, 0.18); font-size: var(--md-sys-typescale-label-large-size); }
+.nu-rank-row--plain { height: var(--nu-size-row); padding: 0 var(--nu-space-4) 0 10px; }
+.nu-rank-row--podium { height: var(--nu-size-podium); padding: 0 14px 0 2px; gap: var(--nu-space-2); border-radius: var(--md-sys-shape-corner-large); }
+.nu-rank-row--r1 { background: linear-gradient(90deg, rgba(255, 77, 141, 0.18), rgba(255, 255, 255, 0.05)); border-color: rgba(255, 77, 141, 0.35); }
+.nu-rank-row--r2 { background: linear-gradient(90deg, rgba(74, 119, 204, 0.22), rgba(255, 255, 255, 0.05)); border-color: rgba(120, 160, 230, 0.35); }
+.nu-rank-row--r3 { background: linear-gradient(90deg, rgba(120, 190, 100, 0.16), rgba(255, 255, 255, 0.05)); border-color: rgba(160, 218, 138, 0.3); }
+.nu-rank-chip { width: calc(var(--nu-size-row) * 0.66); height: calc(var(--nu-size-row) * 0.66); flex-shrink: 0; border-radius: 9px; background: var(--nu-grad-key); box-shadow: 0 3px 0 var(--nu-edge-key); display: flex; align-items: center; justify-content: center; font-weight: var(--nu-weight-bold); }
+
+.nu-room-tile { width: calc(var(--nu-size-key) * 0.82); height: var(--nu-size-key); box-sizing: border-box; border-radius: var(--md-sys-shape-corner-small); background: linear-gradient(180deg, #2C4644 0%, #18302E 100%); border: 1px solid var(--md-sys-color-outline); box-shadow: 0 4px 0 #0A1C1D, inset 0 1px 0 rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-family: var(--nu-font-display); font-weight: var(--nu-weight-heavy); font-size: calc(var(--nu-size-key) * 0.55); color: #FFFFFF; }
+
+/* ==========================================================================
+   Overlays (C26 · C27 · C29)
+   ========================================================================== */
+.nu-dialog { box-sizing: border-box; padding: var(--nu-space-4) var(--nu-space-5) var(--nu-space-5); border-radius: var(--md-sys-shape-corner-large); background: linear-gradient(180deg, rgba(36, 61, 57, 0.95), rgba(14, 38, 36, 0.95)); border: 1px solid var(--md-sys-color-outline); box-shadow: 0 18px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; gap: var(--nu-space-3); }
+.nu-dialog__title { font-family: var(--nu-font-ui); font-weight: var(--nu-weight-bold); font-size: var(--md-sys-typescale-title-medium-size); letter-spacing: 1px; text-transform: uppercase; }
+.nu-toast { box-sizing: border-box; min-height: 48px; padding: 0 var(--nu-space-4); border-radius: var(--md-sys-shape-corner-medium); background: var(--nu-grad-glass); border: 1px solid var(--md-sys-color-outline); box-shadow: var(--nu-elev-glass); display: flex; align-items: center; gap: var(--nu-space-3); font-size: var(--md-sys-typescale-label-large-size); color: var(--md-sys-color-inverse-surface); }
+.nu-divider { position: relative; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(112,247,215,0), #70F7D7 30%, #70F7D7 70%, rgba(112,247,215,0)); box-shadow: 0 0 8px rgba(112, 247, 215, 0.7); }
+
+/* ==========================================================================
+   Board (design-system reference layout)
+   ========================================================================== */
+.nu-board { box-sizing: border-box; background: var(--nu-grad-board); font-family: var(--nu-font-ui); color: var(--md-sys-color-on-surface); }
+.nu-board-cell { position: relative; overflow: hidden; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; background: var(--nu-grad-panel); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); display: flex; flex-direction: column; gap: 10px; }
+.nu-board-tag { font-size: 16px; line-height: 20px; color: #F5FDFF; white-space: nowrap; }
+.nu-board-note { font-size: 12px; line-height: 14px; color: var(--nu-color-muted); text-align: center; }
+
+/* ==========================================================================
+   Motion
+   ========================================================================== */
+@keyframes nuPulse { 0%,100% { box-shadow: var(--nu-elev-primary), 0 0 0 0 rgba(61,245,168,.45); } 50% { box-shadow: 0 5px 0 var(--nu-edge-primary), inset 0 2px 0 rgba(255,255,255,.55), 0 0 34px rgba(61,245,168,.7), 0 0 0 12px rgba(61,245,168,0); } }
+@keyframes nuShine { 0% { transform: translateX(-160%) skewX(-20deg); } 55%, 100% { transform: translateX(480%) skewX(-20deg); } }
+@keyframes nuSpin { to { transform: rotate(360deg); } }
+@keyframes nuDrift { 0% { transform: translateY(30px); opacity: 0; } 25%, 75% { opacity: 0.13; } 100% { transform: translateY(-90px); opacity: 0; } }
+@keyframes nuBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes nuBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes nuBreathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes nuFlicker { 0%, 100% { opacity: 1; } 45% { opacity: 0.75; } 50% { opacity: 1; } 70% { opacity: 0.85; } }
+.nu-anim-pulse { animation: nuPulse var(--nu-motion-pulse) ease-in-out infinite; }
+.nu-anim-shine { animation: nuShine var(--nu-motion-shine) ease-in-out infinite; }
+.nu-anim-orbit { animation: nuSpin var(--nu-motion-orbit) linear infinite; }
+.nu-anim-rays { animation: nuSpin 10s linear infinite; }
+.nu-anim-sweep { animation: nuSpin var(--nu-motion-sweep) linear infinite; }
+.nu-anim-drift { animation: nuDrift 14s linear infinite; }
+.nu-anim-blink { animation: nuBlink 1s step-end infinite; }
+.nu-anim-bob { animation: nuBob 2.4s ease-in-out infinite; }
+.nu-anim-breathe { animation: nuBreathe 3s ease-in-out infinite; }
+.nu-anim-flicker { animation: nuFlicker 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .nu-anim-pulse, .nu-anim-shine, .nu-anim-orbit, .nu-anim-rays, .nu-anim-sweep, .nu-anim-drift,
+  .nu-anim-blink, .nu-anim-bob, .nu-anim-breathe, .nu-anim-flicker { animation: none; }
+  .nu-btn, .nu-key { transition: none; }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuLeaderRow</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&amp;family=Roboto+Condensed:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<sc-if value="{{podium}}" hint-placeholder-val="{{ true }}">
+<div class="{{podiumCls}}">
+<dc-import name="NuRankBadge" rank="{{rankStr}}" width="{{badgeWidth}}" hint-size="76px,68px"></dc-import>
+<div class="nu-stack nu-grow" style="gap:2px; min-width:0"><span style="font-size:var(--md-sys-typescale-title-small-size); font-weight:700">{{player}}</span><span style="font-size:var(--md-sys-typescale-body-small-size); color:var(--md-sys-color-on-surface-variant)">{{mode}} · {{date}}</span></div>
+<span class="nu-row nu-num" style="gap:var(--nu-space-1); font-size:26px"><dc-import name="NuIcon" icon="star" size="18" color="var(--nu-color-gold)" hint-size="18px,18px"></dc-import>{{score}}</span>
+</div>
+</sc-if>
+<sc-if value="{{plain}}" hint-placeholder-val="{{ false }}">
+<div class="nu-rank-row nu-rank-row--plain">
+<span class="nu-rank-chip">{{rank}}</span>
+<span class="nu-grow">{{player}}</span>
+<span style="font-size:var(--md-sys-typescale-body-small-size); color:var(--nu-color-muted)">{{mode}}</span>
+<span style="width:44px; text-align:right; font-weight:700; font-variant-numeric:tabular-nums">{{score}}</span>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rank":{"editor":"int","default":1,"min":1,"max":99},"player":{"editor":"text","default":"NumNinja"},"mode":{"editor":"text","default":"Extreme Mode"},"date":{"editor":"text","default":"31/10/2026"},"score":{"editor":"text","default":"980"},"badgeWidth":{"editor":"int","default":76,"min":40,"max":120},"$preview":{"width":358,"height":70}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rank = Number(this.props.rank ?? 1);
+    const podium = rank <= 3;
+    return {
+      rank: rank, rankStr: String(rank), podium: podium, plain: !podium,
+      badgeWidth: Number(this.props.badgeWidth ?? 76),
+      podiumCls: 'nu-rank-row nu-rank-row--podium nu-rank-row--r' + rank,
+      player: this.props.player ?? 'NumNinja',
+      mode: this.props.mode ?? 'Extreme Mode',
+      date: this.props.date ?? '31/10/2026',
+      score: this.props.score ?? '980'
+    };
+  }
+}
+</script>
+</body>
+</html>

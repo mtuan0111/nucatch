@@ -20,7 +20,7 @@
   "@yourScoreIs": {
     "description": "Thông báo điểm số của người chơi"
   },
-  "theCorrectIs": "Das Richtige ist",
+  "theCorrectIs": "Die richtige Antwort war",
   "whichOneIsCorrect": "Welche ist richtig?",
   "@theCorrectIs": {
     "description": "Message indicating the correct answer"
@@ -537,21 +537,21 @@
   },
   "tourButtonLabel": "Tour Starten",
   "tourWelcomeTitle": "Willkommen bei NuCatch!",
-  "tourWelcomeDesc": "Willkommen! Diese kurze Tour hilft dir, reibungslos mit **NuCatch** zu beginnen. Wir zeigen dir alle **Hauptfunktionen**, damit du sofort einsteigen und losspielen kannst.",
-  "tourStartTitle": "Start - Beginne dein Spiel",
-  "tourStartDesc": "Tippe auf den **Start-Button**, um zu beginnen. Du wählst dann zwischen dem **Solo-Modus** für einzelne Mathe-Herausforderungen oder dem **Kampf-Modus** für Echtzeit-Multiplayer über **Bluetooth**.",
+  "tourWelcomeDesc": "Eine kurze Tour: zuerst das **Menü**, dann ein kurzes **Übungsspiel**.\nDu kannst sie jederzeit überspringen.",
+  "tourStartTitle": "Starten",
+  "tourStartDesc": "Tippe auf **Starten**, um zu wählen, wie du spielen möchtest.",
   "tourInstantStartTitle": "Sofortstart",
-  "tourInstantStartDesc": "Tippe auf den Button **Sofortstart**, um sofort ein Solo-Spiel mit dem gleichen Schwierigkeitsgrad wie beim letzten Mal zu beginnen. Es ist der schnellste Weg, um deinen Fortschritt fortzusetzen!",
-  "tourSoloTitle": "Solo-Modus",
-  "tourSoloDesc": "Fordere dich im **Solo-Modus** heraus. Wähle aus **4 Schwierigkeitsgraden**. Du startest mit **3 Leben** - jede falsche Antwort oder Zeitüberschreitung kostet 1 Leben. **Höhere Schwierigkeit** bedeutet mehr Punkte!",
+  "tourInstantStartDesc": "Starte direkt ein **Solo**-Spiel mit dem Schwierigkeitsgrad, den du zuletzt gespielt hast.",
+  "tourSoloTitle": "Zwei Arten zu spielen",
+  "tourSoloDesc": "**Solo-Modus**: Spiele allein und knacke deinen Rekord.\n**Kampf-Modus**: Fordere einen Freund in der Nähe per **Bluetooth** heraus — einer erstellt einen Raum, der andere tritt bei.",
   "tourCombatTitle": "Kampf-Modus - Bluetooth Multiplayer",
   "tourCombatDesc": "Mit dem **Kampf-Modus** kannst du über **Bluetooth** gegen einen Freund antreten! **Zwei Spieler** lösen abwechselnd Gleichungen - **kein WLAN erforderlich**, bleib einfach innerhalb von **10 Metern**.",
   "tourCreateRoomTitle": "Kampf-Modus → Raum Erstellen",
   "tourCreateRoomDesc": "**Raum Erstellen** macht dich zum **Gastgeber**. Nachdem du **Bluetooth-Berechtigungen** erteilt hast, wartest du darauf, dass ein Gast beigetreten ist, und wählst dann den **Schwierigkeitsgrad**. Du spielst als Erster.",
   "tourJoinRoomTitle": "Kampf-Modus → Raum Beitreten",
   "tourJoinRoomDesc": "**Raum Beitreten** macht dich zum **Gast**. Du scannst nach Räumen in der Nähe, wählst einen aus und tippst auf **Bereit**. Der Gastgeber wählt die Schwierigkeit, und du spielst als Zweiter.",
-  "tourLeaderboardTitle": "Bestenliste",
-  "tourLeaderboardDesc": "Verfolge hier deinen Fortschritt! Sieh dir **globale Ranglisten**, deine **persönlichen Rekorde** und **Statistiken** an. Vergleiche dich mit Freunden und beobachte, wie du dich verbesserst.",
+  "tourLeaderboardTitle": "Noch mehr entdecken",
+  "tourLeaderboardDesc": "**Bestenliste** zeigt die Ranglisten.\nUnter **Einstellungen** änderst du Name, Design, Ton und Sprache.\n**Über** erklärt die Regeln.\nAls Nächstes: ein kurzes **Übungsspiel**!",
   "tourSettingsTitle": "Einstellungen",
   "tourSettingsDesc": "Passe alles hier an! Ändere deinen **Benutzernamen**, wähle ein **Theme**, passe **Ton** an, wähle deine **Sprache**. Du kannst diese Tour von hier aus jederzeit neu starten.",
   "tourNext": "Weiter",
@@ -562,10 +562,213 @@
   "confirmRestart": "Möchten Sie das Spiel wirklich neu starten?",
   "tourRestartFromSettings": "Tour Neustarten",
   "tourResetMessage": "Die Tour wurde zurückgesetzt. Kehre zum Hauptmenü zurück, um zu beginnen.",
+  "tourRuleRegularWelcomeTitle": "Klassisch",
+  "tourRuleRegularWelcomeDesc": "Merke dir die Zahl und tippe sie dann ein, bevor die Zeit abläuft.\nDu hast **3 Leben** — verlierst du sie alle, endet das Spiel.",
+  "tourRuleRegularLivesTitle": "Deine Leben",
+  "tourRuleRegularLivesDesc": "Du startest mit **3 Leben**. Sie alle zu verlieren beendet das Spiel — also spiel sorgfältig!",
+  "tourRuleRegularMemorizeTitle": "Merken",
+  "tourRuleRegularMemorizeDesc": "Schau genau hin — die Zahl blinkt nur kurz auf dem Bildschirm auf, bevor sie verschwindet.",
+  "tourRuleRegularTypeBackTitle": "Tippe es ein",
+  "tourRuleRegularTypeBackDesc": "Tippe nun die Ziffer, die du gerade gesehen hast, auf dem Tastenfeld ein.",
+  "tourRuleRegularScoringTitle": "Super!",
+  "tourRuleRegularScoringDesc": "Beantworte weiter richtig, um Punkte zu sammeln.",
+  "tourRuleRegularScoringResult": "Du hast einen Punkt gewonnen! Jede richtige Antwort erhöht deine Punktzahl.",
+  "tourRuleRegularTimerTitle": "Schlage die Zeit",
+  "tourRuleRegularTimerDesc": "Achte auf den Zeitbalken — wenn er abläuft, bevor du fertig bist, verlierst du ein Leben.",
+  "tourRuleRegularTimerResult": "Zeit abgelaufen! Keine Zeit mehr zu haben kostet dich ein Leben, genau wie ein falsches Tippen.",
+  "tourRuleRegularResetTitle": "Brauchst du eine neue?",
+  "tourRuleRegularResetDesc": "Tippe auf **Neu starten**, um eine knifflige Aufgabe durch eine neue zu ersetzen — das kostet aber immer ein Leben.",
+  "tourRuleRegularLevelUpTitle": "Levelaufstieg",
+  "tourRuleRegularLevelUpDesc": "Beantworte genug Runden richtig und du steigst im Level auf.",
+  "tourRuleRegularLevelUpResult": "Levelaufstieg! Die Zahlen werden von hier an etwas schwieriger.\nBeende ein Level, ohne ein Leben zu verlieren, um ein **Bonus-Leben** zu erhalten.",
+  "tourRuleRegularGameOverTitle": "Spiel vorbei",
+  "tourRuleRegularGameOverDesc": "Mit nur 1 verbleibenden Leben beendet ein weiterer Fehler das Spiel wirklich. Schau, was passiert.",
+  "tourRuleRegularWrapUpTitle": "Das ist Klassisch!",
+  "tourRuleRegularWrapUpDesc": "Probieren wir nun den Modus Richtig Wählen aus — eine andere Art zu spielen.",
+  "tourRulePickRightWelcomeTitle": "Richtig Wählen",
+  "tourRulePickRightWelcomeDesc": "Hier tippst du nichts ein — tippe auf die **richtige Antwort**.\nDie anderen Optionen sind Lockvögel.",
+  "tourRulePickRightOptionsTitle": "Wähle klug",
+  "tourRulePickRightOptionsDesc": "Einer davon ist richtig — die anderen sind Lockvögel.",
+  "tourRulePickRightCorrectTitle": "Tippe auf die richtige",
+  "tourRulePickRightCorrectDesc": "Tippe auf den Button, den du für richtig hältst.",
+  "tourRulePickRightCorrectResult": "Richtig! Du hast einen Punkt verdient.",
+  "tourRulePickRightWrongTitle": "Hoppla!",
+  "tourRulePickRightWrongDesc": "Versuche diesmal, auf einen anderen Button zu tippen.",
+  "tourRulePickRightWrongResult": "Falsche Wahl — die richtige Antwort wird hervorgehoben und du verlierst ein Leben.",
+  "tourRulePickRightTimerTitle": "Timer ist schneller",
+  "tourRulePickRightTimerDesc": "Der Timer im Modus Richtig Wählen läuft schnell ab. Schau, was passiert, wenn du zu langsam bist.",
+  "tourRulePickRightTimerResult": "Wieder Zeit abgelaufen — ohne verbleibende Leben heißt das Spiel vorbei.",
+  "tourRulePickRightWrapUpTitle": "Das ist Richtig Wählen!",
+  "tourRulePickRightWrapUpDesc": "Probieren wir nun den Kampf-Modus aus — hier spielst du gegen einen echten Gegner.",
+  "tourRuleCombatWelcomeTitle": "Willkommen zum Kampf",
+  "tourRuleCombatWelcomeDesc": "Du und ein Gegner seid abwechselnd an der Reihe.\nDieses Abzeichen zeigt, **wer dran ist** — als Host beginnst du.",
+  "tourRuleCombatTurnOrderTitle": "Wer ist dran?",
+  "tourRuleCombatTurnOrderDesc": "Dieses Abzeichen zeigt, wer dran ist. Als Host beginnst du.",
+  "tourRuleCombatYourTurnTitle": "Du bist dran",
+  "tourRuleCombatYourTurnDesc": "Tippe auf die angezeigte Ziffer, um deinen Zug zu beenden.",
+  "tourRuleCombatOpponentTurnTitle": "Gegner ist dran",
+  "tourRuleCombatOpponentTurnDesc": "Schau nun zu — dein Gegner ist an der Reihe.",
+  "tourRuleCombatOpponentTurnResult": "Dein Gegner hat richtig geantwortet! Du bist direkt wieder an der Reihe.",
+  "tourRuleCombatOpponentLifeLostTitle": "Ein Leben weniger",
+  "tourRuleCombatOpponentLifeLostDesc": "Schau, was passiert, wenn dein Gegner einen Tipp verfehlt.",
+  "tourRuleCombatOpponentLifeLostResult": "Dein Gegner hat ein Leben verloren — du siehst, wie seine Lebensanzeige sinkt, genau wie deine es würde.",
+  "tourRuleCombatTimerTitle": "Jeder hat einen Timer",
+  "tourRuleCombatTimerDesc": "Dein Timer funktioniert hier genauso — verpasse ihn und du verlierst auch ein Leben.",
+  "tourRuleCombatTimerResult": "Zeit abgelaufen! Ein Leben im Kampf zu verlieren funktioniert genau wie im Solo-Modus.",
+  "tourRuleCombatWinTitle": "Sieg!",
+  "tourRuleCombatWinDesc": "Schau, was passiert, wenn dein Gegner keine Leben mehr hat.",
+  "tourRuleCombatWinResult": "Du gewinnst! Wenn dein Gegner keine Leben mehr hat, endet das Match zu deinen Gunsten.",
+  "tourRuleCombatWrapUpTitle": "Tutorial beendet!",
+  "tourRuleCombatWrapUpDesc": "Das ist alles — Solo-Modus, Richtig Wählen und Kampf-Modus. Viel Glück da draußen!",
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
   "pickRightTitle": "Richtig Wählen",
   "pickRightDescription": "Wähle die richtige Gleichung! Schnelles Auswahlspiel mit 5-Sekunden-Timer.",
-  "menuGreeting": "Test your memory and math skills today!",
+  "menuGreeting": "Teste heute dein Gedächtnis und deine Rechenkünste!",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"
-  }
+  },
+  "accountSectionTitle": "Konto",
+  "@accountSectionTitle": {
+    "description": "Settings section header for the signed-in account"
+  },
+  "signInTitle": "Anmelden",
+  "@signInTitle": {
+    "description": "Title of the sign-in sheet"
+  },
+  "signInSubtitle": "Sichere deine Punkte und deinen Rang – melde dich an, um sie auf ein neues Gerät mitzunehmen.",
+  "@signInSubtitle": {
+    "description": "Explains why signing in is worth it"
+  },
+  "signInWithGoogle": "Mit Google fortfahren",
+  "@signInWithGoogle": {
+    "description": "Google sign-in button label"
+  },
+  "signInWithApple": "Mit Apple fortfahren",
+  "@signInWithApple": {
+    "description": "Apple sign-in button label"
+  },
+  "signOut": "Abmelden",
+  "@signOut": {
+    "description": "Sign out button label"
+  },
+  "signedInAs": "Angemeldet als {account}",
+  "@signedInAs": {
+    "description": "Shows which account is signed in",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "playingAsGuest": "Als Gast spielen",
+  "@playingAsGuest": {
+    "description": "Shown when the session is still anonymous"
+  },
+  "signInAction": "Anmelden",
+  "@signInAction": {
+    "description": "Button that opens the sign-in sheet"
+  },
+  "linkSuccessMessage": "Angemeldet. Deine Punkte werden jetzt in deinem Konto gespeichert.",
+  "@linkSuccessMessage": {
+    "description": "Toast after a guest session is upgraded in place"
+  },
+  "linkConflictTitle": "Konto wird bereits verwendet",
+  "@linkConflictTitle": {
+    "description": "Title of the account-conflict dialog"
+  },
+  "linkConflictMessage": "Dieses Konto existiert bereits. Beim Wechsel gehen deine aktuellen Gast-Punkte verloren.",
+  "@linkConflictMessage": {
+    "description": "Explains that switching abandons guest progress"
+  },
+  "linkConflictSwitch": "Konto wechseln",
+  "@linkConflictSwitch": {
+    "description": "Confirm switching to the existing account"
+  },
+  "authError": "Anmeldung fehlgeschlagen. Bitte versuche es erneut.",
+  "@authError": {
+    "description": "Generic auth failure"
+  },
+  "authErrorCancelled": "Anmeldung abgebrochen.",
+  "@authErrorCancelled": {
+    "description": "User dismissed the provider sheet"
+  },
+  "authErrorNetwork": "Keine Verbindung. Prüfe dein Netzwerk und versuche es erneut.",
+  "@authErrorNetwork": {
+    "description": "No usable network connection"
+  },
+  "authErrorCredentialRejected": "Die Anmeldung wurde abgelehnt. Bitte versuche es erneut.",
+  "@authErrorCredentialRejected": {
+    "description": "Firebase rejected the provider token"
+  },
+  "authErrorProviderDisabled": "Diese Anmeldemethode ist derzeit nicht verfügbar.",
+  "@authErrorProviderDisabled": {
+    "description": "Provider not configured/enabled"
+  },
+  "authErrorAppleUnavailable": "Mit Apple anmelden ist auf diesem Gerät nicht verfügbar.",
+  "@authErrorAppleUnavailable": {
+    "description": "Apple sign-in unavailable on this device"
+  },
+  "authErrorTooManyRequests": "Zu viele Versuche. Bitte warte kurz und versuche es erneut.",
+  "@authErrorTooManyRequests": {
+    "description": "Rate limited"
+  },
+  "authErrorAlreadyLinked": "Dieses Konto ist bereits verknüpft.",
+  "@authErrorAlreadyLinked": {
+    "description": "Provider already linked to this account"
+  },
+  "authErrorAccountDisabled": "Dieses Konto wurde deaktiviert.",
+  "@authErrorAccountDisabled": {
+    "description": "Account disabled by an administrator"
+  },
+  "authErrorAccountExistsDifferentCredential": "Diese E-Mail wird bereits mit einer anderen Anmeldemethode verwendet.",
+  "@authErrorAccountExistsDifferentCredential": {
+    "description": "Identity belongs to an account with another provider"
+  },
+  "authErrorLinkConflict": "Dieses Konto gehört bereits jemand anderem.",
+  "@authErrorLinkConflict": {
+    "description": "Identity already belongs to another account"
+  },
+  "opponentPausedTitle": "Gegner pausiert",
+  "@opponentPausedTitle": {
+    "description": "Overlay title in combat when the opponent paused mid-round"
+  },
+  "opponentPausedBody": "Das Handy des Gegners wurde zugeklappt oder geschlossen. Die Runde geht weiter, sobald er zurück ist.",
+  "@opponentPausedBody": {
+    "description": "Overlay body in combat while the opponent is away"
+  },
+  "opponentAwayTooLongBody": "Der Gegner ist seit über einer Minute weg. Sieg beanspruchen oder weiter warten.",
+  "@opponentAwayTooLongBody": {
+    "description": "Overlay body once the opponent has been away over a minute"
+  },
+  "claimWin": "Sieg beanspruchen",
+  "@claimWin": {
+    "description": "Button to claim the combat win after the opponent stayed away too long"
+  },
+  "opponentWasAway": "Gegner war zu lange weg",
+  "@opponentWasAway": {
+    "description": "Combat end reason: opponent stayed paused too long"
+  },
+  "youWereAway": "Du warst zu lange weg",
+  "@youWereAway": {
+    "description": "Combat end reason: this player stayed paused too long"
+  },
+  "tourChapterRegular": "Klassisch",
+  "tourRuleRegularTypeBackResult": "Richtig — das gibt einen **Punkt**!",
+  "theme": "Design",
+  "themeTealGlow": "Türkis-Glanz",
+  "themeNeonArcade": "Neon-Arcade",
+  "themeClayToy": "Knetfigur",
+  "themeCosmic": "Kosmisch",
+  "themeRetroPixel": "Retro-Pixel",
+  "themeBoldSwiss": "Schweizer Stil",
+  "themeDoodleNotebook": "Kritzelheft",
+  "themeHoloHud": "Holo-HUD"
 }

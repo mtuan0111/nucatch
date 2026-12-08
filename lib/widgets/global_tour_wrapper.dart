@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeleton_core/skeleton_core.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/tour_keys.dart';
+import 'package:nucatch/helpers/tour_progress.dart';
+import 'package:nucatch/widgets/tour_card.dart';
 
 /// Global tour wrapper that manages all tour dialogs from the root level
 /// This eliminates dialog stacking issues and centralizes tour logic
@@ -43,11 +47,30 @@ class _GlobalTourWrapperState extends State<GlobalTourWrapper> {
     // Remove previous overlay
     _removeTourOverlay();
 
+    // A menu step that's no longer part of the tour (e.g. saved mid-tour by
+    // an older version) moves on to the next one that is.
+    final step = tourState.currentTourStep;
+    if (!step.name.startsWith('gameTutorial') &&
+        !TourProgress.menuSteps.contains(step)) {
+      context
+          .read<TourBloc>()
+          .add(TourJumpToStep(TourProgress.nextAfter(step).index));
+      return;
+    }
+
     // Update last shown step
     _lastShownStep = tourState.currentTourStep;
 
     // Handle navigation if needed
     _handleTourNavigation(tourState.currentTourStep);
+
+    // The in-game rule tutorial (TutorialOverlay, mounted inside PlayScreen /
+    // GameOverScreen / CombatPlayScreen / CombatGameEndScreen) owns every
+    // gameTutorial* step's UI — this dialog-based wrapper renders nothing for
+    // them so the two overlays never compete for the same taps.
+    if (tourState.currentTourStep.name.startsWith('gameTutorial')) {
+      return;
+    }
 
     // Create and insert new overlay after navigation
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -57,6 +80,7 @@ class _GlobalTourWrapperState extends State<GlobalTourWrapper> {
               _buildTourDialog(overlayContext, tourState),
         );
         Overlay.of(context).insert(_currentTourOverlay!);
+        _revealTarget(tourState.currentTourStep);
       }
     });
   }
@@ -81,6 +105,30 @@ class _GlobalTourWrapperState extends State<GlobalTourWrapper> {
         // All these steps stay on SelectPlayMode screen to explain options
         _navigateToSelectPlayMode();
         break;
+      case TourStep.gameTutorialStep1:
+        // The single slot the entire in-game rule tutorial occupies (see the
+        // tour guide plan's architecture decision 1: TutorialCubit's lesson
+        // pointer isn't persisted across relaunches, so parking all coarse
+        // tour progress on one slot keeps a mid-tutorial relaunch
+        // unambiguous). Force the menu into the Play branch so PlayerNav
+        // mounts, then start the fine-grained tutorial.
+        try {
+          context.read<MenuBloc>().add(SelectOption(option: MenuOption.start));
+          context.read<TutorialCubit>().start();
+        } catch (e) {
+          // Blocs might not be available in all contexts
+        }
+        break;
+      case TourStep.gameTutorialStep2:
+      case TourStep.gameTutorialStep3:
+      case TourStep.gameTutorialStep4:
+      case TourStep.gameTutorialStep5:
+      case TourStep.gameTutorialWaiting:
+        // Unreachable in practice: the whole in-game tutorial lives on
+        // gameTutorialStep1 and TourCompleted() fires (from inside the
+        // tutorial's own UI) before TourBloc would ever advance past it.
+        // No-op rather than throw, in case it's ever reached anyway.
+        break;
     }
   }
 
@@ -102,79 +150,103 @@ class _GlobalTourWrapperState extends State<GlobalTourWrapper> {
   }
 
   Widget _buildTourDialog(BuildContext overlayContext, TourState tourState) {
+    final step = tourState.currentTourStep;
+    // Same spotlight + card as the in-game lessons that follow: the element
+    // each step describes is highlighted, the rest of the screen dimmed and
+    // blocked, and the card sits beside it.
     return Material(
-      color: Colors.black54,
-      child: Stack(
-        children: [
-          // Barrier to prevent interaction
-          Positioned.fill(
-            child: GestureDetector(
-              onTap: () {}, // Prevent dismissal
-              child: Container(color: Colors.transparent),
-            ),
-          ),
-          // Tour content using AlertTemplate
-          Center(
-            child: AlertTemplate(
-              title: _getTitleForStep(tourState.currentTourStep),
-              headerContent: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: kSpaceM),
-                  _buildDescriptionText(
-                    _getDescriptionForStep(tourState.currentTourStep),
-                    context,
-                  ),
-                  // Skip button at top left
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: TextButton(
-                      onPressed: () {
-                        _removeTourOverlay();
-                        context.read<TourBloc>().add(TourSkipped());
-                      },
-                      child: Text(
-                        lang(context).tourSkip,
-                        style: AppTextStyles.withColor(
-                            AppTextStyles.bodyMediumBold(context),
-                            Theme.of(context).colorScheme.secondary),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: kSpaceXL),
-                  // Progress indicator
-                  Align(
-                    alignment: Alignment.center,
-                    child: Text(
-                      '${tourState.displayStepNumber} / ${tourState.totalSteps}',
-                      style: AppTextStyles.withColor(
-                          AppTextStyles.bodySmall(context),
-                          Theme.of(context).colorScheme.secondary.getDarker()),
-                    ),
-                  ),
-                ],
-              ),
-              negativeButtonLabel:
-                  tourState.isFirstStep ? null : lang(context).tourPrevious,
-              onNegativeButtonPressed: tourState.isFirstStep
-                  ? null
-                  : () {
-                      _removeTourOverlay();
-                      context.read<TourBloc>().add(TourStepBack());
-                    },
-              possitiveButtonLabel: tourState.isLastStep
-                  ? lang(context).tourFinish
-                  : lang(context).tourNext,
-              onPossitiveButtonPressed: () {
-                _removeTourOverlay();
-                context.read<TourBloc>().add(TourStepCompleted());
-              },
-            ),
-          ),
-        ],
+      type: MaterialType.transparency,
+      child: TourSpotlightLayer(
+        measureTarget: () => _targetRectForStep(step),
+        cardToken: step,
+        card: TourCard(
+          title: _getTitleForStep(step),
+          description: _getDescriptionForStep(step),
+          progress: TourProgress.menuLabel(context, step),
+          onSkip: () {
+            _removeTourOverlay();
+            context.read<TourBloc>().add(TourSkipped());
+          },
+          onPrevious: TourProgress.previousBefore(step) == null
+              ? null
+              : () {
+                  _removeTourOverlay();
+                  context.read<TourBloc>().add(
+                      TourJumpToStep(TourProgress.previousBefore(step)!.index));
+                },
+          // Always "Next", never "Finish" — this dialog never actually
+          // ends the tour anymore. The last menu step always
+          // advances into the in-game rule tutorial next; the tour only
+          // truly finishes from that tutorial's own Finish button.
+          onNext: () {
+            _removeTourOverlay();
+            // TourJumpToStep instead of TourStepCompleted(): skeleton_core's
+            // TourState.isLastStep special-cases iOS to stop at `settings`
+            // (skipping `about` and the whole game-tutorial tail) and, on
+            // other platforms, only stops at the enum's actual last value
+            // (gameTutorialStep5) — meaning TourStepCompleted() would
+            // either end the tour too early (iOS) or walk into the
+            // unhandled gameTutorialStep2-5 dead steps (elsewhere).
+            // Jumping to an explicit index sidesteps both bugs without
+            // touching the shared skeleton_core package — and lets the tour
+            // use only the steps in TourProgress.menuSteps.
+            context
+                .read<TourBloc>()
+                .add(TourJumpToStep(TourProgress.nextAfter(step).index));
+          },
+        ),
       ),
     );
+  }
+
+  /// The keys of the on-screen elements [step] describes — empty for the
+  /// welcome step (nothing to point at yet — the card is centered).
+  List<GlobalKey> _targetKeysForStep(TourStep step) {
+    switch (step) {
+      case TourStep.startButton:
+        return [TourKeys.menuOptionKeys[MenuOption.start]!];
+      case TourStep.instantStart:
+        return [TourKeys.menuOptionKeys[MenuOption.instantStart]!];
+      case TourStep.soloMode:
+        // "Two ways to play": both play-mode cards.
+        return [TourKeys.soloModeCardKey, TourKeys.combatModeCardKey];
+      case TourStep.leaderboard:
+        // "More to explore": Top Score, Settings and About together.
+        return [
+          TourKeys.menuOptionKeys[MenuOption.topScore]!,
+          TourKeys.menuOptionKeys[MenuOption.setting]!,
+          TourKeys.menuOptionKeys[MenuOption.about]!,
+        ];
+      default:
+        // welcome, the menu steps folded into the two above (see
+        // TourProgress.menuSteps), and the in-game steps — never rendered
+        // here, see _showTourDialog.
+        return const [];
+    }
+  }
+
+  Rect _targetRectForStep(TourStep step) {
+    final keys = _targetKeysForStep(step);
+    return keys.isEmpty ? Rect.zero : getRectForKeys(keys);
+  }
+
+  /// Scrolls [step]'s element into view (the menu list scrolls in
+  /// landscape and at large font sizes) so the spotlight never points
+  /// off-screen.
+  void _revealTarget(TourStep step) {
+    final keys = _targetKeysForStep(step);
+    final targetContext = keys.isEmpty ? null : keys.first.currentContext;
+    if (targetContext == null) return;
+    Scrollable.ensureVisible(
+      targetContext,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 300),
+      alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+    ).then((_) {
+      // Scrolling moves the target without rebuilding the overlay (it lives
+      // in a different subtree), so re-measure the spotlight once it lands.
+      _currentTourOverlay?.markNeedsBuild();
+    });
   }
 
   String _getTitleForStep(TourStep step) {
@@ -199,6 +271,15 @@ class _GlobalTourWrapperState extends State<GlobalTourWrapper> {
         return lang(context).tourSettingsTitle;
       case TourStep.about:
         return lang(context).tourAboutTitle;
+      case TourStep.gameTutorialStep1:
+      case TourStep.gameTutorialStep2:
+      case TourStep.gameTutorialStep3:
+      case TourStep.gameTutorialStep4:
+      case TourStep.gameTutorialStep5:
+      case TourStep.gameTutorialWaiting:
+        // Never actually rendered — _showTourDialog returns before building
+        // this dialog for any gameTutorial* step (see its doc comment).
+        return '';
     }
   }
 
@@ -224,43 +305,15 @@ class _GlobalTourWrapperState extends State<GlobalTourWrapper> {
         return lang(context).tourSettingsDesc;
       case TourStep.about:
         return lang(context).tourAboutDesc;
+      case TourStep.gameTutorialStep1:
+      case TourStep.gameTutorialStep2:
+      case TourStep.gameTutorialStep3:
+      case TourStep.gameTutorialStep4:
+      case TourStep.gameTutorialStep5:
+      case TourStep.gameTutorialWaiting:
+        // Never actually rendered — see _getTitleForStep.
+        return '';
     }
-  }
-
-  Widget _buildDescriptionText(String text, BuildContext context) {
-    final parts = <TextSpan>[];
-    final regex = RegExp(r'\*\*(.*?)\*\*');
-    int lastIndex = 0;
-
-    for (final match in regex.allMatches(text)) {
-      // Add normal text before the bold part
-      if (match.start > lastIndex) {
-        parts.add(TextSpan(
-          text: text.substring(lastIndex, match.start),
-        ));
-      }
-      // Add bold text
-      parts.add(TextSpan(
-        text: match.group(1),
-        style: const TextStyle(fontWeight: FontWeight.bold),
-      ));
-      lastIndex = match.end;
-    }
-
-    // Add remaining text
-    if (lastIndex < text.length) {
-      parts.add(TextSpan(
-        text: text.substring(lastIndex),
-      ));
-    }
-
-    return RichText(
-      text: TextSpan(
-        style: AppTextStyles.withColor(AppTextStyles.bodyLargeBold(context),
-            Theme.of(context).colorScheme.primary.getDarker()),
-        children: parts,
-      ),
-    );
   }
 
   @override

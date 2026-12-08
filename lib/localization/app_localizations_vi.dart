@@ -15,6 +15,102 @@ class AppLocalizationsVi extends AppLocalizations {
   String get instantStart => 'Bắt đầu nhanh';
 
   @override
+  String get welcome => 'Chào mừng!';
+
+  @override
+  String get tagline =>
+      'Thử thách trí nhớ và kỹ năng tính toán của bạn ngay lúc này!';
+
+  @override
+  String get start => 'Bắt đầu';
+
+  @override
+  String get topScore => 'Điểm cao nhất';
+
+  @override
+  String get settings => 'Cài đặt';
+
+  @override
+  String get about => 'Giới thiệu';
+
+  @override
+  String get exit => 'Thoát';
+
+  @override
+  String version(String version) {
+    return 'Phiên bản: $version';
+  }
+
+  @override
+  String get best => 'Cao nhất';
+
+  @override
+  String get level => 'Cấp độ';
+
+  @override
+  String get catchIt => 'Bắt lấy!';
+
+  @override
+  String get score => 'Điểm số';
+
+  @override
+  String get gameOver => 'Kết thúc trò chơi';
+
+  @override
+  String get answerWas => 'Đáp án đúng là';
+
+  @override
+  String get anonymous => 'Ẩn danh';
+
+  @override
+  String get playAgain => 'Chơi lại';
+
+  @override
+  String get difficultySetting => 'Cài đặt độ khó';
+
+  @override
+  String get paused => 'Tạm dừng';
+
+  @override
+  String get resume => 'Tiếp tục';
+
+  @override
+  String get sound => 'Âm thanh';
+
+  @override
+  String get vibrate => 'Rung';
+
+  @override
+  String get restart => 'Chơi lại';
+
+  @override
+  String get mainMenu => 'Trang chính';
+
+  @override
+  String get difficultySub => 'Chọn mức độ khó của các con số';
+
+  @override
+  String get easy => 'Dễ';
+
+  @override
+  String get medium => 'Trung bình';
+
+  @override
+  String get hard => 'Khó';
+
+  @override
+  String get extreme => 'Cực kỳ khó';
+
+  @override
+  String get pickRightDesc => 'Chọn đáp án đúng';
+
+  @override
+  String get noScoresYet => 'Chưa có điểm số nào';
+
+  @override
+  String get lastPlayedLabel => 'Chơi gần nhất';
+
+  @override
   String get selectLevel => 'Chọn cấp độ';
 
   @override
@@ -183,6 +279,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get joinRoomDescription => 'Nhập mã phòng để tham gia trận đấu';
+
+  @override
+  String get combatLocalDuel => 'Pass & Play';
+
+  @override
+  String get combatLocalDuelDescription =>
+      'Two players, one device — split the screen and duel side by side';
 
   @override
   String get hostRoom => 'Phòng Chủ';
@@ -402,6 +505,32 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đảm bảo các thiết bị cách nhau trong vòng 10 mét';
 
   @override
+  String get soundOn => 'Bật âm thanh';
+
+  @override
+  String get menuTitle => 'Menu';
+
+  @override
+  String get returnToMenu => 'Về menu';
+
+  @override
+  String get readyPlayAgain => 'Sẵn sàng - Chơi lại';
+
+  @override
+  String get readyLabel => 'Sẵn sàng';
+
+  @override
+  String get waitingLabel => 'Đang chờ';
+
+  @override
+  String get connectedViaBluetooth => 'Đã kết nối qua Bluetooth';
+
+  @override
+  String connectingTo(String name) {
+    return 'Đang kết nối tới $name...';
+  }
+
+  @override
   String get tourButtonLabel => 'Bắt đầu Hướng dẫn';
 
   @override
@@ -409,28 +538,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tourWelcomeDesc =>
-      'Chào bạn! Đây là hướng dẫn ngắn để bạn bắt đầu chơi **NuCatch**. Chúng tôi sẽ chỉ cho bạn tất cả các **tính năng chính** để bạn có thể sẵn sàng ngay lập tức.';
+      'Một chuyến tham quan nhanh: trước hết là **menu**, sau đó là một **ván chơi thử** ngắn.\nBạn có thể bỏ qua bất cứ lúc nào.';
 
   @override
-  String get tourStartTitle => 'Bắt đầu - Vào Game';
+  String get tourStartTitle => 'Bắt đầu';
 
   @override
-  String get tourStartDesc =>
-      'Nhấn **Nút Bắt Đầu** để chơi. Bạn có thể chọn giữa **Chế độ Solo** để chơi một mình, hoặc **Chế độ Đối Kháng** cho Bluetooth nhiều người chơi.';
+  String get tourStartDesc => 'Nhấn **Bắt đầu** để chọn cách chơi.';
 
   @override
-  String get tourInstantStartTitle => 'Bắt Đầu Nhanh';
+  String get tourInstantStartTitle => 'Bắt đầu nhanh';
 
   @override
   String get tourInstantStartDesc =>
-      'Nhấn nút **Bắt Đầu Nhanh** để vào ngay trò chơi solo với cùng mức độ khó như lần trước. Đây là cách nhanh nhất để tiếp tục!';
+      'Vào ngay một ván **Chơi đơn** với độ khó bạn chơi lần trước.';
 
   @override
-  String get tourSoloTitle => 'Chế độ Solo';
+  String get tourSoloTitle => 'Hai cách chơi';
 
   @override
   String get tourSoloDesc =>
-      'Ở **Chế độ Solo**, hãy thử thách chính mình. Chọn giữa **4 mức độ khó**. Trò chơi cung cấp **3 mạng** - mỗi câu hỏi sai bạn sẽ mất 1 mạng. **Khó hơn** tức là sẽ nhiều điểm hơn!';
+      '**Chơi đơn**: chơi một mình và phá kỷ lục của bạn.\n**Chế độ đối kháng**: thách đấu bạn bè ở gần qua **Bluetooth** — một người tạo phòng, người kia tham gia.';
 
   @override
   String get tourCombatTitle => 'Chế độ Đối Kháng - Qua Bluetooth';
@@ -454,11 +582,11 @@ class AppLocalizationsVi extends AppLocalizations {
       '**Vào Phòng** khiến bạn là **Khách**. Hãy quét xung quanh phòng hiển thị, chọn và ấn **Sẵn Sàng**. Bạn chơi sau người tạo phòng.';
 
   @override
-  String get tourLeaderboardTitle => 'Bảng Xếp Hạng';
+  String get tourLeaderboardTitle => 'Còn nhiều điều để khám phá';
 
   @override
   String get tourLeaderboardDesc =>
-      'Theo dõi kỷ lục của bạn trong trang này! Cả điểm số **toàn cầu** cũng như **kỷ lục cá nhân** của bạn, và **thống kê**. Hãy khoe bạn bè !';
+      '**Điểm cao nhất** hiển thị bảng xếp hạng.\n**Cài đặt** để đổi tên, giao diện, âm thanh và ngôn ngữ.\n**Giới thiệu** giải thích luật chơi.\nTiếp theo: một **ván chơi thử** ngắn!';
 
   @override
   String get tourSettingsTitle => 'Cài Đặt';
@@ -472,7 +600,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tourAboutDesc =>
-      'Discover the ancient legend behind the tower and learn the rules of the game.';
+      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
 
   @override
   String get tourNext => 'Tiếp theo';
@@ -494,6 +622,441 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đã tạo lại hướng dẫn. Xin quay về Màn hình Chính để xem.';
 
   @override
+  String get tourRuleRegularWelcomeTitle => 'Chế độ Cổ điển';
+
+  @override
+  String get tourRuleRegularWelcomeDesc =>
+      'Ghi nhớ số, sau đó nhập lại trước khi hết giờ.\nBạn có **3 mạng** — mất hết là trò chơi kết thúc.';
+
+  @override
+  String get tourRuleRegularLivesTitle => 'Mạng của bạn';
+
+  @override
+  String get tourRuleRegularLivesDesc =>
+      'Bạn bắt đầu với **3 mạng**. Mất hết thì trò chơi kết thúc — hãy chơi cẩn thận!';
+
+  @override
+  String get tourRuleRegularMemorizeTitle => 'Hãy ghi nhớ';
+
+  @override
+  String get tourRuleRegularMemorizeDesc =>
+      'Nhìn kỹ nhé — con số nhấp nháy trên màn hình một lúc rồi ẩn đi.';
+
+  @override
+  String get tourRuleRegularTypeBackTitle => 'Nhập lại số';
+
+  @override
+  String get tourRuleRegularTypeBackDesc =>
+      'Bây giờ hãy chạm vào chữ số bạn vừa thấy trên bàn phím.';
+
+  @override
+  String get tourRuleRegularScoringTitle => 'Tuyệt!';
+
+  @override
+  String get tourRuleRegularScoringDesc =>
+      'Tiếp tục trả lời đúng để kiếm điểm.';
+
+  @override
+  String get tourRuleRegularScoringResult =>
+      'Bạn vừa được một điểm! Mỗi câu trả lời đúng cộng vào điểm số của bạn.';
+
+  @override
+  String get tourRuleRegularTimerTitle => 'Nhanh tay lên';
+
+  @override
+  String get tourRuleRegularTimerDesc =>
+      'Chú ý thanh thời gian — nếu hết giờ trước khi bạn nhập xong, bạn sẽ mất một mạng.';
+
+  @override
+  String get tourRuleRegularTimerResult =>
+      'Hết giờ! Hết thời gian sẽ làm bạn mất mạng, giống như khi nhập sai.';
+
+  @override
+  String get tourRuleRegularResetTitle => 'Muốn thử lại?';
+
+  @override
+  String get tourRuleRegularResetDesc =>
+      'Chạm **Làm mới** để bỏ qua thử thách khó và nhận số mới — nhưng luôn tốn một mạng.';
+
+  @override
+  String get tourRuleRegularLevelUpTitle => 'Tăng cấp độ';
+
+  @override
+  String get tourRuleRegularLevelUpDesc =>
+      'Trả lời đúng đủ số lượt và bạn sẽ thăng cấp.';
+
+  @override
+  String get tourRuleRegularLevelUpResult =>
+      'Tăng cấp! Các con số sẽ khó hơn một chút từ đây.\nHoàn thành cấp độ mà không mất mạng nào để nhận **mạng thưởng**.';
+
+  @override
+  String get tourRuleRegularGameOverTitle => 'Kết thúc trò chơi';
+
+  @override
+  String get tourRuleRegularGameOverDesc =>
+      'Khi chỉ còn 1 mạng, sai một lần nữa trò chơi sẽ thực sự kết thúc. Hãy xem chuyện gì xảy ra.';
+
+  @override
+  String get tourRuleRegularWrapUpTitle => 'Đó là Cổ điển!';
+
+  @override
+  String get tourRuleRegularWrapUpDesc =>
+      'Bây giờ hãy thử chế độ Chọn Đúng — một cách chơi khác.';
+
+  @override
+  String get tourRulePickRightWelcomeTitle => 'Chế độ Chọn Đúng';
+
+  @override
+  String get tourRulePickRightWelcomeDesc =>
+      'Ở đây bạn không cần nhập — hãy chạm vào **đáp án đúng**.\nCác lựa chọn khác là mồi nhử.';
+
+  @override
+  String get tourRulePickRightOptionsTitle => 'Chọn thận trọng';
+
+  @override
+  String get tourRulePickRightOptionsDesc =>
+      'Một trong số này là đúng — những cái còn lại là mồi nhử.';
+
+  @override
+  String get tourRulePickRightCorrectTitle => 'Chạm đáp án đúng';
+
+  @override
+  String get tourRulePickRightCorrectDesc =>
+      'Chạm vào nút mà bạn nghĩ là đúng.';
+
+  @override
+  String get tourRulePickRightCorrectResult =>
+      'Chính xác! Bạn đã ghi được một điểm.';
+
+  @override
+  String get tourRulePickRightWrongTitle => 'Ôi không!';
+
+  @override
+  String get tourRulePickRightWrongDesc =>
+      'Lần này, hãy thử chạm vào một nút khác.';
+
+  @override
+  String get tourRulePickRightWrongResult =>
+      'Chọn sai — đáp án đúng được tô sáng, và bạn mất một mạng.';
+
+  @override
+  String get tourRulePickRightTimerTitle => 'Thời gian trôi nhanh';
+
+  @override
+  String get tourRulePickRightTimerDesc =>
+      'Thời gian của chế độ Chọn Đúng hết rất nhanh. Hãy xem điều gì xảy ra nếu bạn quá chậm.';
+
+  @override
+  String get tourRulePickRightTimerResult =>
+      'Lại hết giờ — khi không còn mạng nào, đó là Kết thúc trò chơi.';
+
+  @override
+  String get tourRulePickRightWrapUpTitle => 'Đó là Chọn Đúng!';
+
+  @override
+  String get tourRulePickRightWrapUpDesc =>
+      'Bây giờ hãy thử Chế độ đối kháng — nơi bạn chơi với Đối thủ thật.';
+
+  @override
+  String get tourRuleCombatWelcomeTitle => 'Chào mừng Đối kháng';
+
+  @override
+  String get tourRuleCombatWelcomeDesc =>
+      'Bạn và đối thủ sẽ thay phiên nhau.\nHuy hiệu này cho biết **đến lượt ai** — với tư cách là chủ phòng, bạn đi trước.';
+
+  @override
+  String get tourRuleCombatTurnOrderTitle => 'Đến lượt ai?';
+
+  @override
+  String get tourRuleCombatTurnOrderDesc =>
+      'Huy hiệu này cho biết đến lượt ai. Là chủ phòng, bạn đi trước.';
+
+  @override
+  String get tourRuleCombatYourTurnTitle => 'Lượt của bạn';
+
+  @override
+  String get tourRuleCombatYourTurnDesc =>
+      'Chạm vào chữ số hiển thị để hoàn thành lượt của bạn.';
+
+  @override
+  String get tourRuleCombatOpponentTurnTitle => 'Lượt đối thủ';
+
+  @override
+  String get tourRuleCombatOpponentTurnDesc =>
+      'Bây giờ hãy xem — đối thủ của bạn thực hiện lượt của họ.';
+
+  @override
+  String get tourRuleCombatOpponentTurnResult =>
+      'Đối thủ của bạn trả lời đúng! Lượt được chuyển lại cho bạn.';
+
+  @override
+  String get tourRuleCombatOpponentLifeLostTitle => 'Mất một mạng';
+
+  @override
+  String get tourRuleCombatOpponentLifeLostDesc =>
+      'Xem điều gì xảy ra khi đối thủ bỏ lỡ một lần chạm.';
+
+  @override
+  String get tourRuleCombatOpponentLifeLostResult =>
+      'Đối thủ của bạn đã mất một mạng — bạn sẽ thấy số mạng của họ giảm, giống như của bạn vậy.';
+
+  @override
+  String get tourRuleCombatTimerTitle => 'Ai cũng có bộ đếm giờ';
+
+  @override
+  String get tourRuleCombatTimerDesc =>
+      'Bộ đếm giờ của bạn hoạt động tương tự ở đây — hết giờ là mất mạng.';
+
+  @override
+  String get tourRuleCombatTimerResult =>
+      'Hết giờ! Mất mạng trong Đối kháng giống như trong Chơi đơn.';
+
+  @override
+  String get tourRuleCombatWinTitle => 'Chiến thắng!';
+
+  @override
+  String get tourRuleCombatWinDesc =>
+      'Hãy xem điều gì xảy ra khi đối thủ của bạn hết mạng.';
+
+  @override
+  String get tourRuleCombatWinResult =>
+      'Bạn thắng! Làm đối thủ hết mạng sẽ kết thúc trận đấu với phần thắng thuộc về bạn.';
+
+  @override
+  String get tourRuleCombatWrapUpTitle => 'Hoàn thành Hướng dẫn!';
+
+  @override
+  String get tourRuleCombatWrapUpDesc =>
+      'Đó là tất cả — Chơi đơn, Chọn Đúng, và Chế độ đối kháng. Chúc bạn may mắn!';
+
+  @override
+  String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
+
+  @override
+  String get tourRuleLocalDuelWelcomeDesc =>
+      'No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.';
+
+  @override
+  String get tourRuleLocalDuelTapTitle => 'Your Turn, Your Side';
+
+  @override
+  String get tourRuleLocalDuelTapDesc =>
+      'Tap your target on your own keypad, just like Combat — your opponent\'s half stays untouched.';
+
+  @override
+  String get tourRuleLocalDuelTapResult =>
+      'Correct! Your score ticks up on your own half of the screen.';
+
+  @override
+  String get tourRuleLocalDuelRematchTitle => 'Ready for Round Two?';
+
+  @override
+  String get tourRuleLocalDuelRematchDesc =>
+      'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
+
+  @override
+  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+
+  @override
+  String get tourRuleLocalDuelWrapUpDesc =>
+      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+
+  @override
   String get menuGreeting =>
       'Thử thách trí nhớ và kỹ năng tính toán của bạn ngay lúc này!';
+
+  @override
+  String get accountSectionTitle => 'Tài khoản';
+
+  @override
+  String get signInTitle => 'Đăng nhập';
+
+  @override
+  String get signInSubtitle =>
+      'Giữ an toàn điểm số và thứ hạng — đăng nhập để mang chúng sang thiết bị mới.';
+
+  @override
+  String get signInWithGoogle => 'Tiếp tục với Google';
+
+  @override
+  String get signInWithApple => 'Tiếp tục với Apple';
+
+  @override
+  String get signOut => 'Đăng xuất';
+
+  @override
+  String signedInAs(String account) {
+    return 'Đã đăng nhập bằng $account';
+  }
+
+  @override
+  String get playingAsGuest => 'Đang chơi với tư cách khách';
+
+  @override
+  String get signInAction => 'Đăng nhập';
+
+  @override
+  String get linkSuccessMessage =>
+      'Đã đăng nhập. Điểm số của bạn giờ được lưu vào tài khoản.';
+
+  @override
+  String get linkConflictTitle => 'Tài khoản đã được sử dụng';
+
+  @override
+  String get linkConflictMessage =>
+      'Tài khoản này đã tồn tại. Chuyển sang tài khoản đó sẽ bỏ lại điểm số khách hiện tại.';
+
+  @override
+  String get linkConflictSwitch => 'Chuyển tài khoản';
+
+  @override
+  String get authError => 'Đăng nhập thất bại. Vui lòng thử lại.';
+
+  @override
+  String get authErrorCancelled => 'Đã hủy đăng nhập.';
+
+  @override
+  String get authErrorNetwork =>
+      'Không có kết nối. Hãy kiểm tra mạng và thử lại.';
+
+  @override
+  String get authErrorCredentialRejected =>
+      'Đăng nhập bị từ chối. Vui lòng thử lại.';
+
+  @override
+  String get authErrorProviderDisabled =>
+      'Phương thức đăng nhập này hiện không khả dụng.';
+
+  @override
+  String get authErrorAppleUnavailable =>
+      'Đăng nhập bằng Apple không khả dụng trên thiết bị này.';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'Quá nhiều lần thử. Vui lòng đợi một lát rồi thử lại.';
+
+  @override
+  String get authErrorAlreadyLinked => 'Tài khoản này đã được liên kết.';
+
+  @override
+  String get authErrorAccountDisabled => 'Tài khoản này đã bị vô hiệu hóa.';
+
+  @override
+  String get authErrorAccountExistsDifferentCredential =>
+      'Email đó đã được dùng với phương thức đăng nhập khác.';
+
+  @override
+  String get authErrorLinkConflict => 'Tài khoản này đã thuộc về người khác.';
+
+  @override
+  String get opponentPausedTitle => 'Đối thủ tạm dừng';
+
+  @override
+  String get opponentPausedBody =>
+      'Đối thủ đã gập hoặc đóng điện thoại. Ván đấu tiếp tục khi họ quay lại.';
+
+  @override
+  String get opponentAwayTooLongBody =>
+      'Đối thủ đã rời đi hơn một phút. Nhận chiến thắng hoặc tiếp tục chờ.';
+
+  @override
+  String get claimWin => 'Nhận chiến thắng';
+
+  @override
+  String get opponentWasAway => 'Đối thủ rời đi quá lâu';
+
+  @override
+  String get youWereAway => 'Bạn đã rời đi quá lâu';
+
+  @override
+  String get tourChapterRegular => 'Cổ điển';
+
+  @override
+  String get tourRuleRegularTypeBackResult => 'Chính xác — bạn được **điểm**!';
+
+  @override
+  String get name => 'Tên người chơi';
+
+  @override
+  String get fontSize => 'Kích thước phông chữ';
+
+  @override
+  String get theme => 'Giao diện';
+
+  @override
+  String get themeTealGlow => 'Ánh Lam Ngọc';
+
+  @override
+  String get themeNeonArcade => 'Arcade Neon';
+
+  @override
+  String get themeClayToy => 'Đất Nặn';
+
+  @override
+  String get themeCosmic => 'Vũ Trụ';
+
+  @override
+  String get themeRetroPixel => 'Pixel Cổ Điển';
+
+  @override
+  String get themeBoldSwiss => 'Swiss Đậm';
+
+  @override
+  String get themeDoodleNotebook => 'Sổ Tay Vẽ Nháp';
+
+  @override
+  String get themeHoloHud => 'HUD Toàn Ảnh';
+
+  @override
+  String get volume => 'Âm lượng';
+
+  @override
+  String get language => 'Ngôn ngữ';
+
+  @override
+  String get thankYou => 'Cảm ơn bạn!';
+
+  @override
+  String get authorName => 'Tác giả';
+
+  @override
+  String get appUpdates => 'Cập nhật ứng dụng';
+
+  @override
+  String get checkForUpdates => 'Kiểm tra cập nhật';
+
+  @override
+  String get tapToCheckUpdates =>
+      'Nhấn vào nút bên dưới để kiểm tra cập nhật ứng dụng.';
+
+  @override
+  String get checkingForUpdates => 'Đang kiểm tra cập nhật...';
+
+  @override
+  String get usingLatestVersion => 'Bạn đang sử dụng phiên bản mới nhất!';
+
+  @override
+  String newVersionAvailable(String version, String forceMessage) {
+    return 'Phiên bản mới $version đã có! $forceMessage';
+  }
+
+  @override
+  String get thisUpdateRequired => 'Bản cập nhật này là bắt buộc.';
+
+  @override
+  String unableToCheckUpdates(String error) {
+    return 'Không thể kiểm tra cập nhật. $error';
+  }
+
+  @override
+  String get tryAgainLater => 'Vui lòng thử lại sau.';
+
+  @override
+  String get updatePostponed => 'Có bản cập nhật nhưng đã hoãn lại.';
+
+  @override
+  String get connectWithUs => 'Kết nối với chúng tôi';
+
+  @override
+  String get share => 'Chia sẻ';
 }

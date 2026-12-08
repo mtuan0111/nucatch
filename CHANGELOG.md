@@ -1,3 +1,424 @@
+## Released on: 30/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 105          | 1                 | 2.8.18  |
+| iOS      | 104          | 1                 | 2.8.18  |
+
+### Release note:
+- Added local duel combat mode (1-v-1 on a single device, phone and tablet layouts); general improvements and bug fixes
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.18 - 105 / 2.8.18 - 104 _ Added local duel combat mode; general improvements and bug fixes`
+
+#### Brief for Store's new update:
+
+_ New: Local Duel mode — challenge a friend to 1-v-1 Combat on a single device, with layouts tuned for phone and tablet.
+_ General improvements and bug fixes for a smoother experience.
+_ Mới: Chế độ Đấu tay đôi tại chỗ — thử tài 1 chọi 1 với bạn ngay trên một thiết bị, bố cục được tối ưu cho điện thoại và máy tính bảng.
+_ Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.18.1 --build-number=105 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.18 --build-number=104.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.18 --build-number=105 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.18 --build-number=104 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.18.1 build_number:105)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.18 build_number:104.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.18 build_number:105 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.18 build_number:104 submit:true update_screenshots:false)`
+
+---
+
+## Released on: 24/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 104          | 1                 | 2.8.17  |
+| iOS      | 103          | 1                 | 2.8.17  |
+
+### Release note:
+- General improvements and bug fixes
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.17 - 104 / 2.8.17 - 103 _ General improvements and bug fixes`
+
+#### Brief for Store's new update:
+
+_ General improvements and bug fixes for a smoother experience.
+_ Cải tiến chung và khắc phục lỗi để mang lại trải nghiệm mượt mà hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.17.1 --build-number=104 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.17 --build-number=103.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.17 --build-number=104 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.17 --build-number=103 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.17.1 build_number:104)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.17 build_number:103.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.17 build_number:104 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.17 build_number:103 submit:true update_screenshots:false)`
+
+---
+
+## Released on: 20/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 103          | 1                 | 2.8.16  |
+| iOS      | 102          | 1                 | 2.8.16  |
+
+### Release note:
+- Settings: all 8 Nu themes selectable with full localization; logo artwork compliance fix across themes
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.16 - 103 / 2.8.16 - 102 _ Settings: all 8 Nu themes selectable with full localization; logo artwork compliance fix across themes`
+
+#### Brief for Store's new update:
+
+_ New: choose from 8 vibrant visual themes in Settings — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook, and Holo HUD.
+_ Visual polish and bug fixes across the app.
+_ Mới: chọn một trong 8 giao diện hình ảnh sống động trong Cài đặt — Teal Glow, Neon Arcade, Cosmic, Retro Pixel, Bold Swiss, Clay Toy, Doodle Notebook và Holo HUD.
+_ Cải thiện hình ảnh và sửa lỗi trong toàn bộ ứng dụng.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.16.1 --build-number=103 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.16 --build-number=102.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.16 --build-number=103 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.16 --build-number=102 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.16.1 build_number:103)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.16 build_number:102.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.16 build_number:103 update_screenshots:true)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.16 build_number:102 submit:true update_screenshots:true)`
+
+---
+
+## Released on: 20/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 102          | 1                 | 2.8.15  |
+| iOS      | 101          | 1                 | 2.8.15  |
+
+### Release note:
+- Nu design system: all 8 visual themes implemented and registered
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.15 - 102 / 2.8.15 - 101 _ Nu design system: all 8 visual themes implemented and registered`
+
+#### Brief for Store's new update:
+
+_ General app updates and performance improvements.
+_ Under-the-hood design system enhancements, laying groundwork for future visual theme options.
+_ Cập nhật ứng dụng và cải thiện hiệu suất tổng thể.
+_ Cải tiến hệ thống thiết kế nền tảng, chuẩn bị cho các tùy chọn giao diện trong tương lai.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.15.1 --build-number=102 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.15 --build-number=101.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.15 --build-number=102 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.15 --build-number=101 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.15.1 build_number:102)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.15 build_number:101.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.15 build_number:102 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.15 build_number:101 submit:true update_screenshots:false)`
+
+---
+
+## Released on: 14/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 101          | 1                 | 2.8.15  |
+| iOS      | 100          | 1                 | 2.8.15  |
+
+### Release note:
+- General update and improvements
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.15 - 101 / 2.8.15 - 100 _ General update and improvements`
+
+#### Brief for Store's new update:
+
+_ General app updates and improvements across the platform.
+_ Bug fixes and performance enhancements.
+_ Cập nhật và cải thiện ứng dụng chung trên nền tảng.
+_ Sửa lỗi và nâng cao hiệu suất.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.15.1 --build-number=101 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.15 --build-number=100.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.15 --build-number=101 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.15 --build-number=100 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.15.1 build_number:101)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.15 build_number:100.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.15 build_number:101 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.15 build_number:100 submit:true update_screenshots:false)`
+
+---
+
+## Released on: 07/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 100          | 1                 | 2.8.15  |
+| iOS      | 99           | 1                 | 2.8.15  |
+
+### Release note:
+- Core theme system refactor and UI consistency improvements
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.15 - 100 / 2.8.15 - 99 _ Core theme system refactor and UI consistency improvements`
+
+#### Brief for Store's new update:
+
+_ Refactored core theme system with inheritance-based architecture for improved maintainability.
+_ Enhanced UI consistency across all screens and components.
+_ Cấu trúc lại hệ thống chủ đề cốt lõi với kiến trúc dựa trên kế thừa để cải thiện khả năng bảo trì.
+_ Tăng cường tính nhất quán của giao diện người dùng trên tất cả các màn hình và thành phần.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.15.1 --build-number=100 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.15 --build-number=99.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.15 --build-number=100 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.15 --build-number=99 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.15.1 build_number:100)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.15 build_number:99.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.15 build_number:100 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.15 build_number:99 submit:true update_screenshots:false)`
+
+---
+
+## Released on: 07/11/2026
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 99           | 1                 | 2.8.15  |
+| iOS      | 98           | 1                 | 2.8.15  |
+
+### Release note:
+- General update and improvements
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.15 - 99 / 2.8.15 - 98 _ General update and improvements`
+
+#### Brief for Store's new update:
+
+_ General app updates and improvements across the platform.
+_ Bug fixes and performance enhancements.
+_ Cập nhật và cải thiện ứng dụng chung trên nền tảng.
+_ Sửa lỗi và cải thiện hiệu năng.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.15.1 --build-number=99 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.15 --build-number=98.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.15 --build-number=99 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.15 --build-number=98 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.15.1 build_number:99)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.15 build_number:98.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.15 build_number:99 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.15 build_number:98 submit:true update_screenshots:false)`
+
+---
+
+## Released on: 07/11/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 98           | 2.8.15  |
+| iOS      | 97           | 2.8.15  |
+
+### Release note:
+- Improve trophy visual quality and animation performance
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.15 - 98 / 2.8.15 - 97 _ Improve trophy visual quality and animation performance`
+
+#### Brief for Store's new update:
+
+_ Enhanced visual quality of the trophy on the win screen.
+_ Improved performance and animation smoothness.
+_ Nâng cao chất lượng hình ảnh cúp trên màn hình chiến thắng.
+_ Cải thiện hiệu năng và độ mượt của hoạt ảnh.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.15.0 --build-number=98 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.15 --build-number=97.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.15 --build-number=98 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.15 --build-number=97 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.15.0 build_number:98)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.15 build_number:97.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.15 build_number:98 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.15 build_number:97 submit:true update_screenshots:false)`
+
+---
 ## Released on: 17/04/2025
 ### App core:
 Version: 1.0.15
@@ -1833,6 +2254,18 @@ _ Cải thiện giao diện và trải nghiệm người dùng với thiết k�
 
 `npm run flutterfire_setup && flutter build ios --build-name=2.8.4 --build-number=85 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
 
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.5.0 build_number:86)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.4 build_number:85.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.5 build_number:86 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.4 build_number:85 submit:true update_screenshots:false)`
+
 ---
 ## Released on: 10/05/2026
 ### Version:
@@ -1871,6 +2304,18 @@ _ Tối ưu hoá giao diện và trải nghiệm người dùng để có sự t
 
 `npm run flutterfire_setup && flutter build ios --build-name=2.8.5 --build-number=86 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
 
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.6.0 build_number:87)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.5 build_number:86.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.6 build_number:87 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.5 build_number:86 submit:true update_screenshots:false)`
+
 ---
 ## Released on: 10/05/2026
 ### Version:
@@ -1908,3 +2353,427 @@ _ Thử nghiệm triển khai tự động để tối ưu hóa quy trình phát
 #### Flutter build for iOS
 
 `npm run flutterfire_setup && flutter build ios --build-name=2.8.6 --build-number=87 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.6.0 build_number:88)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.6 build_number:87.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.6 build_number:88 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.6 build_number:87 submit:true update_screenshots:false)`
+
+---
+## Released on: 04/08/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 90           | 2.8.7   |
+| iOS      | 89           | 2.8.7   |
+
+### Release note:
+- Improve screen walkthrough.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.7 - 90 / 2.8.7 - 89 _ Improve screen walkthrough.`
+
+#### Brief for Store's new update:
+
+_ Improved screen walkthroughs for a better onboarding and tutorial experience.
+_ Cải thiện hướng dẫn màn hình để mang lại trải nghiệm bắt đầu và làm quen tốt hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.7.0 --build-number=90 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.7 --build-number=89.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.7 --build-number=90 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.7 --build-number=89 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.7.0 build_number:90)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.7 build_number:89.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.7 build_number:90 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.7 build_number:89 submit:true update_screenshots:false)`
+
+---
+## Released on: 23/08/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 91           | 2.8.8   |
+| iOS      | 90           | 2.8.8   |
+
+### Release note:
+- Improve screen walkthrough.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.8 - 91 / 2.8.8 - 90 _ Improve screen walkthrough.`
+
+#### Brief for Store's new update:
+
+_ Improved screen walkthroughs for a better onboarding and tutorial experience.
+_ Cải thiện hướng dẫn màn hình để mang lại trải nghiệm bắt đầu và làm quen tốt hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.8.0 --build-number=91 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.8 --build-number=90.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.8 --build-number=91 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.8 --build-number=90 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.8.0 build_number:91)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.8 build_number:90.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.8 build_number:91 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.8 build_number:90 submit:true update_screenshots:false)`
+
+---
+## Released on: 05/10/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 92           | 2.8.9   |
+| iOS      | 91           | 2.8.9   |
+
+### Release note:
+- Update tour process.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.9 - 92 / 2.8.9 - 91 _ Update tour process.`
+
+#### Brief for Store's new update:
+
+_ Redesigned the welcome tour: shorter, split into clear parts, every step highlights exactly what it explains, and going back or forward always keeps the practice game set up correctly.
+_ Improved layouts for foldable phones and tablets, with a bigger, easier-to-read keypad.
+_ Thiết kế lại phần hướng dẫn chào mừng: ngắn gọn hơn, chia thành các phần rõ ràng, mỗi bước đều làm nổi bật đúng nội dung đang giới thiệu, và khi quay lại hay đi tiếp, ván chơi thử luôn được thiết lập chính xác.
+_ Cải thiện bố cục cho điện thoại gập và máy tính bảng, cùng bàn phím số lớn hơn, dễ đọc hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.9.0 --build-number=92 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.9 --build-number=91.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.9 --build-number=92 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.9 --build-number=91 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.9.0 build_number:92)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.9 build_number:91.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.9 build_number:92 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.9 build_number:91 submit:true update_screenshots:false)`
+
+---
+## Released on: 06/10/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 93           | 2.8.10  |
+| iOS      | 92           | 2.8.10  |
+
+### Release note:
+- Localize the tour for all languages.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.10 - 93 / 2.8.10 - 92 _ Localize the tour for all languages.`
+
+#### Brief for Store's new update:
+
+_ The hands-on tutorial is now fully translated into every supported language.
+_ Keypad keys now always have clear spacing between them on tablets and foldable phones.
+_ Phần hướng dẫn chơi thử nay đã được dịch đầy đủ sang tất cả các ngôn ngữ được hỗ trợ.
+_ Các phím trên bàn phím số nay luôn có khoảng cách rõ ràng trên máy tính bảng và điện thoại gập.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.10.0 --build-number=93 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.10 --build-number=92.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.10 --build-number=93 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.10 --build-number=92 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.10.0 build_number:93)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.10 build_number:92.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.10 build_number:93 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.10 build_number:92 submit:true update_screenshots:false)`
+
+---
+## Released on: 09/10/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 94           | 2.8.11  |
+| iOS      | 93           | 2.8.11  |
+
+### Release note:
+- Improve readability and localization on every screen and device.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.11 - 94 / 2.8.11 - 93 _ Improve readability and localization on every screen and device.`
+
+#### Brief for Store's new update:
+
+_ Larger, easier-to-read text and bigger keypad buttons on tablets.
+_ Every screen is now fully translated, and long translations no longer get cut off.
+_ Chữ lớn hơn, dễ đọc hơn và các nút bàn phím số to hơn trên máy tính bảng.
+_ Mọi màn hình nay đã được dịch đầy đủ, và các bản dịch dài không còn bị cắt mất chữ.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.11.0 --build-number=94 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.11 --build-number=93.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.11 --build-number=94 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.11 --build-number=93 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.11.0 build_number:94)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.11 build_number:93.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.11 build_number:94 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.11 build_number:93 submit:true update_screenshots:false)`
+
+---
+## Released on: 13/10/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 95           | 2.8.12  |
+| iOS      | 94           | 2.8.12  |
+
+### Release note:
+- Clearer game screens and a better tablet layout.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.12 - 95 / 2.8.12 - 94 _ Clearer game screens and a better tablet layout.`
+
+#### Brief for Store's new update:
+
+_ Clearer game screens: your score takes center stage, and Combat shows both players side by side.
+_ Better on tablets: a split keypad with every number once, bigger digits, and a timer that truly pauses.
+_ Màn hình chơi rõ ràng hơn: điểm số của bạn nổi bật hơn, và chế độ Đối kháng hiển thị hai người chơi cạnh nhau.
+_ Tốt hơn trên máy tính bảng: bàn phím chia đôi không trùng số, chữ số lớn hơn và đồng hồ dừng hẳn khi tạm dừng.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.12.0 --build-number=95 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.12 --build-number=94.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.12 --build-number=95 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.12 --build-number=94 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.12.0 build_number:95)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.12 build_number:94.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.12 build_number:95 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.12 build_number:94 submit:true update_screenshots:false)`
+
+---
+## Released on: 14/10/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 96           | 2.8.13  |
+| iOS      | 95           | 2.8.13  |
+
+### Release note:
+- Refreshed store screenshots and listing
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.13 - 96 / 2.8.13 - 95 _ Refreshed store screenshots and listing`
+
+#### Brief for Store's new update:
+
+_ Fresh store screenshots that show the new look: clearer game screens, side-by-side Combat panels and the improved tablet layout.
+_ Ảnh chụp màn hình mới trên cửa hàng, thể hiện giao diện mới: màn hình chơi rõ ràng hơn, bảng Đối kháng hiển thị cạnh nhau và bố cục máy tính bảng được cải thiện.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.13.0 --build-number=96 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.13 --build-number=95.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.13 --build-number=96 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.13 --build-number=95 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.13.0 build_number:96)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.13 build_number:95.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.13 build_number:96 update_screenshots:true)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.13 build_number:95 submit:true update_screenshots:true)`
+
+---
+## Released on: 05/11/2026
+### Version:
+| Platform | Build Number | Version |
+|----------|--------------|---------|
+| Android  | 97           | 2.8.14  |
+| iOS      | 96           | 2.8.14  |
+
+### Release note:
+- Improve the UI UX for the application
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.14 - 97 / 2.8.14 - 96 _ Improve the UI UX for the application`
+
+#### Brief for Store's new update:
+
+_ Smoother layouts and a more polished look across every screen.
+_ Small interface refinements for a better overall experience.
+_ Bố cục mượt mà hơn và giao diện được chăm chút hơn trên mọi màn hình.
+_ Những cải tiến nhỏ về giao diện để mang lại trải nghiệm tốt hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.14.0 --build-number=97 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.14 --build-number=96.0 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.14 --build-number=97 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.14 --build-number=96 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.14.0 build_number:97)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.14 build_number:96.0)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.14 build_number:97 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.14 build_number:96 submit:true update_screenshots:false)`
+
+---

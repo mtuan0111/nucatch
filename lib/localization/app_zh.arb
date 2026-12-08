@@ -537,21 +537,21 @@
   },
   "tourButtonLabel": "开始教程",
   "tourWelcomeTitle": "欢迎来到 NuCatch！",
-  "tourWelcomeDesc": "欢迎！这个简短的导览将帮助您顺利上手 **NuCatch**。我们将向您展示所有**主要功能**，让您可以立即投入游戏。",
-  "tourStartTitle": "开始 - 启动游戏",
-  "tourStartDesc": "点击**开始按钮**启动应用。然后选择**单人模式**进行单独算术挑战，或者选择**战斗模式**通过**蓝牙**进行实时对战。",
-  "tourInstantStartTitle": "快速开始",
-  "tourInstantStartDesc": "点击**即时开始**按钮，即可立即以与上次游玩相同的难度开始单人游戏。这是您继续游戏进程的最快方式！",
-  "tourSoloTitle": "单人模式",
-  "tourSoloDesc": "在**单人模式**中挑战自己。在 **4个体能等级** 中选择。您拥有**3条生命**-每次答错或超时扣1生命。**难度越高**积分越多！",
+  "tourWelcomeDesc": "快速导览：先看**菜单**，再来一局简短的**练习游戏**。\n你可以随时跳过。",
+  "tourStartTitle": "开始",
+  "tourStartDesc": "点击**开始**，选择你想要的玩法。",
+  "tourInstantStartTitle": "即时开始",
+  "tourInstantStartDesc": "以上次的难度直接开始一局**单人**游戏。",
+  "tourSoloTitle": "两种玩法",
+  "tourSoloDesc": "**单人模式**：独自挑战，刷新你的最高分。\n**对战模式**：通过**蓝牙**挑战身边的朋友——一人创建房间，另一人加入。",
   "tourCombatTitle": "战斗模式 - 蓝牙对战",
   "tourCombatDesc": "**战斗模式**允许您通过**蓝牙**与朋友对决！**两名玩家**轮流解算术题 - **无需WiFi**，只需保持在**10米**范围内。",
   "tourCreateRoomTitle": "战斗模式 → 创建房间",
   "tourCreateRoomDesc": "**创建房间**让您成为**主机**。授予**蓝牙权限**后，您将等待客人加入，然后选择**难度级别**。作为主机，您先玩。",
   "tourJoinRoomTitle": "战斗模式 → 加入房间",
   "tourJoinRoomDesc": "**加入房间**让您成为**客人**。您将扫描附近房间，选择一个并点击**准备**。主机选择难度，您后手游戏。",
-  "tourLeaderboardTitle": "排行榜",
-  "tourLeaderboardDesc": "在这里追踪您的进度！查看**全球排行榜**，您的**个人记录**和**统计数据**。与朋友比较分数！",
+  "tourLeaderboardTitle": "更多精彩",
+  "tourLeaderboardDesc": "**最高分**查看排行榜。\n**设置**可更改名字、主题、声音和语言。\n**关于**介绍游戏规则。\n接下来：一局简短的**练习游戏**！",
   "tourSettingsTitle": "设置",
   "tourSettingsDesc": "这里可以自定义所有内容！更改您的**用户名**、选择**主题**、调节**声音**和**语言**。您随时能重启此导览。",
   "tourNext": "下一步",
@@ -562,10 +562,213 @@
   "confirmRestart": "您确定要重新启动游戏吗？",
   "tourRestartFromSettings": "重置导览",
   "tourResetMessage": "导览已重置。返回主菜单查看。",
+  "tourRuleRegularWelcomeTitle": "经典模式",
+  "tourRuleRegularWelcomeDesc": "记住数字，然后在时间耗尽前将其输入。\n你有 **3 条命** — 全部失去则游戏结束。",
+  "tourRuleRegularLivesTitle": "你的命",
+  "tourRuleRegularLivesDesc": "你从 **3 条命** 开始。失去所有命则游戏结束 — 小心游玩！",
+  "tourRuleRegularMemorizeTitle": "记住它",
+  "tourRuleRegularMemorizeDesc": "仔细看 — 数字会在屏幕上闪烁片刻然后隐藏。",
+  "tourRuleRegularTypeBackTitle": "把它输回去",
+  "tourRuleRegularTypeBackDesc": "现在在键盘上点击你刚刚看到的数字。",
+  "tourRuleRegularScoringTitle": "很好！",
+  "tourRuleRegularScoringDesc": "继续正确回答来赚取分数。",
+  "tourRuleRegularScoringResult": "你刚刚得了一分！每个正确答案都会增加你的分数。",
+  "tourRuleRegularTimerTitle": "与时间赛跑",
+  "tourRuleRegularTimerDesc": "注意时间条 — 如果在你完成输入前耗尽，你将失去一条命。",
+  "tourRuleRegularTimerResult": "时间到！时间耗尽会让你失去一条命，就像点错一样。",
+  "tourRuleRegularResetTitle": "需要换一个？",
+  "tourRuleRegularResetDesc": "点击**重置**可以跳过棘手的挑战换一个新的 — 但这总是需要消耗一条命。",
+  "tourRuleRegularLevelUpTitle": "正在升级",
+  "tourRuleRegularLevelUpDesc": "正确回答足够多的回合，你就会升级。",
+  "tourRuleRegularLevelUpResult": "升级！从这里开始数字会变得有点难。\n在不失命的情况下完成一个等级，可以获得一条**奖励命**。",
+  "tourRuleRegularGameOverTitle": "游戏结束",
+  "tourRuleRegularGameOverDesc": "当只剩 1 条命时，再失误一次游戏就真的结束了。看看会发生什么。",
+  "tourRuleRegularWrapUpTitle": "这就是经典模式！",
+  "tourRuleRegularWrapUpDesc": "现在让我们尝试选出正确答案模式 — 一种不同的玩法。",
+  "tourRulePickRightWelcomeTitle": "选出正确答案",
+  "tourRulePickRightWelcomeDesc": "这里不需要你输入 — 点击**正确答案**。\n其他选项都是干扰项。",
+  "tourRulePickRightOptionsTitle": "谨慎选择",
+  "tourRulePickRightOptionsDesc": "其中一个是正确的 — 其他都是干扰项。",
+  "tourRulePickRightCorrectTitle": "点击正确的那个",
+  "tourRulePickRightCorrectDesc": "点击你认为正确的按钮。",
+  "tourRulePickRightCorrectResult": "正确！你获得了一分。",
+  "tourRulePickRightWrongTitle": "哎呀！",
+  "tourRulePickRightWrongDesc": "这一次，试着点击一个不同的按钮。",
+  "tourRulePickRightWrongResult": "选错了 — 正确答案会高亮显示，你失去一条命。",
+  "tourRulePickRightTimerTitle": "倒计时更快",
+  "tourRulePickRightTimerDesc": "选出正确答案模式的倒计时很快。看看如果你太慢会发生什么。",
+  "tourRulePickRightTimerResult": "时间又到了 — 没有命了，游戏结束。",
+  "tourRulePickRightWrapUpTitle": "这就是选出正确答案！",
+  "tourRulePickRightWrapUpDesc": "现在让我们尝试对战模式 — 在这里你要与真实的对手较量。",
+  "tourRuleCombatWelcomeTitle": "欢迎来到对战",
+  "tourRuleCombatWelcomeDesc": "你和对手轮流进行。\n这个徽章显示了**轮到谁** — 作为房主，你先开始。",
+  "tourRuleCombatTurnOrderTitle": "轮到谁了？",
+  "tourRuleCombatTurnOrderDesc": "这个徽章显示轮到谁了。作为房主，你先开始。",
+  "tourRuleCombatYourTurnTitle": "你的回合",
+  "tourRuleCombatYourTurnDesc": "点击显示的数字来完成你的回合。",
+  "tourRuleCombatOpponentTurnTitle": "对手的回合",
+  "tourRuleCombatOpponentTurnDesc": "现在看好 — 轮到你的对手行动了。",
+  "tourRuleCombatOpponentTurnResult": "你的对手回答正确！回合立刻回到了你这里。",
+  "tourRuleCombatOpponentLifeLostTitle": "失去一条命",
+  "tourRuleCombatOpponentLifeLostDesc": "看看当你的对手点错时会发生什么。",
+  "tourRuleCombatOpponentLifeLostResult": "你的对手失去了一条命 — 你会看到他们的命数减少，就像你的一样。",
+  "tourRuleCombatTimerTitle": "每人都有倒计时",
+  "tourRuleCombatTimerDesc": "你的倒计时在这里以同样的方式运作 — 错过了你也会失去一条命。",
+  "tourRuleCombatTimerResult": "时间到！在对战中失去一条命和单人模式一样。",
+  "tourRuleCombatWinTitle": "胜利！",
+  "tourRuleCombatWinDesc": "看看当你的对手失去所有命时会发生什么。",
+  "tourRuleCombatWinResult": "你赢了！让你的对手耗尽所有的命，你就能赢得比赛。",
+  "tourRuleCombatWrapUpTitle": "教程完成！",
+  "tourRuleCombatWrapUpDesc": "这就是全部内容 — 单人模式、选出正确答案和对战。祝你好运！",
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
   "pickRightTitle": "选出正确答案",
   "pickRightDescription": "选择正确的等式！ 极速反应的5秒限时游戏。",
-  "menuGreeting": "Test your memory and math skills today!",
+  "menuGreeting": "今天就来测试你的记忆力和数学能力吧！",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"
-  }
+  },
+  "accountSectionTitle": "账户",
+  "@accountSectionTitle": {
+    "description": "Settings section header for the signed-in account"
+  },
+  "signInTitle": "登录",
+  "@signInTitle": {
+    "description": "Title of the sign-in sheet"
+  },
+  "signInSubtitle": "保护你的分数和排名——登录后可在新设备上继续。",
+  "@signInSubtitle": {
+    "description": "Explains why signing in is worth it"
+  },
+  "signInWithGoogle": "使用 Google 继续",
+  "@signInWithGoogle": {
+    "description": "Google sign-in button label"
+  },
+  "signInWithApple": "使用 Apple 继续",
+  "@signInWithApple": {
+    "description": "Apple sign-in button label"
+  },
+  "signOut": "退出登录",
+  "@signOut": {
+    "description": "Sign out button label"
+  },
+  "signedInAs": "已登录：{account}",
+  "@signedInAs": {
+    "description": "Shows which account is signed in",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "playingAsGuest": "以访客身份游玩",
+  "@playingAsGuest": {
+    "description": "Shown when the session is still anonymous"
+  },
+  "signInAction": "登录",
+  "@signInAction": {
+    "description": "Button that opens the sign-in sheet"
+  },
+  "linkSuccessMessage": "已登录。你的分数现在保存在账户中。",
+  "@linkSuccessMessage": {
+    "description": "Toast after a guest session is upgraded in place"
+  },
+  "linkConflictTitle": "该账户已被使用",
+  "@linkConflictTitle": {
+    "description": "Title of the account-conflict dialog"
+  },
+  "linkConflictMessage": "该账户已存在。切换过去会放弃当前访客的分数。",
+  "@linkConflictMessage": {
+    "description": "Explains that switching abandons guest progress"
+  },
+  "linkConflictSwitch": "切换账户",
+  "@linkConflictSwitch": {
+    "description": "Confirm switching to the existing account"
+  },
+  "authError": "登录失败，请重试。",
+  "@authError": {
+    "description": "Generic auth failure"
+  },
+  "authErrorCancelled": "已取消登录。",
+  "@authErrorCancelled": {
+    "description": "User dismissed the provider sheet"
+  },
+  "authErrorNetwork": "没有网络连接，请检查后重试。",
+  "@authErrorNetwork": {
+    "description": "No usable network connection"
+  },
+  "authErrorCredentialRejected": "登录被拒绝，请重试。",
+  "@authErrorCredentialRejected": {
+    "description": "Firebase rejected the provider token"
+  },
+  "authErrorProviderDisabled": "此登录方式当前不可用。",
+  "@authErrorProviderDisabled": {
+    "description": "Provider not configured/enabled"
+  },
+  "authErrorAppleUnavailable": "此设备不支持使用 Apple 登录。",
+  "@authErrorAppleUnavailable": {
+    "description": "Apple sign-in unavailable on this device"
+  },
+  "authErrorTooManyRequests": "尝试次数过多，请稍后再试。",
+  "@authErrorTooManyRequests": {
+    "description": "Rate limited"
+  },
+  "authErrorAlreadyLinked": "该账户已关联。",
+  "@authErrorAlreadyLinked": {
+    "description": "Provider already linked to this account"
+  },
+  "authErrorAccountDisabled": "该账户已被停用。",
+  "@authErrorAccountDisabled": {
+    "description": "Account disabled by an administrator"
+  },
+  "authErrorAccountExistsDifferentCredential": "该邮箱已用于其他登录方式。",
+  "@authErrorAccountExistsDifferentCredential": {
+    "description": "Identity belongs to an account with another provider"
+  },
+  "authErrorLinkConflict": "该账户已属于其他用户。",
+  "@authErrorLinkConflict": {
+    "description": "Identity already belongs to another account"
+  },
+  "opponentPausedTitle": "对手已暂停",
+  "@opponentPausedTitle": {
+    "description": "Overlay title in combat when the opponent paused mid-round"
+  },
+  "opponentPausedBody": "对手折叠或合上了手机。对手回来后本局继续。",
+  "@opponentPausedBody": {
+    "description": "Overlay body in combat while the opponent is away"
+  },
+  "opponentAwayTooLongBody": "对手已离开超过一分钟。可以宣告胜利，或继续等待。",
+  "@opponentAwayTooLongBody": {
+    "description": "Overlay body once the opponent has been away over a minute"
+  },
+  "claimWin": "宣告胜利",
+  "@claimWin": {
+    "description": "Button to claim the combat win after the opponent stayed away too long"
+  },
+  "opponentWasAway": "对手离开太久",
+  "@opponentWasAway": {
+    "description": "Combat end reason: opponent stayed paused too long"
+  },
+  "youWereAway": "你离开太久",
+  "@youWereAway": {
+    "description": "Combat end reason: this player stayed paused too long"
+  },
+  "tourChapterRegular": "经典",
+  "tourRuleRegularTypeBackResult": "正确 — 你得了一**分**！",
+  "theme": "主题",
+  "themeTealGlow": "青蓝光辉",
+  "themeNeonArcade": "霓虹游乐场",
+  "themeClayToy": "黏土玩具",
+  "themeCosmic": "宇宙",
+  "themeRetroPixel": "复古像素",
+  "themeBoldSwiss": "粗体瑞士风",
+  "themeDoodleNotebook": "涂鸦笔记本",
+  "themeHoloHud": "全息HUD"
 }

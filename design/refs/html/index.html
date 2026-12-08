@@ -1,0 +1,196 @@
+<title>nuCatch · Theme Registry Index</title>
+<style>
+  :root{
+    --bg:#0A0C0F; --surface:#15181D; --surface-hi:#1C2026;
+    --line:rgba(255,255,255,.09); --line-soft:rgba(255,255,255,.05);
+    --text:#EDEFF2; --muted:#9298A2; --faint:#5C636D;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .page{max-width:1120px; margin:0 auto; padding:56px 28px 80px;}
+
+  .eyebrow{font-size:12px; font-weight:600; letter-spacing:1.4px; text-transform:uppercase; color:var(--faint); margin:0 0 14px;}
+  h1{font-size:clamp(30px,4.2vw,42px); font-weight:650; letter-spacing:-.01em; margin:0 0 16px; text-wrap:balance;}
+  .lede{font-size:16px; line-height:1.65; color:var(--muted); max-width:62ch; margin:0 0 48px;}
+  .lede code{font-family:ui-monospace,'SF Mono',Menlo,monospace; font-size:.92em; background:var(--surface); border:1px solid var(--line); padding:1px 6px; border-radius:5px; color:#C7CCD4;}
+
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  @media (max-width:980px){ .grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 20px 18px;
+    display:flex; flex-direction:column; gap:14px;
+    text-decoration:none; color:inherit;
+    transition:transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .card:hover, .card:focus-visible{
+    transform:translateY(-3px);
+    border-color:rgba(255,255,255,.22);
+    background:var(--surface-hi);
+    outline:none;
+  }
+  .card:focus-visible{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--bg);}
+
+  .card-top{display:flex; align-items:center; justify-content:space-between;}
+  .letter{
+    width:30px; height:30px; border-radius:8px;
+    background:var(--line-soft); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.3px; flex:none;
+  }
+  .status{font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--faint);}
+  .status.live{color:#5FD98A;}
+
+  .name{font-size:19px; font-weight:650; letter-spacing:-.005em;}
+  .mood{font-size:13px; color:var(--muted); font-style:italic; line-height:1.4; margin-top:-8px;}
+
+  .swatches{display:flex; gap:6px; margin-top:2px;}
+  .sw{flex:1; height:22px; border-radius:5px; border:1px solid rgba(255,255,255,.08);}
+
+  .go{
+    margin-top:4px; font-size:13px; font-weight:650; color:var(--text);
+    display:flex; align-items:center; gap:6px;
+  }
+  .go .arrow{transition:transform .18s ease;}
+  .card:hover .go .arrow{transform:translateX(3px);}
+
+  footer{
+    margin-top:56px; padding-top:20px; border-top:1px solid var(--line);
+    font-size:12.5px; color:var(--faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+</style>
+
+<div class="page">
+  <p class="eyebrow">nuCatch · Design System</p>
+  <h1>Eight themes, one component catalog.</h1>
+  <p class="lede">
+    Every card below is a full, coded recreation of that theme's Component Registry (<code>C01–C29</code>) —
+    real CSS built from <code>nucatch-design-consistency-rules.md</code> + <code>nucatch-component-spec.md</code>,
+    cross-checked against each theme's board image and, where one exists, the live Flutter theme file.
+    Three themes (Teal Glow, Neon Arcade, Cosmic) already ship in <code>lib/design/theme/themes/</code>;
+    the other five are documented but not yet implemented in Dart.
+  </p>
+
+  <div class="grid">
+
+    <a class="card" href="https://claude.ai/code/artifact/8c77832f-7b64-4fe2-abd9-dd2685baf3c6" target="_blank" rel="noopener">
+      <div class="card-top"><span class="letter">A</span><span class="status live">Shipping</span></div>
+      <div class="name">Teal Glow</div>
+      <div class="mood">glossy candy energy</div>
+      <div class="swatches">
+        <div class="sw" style="background:#0C4A42"></div>
+        <div class="sw" style="background:#4DF8A9"></div>
+        <div class="sw" style="background:#FFC83D"></div>
+        <div class="sw" style="background:#FA5B93"></div>
+      </div>
+      <div class="go">Open registry <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card" href="https://claude.ai/code/artifact/7fed94c8-394a-40a2-848d-cee6a7a016e2" target="_blank" rel="noopener">
+      <div class="card-top"><span class="letter">B</span><span class="status live">Shipping</span></div>
+      <div class="name">Neon Arcade</div>
+      <div class="mood">synthwave power-on</div>
+      <div class="swatches">
+        <div class="sw" style="background:#0B0420"></div>
+        <div class="sw" style="background:#22F0FF"></div>
+        <div class="sw" style="background:#FF2BD6"></div>
+        <div class="sw" style="background:#FFD447"></div>
+      </div>
+      <div class="go">Open registry <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card" href="https://claude.ai/code/artifact/5e2cd9e4-30d4-4bbf-b665-a5889238236d" target="_blank" rel="noopener">
+      <div class="card-top"><span class="letter">C</span><span class="status">Spec only</span></div>
+      <div class="name">Clay Toy</div>
+      <div class="mood">squishy and bouncy</div>
+      <div class="swatches">
+        <div class="sw" style="background:#FFF6E6"></div>
+        <div class="sw" style="background:#6ED7A4"></div>
+        <div class="sw" style="background:#FF8A73"></div>
+        <div class="sw" style="background:#B9A3FF"></div>
+      </div>
+      <div class="go">Open registry <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card" href="https://claude.ai/code/artifact/cfae6286-2ef9-4b96-8bb8-8983ae34408b" target="_blank" rel="noopener">
+      <div class="card-top"><span class="letter">D</span><span class="status live">Shipping</span></div>
+      <div class="name">Cosmic</div>
+      <div class="mood">calm gravity</div>
+      <div class="swatches">
+        <div class="sw" style="background:#0F1729"></div>
+        <div class="sw" style="background:#00D4D4"></div>
+        <div class="sw" style="background:#9D4EDD"></div>
+        <div class="sw" style="background:#FFD60A"></div>
+      </div>
+      <div class="go">Open registry <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card" href="https://claude.ai/code/artifact/5607515e-ea1d-4e98-992c-bb61a60d338d" target="_blank" rel="noopener">
+      <div class="card-top"><span class="letter">E</span><span class="status">Spec only</span></div>
+      <div class="name">Retro Pixel</div>
+      <div class="mood">8-bit, stepped, no easing</div>
+      <div class="swatches">
+        <div class="sw" style="background:#0A140F"></div>
+        <div class="sw" style="background:#8BE04E"></div>
+        <div class="sw" style="background:#FF9A2E"></div>
+        <div class="sw" style="background:#4CC3FF"></div>
+      </div>
+      <div class="go">Open registry <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card" href="https://claude.ai/code/artifact/93b8ba72-16c2-4125-bd36-06544320d250" target="_blank" rel="noopener">
+      <div class="card-top"><span class="letter">F</span><span class="status">Spec only</span></div>
+      <div class="name">Bold Swiss</div>
+      <div class="mood">kinetic typography, hard cuts</div>
+      <div class="swatches">
+        <div class="sw" style="background:#111111"></div>
+        <div class="sw" style="background:#F4F1EA"></div>
+        <div class="sw" style="background:#FFE14D"></div>
+        <div class="sw" style="background:#FF5A1F"></div>
+      </div>
+      <div class="go">Open registry <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card" href="https://claude.ai/code/artifact/efcde40f-cd6e-4818-84d7-c897d11fe0ac" target="_blank" rel="noopener">
+      <div class="card-top"><span class="letter">G</span><span class="status">Spec only</span></div>
+      <div class="name">Doodle Notebook</div>
+      <div class="mood">drawn live with a pen</div>
+      <div class="swatches">
+        <div class="sw" style="background:#FBF8F0"></div>
+        <div class="sw" style="background:#2F6BFF"></div>
+        <div class="sw" style="background:#FFD43B"></div>
+        <div class="sw" style="background:#FF6B6B"></div>
+      </div>
+      <div class="go">Open registry <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card" href="https://claude.ai/code/artifact/b922ed0e-20c4-438e-b7b2-e72503fba793" target="_blank" rel="noopener">
+      <div class="card-top"><span class="letter">H</span><span class="status">Spec only</span></div>
+      <div class="name">Holo HUD</div>
+      <div class="mood">system boot, lock-on</div>
+      <div class="swatches">
+        <div class="sw" style="background:#020814"></div>
+        <div class="sw" style="background:#29E6FF"></div>
+        <div class="sw" style="background:#FFB020"></div>
+        <div class="sw" style="background:#FF3B5C"></div>
+      </div>
+      <div class="go">Open registry <span class="arrow">→</span></div>
+    </a>
+
+  </div>
+
+  <footer>
+    <span>nuCatch Design System — 8 themes, 1 catalog (C01–C29)</span>
+    <span>design/nucatch-component-spec.md</span>
+  </footer>
+</div>

@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:skeleton_core/skeleton_core.dart';
+
+import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
+import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
+    show Difficulty, PlayMode;
+import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
+import 'package:nucatch/blocs/objects/turn/turn_event.dart';
+import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
+import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
+import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
+import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/tour_keys.dart';
+import 'package:nucatch/localization/app_localizations.dart';
+import 'package:nucatch/widgets/tutorial_overlay.dart';
+
+/// Wires the Teal Glow redesign's [NuGameOverScreen] to this app's real
+/// `TurnBloc` / `TurnRecordedListBloc` / `UserBloc` / `PlayerNavCubit` /
+/// `MenuBloc` state — the same state and actions the production
+/// `GameOverScreen` (`lib/screens/menu_screens/player/gameover_screen.dart`)
+/// already reads/dispatches, just rendered through the new design.
+///
+/// `lib/navs/solo_nav.dart` points real traffic here
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 3) — reads the ambient,
+/// already-finished `TurnBloc` the surrounding `PlayerNav` provides (no
+/// scoped bloc, no synthetic state). "Play Again"/"Difficulty Setting"
+/// drive the real `PlayerNavCubit` the same way the old screen's buttons
+/// do, so `SoloNav` actually swaps this screen back out.
+///
+/// The player's best score comes from the real, ambient
+/// `TurnRecordedListBloc` (the one actual past games populate) — compared
+/// against this turn's score to decide `isNewBest`, a "Best" chip the old
+/// screen doesn't have (new in this redesign).
+///
+/// Lives under `lib/screens/` rather than `lib/design/` because it reads
+/// real BLoCs — `lib/design/` stays a parallel system with no real app
+/// state, same boundary `NuHomeScreenWired` already draws.
+class NuGameOverScreenWired extends StatefulWidget {
+  const NuGameOverScreenWired({super.key});
+
+  @override
+  State<NuGameOverScreenWired> createState() => _NuGameOverScreenWiredState();
+}
+
+class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
+  String? get _currentUserId =>
+      AuthServices().currentUser?.uid ?? AuthServices().offlineUserId;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<TurnRecordedListBloc>().add(
+          LoadDataByPeriod(period: RankingPeriod.all, userId: _currentUserId),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final turnBloc = context.read<TurnBloc>();
+    final turnState = turnBloc.state;
+    final playerNavCubit = context.read<PlayerNavCubit>();
+    final difficulty =
+        turnState.difficultyModel?.difficulty ?? Difficulty.medium;
+    final username = context.watch<UserBloc>().state.model.username;
+
+    return BlocBuilder<TurnRecordedListBloc, TurnRecordedListState>(
+      builder: (context, recordedState) {
+        final best = recordedState.listModel?.firstOrNull?.point;
+        final isNewBest = best != null && turnState.point >= best;
+        void goToMainMenu() => context.read<MenuBloc>().add(ShowMenu());
+
+        // `design/HANDOFF_teal_glow.md` step 5: "Android back → Main Menu" —
+        // matches the production screen's own "Main menu" button rather
+        // than letting the system back gesture just pop this route.
+        // Pick Right's `expect` holds the correct button index ("1"), not
+        // a readable answer — show the real equation instead, mirroring
+        // `lib/widgets/game_over_pick_right.dart`'s own `trueEquation`.
+        final isPickRight = turnState.difficultyModel?.isPickRightMode ?? false;
+        final answer = isPickRight
+            ? (turnState.trueEquation ?? turnState.expect ?? '')
+            : (turnState.expect ?? '');
+
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop) goToMainMenu();
+          },
+          child: Stack(
+            children: [
+              NuGameOverScreen(
+                score: '${turnState.point}',
+                bestScore: best != null ? '$best' : null,
+                isNewBest: isNewBest,
+                answer: answer,
+                playerName:
+                    (username?.isNotEmpty ?? false) ? username! : t.anonymous,
+                mode: Helper.getTitleFromDifficulty(context, difficulty),
+                playedAt:
+                    turnState.recordedItem?.recordedTime ?? DateTime.now(),
+                onPlayAgain: () {
+                  playerNavCubit.showPlay();
+                  turnBloc.add(Start());
+                },
+                onDifficultySetting: () =>
+                    playerNavCubit.selectPlayMode(PlayMode.solo),
+                onMainMenu: goToMainMenu,
+                summaryKey: TourKeys.gameOverSummaryKey,
+              ),
+              const TutorialOverlay(),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

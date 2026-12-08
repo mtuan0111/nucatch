@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -14,6 +15,8 @@ class FcmService {
   factory FcmService() => _instance;
   FcmService._internal();
 
+  static bool disablePermissionRequestForTest = false;
+
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
@@ -23,17 +26,19 @@ class FcmService {
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
     // Request permissions
-    final settings = await _messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-      provisional: false,
-    );
-    debugPrint('🔔 FCM permission: ${settings.authorizationStatus}');
+    if (!disablePermissionRequestForTest) {
+      final settings = await _messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+        provisional: false,
+      );
+      debugPrint('🔔 FCM permission: ${settings.authorizationStatus}');
+    }
 
     // Initialize local notifications for foreground display
     const AndroidInitializationSettings androidInit =
-        AndroidInitializationSettings('ic_launcher');
+        AndroidInitializationSettings('@mipmap/ic_launcher');
     const DarwinInitializationSettings iosInit = DarwinInitializationSettings(
       requestAlertPermission: false, // Already requested via FCM
       requestBadgePermission: false,
@@ -46,7 +51,7 @@ class FcmService {
     await _localNotifications.initialize(settings: initSettings);
 
     // Android notification channel
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       const AndroidNotificationChannel channel = AndroidNotificationChannel(
         'fcm_default_channel',
         'Push Notifications',

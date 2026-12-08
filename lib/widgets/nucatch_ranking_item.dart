@@ -12,12 +12,17 @@ class NucatchRankingItem extends StatelessWidget {
   final String heroTag;
   final bool isCurrentUser;
 
+  /// False where the score is already shown larger right above the item
+  /// (the game-over screen), so it isn't repeated.
+  final bool showScore;
+
   const NucatchRankingItem({
     super.key,
     required this.turnRecordedModel,
     this.ranking,
     required this.heroTag,
     this.isCurrentUser = false,
+    this.showScore = true,
   });
 
   @override
@@ -28,16 +33,20 @@ class NucatchRankingItem extends StatelessWidget {
       heroTag: heroTag,
       currentUserLabel: lang(context).you,
       isCurrentUser: isCurrentUser,
+      // The score is what a ranking is about, so it leads, larger and bold;
+      // who, mode and when follow as secondary detail.
       infoRows: [
+        if (showScore)
+          RankingInfoRow(
+            icon: FontAwesomeIcons.solidStar,
+            text: turnRecordedModel.point.toString(),
+            style: AppTextStyles.titleLarge(context).copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         RankingInfoRow(
-          icon: Icons.person,
+          icon: FontAwesomeIcons.solidUser,
           text: turnRecordedModel.playedUsername ?? coreLang(context).anonymous,
-        ),
-        RankingInfoRow(
-          icon: Icons.calendar_today,
-          text: turnRecordedModel.recordedTime
-              .formatClient()
-              .replaceFirst(' ', '\n'),
         ),
         RankingInfoRow(
           icon: Helper.getIconFromDifficulty(
@@ -46,8 +55,10 @@ class NucatchRankingItem extends StatelessWidget {
               context, turnRecordedModel.difficulty),
         ),
         RankingInfoRow(
-          icon: Icons.star_rounded,
-          text: turnRecordedModel.point.toString(),
+          icon: FontAwesomeIcons.solidCalendar,
+          text: turnRecordedModel.recordedTime
+              .formatClient()
+              .replaceFirst(' ', '\n'),
         ),
       ],
     );

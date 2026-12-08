@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuSecondaryButton</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<a href="{{href}}" class="{{cls}}" style="font-family:var(--nu-font-ui); color:var(--md-sys-color-on-secondary)">
+<sc-if value="{{hasIcon}}" hint-placeholder-val="{{ true }}"><dc-import name="NuIcon" icon="{{icon}}" size="{{iconSize}}" color="var(--md-sys-color-on-secondary)" hint-size="18px,18px"></dc-import></sc-if>
+<span>{{label}}</span>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label":{"editor":"text","default":"Start"},"href":{"editor":"text","default":"#"},"icon":{"editor":"enum","options":["","play","trophy","gear","info","exit","restart","menu","globe"],"default":"play"},"caps":{"editor":"boolean","default":true},"iconSize":{"editor":"int","default":18,"min":12,"max":32},"$preview":{"width":358,"height":56}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const caps = this.props.caps ?? true;
+    const icon = this.props.icon ?? 'play';
+    return {
+      label: this.props.label ?? 'Start',
+      href: this.props.href ?? '#',
+      icon: icon,
+      hasIcon: icon !== '',
+      iconSize: Number(this.props.iconSize ?? 18),
+      cls: 'nu-btn nu-btn--secondary' + (caps ? ' nu-btn--caps' : '')
+    };
+  }
+}
+</script>
+</body>
+</html>

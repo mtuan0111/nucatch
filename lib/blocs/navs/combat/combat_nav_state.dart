@@ -22,3 +22,8 @@ class CombatEndGameState extends CombatNavState {}
 
 /// Restart confirmation screen
 class CombatRestartConfirmationState extends CombatNavState {}
+
+/// Same-device "Pass & Play" Combat duel (tablet landscape only) — two
+/// independent `CombatBloc` instances linked by `LocalLoopbackCombatService`
+/// instead of real BLE.
+class LocalDuelState extends CombatNavState {}

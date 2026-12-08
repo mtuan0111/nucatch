@@ -55,6 +55,7 @@ class _TourButtonState extends State<TourButton>
           child: Container(
             width: 56,
             height: 56,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
@@ -86,7 +87,7 @@ class _TourButtonState extends State<TourButton>
   }
 
   Widget _buildIcon(BuildContext context) {
-    return Icon(
+    return FaIcon(
       FontAwesomeIcons.compass,
       color: Theme.of(context).colorScheme.onPrimary,
       size: 28,

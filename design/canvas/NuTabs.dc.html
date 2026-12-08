@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuTabs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,400;0,500;0,700;1,700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="tablist" aria-label="{{ariaLabel}}" class="{{cls}}" style="font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<sc-for list="{{items}}" as="item" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{item.selected}}" class="{{item.cls}}" onClick="{{item.pick}}">{{item.label}}</button>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"items":{"editor":"text","default":"In a day,In a week,All time"},"selected":{"editor":"int","default":1,"min":0,"max":2},"ariaLabel":{"editor":"text","default":"Period"},"$preview":{"width":358,"height":50}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const labels = String(this.props.items ?? 'In a day,In a week,All time').split(',').map((s) => s.trim()).filter(Boolean);
+    const sel = (this.state && this.state.sel != null) ? this.state.sel : Number(this.props.selected ?? 1);
+    return {
+      ariaLabel: this.props.ariaLabel ?? 'Period',
+      cls: 'nu-tabs' + (labels.length === 2 ? ' nu-tabs--two' : ''),
+      items: labels.map((label, i) => ({
+        label: label,
+        selected: i === sel ? 'true' : 'false',
+        cls: 'nu-tab' + (i === sel ? ' is-selected' : ''),
+        pick: () => this.setState({ sel: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

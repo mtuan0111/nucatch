@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuScreenHeader</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<header class="nu-header" style="font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<sc-if value="{{hasBack}}" hint-placeholder-val="{{ true }}"><a href="{{back}}" aria-label="Back" class="nu-icon-button"><dc-import name="NuIcon" icon="back" size="18" color="var(--md-sys-color-inverse-surface)" hint-size="18px,18px"></dc-import></a></sc-if>
+<sc-if value="{{hasTitle}}" hint-placeholder-val="{{ true }}"><h1 class="nu-text-title nu-header__title">{{title}}</h1></sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Select Play Mode"},"back":{"editor":"text","default":"Home.dc.html"},"$preview":{"width":358,"height":48}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const back = this.props.back ?? 'Home.dc.html';
+    const title = this.props.title ?? 'Select Play Mode';
+    return { title: title, hasTitle: title !== '', back: back, hasBack: back !== '' };
+  }
+}
+</script>
+</body>
+</html>

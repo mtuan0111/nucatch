@@ -8,6 +8,136 @@
   "@instantStart": {
     "description": "Instant start button label for quick game start"
   },
+  "welcome": "Welcome!",
+  "@welcome": {
+    "description": "Home screen hero greeting"
+  },
+  "tagline": "Test your memory and math skills today!",
+  "@tagline": {
+    "description": "Home screen hero subtitle, under the welcome greeting"
+  },
+  "start": "Start",
+  "@start": {
+    "description": "Home screen menu button: go choose a play mode"
+  },
+  "topScore": "Top score",
+  "@topScore": {
+    "description": "Home screen menu button: open the leaderboard"
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Home screen menu button: open app settings"
+  },
+  "about": "About",
+  "@about": {
+    "description": "Home screen menu button: open the about screen"
+  },
+  "exit": "Exit",
+  "@exit": {
+    "description": "Home screen menu button: quit the app"
+  },
+  "version": "Version: {version}",
+  "@version": {
+    "description": "Home screen footer version caption",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2.8.13"
+      }
+    }
+  },
+  "best": "Best",
+  "@best": {
+    "description": "Home screen chip label: the player's best score"
+  },
+  "level": "Level",
+  "@level": {
+    "description": "Home screen chip label: the player's current level"
+  },
+  "catchIt": "Catch it!",
+  "@catchIt": {
+    "description": "Gameplay screen cue text, shown below the number ring"
+  },
+  "score": "Score",
+  "@score": {
+    "description": "Gameplay screen HUD label for the player's current score"
+  },
+  "gameOver": "Game Over",
+  "@gameOver": {
+    "description": "Game Over screen hero title"
+  },
+  "answerWas": "The answer was",
+  "@answerWas": {
+    "description": "Game Over screen: label before the correct answer"
+  },
+  "anonymous": "Anonymous",
+  "@anonymous": {
+    "description": "Game Over screen: fallback player name when none is set"
+  },
+  "playAgain": "Play Again",
+  "@playAgain": {
+    "description": "Game Over screen: primary button that restarts the same mode/difficulty"
+  },
+  "difficultySetting": "Difficulty Setting",
+  "@difficultySetting": {
+    "description": "Game Over screen: link button that opens difficulty selection"
+  },
+  "paused": "Paused",
+  "@paused": {
+    "description": "Title of the Gameplay screen's pause dialog"
+  },
+  "resume": "Resume",
+  "@resume": {
+    "description": "Pause dialog: primary button that resumes the game"
+  },
+  "sound": "Sound",
+  "@sound": {
+    "description": "Pause dialog: sound toggle label"
+  },
+  "vibrate": "Vibrate",
+  "@vibrate": {
+    "description": "Pause dialog: vibration toggle label"
+  },
+  "restart": "Restart",
+  "@restart": {
+    "description": "Pause dialog: button that restarts the current game"
+  },
+  "mainMenu": "Main menu",
+  "@mainMenu": {
+    "description": "Pause dialog: button that returns to the main menu"
+  },
+  "difficultySub": "Choose how hard the numbers get",
+  "@difficultySub": {
+    "description": "Difficulty screen subtitle"
+  },
+  "easy": "Easy",
+  "@easy": {
+    "description": "Difficulty screen: short Easy card title (distinct from difficultyEasyTitle's \"Easy Mode\")"
+  },
+  "medium": "Medium",
+  "@medium": {
+    "description": "Difficulty screen: short Medium card title (distinct from difficultyMediumTitle's \"Medium Mode\")"
+  },
+  "hard": "Hard",
+  "@hard": {
+    "description": "Difficulty screen: short Hard card title (distinct from difficultyHardTitle's \"Hard Mode\")"
+  },
+  "extreme": "Extreme",
+  "@extreme": {
+    "description": "Difficulty screen: short Extreme card title (distinct from difficultyExtremeTitle's \"Extreme Mode\")"
+  },
+  "pickRightDesc": "Choose the correct answer",
+  "@pickRightDesc": {
+    "description": "Difficulty screen: short description on the Pick Right card"
+  },
+  "noScoresYet": "No scores yet",
+  "@noScoresYet": {
+    "description": "Top score screen: empty state when there are no recorded turns"
+  },
+  "lastPlayedLabel": "Last played",
+  "@lastPlayedLabel": {
+    "description": "Badge shown on the difficulty the player used most recently (smart default)"
+  },
   "selectLevel": "Select level",
   "@selectLevel": {
     "description": "Prompt for user to select the game level"
@@ -20,7 +150,7 @@
   "@yourScoreIs": {
     "description": "Thông báo điểm số của người chơi"
   },
-  "theCorrectIs": "The correct is",
+  "theCorrectIs": "The answer was",
   "@theCorrectIs": {
     "description": "Message indicating the correct answer"
   },
@@ -32,7 +162,7 @@
   "@numberOfTopScores": {
     "description": "Label for number of top scores setting"
   },
-  "onlyShowMyRecorded": "Only show my recorded",
+  "onlyShowMyRecorded": "Show only my scores",
   "@onlyShowMyRecorded": {
     "description": "Label for filter to show only user's own recorded scores"
   },
@@ -263,6 +393,14 @@
   "joinRoomDescription": "Enter a room code to join an existing game",
   "@joinRoomDescription": {
     "description": "Description for join room option"
+  },
+  "combatLocalDuel": "Pass & Play",
+  "@combatLocalDuel": {
+    "description": "Button for same-device split-screen Combat duel (tablet landscape only)"
+  },
+  "combatLocalDuelDescription": "Two players, one device — split the screen and duel side by side",
+  "@combatLocalDuelDescription": {
+    "description": "Description for the same-device split-screen Combat duel option"
   },
   "hostRoom": "Host Room",
   "@hostRoom": {
@@ -556,6 +694,44 @@
   "@distanceWarning": {
     "description": "Warning about device proximity for Nearby Connections"
   },
+  "soundOn": "Sound on",
+  "@soundOn": {
+    "description": "Duel menu dialog: sound toggle label"
+  },
+  "menuTitle": "Menu",
+  "@menuTitle": {
+    "description": "Duel menu dialog title"
+  },
+  "returnToMenu": "Return to Menu",
+  "@returnToMenu": {
+    "description": "You Win screen: link button back to the main menu"
+  },
+  "readyPlayAgain": "Ready – Play Again",
+  "@readyPlayAgain": {
+    "description": "You Win screen: rematch button, combined \"ready\" + \"play again\""
+  },
+  "readyLabel": "Ready",
+  "@readyLabel": {
+    "description": "Standalone ready-state label (ready-indicator circles, rematch avatars)"
+  },
+  "waitingLabel": "Waiting",
+  "@waitingLabel": {
+    "description": "Standalone waiting-state label (ready-indicator circles, rematch avatars)"
+  },
+  "connectedViaBluetooth": "Connected via Bluetooth",
+  "@connectedViaBluetooth": {
+    "description": "Host Room screen: connection status once a guest is connected"
+  },
+  "connectingTo": "Connecting to {name}...",
+  "@connectingTo": {
+    "description": "Join Room screen: status while connecting to a selected host",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Player-1234"
+      }
+    }
+  },
   "tourButtonLabel": "Start Tour",
   "@tourButtonLabel": {
     "description": "Label for the tour button"
@@ -564,31 +740,31 @@
   "@tourWelcomeTitle": {
     "description": "Title for the welcome tour step"
   },
-  "tourWelcomeDesc": "Welcome! This quick tour will help you get started smoothly with **NuCatch**. We'll show you all the **main features** so you can dive right in and start playing. Let's begin!",
+  "tourWelcomeDesc": "A quick tour: first the **menu**, then a short **practice game**.\nYou can skip it anytime.",
   "@tourWelcomeDesc": {
     "description": "Description for the welcome tour step"
   },
-  "tourStartTitle": "Start - Begin Your Game",
+  "tourStartTitle": "Start",
   "@tourStartTitle": {
     "description": "Title for the start button tour step"
   },
-  "tourStartDesc": "Tap the **Start button** to begin. You'll then choose between **Solo Mode** for single-player mathematical challenges, or **Combat Mode** for real-time **Bluetooth** multiplayer battles. Let's explore both options!",
+  "tourStartDesc": "Tap **Start** to choose how you want to play.",
   "@tourStartDesc": {
     "description": "Description for the start button tour step"
   },
-  "tourInstantStartTitle": "Instant Start - Quick Play",
+  "tourInstantStartTitle": "Instant Start",
   "@tourInstantStartTitle": {
     "description": "Title for the instant start button tour step"
   },
-  "tourInstantStartDesc": "Want to jump right in? Tap the **Instant Start button** to begin a solo game immediately with the same difficulty level you played last time. It's the fastest way to continue your progress!",
+  "tourInstantStartDesc": "Jump straight into a **Solo** game at the difficulty you played last.",
   "@tourInstantStartDesc": {
     "description": "Description for the instant start button tour step"
   },
-  "tourSoloTitle": "Solo Mode - Play Alone",
+  "tourSoloTitle": "Two Ways to Play",
   "@tourSoloTitle": {
     "description": "Title for solo mode tour step"
   },
-  "tourSoloDesc": "In **Solo Mode**, challenge yourself with mathematical equations! Choose from **4 difficulty levels** (Easy to Extremely Hard). You start with **3 lives** - each wrong answer or timeout costs 1 life. **Higher difficulty** means more points! Now let's look at the multiplayer option.",
+  "tourSoloDesc": "**Solo Mode**: play alone and beat your best score.\n**Combat Mode**: challenge a friend nearby over **Bluetooth** — one creates a room, the other joins.",
   "@tourSoloDesc": {
     "description": "Description for solo mode tour step"
   },
@@ -616,11 +792,11 @@
   "@tourJoinRoomDesc": {
     "description": "Description for join room tour step"
   },
-  "tourLeaderboardTitle": "Top Score - Leaderboards",
+  "tourLeaderboardTitle": "More to Explore",
   "@tourLeaderboardTitle": {
     "description": "Title for leaderboard tour step"
   },
-  "tourLeaderboardDesc": "Track your progress here! View **global rankings**, your **personal records**, and **statistics** including games played, win rate, accuracy, and scores by difficulty level. Compare with friends and see how you improve over time. Finally, let's visit Settings.",
+  "tourLeaderboardDesc": "**Top score** shows the rankings.\n**Setting** changes your name, theme, sound and language.\n**About** explains the rules.\nNext up: a short **practice game**!",
   "@tourLeaderboardDesc": {
     "description": "Description for leaderboard tour step"
   },
@@ -628,7 +804,7 @@
   "@tourSettingsTitle": {
     "description": "Title for settings step"
   },
-  "tourSettingsDesc": "Customize everything here! Change your **username**, select a **theme**, adjust **sound/music**, choose your **language**, and manage **privacy settings**. You can restart this tour anytime from here. That's it - you're ready to play!",
+  "tourSettingsDesc": "Customize everything here! Change your **username**, select a **theme**, adjust **sound/music**, choose your **language**, and manage **privacy settings**. You can restart this tour anytime from here. One last menu stop: **History & Rules**.",
   "@tourSettingsDesc": {
     "description": "Description for settings tour step"
   },
@@ -636,7 +812,7 @@
   "@tourAboutTitle": {
     "description": "Title for about tour step"
   },
-  "tourAboutDesc": "Discover the ancient legend behind the tower and learn the rules of the game.",
+  "tourAboutDesc": "Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you'll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.",
   "@tourAboutDesc": {
     "description": "Description for about tour step"
   },
@@ -664,8 +840,533 @@
   "@tourResetMessage": {
     "description": "Message shown when tour is reset"
   },
+  "tourRuleRegularWelcomeTitle": "Regular Mode",
+  "@tourRuleRegularWelcomeTitle": {
+    "description": "In-game tutorial: regular mode welcome title"
+  },
+  "tourRuleRegularWelcomeDesc": "Memorize the number, then type it back before time runs out.\nYou have **3 lives** — lose them all and the game ends.",
+  "@tourRuleRegularWelcomeDesc": {
+    "description": "In-game tutorial: regular mode welcome description"
+  },
+  "tourRuleRegularLivesTitle": "Your Lives",
+  "@tourRuleRegularLivesTitle": {
+    "description": "In-game tutorial: lives title"
+  },
+  "tourRuleRegularLivesDesc": "You start with **3 lives**. Losing all of them ends the game — so play carefully!",
+  "@tourRuleRegularLivesDesc": {
+    "description": "In-game tutorial: lives description"
+  },
+  "tourRuleRegularMemorizeTitle": "Memorize It",
+  "@tourRuleRegularMemorizeTitle": {
+    "description": "In-game tutorial: memorize step title"
+  },
+  "tourRuleRegularMemorizeDesc": "Watch closely — the number flashes on screen for just a moment before it hides.",
+  "@tourRuleRegularMemorizeDesc": {
+    "description": "In-game tutorial: memorize step description"
+  },
+  "tourRuleRegularTypeBackTitle": "Type It Back",
+  "@tourRuleRegularTypeBackTitle": {
+    "description": "In-game tutorial: type back step title"
+  },
+  "tourRuleRegularTypeBackDesc": "Now tap the digit you just saw on the keypad.",
+  "@tourRuleRegularTypeBackDesc": {
+    "description": "In-game tutorial: type back step description"
+  },
+  "tourRuleRegularScoringTitle": "Nice!",
+  "@tourRuleRegularScoringTitle": {
+    "description": "In-game tutorial: scoring step title"
+  },
+  "tourRuleRegularScoringDesc": "Keep answering correctly to earn points.",
+  "@tourRuleRegularScoringDesc": {
+    "description": "In-game tutorial: scoring step description"
+  },
+  "tourRuleRegularScoringResult": "You just earned a point! Every correct answer adds to your score.",
+  "@tourRuleRegularScoringResult": {
+    "description": "In-game tutorial: scoring result beat"
+  },
+  "tourRuleRegularTimerTitle": "Beat the Clock",
+  "@tourRuleRegularTimerTitle": {
+    "description": "In-game tutorial: timer step title"
+  },
+  "tourRuleRegularTimerDesc": "Watch the timer bar — if it runs out before you finish typing, you'll lose a life.",
+  "@tourRuleRegularTimerDesc": {
+    "description": "In-game tutorial: timer step description"
+  },
+  "tourRuleRegularTimerResult": "Time's up! Running out of time costs you a life, just like a wrong tap.",
+  "@tourRuleRegularTimerResult": {
+    "description": "In-game tutorial: timer result beat"
+  },
+  "tourRuleRegularResetTitle": "Need a New One?",
+  "@tourRuleRegularResetTitle": {
+    "description": "In-game tutorial: reset step title"
+  },
+  "tourRuleRegularResetDesc": "Tap **Reset** to skip a tricky challenge for a fresh one — but it always costs a life.",
+  "@tourRuleRegularResetDesc": {
+    "description": "In-game tutorial: reset step description"
+  },
+  "tourRuleRegularLevelUpTitle": "Leveling Up",
+  "@tourRuleRegularLevelUpTitle": {
+    "description": "In-game tutorial: level up step title"
+  },
+  "tourRuleRegularLevelUpDesc": "Answer enough turns correctly and you'll level up.",
+  "@tourRuleRegularLevelUpDesc": {
+    "description": "In-game tutorial: level up step description"
+  },
+  "tourRuleRegularLevelUpResult": "Level up! Numbers get a little harder from here.\nFinish a level without losing a life to earn a **bonus life**.",
+  "@tourRuleRegularLevelUpResult": {
+    "description": "In-game tutorial: level up result beat"
+  },
+  "tourRuleRegularGameOverTitle": "Game Over",
+  "@tourRuleRegularGameOverTitle": {
+    "description": "In-game tutorial: game over step title"
+  },
+  "tourRuleRegularGameOverDesc": "With only 1 life left, one more miss ends the game for real. Watch what happens.",
+  "@tourRuleRegularGameOverDesc": {
+    "description": "In-game tutorial: game over step description"
+  },
+  "tourRuleRegularWrapUpTitle": "That's Regular Mode!",
+  "@tourRuleRegularWrapUpTitle": {
+    "description": "In-game tutorial: regular mode wrap-up title"
+  },
+  "tourRuleRegularWrapUpDesc": "Now let's try Pick Right mode — a different way to play.",
+  "@tourRuleRegularWrapUpDesc": {
+    "description": "In-game tutorial: regular mode wrap-up description"
+  },
+  "tourRulePickRightWelcomeTitle": "Pick Right Mode",
+  "@tourRulePickRightWelcomeTitle": {
+    "description": "In-game tutorial: pick right welcome title"
+  },
+  "tourRulePickRightWelcomeDesc": "Here you don't type — tap the **right answer**.\nThe other choices are decoys.",
+  "@tourRulePickRightWelcomeDesc": {
+    "description": "In-game tutorial: pick right welcome description"
+  },
+  "tourRulePickRightOptionsTitle": "Choose Wisely",
+  "@tourRulePickRightOptionsTitle": {
+    "description": "In-game tutorial: pick right options title"
+  },
+  "tourRulePickRightOptionsDesc": "One of these is correct — the others are decoys.",
+  "@tourRulePickRightOptionsDesc": {
+    "description": "In-game tutorial: pick right options description"
+  },
+  "tourRulePickRightCorrectTitle": "Tap the Right One",
+  "@tourRulePickRightCorrectTitle": {
+    "description": "In-game tutorial: pick right correct step title"
+  },
+  "tourRulePickRightCorrectDesc": "Tap the button you think is correct.",
+  "@tourRulePickRightCorrectDesc": {
+    "description": "In-game tutorial: pick right correct step description"
+  },
+  "tourRulePickRightCorrectResult": "Correct! You earned a point.",
+  "@tourRulePickRightCorrectResult": {
+    "description": "In-game tutorial: pick right correct result beat"
+  },
+  "tourRulePickRightWrongTitle": "Oops!",
+  "@tourRulePickRightWrongTitle": {
+    "description": "In-game tutorial: pick right wrong step title"
+  },
+  "tourRulePickRightWrongDesc": "This time, try tapping a different button.",
+  "@tourRulePickRightWrongDesc": {
+    "description": "In-game tutorial: pick right wrong step description"
+  },
+  "tourRulePickRightWrongResult": "Wrong pick — the correct answer is highlighted, and you lose a life.",
+  "@tourRulePickRightWrongResult": {
+    "description": "In-game tutorial: pick right wrong result beat"
+  },
+  "tourRulePickRightTimerTitle": "This Timer's Faster",
+  "@tourRulePickRightTimerTitle": {
+    "description": "In-game tutorial: pick right timer step title"
+  },
+  "tourRulePickRightTimerDesc": "Pick Right mode's timer runs out quickly. Watch what happens if you're too slow.",
+  "@tourRulePickRightTimerDesc": {
+    "description": "In-game tutorial: pick right timer step description"
+  },
+  "tourRulePickRightTimerResult": "Time's up again — with no lives left, that's Game Over.",
+  "@tourRulePickRightTimerResult": {
+    "description": "In-game tutorial: pick right timer result beat"
+  },
+  "tourRulePickRightWrapUpTitle": "That's Pick Right!",
+  "@tourRulePickRightWrapUpTitle": {
+    "description": "In-game tutorial: pick right wrap-up title"
+  },
+  "tourRulePickRightWrapUpDesc": "Now let's try Combat Mode — where you play against a real opponent.",
+  "@tourRulePickRightWrapUpDesc": {
+    "description": "In-game tutorial: pick right wrap-up description"
+  },
+  "tourRuleCombatWelcomeTitle": "Welcome to Combat",
+  "@tourRuleCombatWelcomeTitle": {
+    "description": "In-game tutorial: combat welcome title"
+  },
+  "tourRuleCombatWelcomeDesc": "You and an opponent take turns.\nThis badge shows **whose turn** it is — as host, you go first.",
+  "@tourRuleCombatWelcomeDesc": {
+    "description": "In-game tutorial: combat welcome description"
+  },
+  "tourRuleCombatTurnOrderTitle": "Whose Turn Is It?",
+  "@tourRuleCombatTurnOrderTitle": {
+    "description": "In-game tutorial: combat turn order title"
+  },
+  "tourRuleCombatTurnOrderDesc": "This badge shows whose turn it is. As host, you go first.",
+  "@tourRuleCombatTurnOrderDesc": {
+    "description": "In-game tutorial: combat turn order description"
+  },
+  "tourRuleCombatYourTurnTitle": "Your Turn",
+  "@tourRuleCombatYourTurnTitle": {
+    "description": "In-game tutorial: combat your turn title"
+  },
+  "tourRuleCombatYourTurnDesc": "Tap the digit shown to complete your turn.",
+  "@tourRuleCombatYourTurnDesc": {
+    "description": "In-game tutorial: combat your turn description"
+  },
+  "tourRuleCombatOpponentTurnTitle": "Opponent's Turn",
+  "@tourRuleCombatOpponentTurnTitle": {
+    "description": "In-game tutorial: combat opponent turn title"
+  },
+  "tourRuleCombatOpponentTurnDesc": "Now watch — your opponent takes their turn.",
+  "@tourRuleCombatOpponentTurnDesc": {
+    "description": "In-game tutorial: combat opponent turn description"
+  },
+  "tourRuleCombatOpponentTurnResult": "Your opponent answered correctly! The turn comes right back to you.",
+  "@tourRuleCombatOpponentTurnResult": {
+    "description": "In-game tutorial: combat opponent turn result beat"
+  },
+  "tourRuleCombatOpponentLifeLostTitle": "A Life Lost",
+  "@tourRuleCombatOpponentLifeLostTitle": {
+    "description": "In-game tutorial: combat opponent life lost title"
+  },
+  "tourRuleCombatOpponentLifeLostDesc": "Watch what happens when your opponent misses a tap.",
+  "@tourRuleCombatOpponentLifeLostDesc": {
+    "description": "In-game tutorial: combat opponent life lost description"
+  },
+  "tourRuleCombatOpponentLifeLostResult": "Your opponent lost a life — you'll see their life count drop, just like yours would.",
+  "@tourRuleCombatOpponentLifeLostResult": {
+    "description": "In-game tutorial: combat opponent life lost result beat"
+  },
+  "tourRuleCombatTimerTitle": "Everyone Has a Timer",
+  "@tourRuleCombatTimerTitle": {
+    "description": "In-game tutorial: combat timer title"
+  },
+  "tourRuleCombatTimerDesc": "Your timer works the same way here — miss it and you lose a life too.",
+  "@tourRuleCombatTimerDesc": {
+    "description": "In-game tutorial: combat timer description"
+  },
+  "tourRuleCombatTimerResult": "Time's up! Losing a life in Combat works just like Solo mode.",
+  "@tourRuleCombatTimerResult": {
+    "description": "In-game tutorial: combat timer result beat"
+  },
+  "tourRuleCombatWinTitle": "Victory!",
+  "@tourRuleCombatWinTitle": {
+    "description": "In-game tutorial: combat win title"
+  },
+  "tourRuleCombatWinDesc": "Watch what happens when your opponent runs out of lives.",
+  "@tourRuleCombatWinDesc": {
+    "description": "In-game tutorial: combat win description"
+  },
+  "tourRuleCombatWinResult": "You win! Running your opponent out of lives ends the match in your favor.",
+  "@tourRuleCombatWinResult": {
+    "description": "In-game tutorial: combat win result beat"
+  },
+  "tourRuleCombatWrapUpTitle": "Tutorial Complete!",
+  "@tourRuleCombatWrapUpTitle": {
+    "description": "In-game tutorial: combat wrap-up title"
+  },
+  "tourRuleCombatWrapUpDesc": "That's everything — Solo, Pick Right, and Combat. Good luck out there!",
+  "@tourRuleCombatWrapUpDesc": {
+    "description": "In-game tutorial: combat wrap-up description"
+  },
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "@tourRuleLocalDuelWelcomeTitle": {
+    "description": "In-game tutorial: local duel welcome title"
+  },
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "@tourRuleLocalDuelWelcomeDesc": {
+    "description": "In-game tutorial: local duel welcome description"
+  },
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "@tourRuleLocalDuelTapTitle": {
+    "description": "In-game tutorial: local duel tap title"
+  },
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "@tourRuleLocalDuelTapDesc": {
+    "description": "In-game tutorial: local duel tap description"
+  },
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "@tourRuleLocalDuelTapResult": {
+    "description": "In-game tutorial: local duel tap result beat"
+  },
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "@tourRuleLocalDuelRematchTitle": {
+    "description": "In-game tutorial: local duel rematch title"
+  },
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "@tourRuleLocalDuelRematchDesc": {
+    "description": "In-game tutorial: local duel rematch description"
+  },
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "@tourRuleLocalDuelWrapUpTitle": {
+    "description": "In-game tutorial: local duel wrap-up title"
+  },
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
+  "@tourRuleLocalDuelWrapUpDesc": {
+    "description": "In-game tutorial: local duel wrap-up description"
+  },
   "menuGreeting": "Test your memory and math skills today!",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"
+  },
+  "accountSectionTitle": "Account",
+  "@accountSectionTitle": {
+    "description": "Settings section header for the signed-in account"
+  },
+  "signInTitle": "Sign in",
+  "@signInTitle": {
+    "description": "Title of the sign-in sheet"
+  },
+  "signInSubtitle": "Keep your scores and rank safe — sign in to carry them to a new device.",
+  "@signInSubtitle": {
+    "description": "Explains why signing in is worth it"
+  },
+  "signInWithGoogle": "Continue with Google",
+  "@signInWithGoogle": {
+    "description": "Google sign-in button label"
+  },
+  "signInWithApple": "Continue with Apple",
+  "@signInWithApple": {
+    "description": "Apple sign-in button label"
+  },
+  "signOut": "Sign out",
+  "@signOut": {
+    "description": "Sign out button label"
+  },
+  "signedInAs": "Signed in as {account}",
+  "@signedInAs": {
+    "description": "Shows which account is signed in",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "playingAsGuest": "Playing as guest",
+  "@playingAsGuest": {
+    "description": "Shown when the session is still anonymous"
+  },
+  "signInAction": "Sign in",
+  "@signInAction": {
+    "description": "Button that opens the sign-in sheet"
+  },
+  "linkSuccessMessage": "Signed in. Your scores are now saved to your account.",
+  "@linkSuccessMessage": {
+    "description": "Toast after a guest session is upgraded in place"
+  },
+  "linkConflictTitle": "Account already in use",
+  "@linkConflictTitle": {
+    "description": "Title of the account-conflict dialog"
+  },
+  "linkConflictMessage": "This account already exists. Switching to it will leave your current guest scores behind.",
+  "@linkConflictMessage": {
+    "description": "Explains that switching abandons guest progress"
+  },
+  "linkConflictSwitch": "Switch account",
+  "@linkConflictSwitch": {
+    "description": "Confirm switching to the existing account"
+  },
+  "authError": "Sign-in failed. Please try again.",
+  "@authError": {
+    "description": "Generic auth failure"
+  },
+  "authErrorCancelled": "Sign-in cancelled.",
+  "@authErrorCancelled": {
+    "description": "User dismissed the provider sheet"
+  },
+  "authErrorNetwork": "No connection. Check your network and try again.",
+  "@authErrorNetwork": {
+    "description": "No usable network connection"
+  },
+  "authErrorCredentialRejected": "Sign-in was rejected. Please try again.",
+  "@authErrorCredentialRejected": {
+    "description": "Firebase rejected the provider token"
+  },
+  "authErrorProviderDisabled": "This sign-in method is not available right now.",
+  "@authErrorProviderDisabled": {
+    "description": "Provider not configured/enabled"
+  },
+  "authErrorAppleUnavailable": "Sign in with Apple is not available on this device.",
+  "@authErrorAppleUnavailable": {
+    "description": "Apple sign-in unavailable on this device"
+  },
+  "authErrorTooManyRequests": "Too many attempts. Please wait a moment and try again.",
+  "@authErrorTooManyRequests": {
+    "description": "Rate limited"
+  },
+  "authErrorAlreadyLinked": "This account is already linked.",
+  "@authErrorAlreadyLinked": {
+    "description": "Provider already linked to this account"
+  },
+  "authErrorAccountDisabled": "This account has been disabled.",
+  "@authErrorAccountDisabled": {
+    "description": "Account disabled by an administrator"
+  },
+  "authErrorAccountExistsDifferentCredential": "That email is already used by another sign-in method.",
+  "@authErrorAccountExistsDifferentCredential": {
+    "description": "Identity belongs to an account with another provider"
+  },
+  "authErrorLinkConflict": "This account already belongs to someone else.",
+  "@authErrorLinkConflict": {
+    "description": "Identity already belongs to another account"
+  },
+  "opponentPausedTitle": "Opponent paused",
+  "@opponentPausedTitle": {
+    "description": "Overlay title in combat when the opponent paused mid-round"
+  },
+  "opponentPausedBody": "They folded or closed their phone. The round resumes when they're back.",
+  "@opponentPausedBody": {
+    "description": "Overlay body in combat while the opponent is away"
+  },
+  "opponentAwayTooLongBody": "They've been away for over a minute. Claim the win, or keep waiting.",
+  "@opponentAwayTooLongBody": {
+    "description": "Overlay body once the opponent has been away over a minute"
+  },
+  "claimWin": "Claim win",
+  "@claimWin": {
+    "description": "Button to claim the combat win after the opponent stayed away too long"
+  },
+  "opponentWasAway": "Opponent was away too long",
+  "@opponentWasAway": {
+    "description": "Combat end reason: opponent stayed paused too long"
+  },
+  "youWereAway": "You were away too long",
+  "@youWereAway": {
+    "description": "Combat end reason: this player stayed paused too long"
+  },
+  "tourChapterRegular": "Regular",
+  "@tourChapterRegular": {
+    "description": "Tour progress label for the Regular-mode practice part"
+  },
+  "tourRuleRegularTypeBackResult": "Correct — that's a **point**!",
+  "@tourRuleRegularTypeBackResult": {
+    "description": "Result beat after the player taps the digit correctly"
+  },
+  "name": "Name",
+  "@name": {
+    "description": "Settings screen: username field label"
+  },
+  "fontSize": "Font size",
+  "@fontSize": {
+    "description": "Settings screen: font size slider label"
+  },
+  "theme": "Theme",
+  "@theme": {
+    "description": "Settings screen: theme dropdown label"
+  },
+  "themeTealGlow": "Teal Glow",
+  "@themeTealGlow": {
+    "description": "Settings screen: theme option label — Teal Glow"
+  },
+  "themeNeonArcade": "Neon Arcade",
+  "@themeNeonArcade": {
+    "description": "Settings screen: theme option label — Neon Arcade"
+  },
+  "themeClayToy": "Clay Toy",
+  "@themeClayToy": {
+    "description": "Settings screen: theme option label — Clay Toy"
+  },
+  "themeCosmic": "Cosmic",
+  "@themeCosmic": {
+    "description": "Settings screen: theme option label — Cosmic"
+  },
+  "themeRetroPixel": "Retro Pixel",
+  "@themeRetroPixel": {
+    "description": "Settings screen: theme option label — Retro Pixel"
+  },
+  "themeBoldSwiss": "Bold Swiss",
+  "@themeBoldSwiss": {
+    "description": "Settings screen: theme option label — Bold Swiss"
+  },
+  "themeDoodleNotebook": "Doodle Notebook",
+  "@themeDoodleNotebook": {
+    "description": "Settings screen: theme option label — Doodle Notebook"
+  },
+  "themeHoloHud": "Holo HUD",
+  "@themeHoloHud": {
+    "description": "Settings screen: theme option label — Holo HUD"
+  },
+  "volume": "Volume",
+  "@volume": {
+    "description": "Settings screen: volume slider label"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Settings screen: language dropdown label"
+  },
+  "thankYou": "Thank you for playing",
+  "@thankYou": {
+    "description": "About screen: thank-you section title"
+  },
+  "authorName": "Author",
+  "@authorName": {
+    "description": "About screen: author section title and label"
+  },
+  "appUpdates": "App Updates",
+  "@appUpdates": {
+    "description": "About screen: updates section title"
+  },
+  "checkForUpdates": "Check for Updates",
+  "@checkForUpdates": {
+    "description": "About screen: button that checks for a new app version"
+  },
+  "tapToCheckUpdates": "Tap the button below to check for app updates.",
+  "@tapToCheckUpdates": {
+    "description": "About screen: update status text before any check has run"
+  },
+  "checkingForUpdates": "Checking for updates...",
+  "@checkingForUpdates": {
+    "description": "About screen: update status text while a check is in progress"
+  },
+  "usingLatestVersion": "You're using the latest version!",
+  "@usingLatestVersion": {
+    "description": "About screen: update status text when no update is available"
+  },
+  "newVersionAvailable": "New version {version} is available! {forceMessage}",
+  "@newVersionAvailable": {
+    "description": "About screen: update status text when an update is available",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "2.8.13"
+      },
+      "forceMessage": {
+        "type": "String",
+        "example": "This update is required."
+      }
+    }
+  },
+  "thisUpdateRequired": "This update is required.",
+  "@thisUpdateRequired": {
+    "description": "About screen: appended to newVersionAvailable when the update is forced"
+  },
+  "unableToCheckUpdates": "Unable to check for updates. {error}",
+  "@unableToCheckUpdates": {
+    "description": "About screen: update status text when the check fails",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Please try again later."
+      }
+    }
+  },
+  "tryAgainLater": "Please try again later.",
+  "@tryAgainLater": {
+    "description": "About screen: default error message fallback"
+  },
+  "updatePostponed": "Update available but postponed.",
+  "@updatePostponed": {
+    "description": "About screen: update status text when the player dismissed an update"
+  },
+  "connectWithUs": "Connect with us",
+  "@connectWithUs": {
+    "description": "About screen: social/share section title"
+  },
+  "share": "Share",
+  "@share": {
+    "description": "About screen: share button label"
   }
 }

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuStars</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<span role="img" aria-label="{{label}}" style="display:inline-flex; gap:{{gap}}px; font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<sc-for list="{{items}}" as="s" hint-placeholder-count="3"><dc-import name="NuIcon" icon="{{shape}}" size="{{size}}" color="{{s.color}}" hint-size="28px,28px"></dc-import></sc-for>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"count":{"editor":"int","default":3,"min":0,"max":7},"total":{"editor":"int","default":3,"min":1,"max":7},"size":{"editor":"int","default":28,"min":12,"max":72},"shape":{"editor":"enum","options":["star","heart"],"default":"star"},"color":{"editor":"text","default":"var(--nu-color-gold)"},"$preview":{"width":100,"height":28}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const count = Number(this.props.count ?? 3);
+    const total = Number(this.props.total ?? 3);
+    const size = Number(this.props.size ?? 28);
+    const shape = this.props.shape ?? 'star';
+    const color = this.props.color ?? 'var(--nu-color-gold)';
+    const items = [];
+    for (let i = 0; i < total; i++) items.push({ color: i < count ? color : 'var(--nu-color-empty)' });
+    return { items: items, size: size, shape: shape, gap: Math.round(size / 7), label: count + ' of ' + total + (shape === 'heart' ? ' lives' : ' stars') };
+  }
+}
+</script>
+</body>
+</html>

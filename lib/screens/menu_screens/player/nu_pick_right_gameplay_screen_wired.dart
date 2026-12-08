@@ -1,0 +1,257 @@
+import 'package:flutter/material.dart';
+import 'package:skeleton_core/skeleton_core.dart';
+
+import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
+import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
+    show Difficulty, GameOverState;
+import 'package:nucatch/blocs/objects/timer_pause.dart';
+import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
+import 'package:nucatch/blocs/objects/turn/turn_event.dart';
+import 'package:nucatch/blocs/objects/turn/turn_state.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
+import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/tour_keys.dart';
+import 'package:nucatch/helpers/tutorial_script.dart';
+import 'package:nucatch/helpers/tutorial_seeds.dart';
+import 'package:nucatch/widgets/countdown_overlay.dart';
+import 'package:nucatch/widgets/game_pause_guard.dart';
+import 'package:nucatch/widgets/tutorial_overlay.dart';
+
+/// Wires the Teal Glow redesign's [NuGameplayScreen] (`isPickRightMode:
+/// true`) to this app's real `TurnBloc` / `SettingBloc` / `MenuBloc` /
+/// `PlayerNavCubit` / `TutorialCubit` state — the same Pick Right fields and
+/// actions the production `PlayScreen`
+/// (`lib/screens/menu_screens/player/play_screen.dart`) /
+/// `PickRightModeControls`
+/// (`lib/widgets/pick_right_mode_controls.dart`) already read/dispatch,
+/// just rendered through the new design.
+///
+/// One [NuGameplayScreen] call covers both the brief "read the question"
+/// flash and the interactive phase — `TurnBloc` already stores the real
+/// `equations`/`correctIndex` before `turnState.isShowExpect` flips false
+/// (same emitter call that sets up the question), so this screen blanks
+/// `equations` to three empty strings and disables the choices itself
+/// while `isShowExpect` is true, rather than showing the real answer early.
+/// [NuGameplayMemorizeScreen] (a separate screen, used for this flash
+/// before) is no longer used here — unlike Regular mode's own "show
+/// expect" phase, which was always handled inline by [NuGameplayScreen]
+/// itself (its ring just displays a different value), Pick Right's version
+/// needed to do the same rather than detour through its own screen.
+///
+/// `lib/navs/solo_nav.dart` points real traffic here
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 4) whenever the active turn's
+/// `DifficultyModel.isPickRightMode` is true — reads the ambient `TurnBloc`
+/// the surrounding `PlayerNav` already provides, exactly like
+/// `NuGameplayScreenWired` does for Regular mode.
+///
+/// Phase 6 (`design/TEAL_GLOW_CUTOVER_PLAN.md`) adds `GamePauseGuard`, the
+/// intro countdown, and the in-game rule tutorial on top — the seed
+/// listener seeds `TurnBloc` for ANY lesson hosted on "the play screen"
+/// (Regular included), not just Pick Right ones: a Pick Right↔Regular
+/// tutorial transition re-seeds `TurnBloc` into the other mode while
+/// `PlayerNavCubit` stays in `PlayingState` throughout, and
+/// `solo_nav.dart`'s `_gameplayScreen` reactively swaps to
+/// [NuGameplayScreenWired] once that lands — see that screen's doc comment
+/// for the full reasoning. This screen only needs to react to the
+/// Pick-Right-specific lesson keys for tutorial progress, though.
+///
+/// Pause/resume/restart/sound/vibrate wiring mirrors
+/// [NuGameplayScreenWired]'s exactly — `NuGameplayScreen`'s own pause
+/// dialog is now shared between both modes (this screen's interactive
+/// phase used to exit immediately with no confirmation; now it opens the
+/// same Resume/Sound/Vibrate/Restart/Main-menu dialog Regular mode has).
+///
+/// Lives under `lib/screens/` rather than `lib/design/` because it reads
+/// real BLoCs — `lib/design/` stays a parallel system with no real app
+/// state, same boundary `NuHomeScreenWired` already draws.
+class NuPickRightGameplayScreenWired extends StatefulWidget {
+  const NuPickRightGameplayScreenWired({super.key});
+
+  @override
+  State<NuPickRightGameplayScreenWired> createState() =>
+      _NuPickRightGameplayScreenWiredState();
+}
+
+class _NuPickRightGameplayScreenWiredState
+    extends State<NuPickRightGameplayScreenWired> with GamePauseGuard {
+  /// Cached for [GamePauseGuard], which releases its holds from [dispose].
+  late final TurnBloc _guardedTurnBloc = context.read<TurnBloc>();
+
+  @override
+  bool get isRoundLive => _guardedTurnBloc.state.status == TurnStatus.playing;
+
+  @override
+  void onTimerHold(TimerPauseReason reason) =>
+      _guardedTurnBloc.add(TapTimerPause(reason));
+
+  @override
+  void onTimerRelease(TimerPauseReason reason) =>
+      _guardedTurnBloc.add(TapTimerResume(reason));
+
+  TurnState? _prevTurnStateForTutorial;
+
+  @override
+  void initState() {
+    super.initState();
+    _guardedTurnBloc; // resolve while the element is active
+    final tutorial = context.read<TutorialCubit>().state;
+    if (tutorial.isActive &&
+        tutorial.lesson.hostScreen == TutorialHostScreen.playScreen &&
+        tutorial.lesson.turnSeed != null) {
+      _seedTutorialTurn(tutorial.lesson.turnSeed!);
+    }
+  }
+
+  void _seedTutorialTurn(TutorialTurnSeed seed) {
+    context.read<TurnBloc>().add(SeedTutorialTurn(
+          difficulty: seed.difficulty,
+          requirementString: seed.requirementString,
+          expect: seed.expect,
+          level: seed.level,
+          timesCorrect: seed.timesCorrect,
+          lifeRemaining: seed.lifeRemaining,
+          tapTimerSeconds: seed.tapTimerSeconds,
+          startTimer: seed.startTimer,
+          equations: seed.equations,
+          correctIndex: seed.correctIndex,
+          questionExpression: seed.questionExpression,
+          showBeforePlaying: seed.showBeforePlaying,
+        ));
+  }
+
+  void _handleTutorialProgress(BuildContext context, TurnState state) {
+    final prevTurn = _prevTurnStateForTutorial;
+    _prevTurnStateForTutorial = state;
+
+    final tutorialCubit = context.read<TutorialCubit>();
+    final tutorial = tutorialCubit.state;
+    if (!tutorial.isActive ||
+        tutorial.lesson.hostScreen != TutorialHostScreen.playScreen) {
+      return;
+    }
+    if (prevTurn == null) return;
+
+    switch (tutorial.lesson.key) {
+      case 'PickRightCorrect':
+        if (state.point > prevTurn.point) {
+          tutorialCubit.onActionResolved();
+        }
+        break;
+      case 'PickRightWrong':
+      case 'PickRightTimer':
+        if (state.lifeRemaining < prevTurn.lifeRemaining) {
+          tutorialCubit.onActionResolved();
+        }
+        break;
+    }
+  }
+
+  void _handleTurnState(BuildContext context, TurnState state) {
+    _handleTutorialProgress(context, state);
+    if (state.status == TurnStatus.gameOver) {
+      final playerNavCubit = context.read<PlayerNavCubit>();
+      if (playerNavCubit.state is! GameOverState) {
+        playerNavCubit.showGameover();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final turnBloc = context.read<TurnBloc>();
+
+    return BlocListener<TutorialCubit, TutorialState>(
+      listenWhen: (previous, current) =>
+          current.isActive &&
+          current.lesson.hostScreen == TutorialHostScreen.playScreen &&
+          current.lesson.turnSeed != null &&
+          (previous.seedToken != current.seedToken || !previous.isActive),
+      listener: (context, state) => _seedTutorialTurn(state.lesson.turnSeed!),
+      child: BlocListener<TurnBloc, TurnState>(
+        listener: _handleTurnState,
+        child: BlocBuilder<TurnBloc, TurnState>(
+          builder: (context, turnState) {
+            return BlocBuilder<SettingBloc, SettingState>(
+              builder: (context, settingState) {
+                // Same countdown value as Regular mode's ring+HUD pair
+                // (`nu_gameplay_screen_wired.dart`) — Pick Right has no
+                // ring to sync against, but the HUD bar (and, in the
+                // interactive phase, the question display) still reflects
+                // it.
+                final countdownProgress = turnState.tapTimerPercent / 100;
+
+                // During the brief "read the question" flash, `TurnBloc`
+                // has already generated (and stored) the real equations —
+                // blank them out and disable the choices here rather than
+                // forwarding `turnState.equations` unconditionally, which
+                // would leak the answer early. `isAbleToTap` doesn't check
+                // turn status either (true during this phase too), so it
+                // needs the same explicit `!showExpect` gate.
+                final showExpect = turnState.isShowExpect;
+                final shuffleEnabled =
+                    turnState.isAbleToReset && turnState.isAbleToTap;
+                final content = NuGameplayScreen(
+                  level: turnState.levelAndTimeCorrect,
+                  score: '${turnState.point}',
+                  hudProgress: countdownProgress,
+                  ringProgress: countdownProgress,
+                  isPickRightMode: true,
+                  questionExpression: turnState.questionExpression ?? '',
+                  equations: showExpect
+                      ? const ['', '', '']
+                      : (turnState.equations ?? const []),
+                  selectedOption: turnState.selectedOption,
+                  correctIndex: turnState.correctIndex,
+                  isCorrectAnimating: turnState.pickRightJustCorrect,
+                  showCorrectAnswer: turnState.pickRightShowCorrect,
+                  isEquationsEnabled: !showExpect && turnState.isAbleToTap,
+                  onSelectEquation: (index) =>
+                      turnBloc.add(PickRightButtonTap(buttonIndex: index)),
+                  onShuffle: shuffleEnabled
+                      ? () => turnBloc.add(ResetNewNumber(
+                          duration: const Duration(milliseconds: 200)))
+                      : null,
+                  onPause: () => turnBloc.add(TapTimerPause()),
+                  onResume: () => turnBloc.add(TapTimerResume()),
+                  onRestart: () {
+                    final difficulty = turnState.difficultyModel?.difficulty ??
+                        Difficulty.easy;
+                    turnBloc.add(SetDifficulty(
+                      difficulty: difficulty,
+                      onChanged: () => turnBloc.add(Start()),
+                    ));
+                  },
+                  onMainMenu: () {
+                    turnBloc.add(End(isCauseGameOver: false));
+                    context.read<MenuBloc>().add(ShowMenu());
+                  },
+                  soundOn: !settingState.isMuted,
+                  vibrateOn: settingState.isVibrate,
+                  onToggleSound: (_) =>
+                      context.read<SettingBloc>().add(ToggleMute()),
+                  onToggleVibrate: (v) => context
+                      .read<SettingBloc>()
+                      .add(ChangedIsVibrate(isVibrate: v)),
+                  scoreKey: TourKeys.scoreKey,
+                  timerKey: TourKeys.countdownBarKey,
+                  optionKeys: TourKeys.pickRightButtonKeys,
+                );
+
+                return Stack(
+                  children: [
+                    content,
+                    if (turnState.status == TurnStatus.intro)
+                      CountdownOverlay(seconds: turnState.countDown),
+                    if (resumeCountdownOverlay() case final overlay?) overlay,
+                    const TutorialOverlay(),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

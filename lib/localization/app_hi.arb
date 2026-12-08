@@ -537,21 +537,21 @@
   },
   "tourButtonLabel": "टूर शुरू करें",
   "tourWelcomeTitle": "NuCatch में आपका स्वागत है!",
-  "tourWelcomeDesc": "स्वागत है! यह संक्षिप्त टूर आपको **NuCatch** के साथ सहज शुरुआत करने में मदद करेगा। हम आपको सभी **मुख्य विशेषताएं** दिखाएंगे ताकि आप सीधे खेलना शुरू कर सकें।",
-  "tourStartTitle": "प्रारंभ - अपना खेल शुरू करें",
-  "tourStartDesc": "शुरू करने के लिए **स्टार्ट बटन** पर टैप करें। फिर आप व्यक्तिगत गणितीय चुनौतियों के लिए **सोलो मोड**, या **ब्लूटूथ** के माध्यम से रियल-टाइम मल्टीप्लेयर लड़ाइयों के लिए **कॉम्बैट मोड** के बीच चयन करेंगे।",
-  "tourInstantStartTitle": "इंस्टेंट स्टार्ट - त्वरित खेल",
-  "tourInstantStartDesc": "क्या आप तुरंत शुरुआत करना चाहते हैं? जिस कठिनाई स्तर पर आपने पिछली बार खेला था, उसी स्तर पर तुरंत एकल गेम शुरू करने के लिए **इंस्टेंट स्टार्ट** बटन पर टैप करें!",
-  "tourSoloTitle": "सोलो मोड - अकेले खेलें",
-  "tourSoloDesc": "**सोलो मोड** में, खुद को चुनौती दें। **4 कठिनाई स्तरों** में से चुनें। आप **3 जीवन** से शुरू करते हैं - प्रत्येक गलत उत्तर या समय समाप्त होने पर 1 जीवन कम हो जाता है। **अधिक कठिनाई** का अर्थ है अधिक अंक!",
+  "tourWelcomeDesc": "एक छोटा टूर: पहले **मेन्यू**, फिर एक छोटा **अभ्यास गेम**।\nआप इसे कभी भी छोड़ सकते हैं।",
+  "tourStartTitle": "शुरू करें",
+  "tourStartDesc": "खेलने का तरीका चुनने के लिए **शुरू करें** पर टैप करें।",
+  "tourInstantStartTitle": "तत्काल शुरुआत",
+  "tourInstantStartDesc": "पिछली बार वाली कठिनाई पर सीधे एक **सोलो** गेम शुरू करें।",
+  "tourSoloTitle": "खेलने के दो तरीके",
+  "tourSoloDesc": "**सोलो मोड**: अकेले खेलें और अपना सर्वश्रेष्ठ स्कोर तोड़ें।\n**कॉम्बैट मोड**: पास के दोस्त को **Bluetooth** से चुनौती दें — एक रूम बनाता है, दूसरा जुड़ता है।",
   "tourCombatTitle": "कॉम्बैट मोड - ब्लूटूथ मल्टीप्लेयर",
   "tourCombatDesc": "**कॉम्बैट मोड** आपको **ब्लूटूथ** के माध्यम से किसी मित्र के साथ लड़ने की अनुमति देता है! **दो खिलाड़ी** बारी-बारी से समीकरणों को हल करते हैं - **कोई वाईफाई की आवश्यकता नहीं है**, बस **10 मीटर** के भीतर रहें।",
   "tourCreateRoomTitle": "कॉम्बैट मोड → रूम बनाएं",
   "tourCreateRoomDesc": "**रूम बनाएं** आपको **होस्ट** बनाता है। **ब्लूटूथ अनुमतियां** देने के बाद, आप एक अतिथि के शामिल होने की प्रतीक्षा करेंगे, फिर **कठिनाई स्तर** चुनें। मेजबान के रूप में, आप पहले खेलते हैं।",
   "tourJoinRoomTitle": "कॉम्बैट मोड → रूम से जुड़ें",
   "tourJoinRoomDesc": "**रूम से जुड़ें** आपको **अतिथि** बनाता है। आप आस-पास के कमरों को स्कैन करेंगे, एक का चयन करेंगे और **तैयार** पर टैप करेंगे। मेजबान कठिनाई चुनता है, और आप शुरू में दूसरे खेलते हैं।",
-  "tourLeaderboardTitle": "लीडरबोर्ड - रैंकिंग",
-  "tourLeaderboardDesc": "यहां अपनी प्रगति को ट्रैक करें! **वैश्विक रैंकिंग**, अपने **व्यक्तिगत रिकॉर्ड** और **आंकड़े** देखें। दोस्तों के साथ तुलना करें और देखें कि आप समय के साथ कैसे सुधार कर रहे हैं।",
+  "tourLeaderboardTitle": "और भी बहुत कुछ",
+  "tourLeaderboardDesc": "**शीर्ष स्कोर** में रैंकिंग देखें।\n**सेटिंग्स** में नाम, थीम, आवाज़ और भाषा बदलें।\n**के बारे में** में नियम पढ़ें।\nआगे: एक छोटा **अभ्यास गेम**!",
   "tourSettingsTitle": "सेटिंग्स - वैयक्तिकृत करें",
   "tourSettingsDesc": "यहां सब कुछ वैयक्तिकृत करें! अपना **उपयोगकर्ता नाम** बदलें, **थीम** चुनें, **ध्वनि/संगीत** निकालें और **भाषा** चुनें। आप यहां से कभी भी इस टूर को पुनः आरंभ कर सकते हैं।",
   "tourNext": "अगला",
@@ -562,10 +562,213 @@
   "confirmRestart": "क्या आप वाकई खेल को फिर से शुरू करना चाहते हैं?",
   "tourRestartFromSettings": "टूर रीसेट करें",
   "tourResetMessage": "टूर को रीसेट कर दिया गया है। शुरू करने के लिए मुख्य मेनू पर लौटें।",
+  "tourRuleRegularWelcomeTitle": "क्लासिक मोड",
+  "tourRuleRegularWelcomeDesc": "नंबर याद रखें, फिर समय खत्म होने से पहले उसे टाइप करें।\nआपके पास **3 लाइफ** हैं — अगर सभी खत्म हो जाएं तो खेल खत्म हो जाएगा।",
+  "tourRuleRegularLivesTitle": "आपकी लाइफ",
+  "tourRuleRegularLivesDesc": "आप **3 लाइफ** के साथ शुरू करते हैं। सभी खोने से खेल खत्म हो जाता है — इसलिए सावधानी से खेलें!",
+  "tourRuleRegularMemorizeTitle": "इसे याद रखें",
+  "tourRuleRegularMemorizeDesc": "ध्यान से देखें — नंबर स्क्रीन पर छिपने से पहले बस कुछ पल के लिए चमकता है।",
+  "tourRuleRegularTypeBackTitle": "इसे टाइप करें",
+  "tourRuleRegularTypeBackDesc": "अब कीपैड पर वह अंक टैप करें जो आपने अभी देखा है।",
+  "tourRuleRegularScoringTitle": "शानदार!",
+  "tourRuleRegularScoringDesc": "पॉइंट कमाने के लिए सही उत्तर देते रहें।",
+  "tourRuleRegularScoringResult": "आपने अभी एक पॉइंट कमाया! हर सही उत्तर आपके स्कोर में जुड़ता है।",
+  "tourRuleRegularTimerTitle": "समय को हराएं",
+  "tourRuleRegularTimerDesc": "टाइमर बार पर नज़र रखें — यदि आपके टाइप करने से पहले यह खत्म हो गया, तो आप एक लाइफ खो देंगे।",
+  "tourRuleRegularTimerResult": "समय समाप्त! समय खत्म होने से आपको एक लाइफ गंवानी पड़ती है, बिल्कुल गलत टैप की तरह।",
+  "tourRuleRegularResetTitle": "नया चाहिए?",
+  "tourRuleRegularResetDesc": "एक मुश्किल चुनौती छोड़कर नई पाने के लिए **रीसेट** टैप करें — लेकिन इसमें हमेशा एक लाइफ जाती है।",
+  "tourRuleRegularLevelUpTitle": "लेवल पार करना",
+  "tourRuleRegularLevelUpDesc": "पर्याप्त बारी का सही उत्तर दें और आप लेवल ऊपर कर लेंगे।",
+  "tourRuleRegularLevelUpResult": "लेवल अप! नंबर यहाँ से थोड़े कठिन हो जाते हैं।\nएक भी लाइफ खोए बिना एक लेवल पूरा करें और एक **बोनस लाइफ** अर्जित करें।",
+  "tourRuleRegularGameOverTitle": "खेल खत्म",
+  "tourRuleRegularGameOverDesc": "केवल 1 लाइफ बची होने पर, एक और चूक खेल को सच में खत्म कर देती है। देखें क्या होता है।",
+  "tourRuleRegularWrapUpTitle": "यह क्लासिक है!",
+  "tourRuleRegularWrapUpDesc": "अब आइए सही चुनें मोड आज़माएं — खेलने का एक अलग तरीका।",
+  "tourRulePickRightWelcomeTitle": "सही चुनें मोड",
+  "tourRulePickRightWelcomeDesc": "यहाँ आपको टाइप नहीं करना है — **सही उत्तर** पर टैप करें।\nअन्य विकल्प चकमा देने के लिए हैं।",
+  "tourRulePickRightOptionsTitle": "सोच-समझकर चुनें",
+  "tourRulePickRightOptionsDesc": "इनमें से एक सही है — बाकी चकमा देने के लिए हैं।",
+  "tourRulePickRightCorrectTitle": "सही पर टैप करें",
+  "tourRulePickRightCorrectDesc": "उस बटन पर टैप करें जो आपको सही लगता है।",
+  "tourRulePickRightCorrectResult": "सही! आपने एक पॉइंट अर्जित किया।",
+  "tourRulePickRightWrongTitle": "उफ़!",
+  "tourRulePickRightWrongDesc": "इस बार, किसी अलग बटन पर टैप करने का प्रयास करें।",
+  "tourRulePickRightWrongResult": "गलत चुनाव — सही उत्तर हाईलाइट हो जाता है, और आप एक लाइफ खो देते हैं।",
+  "tourRulePickRightTimerTitle": "यह टाइमर तेज़ है",
+  "tourRulePickRightTimerDesc": "सही चुनें मोड का टाइमर जल्दी खत्म हो जाता है। देखें अगर आप धीमे हैं तो क्या होता है।",
+  "tourRulePickRightTimerResult": "फिर से समय समाप्त — बिना किसी लाइफ के, यह खेल खत्म है।",
+  "tourRulePickRightWrapUpTitle": "यह सही चुनें है!",
+  "tourRulePickRightWrapUpDesc": "अब आइए कॉम्बैट मोड आज़माएं — जहाँ आप एक असली प्रतिद्वंद्वी के खिलाफ खेलते हैं।",
+  "tourRuleCombatWelcomeTitle": "कॉम्बैट में स्वागत है",
+  "tourRuleCombatWelcomeDesc": "आप और प्रतिद्वंद्वी बारी-बारी से खेलते हैं।\nयह बैज दिखाता है कि **किसकी बारी** है — होस्ट के रूप में, आप पहले जाएंगे।",
+  "tourRuleCombatTurnOrderTitle": "किसकी बारी है?",
+  "tourRuleCombatTurnOrderDesc": "यह बैज दिखाता है कि किसकी बारी है। होस्ट के रूप में, आप पहले जाएंगे।",
+  "tourRuleCombatYourTurnTitle": "आपकी बारी",
+  "tourRuleCombatYourTurnDesc": "अपनी बारी पूरी करने के लिए दिखाए गए अंक पर टैप करें।",
+  "tourRuleCombatOpponentTurnTitle": "प्रतिद्वंद्वी की बारी",
+  "tourRuleCombatOpponentTurnDesc": "अब देखें — आपका प्रतिद्वंद्वी अपनी बारी चलता है।",
+  "tourRuleCombatOpponentTurnResult": "आपके प्रतिद्वंद्वी ने सही उत्तर दिया! बारी वापस आपके पास आ जाती है।",
+  "tourRuleCombatOpponentLifeLostTitle": "एक लाइफ गई",
+  "tourRuleCombatOpponentLifeLostDesc": "देखें क्या होता है जब आपका प्रतिद्वंद्वी एक टैप चूक जाता है।",
+  "tourRuleCombatOpponentLifeLostResult": "आपके प्रतिद्वंद्वी ने एक लाइफ खो दी — आप देखेंगे कि उनकी लाइफ कम हो जाती है, बिल्कुल वैसे जैसे आपकी होती।",
+  "tourRuleCombatTimerTitle": "सबके पास टाइमर है",
+  "tourRuleCombatTimerDesc": "आपका टाइमर यहाँ भी उसी तरह काम करता है — चूकने पर आप भी एक लाइफ खो देंगे।",
+  "tourRuleCombatTimerResult": "समय समाप्त! कॉम्बैट में लाइफ खोना सोलो मोड की तरह ही काम करता है।",
+  "tourRuleCombatWinTitle": "जीत!",
+  "tourRuleCombatWinDesc": "देखें क्या होता है जब आपके प्रतिद्वंद्वी की लाइफ खत्म हो जाती है।",
+  "tourRuleCombatWinResult": "आप जीत गए! प्रतिद्वंद्वी की लाइफ खत्म करने से मैच आपके पक्ष में खत्म हो जाता है।",
+  "tourRuleCombatWrapUpTitle": "ट्यूटोरियल पूर्ण!",
+  "tourRuleCombatWrapUpDesc": "यह सब कुछ है — सोलो मोड, सही चुनें, और कॉम्बैट। आपको शुभकामनाएं!",
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
   "pickRightTitle": "सही चुनें",
   "pickRightDescription": "सही समीकरण चुनें! 5-सेकंड टाइमर के साथ त्वरित चयन गेम।",
-  "menuGreeting": "Test your memory and math skills today!",
+  "menuGreeting": "आज ही अपनी याददाश्त और गणित कौशल को परखें!",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"
-  }
+  },
+  "accountSectionTitle": "खाता",
+  "@accountSectionTitle": {
+    "description": "Settings section header for the signed-in account"
+  },
+  "signInTitle": "साइन इन करें",
+  "@signInTitle": {
+    "description": "Title of the sign-in sheet"
+  },
+  "signInSubtitle": "अपने स्कोर और रैंक सुरक्षित रखें — साइन इन करके उन्हें नए डिवाइस पर ले जाएँ।",
+  "@signInSubtitle": {
+    "description": "Explains why signing in is worth it"
+  },
+  "signInWithGoogle": "Google के साथ जारी रखें",
+  "@signInWithGoogle": {
+    "description": "Google sign-in button label"
+  },
+  "signInWithApple": "Apple के साथ जारी रखें",
+  "@signInWithApple": {
+    "description": "Apple sign-in button label"
+  },
+  "signOut": "साइन आउट",
+  "@signOut": {
+    "description": "Sign out button label"
+  },
+  "signedInAs": "{account} के रूप में साइन इन",
+  "@signedInAs": {
+    "description": "Shows which account is signed in",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "playingAsGuest": "अतिथि के रूप में खेल रहे हैं",
+  "@playingAsGuest": {
+    "description": "Shown when the session is still anonymous"
+  },
+  "signInAction": "साइन इन करें",
+  "@signInAction": {
+    "description": "Button that opens the sign-in sheet"
+  },
+  "linkSuccessMessage": "साइन इन हो गया। आपके स्कोर अब आपके खाते में सहेजे जाते हैं।",
+  "@linkSuccessMessage": {
+    "description": "Toast after a guest session is upgraded in place"
+  },
+  "linkConflictTitle": "खाता पहले से उपयोग में है",
+  "@linkConflictTitle": {
+    "description": "Title of the account-conflict dialog"
+  },
+  "linkConflictMessage": "यह खाता पहले से मौजूद है। इस पर स्विच करने से आपके मौजूदा अतिथि स्कोर छूट जाएँगे।",
+  "@linkConflictMessage": {
+    "description": "Explains that switching abandons guest progress"
+  },
+  "linkConflictSwitch": "खाता बदलें",
+  "@linkConflictSwitch": {
+    "description": "Confirm switching to the existing account"
+  },
+  "authError": "साइन इन विफल रहा। कृपया पुनः प्रयास करें।",
+  "@authError": {
+    "description": "Generic auth failure"
+  },
+  "authErrorCancelled": "साइन इन रद्द किया गया।",
+  "@authErrorCancelled": {
+    "description": "User dismissed the provider sheet"
+  },
+  "authErrorNetwork": "कोई कनेक्शन नहीं। अपना नेटवर्क जाँचें और पुनः प्रयास करें।",
+  "@authErrorNetwork": {
+    "description": "No usable network connection"
+  },
+  "authErrorCredentialRejected": "साइन इन अस्वीकृत हुआ। कृपया पुनः प्रयास करें।",
+  "@authErrorCredentialRejected": {
+    "description": "Firebase rejected the provider token"
+  },
+  "authErrorProviderDisabled": "यह साइन-इन विधि अभी उपलब्ध नहीं है।",
+  "@authErrorProviderDisabled": {
+    "description": "Provider not configured/enabled"
+  },
+  "authErrorAppleUnavailable": "इस डिवाइस पर Apple से साइन इन उपलब्ध नहीं है।",
+  "@authErrorAppleUnavailable": {
+    "description": "Apple sign-in unavailable on this device"
+  },
+  "authErrorTooManyRequests": "बहुत अधिक प्रयास। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
+  "@authErrorTooManyRequests": {
+    "description": "Rate limited"
+  },
+  "authErrorAlreadyLinked": "यह खाता पहले से लिंक है।",
+  "@authErrorAlreadyLinked": {
+    "description": "Provider already linked to this account"
+  },
+  "authErrorAccountDisabled": "यह खाता अक्षम कर दिया गया है।",
+  "@authErrorAccountDisabled": {
+    "description": "Account disabled by an administrator"
+  },
+  "authErrorAccountExistsDifferentCredential": "वह ईमेल पहले से किसी अन्य साइन-इन विधि में उपयोग हो रहा है।",
+  "@authErrorAccountExistsDifferentCredential": {
+    "description": "Identity belongs to an account with another provider"
+  },
+  "authErrorLinkConflict": "यह खाता पहले से किसी और का है।",
+  "@authErrorLinkConflict": {
+    "description": "Identity already belongs to another account"
+  },
+  "opponentPausedTitle": "प्रतिद्वंद्वी ने रोका",
+  "@opponentPausedTitle": {
+    "description": "Overlay title in combat when the opponent paused mid-round"
+  },
+  "opponentPausedBody": "प्रतिद्वंद्वी ने अपना फ़ोन मोड़ा या बंद किया। उनके लौटने पर राउंड फिर शुरू होगा।",
+  "@opponentPausedBody": {
+    "description": "Overlay body in combat while the opponent is away"
+  },
+  "opponentAwayTooLongBody": "प्रतिद्वंद्वी एक मिनट से ज़्यादा समय से दूर हैं। जीत का दावा करें या इंतज़ार करें।",
+  "@opponentAwayTooLongBody": {
+    "description": "Overlay body once the opponent has been away over a minute"
+  },
+  "claimWin": "जीत का दावा करें",
+  "@claimWin": {
+    "description": "Button to claim the combat win after the opponent stayed away too long"
+  },
+  "opponentWasAway": "प्रतिद्वंद्वी बहुत देर तक दूर रहे",
+  "@opponentWasAway": {
+    "description": "Combat end reason: opponent stayed paused too long"
+  },
+  "youWereAway": "आप बहुत देर तक दूर रहे",
+  "@youWereAway": {
+    "description": "Combat end reason: this player stayed paused too long"
+  },
+  "tourChapterRegular": "क्लासिक",
+  "tourRuleRegularTypeBackResult": "सही — यह एक **पॉइंट** है!",
+  "theme": "थीम",
+  "themeTealGlow": "टील ग्लो",
+  "themeNeonArcade": "नियॉन आर्केड",
+  "themeClayToy": "क्ले टॉय",
+  "themeCosmic": "कॉस्मिक",
+  "themeRetroPixel": "रेट्रो पिक्सेल",
+  "themeBoldSwiss": "बोल्ड स्विस",
+  "themeDoodleNotebook": "डूडल नोटबुक",
+  "themeHoloHud": "होलो एचयूडी"
 }

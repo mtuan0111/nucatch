@@ -25,6 +25,9 @@ class CombatNavCubit extends Cubit<CombatNavState> {
   /// Navigate to restart confirmation screen
   void showRestartConfirmation() => emit(CombatRestartConfirmationState());
 
+  /// Navigate to the same-device "Pass & Play" local duel screen
+  void showLocalDuel() => emit(LocalDuelState());
+
   /// Reset to initial state
   void reset() => emit(CombatNavInitial());
 }

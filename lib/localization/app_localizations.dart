@@ -126,6 +126,192 @@ abstract class AppLocalizations {
   /// **'Instant Start'**
   String get instantStart;
 
+  /// Home screen hero greeting
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome!'**
+  String get welcome;
+
+  /// Home screen hero subtitle, under the welcome greeting
+  ///
+  /// In en, this message translates to:
+  /// **'Test your memory and math skills today!'**
+  String get tagline;
+
+  /// Home screen menu button: go choose a play mode
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// Home screen menu button: open the leaderboard
+  ///
+  /// In en, this message translates to:
+  /// **'Top score'**
+  String get topScore;
+
+  /// Home screen menu button: open app settings
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// Home screen menu button: open the about screen
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// Home screen menu button: quit the app
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exit;
+
+  /// Home screen footer version caption
+  ///
+  /// In en, this message translates to:
+  /// **'Version: {version}'**
+  String version(String version);
+
+  /// Home screen chip label: the player's best score
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get best;
+
+  /// Home screen chip label: the player's current level
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get level;
+
+  /// Gameplay screen cue text, shown below the number ring
+  ///
+  /// In en, this message translates to:
+  /// **'Catch it!'**
+  String get catchIt;
+
+  /// Gameplay screen HUD label for the player's current score
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get score;
+
+  /// Game Over screen hero title
+  ///
+  /// In en, this message translates to:
+  /// **'Game Over'**
+  String get gameOver;
+
+  /// Game Over screen: label before the correct answer
+  ///
+  /// In en, this message translates to:
+  /// **'The answer was'**
+  String get answerWas;
+
+  /// Game Over screen: fallback player name when none is set
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get anonymous;
+
+  /// Game Over screen: primary button that restarts the same mode/difficulty
+  ///
+  /// In en, this message translates to:
+  /// **'Play Again'**
+  String get playAgain;
+
+  /// Game Over screen: link button that opens difficulty selection
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty Setting'**
+  String get difficultySetting;
+
+  /// Title of the Gameplay screen's pause dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// Pause dialog: primary button that resumes the game
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// Pause dialog: sound toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get sound;
+
+  /// Pause dialog: vibration toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate'**
+  String get vibrate;
+
+  /// Pause dialog: button that restarts the current game
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get restart;
+
+  /// Pause dialog: button that returns to the main menu
+  ///
+  /// In en, this message translates to:
+  /// **'Main menu'**
+  String get mainMenu;
+
+  /// Difficulty screen subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how hard the numbers get'**
+  String get difficultySub;
+
+  /// Difficulty screen: short Easy card title (distinct from difficultyEasyTitle's "Easy Mode")
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get easy;
+
+  /// Difficulty screen: short Medium card title (distinct from difficultyMediumTitle's "Medium Mode")
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get medium;
+
+  /// Difficulty screen: short Hard card title (distinct from difficultyHardTitle's "Hard Mode")
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get hard;
+
+  /// Difficulty screen: short Extreme card title (distinct from difficultyExtremeTitle's "Extreme Mode")
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme'**
+  String get extreme;
+
+  /// Difficulty screen: short description on the Pick Right card
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the correct answer'**
+  String get pickRightDesc;
+
+  /// Top score screen: empty state when there are no recorded turns
+  ///
+  /// In en, this message translates to:
+  /// **'No scores yet'**
+  String get noScoresYet;
+
+  /// Badge shown on the difficulty the player used most recently (smart default)
+  ///
+  /// In en, this message translates to:
+  /// **'Last played'**
+  String get lastPlayedLabel;
+
   /// Prompt for user to select the game level
   ///
   /// In en, this message translates to:
@@ -147,7 +333,7 @@ abstract class AppLocalizations {
   /// Message indicating the correct answer
   ///
   /// In en, this message translates to:
-  /// **'The correct is'**
+  /// **'The answer was'**
   String get theCorrectIs;
 
   /// Prompt in Pick Right mode asking user to choose correct equation
@@ -165,7 +351,7 @@ abstract class AppLocalizations {
   /// Label for filter to show only user's own recorded scores
   ///
   /// In en, this message translates to:
-  /// **'Only show my recorded'**
+  /// **'Show only my scores'**
   String get onlyShowMyRecorded;
 
   /// Introduction content for the application
@@ -409,6 +595,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a room code to join an existing game'**
   String get joinRoomDescription;
+
+  /// Button for same-device split-screen Combat duel (tablet landscape only)
+  ///
+  /// In en, this message translates to:
+  /// **'Pass & Play'**
+  String get combatLocalDuel;
+
+  /// Description for the same-device split-screen Combat duel option
+  ///
+  /// In en, this message translates to:
+  /// **'Two players, one device — split the screen and duel side by side'**
+  String get combatLocalDuelDescription;
 
   /// Title for host room screen
   ///
@@ -794,6 +992,54 @@ abstract class AppLocalizations {
   /// **'Make sure devices are within 10 meters distance'**
   String get distanceWarning;
 
+  /// Duel menu dialog: sound toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Sound on'**
+  String get soundOn;
+
+  /// Duel menu dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menuTitle;
+
+  /// You Win screen: link button back to the main menu
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Menu'**
+  String get returnToMenu;
+
+  /// You Win screen: rematch button, combined "ready" + "play again"
+  ///
+  /// In en, this message translates to:
+  /// **'Ready – Play Again'**
+  String get readyPlayAgain;
+
+  /// Standalone ready-state label (ready-indicator circles, rematch avatars)
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get readyLabel;
+
+  /// Standalone waiting-state label (ready-indicator circles, rematch avatars)
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get waitingLabel;
+
+  /// Host Room screen: connection status once a guest is connected
+  ///
+  /// In en, this message translates to:
+  /// **'Connected via Bluetooth'**
+  String get connectedViaBluetooth;
+
+  /// Join Room screen: status while connecting to a selected host
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {name}...'**
+  String connectingTo(String name);
+
   /// Label for the tour button
   ///
   /// In en, this message translates to:
@@ -809,43 +1055,43 @@ abstract class AppLocalizations {
   /// Description for the welcome tour step
   ///
   /// In en, this message translates to:
-  /// **'Welcome! This quick tour will help you get started smoothly with **NuCatch**. We\'ll show you all the **main features** so you can dive right in and start playing. Let\'s begin!'**
+  /// **'A quick tour: first the **menu**, then a short **practice game**.\nYou can skip it anytime.'**
   String get tourWelcomeDesc;
 
   /// Title for the start button tour step
   ///
   /// In en, this message translates to:
-  /// **'Start - Begin Your Game'**
+  /// **'Start'**
   String get tourStartTitle;
 
   /// Description for the start button tour step
   ///
   /// In en, this message translates to:
-  /// **'Tap the **Start button** to begin. You\'ll then choose between **Solo Mode** for single-player mathematical challenges, or **Combat Mode** for real-time **Bluetooth** multiplayer battles. Let\'s explore both options!'**
+  /// **'Tap **Start** to choose how you want to play.'**
   String get tourStartDesc;
 
   /// Title for the instant start button tour step
   ///
   /// In en, this message translates to:
-  /// **'Instant Start - Quick Play'**
+  /// **'Instant Start'**
   String get tourInstantStartTitle;
 
   /// Description for the instant start button tour step
   ///
   /// In en, this message translates to:
-  /// **'Want to jump right in? Tap the **Instant Start button** to begin a solo game immediately with the same difficulty level you played last time. It\'s the fastest way to continue your progress!'**
+  /// **'Jump straight into a **Solo** game at the difficulty you played last.'**
   String get tourInstantStartDesc;
 
   /// Title for solo mode tour step
   ///
   /// In en, this message translates to:
-  /// **'Solo Mode - Play Alone'**
+  /// **'Two Ways to Play'**
   String get tourSoloTitle;
 
   /// Description for solo mode tour step
   ///
   /// In en, this message translates to:
-  /// **'In **Solo Mode**, challenge yourself with mathematical equations! Choose from **4 difficulty levels** (Easy to Extremely Hard). You start with **3 lives** - each wrong answer or timeout costs 1 life. **Higher difficulty** means more points! Now let\'s look at the multiplayer option.'**
+  /// **'**Solo Mode**: play alone and beat your best score.\n**Combat Mode**: challenge a friend nearby over **Bluetooth** — one creates a room, the other joins.'**
   String get tourSoloDesc;
 
   /// Title for combat mode tour step
@@ -887,13 +1133,13 @@ abstract class AppLocalizations {
   /// Title for leaderboard tour step
   ///
   /// In en, this message translates to:
-  /// **'Top Score - Leaderboards'**
+  /// **'More to Explore'**
   String get tourLeaderboardTitle;
 
   /// Description for leaderboard tour step
   ///
   /// In en, this message translates to:
-  /// **'Track your progress here! View **global rankings**, your **personal records**, and **statistics** including games played, win rate, accuracy, and scores by difficulty level. Compare with friends and see how you improve over time. Finally, let\'s visit Settings.'**
+  /// **'**Top score** shows the rankings.\n**Setting** changes your name, theme, sound and language.\n**About** explains the rules.\nNext up: a short **practice game**!'**
   String get tourLeaderboardDesc;
 
   /// Title for settings step
@@ -905,7 +1151,7 @@ abstract class AppLocalizations {
   /// Description for settings tour step
   ///
   /// In en, this message translates to:
-  /// **'Customize everything here! Change your **username**, select a **theme**, adjust **sound/music**, choose your **language**, and manage **privacy settings**. You can restart this tour anytime from here. That\'s it - you\'re ready to play!'**
+  /// **'Customize everything here! Change your **username**, select a **theme**, adjust **sound/music**, choose your **language**, and manage **privacy settings**. You can restart this tour anytime from here. One last menu stop: **History & Rules**.'**
   String get tourSettingsDesc;
 
   /// Title for about tour step
@@ -917,7 +1163,7 @@ abstract class AppLocalizations {
   /// Description for about tour step
   ///
   /// In en, this message translates to:
-  /// **'Discover the ancient legend behind the tower and learn the rules of the game.'**
+  /// **'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.'**
   String get tourAboutDesc;
 
   /// Next button in tour
@@ -956,11 +1202,767 @@ abstract class AppLocalizations {
   /// **'Tour has been reset. Return to the main menu to start.'**
   String get tourResetMessage;
 
+  /// In-game tutorial: regular mode welcome title
+  ///
+  /// In en, this message translates to:
+  /// **'Regular Mode'**
+  String get tourRuleRegularWelcomeTitle;
+
+  /// In-game tutorial: regular mode welcome description
+  ///
+  /// In en, this message translates to:
+  /// **'Memorize the number, then type it back before time runs out.\nYou have **3 lives** — lose them all and the game ends.'**
+  String get tourRuleRegularWelcomeDesc;
+
+  /// In-game tutorial: lives title
+  ///
+  /// In en, this message translates to:
+  /// **'Your Lives'**
+  String get tourRuleRegularLivesTitle;
+
+  /// In-game tutorial: lives description
+  ///
+  /// In en, this message translates to:
+  /// **'You start with **3 lives**. Losing all of them ends the game — so play carefully!'**
+  String get tourRuleRegularLivesDesc;
+
+  /// In-game tutorial: memorize step title
+  ///
+  /// In en, this message translates to:
+  /// **'Memorize It'**
+  String get tourRuleRegularMemorizeTitle;
+
+  /// In-game tutorial: memorize step description
+  ///
+  /// In en, this message translates to:
+  /// **'Watch closely — the number flashes on screen for just a moment before it hides.'**
+  String get tourRuleRegularMemorizeDesc;
+
+  /// In-game tutorial: type back step title
+  ///
+  /// In en, this message translates to:
+  /// **'Type It Back'**
+  String get tourRuleRegularTypeBackTitle;
+
+  /// In-game tutorial: type back step description
+  ///
+  /// In en, this message translates to:
+  /// **'Now tap the digit you just saw on the keypad.'**
+  String get tourRuleRegularTypeBackDesc;
+
+  /// In-game tutorial: scoring step title
+  ///
+  /// In en, this message translates to:
+  /// **'Nice!'**
+  String get tourRuleRegularScoringTitle;
+
+  /// In-game tutorial: scoring step description
+  ///
+  /// In en, this message translates to:
+  /// **'Keep answering correctly to earn points.'**
+  String get tourRuleRegularScoringDesc;
+
+  /// In-game tutorial: scoring result beat
+  ///
+  /// In en, this message translates to:
+  /// **'You just earned a point! Every correct answer adds to your score.'**
+  String get tourRuleRegularScoringResult;
+
+  /// In-game tutorial: timer step title
+  ///
+  /// In en, this message translates to:
+  /// **'Beat the Clock'**
+  String get tourRuleRegularTimerTitle;
+
+  /// In-game tutorial: timer step description
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the timer bar — if it runs out before you finish typing, you\'ll lose a life.'**
+  String get tourRuleRegularTimerDesc;
+
+  /// In-game tutorial: timer result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Time\'s up! Running out of time costs you a life, just like a wrong tap.'**
+  String get tourRuleRegularTimerResult;
+
+  /// In-game tutorial: reset step title
+  ///
+  /// In en, this message translates to:
+  /// **'Need a New One?'**
+  String get tourRuleRegularResetTitle;
+
+  /// In-game tutorial: reset step description
+  ///
+  /// In en, this message translates to:
+  /// **'Tap **Reset** to skip a tricky challenge for a fresh one — but it always costs a life.'**
+  String get tourRuleRegularResetDesc;
+
+  /// In-game tutorial: level up step title
+  ///
+  /// In en, this message translates to:
+  /// **'Leveling Up'**
+  String get tourRuleRegularLevelUpTitle;
+
+  /// In-game tutorial: level up step description
+  ///
+  /// In en, this message translates to:
+  /// **'Answer enough turns correctly and you\'ll level up.'**
+  String get tourRuleRegularLevelUpDesc;
+
+  /// In-game tutorial: level up result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Level up! Numbers get a little harder from here.\nFinish a level without losing a life to earn a **bonus life**.'**
+  String get tourRuleRegularLevelUpResult;
+
+  /// In-game tutorial: game over step title
+  ///
+  /// In en, this message translates to:
+  /// **'Game Over'**
+  String get tourRuleRegularGameOverTitle;
+
+  /// In-game tutorial: game over step description
+  ///
+  /// In en, this message translates to:
+  /// **'With only 1 life left, one more miss ends the game for real. Watch what happens.'**
+  String get tourRuleRegularGameOverDesc;
+
+  /// In-game tutorial: regular mode wrap-up title
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s Regular Mode!'**
+  String get tourRuleRegularWrapUpTitle;
+
+  /// In-game tutorial: regular mode wrap-up description
+  ///
+  /// In en, this message translates to:
+  /// **'Now let\'s try Pick Right mode — a different way to play.'**
+  String get tourRuleRegularWrapUpDesc;
+
+  /// In-game tutorial: pick right welcome title
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Right Mode'**
+  String get tourRulePickRightWelcomeTitle;
+
+  /// In-game tutorial: pick right welcome description
+  ///
+  /// In en, this message translates to:
+  /// **'Here you don\'t type — tap the **right answer**.\nThe other choices are decoys.'**
+  String get tourRulePickRightWelcomeDesc;
+
+  /// In-game tutorial: pick right options title
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Wisely'**
+  String get tourRulePickRightOptionsTitle;
+
+  /// In-game tutorial: pick right options description
+  ///
+  /// In en, this message translates to:
+  /// **'One of these is correct — the others are decoys.'**
+  String get tourRulePickRightOptionsDesc;
+
+  /// In-game tutorial: pick right correct step title
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the Right One'**
+  String get tourRulePickRightCorrectTitle;
+
+  /// In-game tutorial: pick right correct step description
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button you think is correct.'**
+  String get tourRulePickRightCorrectDesc;
+
+  /// In-game tutorial: pick right correct result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Correct! You earned a point.'**
+  String get tourRulePickRightCorrectResult;
+
+  /// In-game tutorial: pick right wrong step title
+  ///
+  /// In en, this message translates to:
+  /// **'Oops!'**
+  String get tourRulePickRightWrongTitle;
+
+  /// In-game tutorial: pick right wrong step description
+  ///
+  /// In en, this message translates to:
+  /// **'This time, try tapping a different button.'**
+  String get tourRulePickRightWrongDesc;
+
+  /// In-game tutorial: pick right wrong result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong pick — the correct answer is highlighted, and you lose a life.'**
+  String get tourRulePickRightWrongResult;
+
+  /// In-game tutorial: pick right timer step title
+  ///
+  /// In en, this message translates to:
+  /// **'This Timer\'s Faster'**
+  String get tourRulePickRightTimerTitle;
+
+  /// In-game tutorial: pick right timer step description
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Right mode\'s timer runs out quickly. Watch what happens if you\'re too slow.'**
+  String get tourRulePickRightTimerDesc;
+
+  /// In-game tutorial: pick right timer result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Time\'s up again — with no lives left, that\'s Game Over.'**
+  String get tourRulePickRightTimerResult;
+
+  /// In-game tutorial: pick right wrap-up title
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s Pick Right!'**
+  String get tourRulePickRightWrapUpTitle;
+
+  /// In-game tutorial: pick right wrap-up description
+  ///
+  /// In en, this message translates to:
+  /// **'Now let\'s try Combat Mode — where you play against a real opponent.'**
+  String get tourRulePickRightWrapUpDesc;
+
+  /// In-game tutorial: combat welcome title
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Combat'**
+  String get tourRuleCombatWelcomeTitle;
+
+  /// In-game tutorial: combat welcome description
+  ///
+  /// In en, this message translates to:
+  /// **'You and an opponent take turns.\nThis badge shows **whose turn** it is — as host, you go first.'**
+  String get tourRuleCombatWelcomeDesc;
+
+  /// In-game tutorial: combat turn order title
+  ///
+  /// In en, this message translates to:
+  /// **'Whose Turn Is It?'**
+  String get tourRuleCombatTurnOrderTitle;
+
+  /// In-game tutorial: combat turn order description
+  ///
+  /// In en, this message translates to:
+  /// **'This badge shows whose turn it is. As host, you go first.'**
+  String get tourRuleCombatTurnOrderDesc;
+
+  /// In-game tutorial: combat your turn title
+  ///
+  /// In en, this message translates to:
+  /// **'Your Turn'**
+  String get tourRuleCombatYourTurnTitle;
+
+  /// In-game tutorial: combat your turn description
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the digit shown to complete your turn.'**
+  String get tourRuleCombatYourTurnDesc;
+
+  /// In-game tutorial: combat opponent turn title
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent\'s Turn'**
+  String get tourRuleCombatOpponentTurnTitle;
+
+  /// In-game tutorial: combat opponent turn description
+  ///
+  /// In en, this message translates to:
+  /// **'Now watch — your opponent takes their turn.'**
+  String get tourRuleCombatOpponentTurnDesc;
+
+  /// In-game tutorial: combat opponent turn result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Your opponent answered correctly! The turn comes right back to you.'**
+  String get tourRuleCombatOpponentTurnResult;
+
+  /// In-game tutorial: combat opponent life lost title
+  ///
+  /// In en, this message translates to:
+  /// **'A Life Lost'**
+  String get tourRuleCombatOpponentLifeLostTitle;
+
+  /// In-game tutorial: combat opponent life lost description
+  ///
+  /// In en, this message translates to:
+  /// **'Watch what happens when your opponent misses a tap.'**
+  String get tourRuleCombatOpponentLifeLostDesc;
+
+  /// In-game tutorial: combat opponent life lost result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Your opponent lost a life — you\'ll see their life count drop, just like yours would.'**
+  String get tourRuleCombatOpponentLifeLostResult;
+
+  /// In-game tutorial: combat timer title
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone Has a Timer'**
+  String get tourRuleCombatTimerTitle;
+
+  /// In-game tutorial: combat timer description
+  ///
+  /// In en, this message translates to:
+  /// **'Your timer works the same way here — miss it and you lose a life too.'**
+  String get tourRuleCombatTimerDesc;
+
+  /// In-game tutorial: combat timer result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Time\'s up! Losing a life in Combat works just like Solo mode.'**
+  String get tourRuleCombatTimerResult;
+
+  /// In-game tutorial: combat win title
+  ///
+  /// In en, this message translates to:
+  /// **'Victory!'**
+  String get tourRuleCombatWinTitle;
+
+  /// In-game tutorial: combat win description
+  ///
+  /// In en, this message translates to:
+  /// **'Watch what happens when your opponent runs out of lives.'**
+  String get tourRuleCombatWinDesc;
+
+  /// In-game tutorial: combat win result beat
+  ///
+  /// In en, this message translates to:
+  /// **'You win! Running your opponent out of lives ends the match in your favor.'**
+  String get tourRuleCombatWinResult;
+
+  /// In-game tutorial: combat wrap-up title
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorial Complete!'**
+  String get tourRuleCombatWrapUpTitle;
+
+  /// In-game tutorial: combat wrap-up description
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s everything — Solo, Pick Right, and Combat. Good luck out there!'**
+  String get tourRuleCombatWrapUpDesc;
+
+  /// In-game tutorial: local duel welcome title
+  ///
+  /// In en, this message translates to:
+  /// **'Pass & Play, Same Device'**
+  String get tourRuleLocalDuelWelcomeTitle;
+
+  /// In-game tutorial: local duel welcome description
+  ///
+  /// In en, this message translates to:
+  /// **'No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.'**
+  String get tourRuleLocalDuelWelcomeDesc;
+
+  /// In-game tutorial: local duel tap title
+  ///
+  /// In en, this message translates to:
+  /// **'Your Turn, Your Side'**
+  String get tourRuleLocalDuelTapTitle;
+
+  /// In-game tutorial: local duel tap description
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your target on your own keypad, just like Combat — your opponent\'s half stays untouched.'**
+  String get tourRuleLocalDuelTapDesc;
+
+  /// In-game tutorial: local duel tap result beat
+  ///
+  /// In en, this message translates to:
+  /// **'Correct! Your score ticks up on your own half of the screen.'**
+  String get tourRuleLocalDuelTapResult;
+
+  /// In-game tutorial: local duel rematch title
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for Round Two?'**
+  String get tourRuleLocalDuelRematchTitle;
+
+  /// In-game tutorial: local duel rematch description
+  ///
+  /// In en, this message translates to:
+  /// **'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.'**
+  String get tourRuleLocalDuelRematchDesc;
+
+  /// In-game tutorial: local duel wrap-up title
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorial Complete!'**
+  String get tourRuleLocalDuelWrapUpTitle;
+
+  /// In-game tutorial: local duel wrap-up description
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!'**
+  String get tourRuleLocalDuelWrapUpDesc;
+
   /// Greeting message on the main menu
   ///
   /// In en, this message translates to:
   /// **'Test your memory and math skills today!'**
   String get menuGreeting;
+
+  /// Settings section header for the signed-in account
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSectionTitle;
+
+  /// Title of the sign-in sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// Explains why signing in is worth it
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your scores and rank safe — sign in to carry them to a new device.'**
+  String get signInSubtitle;
+
+  /// Google sign-in button label
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInWithGoogle;
+
+  /// Apple sign-in button label
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get signInWithApple;
+
+  /// Sign out button label
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// Shows which account is signed in
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {account}'**
+  String signedInAs(String account);
+
+  /// Shown when the session is still anonymous
+  ///
+  /// In en, this message translates to:
+  /// **'Playing as guest'**
+  String get playingAsGuest;
+
+  /// Button that opens the sign-in sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInAction;
+
+  /// Toast after a guest session is upgraded in place
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. Your scores are now saved to your account.'**
+  String get linkSuccessMessage;
+
+  /// Title of the account-conflict dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Account already in use'**
+  String get linkConflictTitle;
+
+  /// Explains that switching abandons guest progress
+  ///
+  /// In en, this message translates to:
+  /// **'This account already exists. Switching to it will leave your current guest scores behind.'**
+  String get linkConflictMessage;
+
+  /// Confirm switching to the existing account
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account'**
+  String get linkConflictSwitch;
+
+  /// Generic auth failure
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed. Please try again.'**
+  String get authError;
+
+  /// User dismissed the provider sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in cancelled.'**
+  String get authErrorCancelled;
+
+  /// No usable network connection
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your network and try again.'**
+  String get authErrorNetwork;
+
+  /// Firebase rejected the provider token
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was rejected. Please try again.'**
+  String get authErrorCredentialRejected;
+
+  /// Provider not configured/enabled
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is not available right now.'**
+  String get authErrorProviderDisabled;
+
+  /// Apple sign-in unavailable on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple is not available on this device.'**
+  String get authErrorAppleUnavailable;
+
+  /// Rate limited
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get authErrorTooManyRequests;
+
+  /// Provider already linked to this account
+  ///
+  /// In en, this message translates to:
+  /// **'This account is already linked.'**
+  String get authErrorAlreadyLinked;
+
+  /// Account disabled by an administrator
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled.'**
+  String get authErrorAccountDisabled;
+
+  /// Identity belongs to an account with another provider
+  ///
+  /// In en, this message translates to:
+  /// **'That email is already used by another sign-in method.'**
+  String get authErrorAccountExistsDifferentCredential;
+
+  /// Identity already belongs to another account
+  ///
+  /// In en, this message translates to:
+  /// **'This account already belongs to someone else.'**
+  String get authErrorLinkConflict;
+
+  /// Overlay title in combat when the opponent paused mid-round
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent paused'**
+  String get opponentPausedTitle;
+
+  /// Overlay body in combat while the opponent is away
+  ///
+  /// In en, this message translates to:
+  /// **'They folded or closed their phone. The round resumes when they\'re back.'**
+  String get opponentPausedBody;
+
+  /// Overlay body once the opponent has been away over a minute
+  ///
+  /// In en, this message translates to:
+  /// **'They\'ve been away for over a minute. Claim the win, or keep waiting.'**
+  String get opponentAwayTooLongBody;
+
+  /// Button to claim the combat win after the opponent stayed away too long
+  ///
+  /// In en, this message translates to:
+  /// **'Claim win'**
+  String get claimWin;
+
+  /// Combat end reason: opponent stayed paused too long
+  ///
+  /// In en, this message translates to:
+  /// **'Opponent was away too long'**
+  String get opponentWasAway;
+
+  /// Combat end reason: this player stayed paused too long
+  ///
+  /// In en, this message translates to:
+  /// **'You were away too long'**
+  String get youWereAway;
+
+  /// Tour progress label for the Regular-mode practice part
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get tourChapterRegular;
+
+  /// Result beat after the player taps the digit correctly
+  ///
+  /// In en, this message translates to:
+  /// **'Correct — that\'s a **point**!'**
+  String get tourRuleRegularTypeBackResult;
+
+  /// Settings screen: username field label
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// Settings screen: font size slider label
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get fontSize;
+
+  /// Settings screen: theme dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// Settings screen: theme option label — Teal Glow
+  ///
+  /// In en, this message translates to:
+  /// **'Teal Glow'**
+  String get themeTealGlow;
+
+  /// Settings screen: theme option label — Neon Arcade
+  ///
+  /// In en, this message translates to:
+  /// **'Neon Arcade'**
+  String get themeNeonArcade;
+
+  /// Settings screen: theme option label — Clay Toy
+  ///
+  /// In en, this message translates to:
+  /// **'Clay Toy'**
+  String get themeClayToy;
+
+  /// Settings screen: theme option label — Cosmic
+  ///
+  /// In en, this message translates to:
+  /// **'Cosmic'**
+  String get themeCosmic;
+
+  /// Settings screen: theme option label — Retro Pixel
+  ///
+  /// In en, this message translates to:
+  /// **'Retro Pixel'**
+  String get themeRetroPixel;
+
+  /// Settings screen: theme option label — Bold Swiss
+  ///
+  /// In en, this message translates to:
+  /// **'Bold Swiss'**
+  String get themeBoldSwiss;
+
+  /// Settings screen: theme option label — Doodle Notebook
+  ///
+  /// In en, this message translates to:
+  /// **'Doodle Notebook'**
+  String get themeDoodleNotebook;
+
+  /// Settings screen: theme option label — Holo HUD
+  ///
+  /// In en, this message translates to:
+  /// **'Holo HUD'**
+  String get themeHoloHud;
+
+  /// Settings screen: volume slider label
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
+
+  /// Settings screen: language dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// About screen: thank-you section title
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for playing'**
+  String get thankYou;
+
+  /// About screen: author section title and label
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get authorName;
+
+  /// About screen: updates section title
+  ///
+  /// In en, this message translates to:
+  /// **'App Updates'**
+  String get appUpdates;
+
+  /// About screen: button that checks for a new app version
+  ///
+  /// In en, this message translates to:
+  /// **'Check for Updates'**
+  String get checkForUpdates;
+
+  /// About screen: update status text before any check has run
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button below to check for app updates.'**
+  String get tapToCheckUpdates;
+
+  /// About screen: update status text while a check is in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get checkingForUpdates;
+
+  /// About screen: update status text when no update is available
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using the latest version!'**
+  String get usingLatestVersion;
+
+  /// About screen: update status text when an update is available
+  ///
+  /// In en, this message translates to:
+  /// **'New version {version} is available! {forceMessage}'**
+  String newVersionAvailable(String version, String forceMessage);
+
+  /// About screen: appended to newVersionAvailable when the update is forced
+  ///
+  /// In en, this message translates to:
+  /// **'This update is required.'**
+  String get thisUpdateRequired;
+
+  /// About screen: update status text when the check fails
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to check for updates. {error}'**
+  String unableToCheckUpdates(String error);
+
+  /// About screen: default error message fallback
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again later.'**
+  String get tryAgainLater;
+
+  /// About screen: update status text when the player dismissed an update
+  ///
+  /// In en, this message translates to:
+  /// **'Update available but postponed.'**
+  String get updatePostponed;
+
+  /// About screen: social/share section title
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with us'**
+  String get connectWithUs;
+
+  /// About screen: share button label
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
 }
 
 class _AppLocalizationsDelegate

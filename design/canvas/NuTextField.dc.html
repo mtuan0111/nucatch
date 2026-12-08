@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuTextField</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<label class="nu-row" style="gap:var(--nu-space-3); font-family:var(--nu-font-ui); font-size:var(--md-sys-typescale-label-large-size); color:var(--md-sys-color-on-surface)">
+<span style="min-width:72px">{{label}}</span>
+<span class="nu-field nu-grow"><input type="text" placeholder="{{placeholder}}"><dc-import name="NuIcon" icon="pencil" size="16" color="var(--md-sys-color-on-surface-variant)" hint-size="16px,16px"></dc-import></span>
+</label>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label":{"editor":"text","default":"Text Field"},"placeholder":{"editor":"text","default":"Anonymous"},"$preview":{"width":280,"height":40}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { label: this.props.label ?? 'Text Field', placeholder: this.props.placeholder ?? 'Anonymous' };
+  }
+}
+</script>
+</body>
+</html>

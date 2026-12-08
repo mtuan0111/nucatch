@@ -537,21 +537,21 @@
   },
   "tourButtonLabel": "Mulai Tur",
   "tourWelcomeTitle": "Selamat datang di NuCatch!",
-  "tourWelcomeDesc": "Selamat datang! Tur singkat ini akan membantu Anda memulai **NuCatch** dengan lancar. Kami akan menunjukkan semua **fitur utama** agar Anda bisa langsung bermain.",
-  "tourStartTitle": "Mulai - Mulai Permainan",
-  "tourStartDesc": "Ketuk **tombol Mulai**. Anda akan memilih antara **Mode Solo** untuk tantangan matematika individu, atau **Mode Tempur** untuk pertarungan multipemain via **Bluetooth**.",
+  "tourWelcomeDesc": "Tur singkat: pertama **menu**, lalu **permainan latihan** singkat.\nKamu bisa melewatinya kapan saja.",
+  "tourStartTitle": "Mulai",
+  "tourStartDesc": "Ketuk **Mulai** untuk memilih cara bermain.",
   "tourInstantStartTitle": "Mulai Instan",
-  "tourInstantStartDesc": "Ketuk tombol **Mulai Instan** untuk memulai game solo langsung menggunakan tingkat kesulitan yang sama dengan saat terakhir bermain. Cara tercepat melanjutkan progres permainan Anda!",
-  "tourSoloTitle": "Mode Solo",
-  "tourSoloDesc": "Tantang diri Anda di **Mode Solo**. Pilih dari **4 tingkat kesulitan**. Anda mulai dengan **3 nyawa** - setiap salah jawab/habis waktu mengurangi 1 nyawa. **Kesulitan tinggi** = poin lebih besar!",
+  "tourInstantStartDesc": "Langsung main **Solo** dengan tingkat kesulitan terakhir yang kamu mainkan.",
+  "tourSoloTitle": "Dua Cara Bermain",
+  "tourSoloDesc": "**Mode Solo**: bermain sendiri dan kalahkan skor terbaikmu.\n**Mode Pertarungan**: tantang teman di dekatmu lewat **Bluetooth** — satu membuat ruangan, yang lain bergabung.",
   "tourCombatTitle": "Mode Tempur - Multiplayer Bluetooth",
   "tourCombatDesc": "**Mode Tempur** via **Bluetooth** melawan teman! **Dua pemain** bergantian menjawab - **tanpa WiFi**, hanya harus berada dalam jarak **10 meter**.",
   "tourCreateRoomTitle": "Mode Tempur → Buat Ruang",
   "tourCreateRoomDesc": "**Buat Ruang** menjadikan Anda **Host**. Setelah izinkan Bluetooth, tunggu teman bergabung lalu pilih **kesulitan**. Anda main pertama.",
   "tourJoinRoomTitle": "Mode Tempur → Gabung Ruang",
   "tourJoinRoomDesc": "**Gabung Ruang** menjadikan Anda **Tamu**. Pindai ruang sekitar, pilih lalu ketuk **Siap**. Anda main kedua.",
-  "tourLeaderboardTitle": "Papan Peringkat",
-  "tourLeaderboardDesc": "Lacak kemajuan Anda! Lihat **peringkat global**, **rekor pribadi**, dan **statistik**. Bandingkan dengan teman.",
+  "tourLeaderboardTitle": "Jelajahi Lebih Banyak",
+  "tourLeaderboardDesc": "**Skor Tertinggi** menampilkan peringkat.\n**Pengaturan** untuk mengubah nama, tema, suara, dan bahasa.\n**Tentang** menjelaskan aturannya.\nBerikutnya: **permainan latihan** singkat!",
   "tourSettingsTitle": "Pengaturan",
   "tourSettingsDesc": "Sesuaikan semuanya! Ubah **nama pengguna**, **tema**, **suara**, **bahasa**. Anda bisa ulangi tur ini kapan saja di sini.",
   "tourNext": "Lanjut",
@@ -562,10 +562,213 @@
   "confirmRestart": "Apakah Anda yakin ingin mengulang permainan?",
   "tourRestartFromSettings": "Ulangi Tur",
   "tourResetMessage": "Tur diatur ulang. Kembali ke menu utama untuk mulai.",
+  "tourRuleRegularWelcomeTitle": "Mode Klasik",
+  "tourRuleRegularWelcomeDesc": "Hafalkan angkanya, lalu ketik kembali sebelum waktu habis.\nKamu punya **3 nyawa** — jika semuanya habis, permainan berakhir.",
+  "tourRuleRegularLivesTitle": "Nyawamu",
+  "tourRuleRegularLivesDesc": "Kamu mulai dengan **3 nyawa**. Kehilangan semuanya mengakhiri permainan — jadi bermainlah dengan hati-hati!",
+  "tourRuleRegularMemorizeTitle": "Hafalkan",
+  "tourRuleRegularMemorizeDesc": "Perhatikan baik-baik — angkanya berkedip di layar sesaat sebelum bersembunyi.",
+  "tourRuleRegularTypeBackTitle": "Ketik Kembali",
+  "tourRuleRegularTypeBackDesc": "Sekarang ketuk angka yang baru saja kamu lihat di papan tombol.",
+  "tourRuleRegularScoringTitle": "Bagus!",
+  "tourRuleRegularScoringDesc": "Terus jawab dengan benar untuk mendapatkan poin.",
+  "tourRuleRegularScoringResult": "Kamu baru saja mendapatkan satu poin! Setiap jawaban benar menambah skormu.",
+  "tourRuleRegularTimerTitle": "Kalahkan Waktu",
+  "tourRuleRegularTimerDesc": "Perhatikan bilah waktu — jika habis sebelum kamu selesai mengetik, kamu akan kehilangan satu nyawa.",
+  "tourRuleRegularTimerResult": "Waktu habis! Kehabisan waktu akan mengorbankan satu nyawa, sama seperti salah ketuk.",
+  "tourRuleRegularResetTitle": "Butuh yang Baru?",
+  "tourRuleRegularResetDesc": "Ketuk **Reset** untuk melewati tantangan sulit dan mendapatkan yang baru — tapi selalu butuh satu nyawa.",
+  "tourRuleRegularLevelUpTitle": "Naik Level",
+  "tourRuleRegularLevelUpDesc": "Jawab beberapa giliran dengan benar dan kamu akan naik level.",
+  "tourRuleRegularLevelUpResult": "Naik level! Angka-angka menjadi sedikit lebih sulit dari sini.\nSelesaikan level tanpa kehilangan nyawa untuk mendapatkan **nyawa bonus**.",
+  "tourRuleRegularGameOverTitle": "Permainan Berakhir",
+  "tourRuleRegularGameOverDesc": "Dengan hanya sisa 1 nyawa, satu kesalahan lagi akan benar-benar mengakhiri permainan. Lihat apa yang terjadi.",
+  "tourRuleRegularWrapUpTitle": "Itu Mode Klasik!",
+  "tourRuleRegularWrapUpDesc": "Sekarang mari kita coba mode Pilih Benar — cara bermain yang berbeda.",
+  "tourRulePickRightWelcomeTitle": "Mode Pilih Benar",
+  "tourRulePickRightWelcomeDesc": "Di sini kamu tidak mengetik — ketuk **jawaban yang benar**.\nPilihan lainnya hanyalah jebakan.",
+  "tourRulePickRightOptionsTitle": "Pilih dengan cermat",
+  "tourRulePickRightOptionsDesc": "Salah satunya benar — yang lain hanyalah jebakan.",
+  "tourRulePickRightCorrectTitle": "Ketuk yang Benar",
+  "tourRulePickRightCorrectDesc": "Ketuk tombol yang menurutmu benar.",
+  "tourRulePickRightCorrectResult": "Benar! Kamu mendapatkan satu poin.",
+  "tourRulePickRightWrongTitle": "Ups!",
+  "tourRulePickRightWrongDesc": "Kali ini, coba ketuk tombol yang berbeda.",
+  "tourRulePickRightWrongResult": "Pilihan salah — jawaban yang benar disorot, dan kamu kehilangan satu nyawa.",
+  "tourRulePickRightTimerTitle": "Waktu Lebih Cepat",
+  "tourRulePickRightTimerDesc": "Waktu di mode Pilih Benar cepat habis. Lihat apa yang terjadi jika kamu terlalu lambat.",
+  "tourRulePickRightTimerResult": "Waktu habis lagi — tanpa nyawa yang tersisa, Permainan Berakhir.",
+  "tourRulePickRightWrapUpTitle": "Itu Pilih Benar!",
+  "tourRulePickRightWrapUpDesc": "Sekarang mari kita coba Mode Pertarungan — di mana kamu bermain melawan lawan sungguhan.",
+  "tourRuleCombatWelcomeTitle": "Selamat Datang di Pertarungan",
+  "tourRuleCombatWelcomeDesc": "Kamu dan lawan bergiliran.\nLencana ini menunjukkan **giliran siapa** — sebagai host, kamu mulai duluan.",
+  "tourRuleCombatTurnOrderTitle": "Giliran Siapa?",
+  "tourRuleCombatTurnOrderDesc": "Lencana ini menunjukkan giliran siapa. Sebagai host, kamu mulai duluan.",
+  "tourRuleCombatYourTurnTitle": "Giliran Anda",
+  "tourRuleCombatYourTurnDesc": "Ketuk angka yang ditampilkan untuk menyelesaikan giliranmu.",
+  "tourRuleCombatOpponentTurnTitle": "Giliran Lawan",
+  "tourRuleCombatOpponentTurnDesc": "Sekarang perhatikan — lawanmu mengambil giliran mereka.",
+  "tourRuleCombatOpponentTurnResult": "Lawanmu menjawab dengan benar! Giliran langsung kembali padamu.",
+  "tourRuleCombatOpponentLifeLostTitle": "Satu Nyawa Hilang",
+  "tourRuleCombatOpponentLifeLostDesc": "Lihat apa yang terjadi saat lawanmu salah ketuk.",
+  "tourRuleCombatOpponentLifeLostResult": "Lawanmu kehilangan satu nyawa — kamu akan melihat jumlah nyawanya berkurang, sama seperti nyawamu.",
+  "tourRuleCombatTimerTitle": "Semua Punya Timer",
+  "tourRuleCombatTimerDesc": "Timermu bekerja sama di sini — lewatkan dan kamu juga kehilangan satu nyawa.",
+  "tourRuleCombatTimerResult": "Waktu habis! Kehilangan nyawa di Pertarungan sama seperti di Mode Solo.",
+  "tourRuleCombatWinTitle": "Kemenangan!",
+  "tourRuleCombatWinDesc": "Lihat apa yang terjadi saat lawanmu kehabisan nyawa.",
+  "tourRuleCombatWinResult": "Anda Menang! Menghabiskan nyawa lawanmu akan mengakhiri pertandingan untuk kemenanganmu.",
+  "tourRuleCombatWrapUpTitle": "Tutorial Selesai!",
+  "tourRuleCombatWrapUpDesc": "Itu saja semuanya — Mode Solo, Pilih Benar, dan Pertarungan. Semoga berhasil!",
+  "tourRuleLocalDuelWelcomeTitle": "Pass & Play, Same Device",
+  "tourRuleLocalDuelWelcomeDesc": "No second phone needed — you and a friend share this one screen, each with your own keypad and scoreboard.",
+  "tourRuleLocalDuelTapTitle": "Your Turn, Your Side",
+  "tourRuleLocalDuelTapDesc": "Tap your target on your own keypad, just like Combat — your opponent's half stays untouched.",
+  "tourRuleLocalDuelTapResult": "Correct! Your score ticks up on your own half of the screen.",
+  "tourRuleLocalDuelRematchTitle": "Ready for Round Two?",
+  "tourRuleLocalDuelRematchDesc": "When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you're both ready.",
+  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
   "pickRightTitle": "Pilih Benar",
   "pickRightDescription": "Pilih persamaan yang benar! Permainan ketangkasan waktu 5 detik.",
-  "menuGreeting": "Test your memory and math skills today!",
+  "menuGreeting": "Uji ingatan dan kemampuan matematikamu hari ini!",
   "@menuGreeting": {
     "description": "Greeting message on the main menu"
-  }
+  },
+  "accountSectionTitle": "Akun",
+  "@accountSectionTitle": {
+    "description": "Settings section header for the signed-in account"
+  },
+  "signInTitle": "Masuk",
+  "@signInTitle": {
+    "description": "Title of the sign-in sheet"
+  },
+  "signInSubtitle": "Amankan skor dan peringkatmu — masuk untuk membawanya ke perangkat baru.",
+  "@signInSubtitle": {
+    "description": "Explains why signing in is worth it"
+  },
+  "signInWithGoogle": "Lanjutkan dengan Google",
+  "@signInWithGoogle": {
+    "description": "Google sign-in button label"
+  },
+  "signInWithApple": "Lanjutkan dengan Apple",
+  "@signInWithApple": {
+    "description": "Apple sign-in button label"
+  },
+  "signOut": "Keluar",
+  "@signOut": {
+    "description": "Sign out button label"
+  },
+  "signedInAs": "Masuk sebagai {account}",
+  "@signedInAs": {
+    "description": "Shows which account is signed in",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "playingAsGuest": "Bermain sebagai tamu",
+  "@playingAsGuest": {
+    "description": "Shown when the session is still anonymous"
+  },
+  "signInAction": "Masuk",
+  "@signInAction": {
+    "description": "Button that opens the sign-in sheet"
+  },
+  "linkSuccessMessage": "Berhasil masuk. Skormu kini tersimpan di akunmu.",
+  "@linkSuccessMessage": {
+    "description": "Toast after a guest session is upgraded in place"
+  },
+  "linkConflictTitle": "Akun sudah digunakan",
+  "@linkConflictTitle": {
+    "description": "Title of the account-conflict dialog"
+  },
+  "linkConflictMessage": "Akun ini sudah ada. Beralih ke akun tersebut akan meninggalkan skor tamu saat ini.",
+  "@linkConflictMessage": {
+    "description": "Explains that switching abandons guest progress"
+  },
+  "linkConflictSwitch": "Ganti akun",
+  "@linkConflictSwitch": {
+    "description": "Confirm switching to the existing account"
+  },
+  "authError": "Gagal masuk. Silakan coba lagi.",
+  "@authError": {
+    "description": "Generic auth failure"
+  },
+  "authErrorCancelled": "Proses masuk dibatalkan.",
+  "@authErrorCancelled": {
+    "description": "User dismissed the provider sheet"
+  },
+  "authErrorNetwork": "Tidak ada koneksi. Periksa jaringanmu lalu coba lagi.",
+  "@authErrorNetwork": {
+    "description": "No usable network connection"
+  },
+  "authErrorCredentialRejected": "Proses masuk ditolak. Silakan coba lagi.",
+  "@authErrorCredentialRejected": {
+    "description": "Firebase rejected the provider token"
+  },
+  "authErrorProviderDisabled": "Metode masuk ini belum tersedia saat ini.",
+  "@authErrorProviderDisabled": {
+    "description": "Provider not configured/enabled"
+  },
+  "authErrorAppleUnavailable": "Masuk dengan Apple tidak tersedia di perangkat ini.",
+  "@authErrorAppleUnavailable": {
+    "description": "Apple sign-in unavailable on this device"
+  },
+  "authErrorTooManyRequests": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+  "@authErrorTooManyRequests": {
+    "description": "Rate limited"
+  },
+  "authErrorAlreadyLinked": "Akun ini sudah tertaut.",
+  "@authErrorAlreadyLinked": {
+    "description": "Provider already linked to this account"
+  },
+  "authErrorAccountDisabled": "Akun ini telah dinonaktifkan.",
+  "@authErrorAccountDisabled": {
+    "description": "Account disabled by an administrator"
+  },
+  "authErrorAccountExistsDifferentCredential": "Email itu sudah dipakai dengan metode masuk lain.",
+  "@authErrorAccountExistsDifferentCredential": {
+    "description": "Identity belongs to an account with another provider"
+  },
+  "authErrorLinkConflict": "Akun ini sudah milik orang lain.",
+  "@authErrorLinkConflict": {
+    "description": "Identity already belongs to another account"
+  },
+  "opponentPausedTitle": "Lawan dijeda",
+  "@opponentPausedTitle": {
+    "description": "Overlay title in combat when the opponent paused mid-round"
+  },
+  "opponentPausedBody": "Lawan melipat atau menutup ponselnya. Ronde berlanjut saat mereka kembali.",
+  "@opponentPausedBody": {
+    "description": "Overlay body in combat while the opponent is away"
+  },
+  "opponentAwayTooLongBody": "Lawan sudah pergi lebih dari satu menit. Klaim kemenangan, atau terus menunggu.",
+  "@opponentAwayTooLongBody": {
+    "description": "Overlay body once the opponent has been away over a minute"
+  },
+  "claimWin": "Klaim kemenangan",
+  "@claimWin": {
+    "description": "Button to claim the combat win after the opponent stayed away too long"
+  },
+  "opponentWasAway": "Lawan pergi terlalu lama",
+  "@opponentWasAway": {
+    "description": "Combat end reason: opponent stayed paused too long"
+  },
+  "youWereAway": "Kamu pergi terlalu lama",
+  "@youWereAway": {
+    "description": "Combat end reason: this player stayed paused too long"
+  },
+  "tourChapterRegular": "Klasik",
+  "tourRuleRegularTypeBackResult": "Benar — itu adalah **satu poin**!",
+  "theme": "Tema",
+  "themeTealGlow": "Cahaya Teal",
+  "themeNeonArcade": "Arcade Neon",
+  "themeClayToy": "Mainan Tanah Liat",
+  "themeCosmic": "Kosmik",
+  "themeRetroPixel": "Piksel Retro",
+  "themeBoldSwiss": "Swiss Tegas",
+  "themeDoodleNotebook": "Buku Coretan",
+  "themeHoloHud": "HUD Holografik"
 }

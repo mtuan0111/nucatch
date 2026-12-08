@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuSlider</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="nu-row" style="gap:var(--nu-space-3); min-height:36px; font-family:var(--nu-font-ui); font-size:var(--md-sys-typescale-label-large-size); color:var(--md-sys-color-on-surface)">
+<span style="min-width:72px">{{label}}</span>
+<div class="nu-slider" role="slider" aria-label="{{label}}" aria-valuenow="{{value}}" aria-valuemin="0" aria-valuemax="{{max}}">
+<div class="nu-slider__track"></div>
+<div class="nu-slider__fill" style="width:{{pct}}%"></div>
+<div class="nu-slider__thumb" style="left:{{pct}}%">{{value}}</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label":{"editor":"text","default":"Slider"},"value":{"editor":"int","default":8,"min":0,"max":20},"max":{"editor":"int","default":12,"min":1,"max":20},"$preview":{"width":260,"height":36}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const max = Number(this.props.max ?? 12);
+    const value = Number(this.props.value ?? 8);
+    return { label: this.props.label ?? 'Slider', value: value, max: max, pct: Math.round(100 * value / max) };
+  }
+}
+</script>
+</body>
+</html>

@@ -12,8 +12,8 @@ import 'package:nucatch/blocs/objects/turnRecorded/turn_recorded_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecorded/turn_recorded_state.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
 import 'package:nucatch/models/turn_record_model.dart';
-import 'package:nucatch/screens/menu_screens/top_score_details_screen.dart';
-import 'package:nucatch/screens/menu_screens/top_score_screen.dart';
+import 'package:nucatch/screens/menu_screens/nu_top_score_detail_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/nu_top_score_screen_wired.dart';
 import 'package:nucatch/helpers/const.dart';
 
 /// Nucatch-specific TopScoreNav that delegates to skeleton_core's
@@ -25,7 +25,9 @@ class TopScoreNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return core_nav.TopScoreNav<TurnRecordedModel, RankingPeriod>(
       titleBuilder: (ctx) => menuArray(ctx)[MenuOption.topScore]!['text']!,
-      rootScreenBuilder: (ctx, title) => TopScoreScreen(title: title),
+      rootScreenBuilder: (ctx, title) => NuTopScoreScreenWired(
+        onBack: () => ctx.read<MenuBloc>().add(ShowMenu()),
+      ),
       detailScreenBuilder: (ctx, title, detailState) {
         return BlocProvider(
           create: (context) {
@@ -35,7 +37,7 @@ class TopScoreNav extends StatelessWidget {
               ),
             );
           },
-          child: TopScoreDetailScreen(title: title),
+          child: NuTopScoreDetailScreenWired(detailState: detailState),
         );
       },
     );

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NuRadar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./nu.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div aria-hidden="true" style="position:relative; width:{{size}}px; height:{{size}}px; border-radius:50%; background:radial-gradient(circle, {{fill}} 0%, transparent 72%); border:2px solid {{ring}}; box-shadow:0 0 18px {{glow}}; font-family:var(--nu-font-ui); color:var(--md-sys-color-on-surface)">
+<div style="position:absolute; inset:12%; border-radius:50%; border:1px solid {{ring}}"></div>
+<div style="position:absolute; inset:26%; border-radius:50%; border:1px solid {{ring}}"></div>
+<div style="position:absolute; inset:40%; border-radius:50%; border:1px solid {{ring}}"></div>
+<div style="position:absolute; left:0; right:0; top:50%; height:1px; background:{{ring}}"></div>
+<div style="position:absolute; top:0; bottom:0; left:50%; width:1px; background:{{ring}}"></div>
+<div class="nu-anim-sweep" style="position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg, {{sweep}}, transparent 80deg, transparent 360deg)"></div>
+<span style="position:absolute; left:26%; top:30%; width:4%; height:4%; border-radius:50%; background:var(--nu-color-gold); box-shadow:var(--nu-glow-gold)"></span>
+<span style="position:absolute; right:24%; bottom:30%; width:3.5%; height:3.5%; border-radius:50%; background:var(--md-sys-color-primary); box-shadow:var(--nu-glow-primary)"></span>
+<sc-if value="{{showCenter}}" hint-placeholder-val="{{ false }}"><span style="position:absolute; left:50%; top:50%; width:24%; height:24%; transform:translate(-50%,-50%); border-radius:var(--md-sys-shape-corner-large); background:var(--nu-grad-combat); box-shadow:var(--nu-elev-combat); display:flex; align-items:center; justify-content:center"><dc-import name="NuIcon" icon="bluetooth" size="{{iconSize}}" color="#FFE6EF" hint-size="30px,30px"></dc-import></span></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tone":{"editor":"enum","options":["primary","tertiary"],"default":"primary"},"size":{"editor":"int","default":140,"min":60,"max":800},"center":{"editor":"boolean","default":false},"$preview":{"width":140,"height":140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pink = (this.props.tone ?? 'primary') === 'tertiary';
+    const size = Number(this.props.size ?? 140);
+    return {
+      size: size,
+      fill: pink ? 'rgba(255,77,141,0.2)' : 'rgba(86,160,145,0.35)',
+      ring: pink ? 'rgba(255,77,141,0.38)' : 'rgba(110,220,150,0.45)',
+      glow: pink ? 'rgba(255,77,141,0.3)' : 'rgba(80,200,120,0.35)',
+      sweep: pink ? 'rgba(255,77,141,0.45)' : 'rgba(120,255,160,0.55)',
+      showCenter: this.props.center ?? false,
+      iconSize: Math.round(size * 0.12)
+    };
+  }
+}
+</script>
+</body>
+</html>

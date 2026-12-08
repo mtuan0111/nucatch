@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:skeleton_core/skeleton_core.dart';
+
+import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
+import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
+import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
+    show Difficulty, PlayMode, SetDifficultyState;
+import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
+import 'package:nucatch/blocs/objects/combat/combat_event.dart';
+import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
+import 'package:nucatch/blocs/objects/turn/turn_event.dart';
+import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/preferences_key.dart';
+
+/// Wires the Teal Glow redesign's [NuDifficultyScreen] to this app's real
+/// `TurnBloc` / `PlayerNavCubit` state — the same `SetDifficulty` → `Start`
+/// sequence and cubit transition the production `SetDifficultScreen`
+/// (`lib/screens/menu_screens/player/set_difficult_screen.dart`)'s solo
+/// branch already dispatches, just rendered through the new design.
+///
+/// `lib/navs/solo_nav.dart` points real traffic here
+/// (`design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 3) as the base page of the
+/// real Solo flow — reads the ambient `TurnBloc`/`PlayerNavCubit` the
+/// surrounding `PlayerNav` already provides, so Easy/Medium/Hard/Extreme
+/// start an actual turn and persist the choice to the same
+/// `SharedPreferences` key the old screen does. The instant-start
+/// auto-select path (`SetDifficultyState.isInstantStart`, from the menu's
+/// "Instant Start") is kept. Pick Right (Phase 4) reuses the exact same
+/// `_play` path — `TurnBloc` branches on the difficulty itself, so no
+/// separate call is needed.
+///
+/// Combat's difficulty pick (`set_difficult_screen.dart`'s other branch,
+/// `design/TEAL_GLOW_CUTOVER_PLAN.md` Phase 5) reuses this same screen too
+/// — `lib/navs/combat_nav.dart` also points its `CombatSetDifficultyState`
+/// page here. `_play` reads `PlayerNavCubit.currentPlayMode` to branch:
+/// combat dispatches `CombatGameStarted`/`DifficultySelected` on the
+/// ambient `CombatBloc` (synced to the guest over the same BLE session)
+/// instead of `TurnBloc`.
+///
+/// Lives under `lib/screens/` rather than `lib/design/` because it reads
+/// real BLoCs — `lib/design/` stays a parallel system with no real app
+/// state, same boundary `NuHomeScreenWired` already draws.
+class NuDifficultyScreenWired extends StatefulWidget {
+  const NuDifficultyScreenWired({super.key});
+
+  @override
+  State<NuDifficultyScreenWired> createState() =>
+      _NuDifficultyScreenWiredState();
+}
+
+const _variantByDifficulty = {
+  Difficulty.easy: NuChoiceCardVariant.easy,
+  Difficulty.medium: NuChoiceCardVariant.medium,
+  Difficulty.hard: NuChoiceCardVariant.hard,
+  Difficulty.extreme: NuChoiceCardVariant.extreme,
+};
+
+class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
+  NuChoiceCardVariant? _lastPlayed;
+
+  TurnBloc get _turnBloc => context.read<TurnBloc>();
+  PlayerNavCubit get _playerNavCubit => context.read<PlayerNavCubit>();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLastPlayed();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _maybeAutoStartInstant());
+  }
+
+  Future<void> _loadLastPlayed() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedName =
+        prefs.getString(NucatchPreferencesKey.LAST_USED_DIFFICULTY);
+    if (savedName == null) return;
+    final difficulty =
+        Difficulty.values.where((d) => d.name == savedName).firstOrNull;
+    final variant =
+        difficulty != null ? _variantByDifficulty[difficulty] : null;
+    if (variant != null && mounted) setState(() => _lastPlayed = variant);
+  }
+
+  /// Mirrors `SetDifficultScreen.initState`'s auto-start path — only when
+  /// the menu's Instant Start put `PlayerNavCubit` in
+  /// `SetDifficultyState(isInstantStart: true)`.
+  Future<void> _maybeAutoStartInstant() async {
+    if (!mounted) return;
+    final playerNavState = _playerNavCubit.state;
+    if (playerNavState is! SetDifficultyState ||
+        !playerNavState.isInstantStart) {
+      return;
+    }
+
+    var difficulty = playerNavState.difficulty;
+    if (difficulty == null) {
+      final prefs = await SharedPreferences.getInstance();
+      final savedName =
+          prefs.getString(NucatchPreferencesKey.LAST_USED_DIFFICULTY);
+      difficulty = savedName == null
+          ? Difficulty.easy
+          : Difficulty.values.where((d) => d.name == savedName).firstOrNull ??
+              Difficulty.easy;
+    }
+    if (!mounted) return;
+    _play(difficulty);
+  }
+
+  void _play(Difficulty difficulty) {
+    final playerNavCubit = _playerNavCubit;
+    final playMode = playerNavCubit.currentPlayMode;
+
+    if (playMode == PlayMode.combat) {
+      final combatBloc = context.read<CombatBloc>();
+      combatBloc.add(
+          CombatGameStarted(difficulty: difficulty, isHost: combatBloc.isHost));
+      combatBloc.add(DifficultySelected(difficulty: difficulty));
+      context.read<CombatNavCubit>().showPlaying();
+      return;
+    }
+
+    final turnBloc = _turnBloc;
+    turnBloc.add(SetDifficulty(
+      difficulty: difficulty,
+      onChanged: () {
+        turnBloc.add(Start());
+        playerNavCubit.showPlay(playMode: playMode);
+      },
+    ));
+  }
+
+  void _onBack() {
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      context.read<MenuBloc>().add(ShowMenu());
+    } else {
+      _playerNavCubit.showSelectPlayMode();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NuDifficultyScreen(
+      onBack: _onBack,
+      lastPlayed: _lastPlayed,
+      onEasy: () => _play(Difficulty.easy),
+      onMedium: () => _play(Difficulty.medium),
+      onHard: () => _play(Difficulty.hard),
+      onExtreme: () => _play(Difficulty.extreme),
+      onPickRight: () => _play(Difficulty.pickRight),
+    );
+  }
+}
