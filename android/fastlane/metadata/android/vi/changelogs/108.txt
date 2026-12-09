@@ -1,0 +1,1 @@
+• Đã khắc phục lỗi gây thoát ứng dụng khi khởi động trên một số thiết bị Android.

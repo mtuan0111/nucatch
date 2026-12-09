@@ -42,6 +42,12 @@ class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
   final AuthServices _authServices = AuthServices();
   Difficulty? _savedDifficulty;
   String _version = '';
+  // Captured once in initState — dispose() must not call context.read()
+  // itself: by the time dispose() runs (e.g. a full-tree teardown at app
+  // exit or in an integration test), this widget's ancestors can already be
+  // deactivated, and Provider.of/context.read throws "Looking up a
+  // deactivated widget's ancestor is unsafe."
+  late final AudioBloc _audioBloc;
 
   String? get _currentUserId =>
       _authServices.currentUser?.uid ?? _authServices.offlineUserId;
@@ -49,6 +55,7 @@ class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
   @override
   void initState() {
     super.initState();
+    _audioBloc = context.read<AudioBloc>();
     _loadSavedDifficulty();
     _loadVersion();
     // Same "mine" filter `top_score_screen.dart` uses for its own
@@ -60,12 +67,12 @@ class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
     // `NuHomeScreenWired` is the base page of `MenuNav`'s internal
     // `Navigator` (see `lib/navs/menu_nav.dart`) and is never disposed while
     // the app is running, so this fires once per app session.
-    context.read<AudioBloc>().add(PlayMusic(asset: _menuMusicAsset));
+    _audioBloc.add(PlayMusic(asset: _menuMusicAsset));
   }
 
   @override
   void dispose() {
-    context.read<AudioBloc>().add(StopMusic());
+    _audioBloc.add(StopMusic());
     super.dispose();
   }
 

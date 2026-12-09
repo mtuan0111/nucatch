@@ -1,0 +1,2 @@
+• New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen.
+• Beat your best combo, now shown on the Game Over screen. Plus general improvements.

@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.19.1",
-            "versionCode": 106,
+            "versionName": "2.8.20.1",
+            "versionCode": 109,
             "releaseNotes": {
-                "en-US": "New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen. Beat your best combo, now shown on the Game Over screen. Plus general improvements.",
-                "vi-VN": "Mới: Thước đo Combo Đà — trả lời đúng liên tiếp trong chế độ Chơi đơn để tăng hệ số nhân, nhận điểm thưởng và màn hình sống động hơn. Vượt qua chuỗi combo tốt nhất của bạn, nay hiển thị ở màn hình Kết thúc. Cùng các cải tiến chung."
+                "en-US": "General stability improvements. Updated screenshots.",
+                "vi-VN": "Cải thiện độ ổn định chung. Cập nhật ảnh chụp màn hình."
             }
         },
         "prod": {
-            "versionName": "2.8.19",
-            "versionCode": 108,
+            "versionName": "2.8.20",
+            "versionCode": 109,
             "releaseNotes": {
-                "en-US": "Fixed a crash on launch affecting some Android devices.",
-                "vi-VN": "Đã khắc phục lỗi gây thoát ứng dụng khi khởi động trên một số thiết bị Android."
+                "en-US": "General stability improvements. Updated screenshots.",
+                "vi-VN": "Cải thiện độ ổn định chung. Cập nhật ảnh chụp màn hình."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.19",
-            "buildNumber": "105.1",
+            "versionName": "2.8.20",
+            "buildNumber": "107.1",
             "releaseNotes": {
-                "en-US": "New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen. Beat your best combo, now shown on the Game Over screen. Plus general improvements.",
-                "vi-VN": "Mới: Thước đo Combo Đà — trả lời đúng liên tiếp trong chế độ Chơi đơn để tăng hệ số nhân, nhận điểm thưởng và màn hình sống động hơn. Vượt qua chuỗi combo tốt nhất của bạn, nay hiển thị ở màn hình Kết thúc. Cùng các cải tiến chung."
+                "en-US": "General stability improvements. Updated screenshots.",
+                "vi-VN": "Cải thiện độ ổn định chung. Cập nhật ảnh chụp màn hình."
             }
         },
         "prod": {
-            "versionName": "2.8.19",
-            "buildNumber": "106",
+            "versionName": "2.8.20",
+            "buildNumber": "107",
             "releaseNotes": {
-                "en-US": "New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen. Beat your best combo, now shown on the Game Over screen. Plus general improvements.",
-                "vi-VN": "Mới: Thước đo Combo Đà — trả lời đúng liên tiếp trong chế độ Chơi đơn để tăng hệ số nhân, nhận điểm thưởng và màn hình sống động hơn. Vượt qua chuỗi combo tốt nhất của bạn, nay hiển thị ở màn hình Kết thúc. Cùng các cải tiến chung."
+                "en-US": "General stability improvements. Updated screenshots.",
+                "vi-VN": "Cải thiện độ ổn định chung. Cập nhật ảnh chụp màn hình."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-09T19:00:00+07:00",
+        "lastUpdated": "2026-12-09T22:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

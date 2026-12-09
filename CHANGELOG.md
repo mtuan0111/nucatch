@@ -1,3 +1,57 @@
+## Released on: 09/12/2026 (2)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 109          | 1                 | 2.8.20  |
+| iOS      | 107          | 1                 | 2.8.20  |
+
+### Release note:
+- Fixed `NuHomeScreenWired.dispose()` (`lib/screens/menu_screens/nu_home_screen_wired.dart`) calling `context.read<AudioBloc>()` directly inside `dispose()`, which is unsafe once the widget tree starts unmounting (ancestors can already be deactivated) and threw "Looking up a deactivated widget's ancestor is unsafe" during a full-app teardown. Found while verifying the 2.8.19/108 hotfix via `tool/screenshots/capture.sh`'s store-screenshot walkthrough. Fix: cache the `AudioBloc` reference in `initState` and reuse it in `dispose()` instead of re-reading `context`.
+- Refreshed iOS store screenshots (iPad Pro 13-inch, iPhone 16 Pro Max; English + Vietnamese) via `tool/screenshots/capture.sh`. Android store screenshots are unchanged this release — the Android leg of the same capture run hit an unrelated, pre-existing `audioplayers` teardown issue in skeleton_core's shared `AudioBloc` (a lingering `FramePositionUpdater` frame callback survives past test teardown) that stopped the Android screenshot capture before it reached the copy step; tracked as a follow-up, not blocking for this release.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.20 - 109 / 2.8.20 - 107 _ Fix unsafe context.read() in NuHomeScreenWired.dispose() and refresh iOS store screenshots`
+
+#### Brief for Store's new update:
+
+_ General stability improvements.
+_ Updated screenshots.
+_ Cải thiện độ ổn định chung.
+_ Cập nhật ảnh chụp màn hình.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.20.1 --build-number=109 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.20 --build-number=107.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.20 --build-number=109 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.20 --build-number=107 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.20.1 build_number:109)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.20 build_number:107.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.20 build_number:109 update_screenshots:true)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.20 build_number:107 submit:true update_screenshots:true)`
+
+---
+
 ## Released on: 09/12/2026 (hotfix)
 ### Version:
 | Platform | Build Number | Test Build Number | Version |
