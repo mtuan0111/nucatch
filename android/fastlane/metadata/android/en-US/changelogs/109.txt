@@ -1,0 +1,2 @@
+• General stability improvements.
+• Updated screenshots.
