@@ -2,8 +2,8 @@
 ### Version:
 | Platform | Build Number | Test Build Number | Version |
 |----------|--------------|-------------------|---------|
-| Android  | 106          | 1                 | 2.8.18  |
-| iOS      | 105          | 1                 | 2.8.18  |
+| Android  | 106          | 1                 | 2.8.19  |
+| iOS      | 105          | 1                 | 2.8.19  |
 
 ### Release note:
 - Added Momentum Combo Meter in Solo play — chain fast correct answers to build a multiplier for bonus points and an escalating HUD, with a new "Best combo" stat on Game Over
@@ -12,7 +12,7 @@
 
 #### Command for copilot
 
-`[Builded] Version 2.8.18 - 106 / 2.8.18 - 105 _ Added Momentum Combo Meter for Solo play — chain correct answers for bonus points and a new best-combo stat`
+`[Builded] Version 2.8.19 - 106 / 2.8.19 - 105 _ Added Momentum Combo Meter for Solo play — chain correct answers for bonus points and a new best-combo stat`
 
 #### Brief for Store's new update:
 
@@ -23,31 +23,31 @@ _ Vượt qua chuỗi combo tốt nhất của bạn, nay hiển thị ở màn 
 
 #### Flutter build for Android for Testing (Development)
 
-`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.18.1 --build-number=106 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.19.1 --build-number=106 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
 
 #### Flutter build for iOS for Testing (Development)
 
-`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.18 --build-number=105.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.19 --build-number=105.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
 
 #### Flutter build for Android
 
-`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.18 --build-number=106 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.19 --build-number=106 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
 
 #### Flutter build for iOS
 
-`npm run flutterfire_setup && flutter build ios --build-name=2.8.18 --build-number=105 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.19 --build-number=105 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
 
 #### Fastlane deploy for Testing (Development)
 
-`(cd android && bundle exec fastlane deploy_staging build_name:2.8.18.1 build_number:106)`
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.19.1 build_number:106)`
 
-`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.18 build_number:105.1)`
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.19 build_number:105.1)`
 
 #### Fastlane deploy for Production
 
-`(cd android && bundle exec fastlane deploy_production build_name:2.8.18 build_number:106 update_screenshots:false)`
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.19 build_number:106 update_screenshots:false)`
 
-`(cd ios && bundle exec fastlane deploy_production build_name:2.8.18 build_number:105 submit:true update_screenshots:false)`
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.19 build_number:105 submit:true update_screenshots:false)`
 
 ---
 

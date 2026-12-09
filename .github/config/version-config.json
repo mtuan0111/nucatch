@@ -1,7 +1,7 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.18.1",
+            "versionName": "2.8.19.1",
             "versionCode": 106,
             "releaseNotes": {
                 "en-US": "New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen. Beat your best combo, now shown on the Game Over screen. Plus general improvements.",
@@ -9,7 +9,7 @@
             }
         },
         "prod": {
-            "versionName": "2.8.18",
+            "versionName": "2.8.19",
             "versionCode": 106,
             "releaseNotes": {
                 "en-US": "New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen. Beat your best combo, now shown on the Game Over screen. Plus general improvements.",
@@ -19,7 +19,7 @@
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.18",
+            "versionName": "2.8.19",
             "buildNumber": "105.1",
             "releaseNotes": {
                 "en-US": "New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen. Beat your best combo, now shown on the Game Over screen. Plus general improvements.",
@@ -27,7 +27,7 @@
             }
         },
         "prod": {
-            "versionName": "2.8.18",
+            "versionName": "2.8.19",
             "buildNumber": "105",
             "releaseNotes": {
                 "en-US": "New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen. Beat your best combo, now shown on the Game Over screen. Plus general improvements.",
@@ -36,7 +36,7 @@
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-09T00:00:00+07:00",
+        "lastUpdated": "2026-12-09T17:30:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }
