@@ -10,7 +10,7 @@
         },
         "prod": {
             "versionName": "2.8.19",
-            "versionCode": 106,
+            "versionCode": 107,
             "releaseNotes": {
                 "en-US": "New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen. Beat your best combo, now shown on the Game Over screen. Plus general improvements.",
                 "vi-VN": "Mới: Thước đo Combo Đà — trả lời đúng liên tiếp trong chế độ Chơi đơn để tăng hệ số nhân, nhận điểm thưởng và màn hình sống động hơn. Vượt qua chuỗi combo tốt nhất của bạn, nay hiển thị ở màn hình Kết thúc. Cùng các cải tiến chung."
@@ -28,7 +28,7 @@
         },
         "prod": {
             "versionName": "2.8.19",
-            "buildNumber": "105",
+            "buildNumber": "106",
             "releaseNotes": {
                 "en-US": "New: Momentum Combo Meter — chain consecutive correct answers in Solo play to build a multiplier for bonus points and a more energized screen. Beat your best combo, now shown on the Game Over screen. Plus general improvements.",
                 "vi-VN": "Mới: Thước đo Combo Đà — trả lời đúng liên tiếp trong chế độ Chơi đơn để tăng hệ số nhân, nhận điểm thưởng và màn hình sống động hơn. Vượt qua chuỗi combo tốt nhất của bạn, nay hiển thị ở màn hình Kết thúc. Cùng các cải tiến chung."
@@ -36,7 +36,7 @@
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-09T17:30:00+07:00",
+        "lastUpdated": "2026-12-09T18:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

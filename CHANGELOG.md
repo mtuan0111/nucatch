@@ -2,17 +2,18 @@
 ### Version:
 | Platform | Build Number | Test Build Number | Version |
 |----------|--------------|-------------------|---------|
-| Android  | 106          | 1                 | 2.8.19  |
-| iOS      | 105          | 1                 | 2.8.19  |
+| Android  | 107          | 1                 | 2.8.19  |
+| iOS      | 106          | 1                 | 2.8.19  |
 
 ### Release note:
 - Added Momentum Combo Meter in Solo play — chain fast correct answers to build a multiplier for bonus points and an escalating HUD, with a new "Best combo" stat on Game Over
+- Production build numbers bumped to 107 (Android) / 106 (iOS) after the original 106/105 pair collided with the staging builds (106/105.1) already live on Play internal / TestFlight for this version — each store requires production's build number to be strictly higher than any test-track build already registered for the same version string.
 
 ### Git note release:
 
 #### Command for copilot
 
-`[Builded] Version 2.8.19 - 106 / 2.8.19 - 105 _ Added Momentum Combo Meter for Solo play — chain correct answers for bonus points and a new best-combo stat`
+`[Builded] Version 2.8.19 - 107 / 2.8.19 - 106 _ Added Momentum Combo Meter for Solo play — chain correct answers for bonus points and a new best-combo stat`
 
 #### Brief for Store's new update:
 
@@ -31,11 +32,11 @@ _ Vượt qua chuỗi combo tốt nhất của bạn, nay hiển thị ở màn 
 
 #### Flutter build for Android
 
-`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.19 --build-number=106 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.19 --build-number=107 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
 
 #### Flutter build for iOS
 
-`npm run flutterfire_setup && flutter build ios --build-name=2.8.19 --build-number=105 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.19 --build-number=106 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
 
 #### Fastlane deploy for Testing (Development)
 
@@ -45,9 +46,9 @@ _ Vượt qua chuỗi combo tốt nhất của bạn, nay hiển thị ở màn 
 
 #### Fastlane deploy for Production
 
-`(cd android && bundle exec fastlane deploy_production build_name:2.8.19 build_number:106 update_screenshots:false)`
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.19 build_number:107 update_screenshots:false)`
 
-`(cd ios && bundle exec fastlane deploy_production build_name:2.8.19 build_number:105 submit:true update_screenshots:false)`
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.19 build_number:106 submit:true update_screenshots:false)`
 
 ---
 
