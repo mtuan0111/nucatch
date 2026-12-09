@@ -1,3 +1,58 @@
+## Released on: 09/12/2026 (3)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 110          | 1                 | 2.8.21  |
+| iOS      | 108          | 1                 | 2.8.21  |
+
+### Release note:
+- Fixed same-device "Pass & Play" Combat duel (`lib/screens/menu_screens/player/nu_local_duel_screen_wired.dart`) hardcoding the literal strings `'Player 1'`/`'Player 2'` for both players' live panel labels and end-of-match result-panel labels instead of reading them from `AppLocalizations` — added new `localDuelPlayer1`/`localDuelPlayer2` keys (translated into all 10 locales) and wired the screen to use them.
+- Closed a pre-existing cross-locale translation gap flagged by `flutter gen-l10n`'s `untranslated_messages.txt`: 61 keys were missing from `de`/`es`/`fr`/`hi`/`id`/`th`/`zh`, 60 from `ja`, and 4 (`combatLocalDuel`, `combatLocalDuelDescription`, `tourAboutTitle`, `tourAboutDesc`) from `vi` — all genuinely-used production strings (menu/settings/difficulty/game-over/combat/update-prompt text) that were silently falling back to English in those locales. Translated and added all of them; `untranslated_messages.txt` now reports `{}`.
+- Fixed `integration_test/local_duel_phone_walkthrough_test.dart`, which asserted a stale end-of-match UI (a shared `NuDialog` + literal `'Player 2 Wins!'` text) that no longer matches the current per-half inline result-panel implementation (`t.youWin`/`t.youLose`, independent `NuPrimaryButton`/`NuLinkButton` per half) — rewritten to mirror the already-correct `test/screens/local_duel_full_match_test.dart` pattern.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.21 - 110 / 2.8.21 - 108 _ Fix hardcoded Pass & Play player labels and close full cross-locale translation gap`
+
+#### Brief for Store's new update:
+
+_ Fixed the same-device "Pass & Play" mode showing English player labels regardless of your language setting.
+_ Completed translations across all supported languages — settings, difficulty, game-over, and Combat screens now stay fully in your language.
+_ Đã khắc phục lỗi chế độ "Chuyền Tay Chơi" hiển thị nhãn người chơi bằng tiếng Anh dù đã đổi ngôn ngữ.
+_ Hoàn thiện bản dịch cho tất cả ngôn ngữ được hỗ trợ — màn hình cài đặt, độ khó, kết thúc trò chơi và Đối Kháng nay hiển thị đầy đủ bằng ngôn ngữ của bạn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.21.1 --build-number=110 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.21 --build-number=108.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.21 --build-number=110 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.21 --build-number=108 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.21.1 build_number:110)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.21 build_number:108.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.21 build_number:110 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.21 build_number:108 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 09/12/2026 (2)
 ### Version:
 | Platform | Build Number | Test Build Number | Version |

@@ -15,102 +15,102 @@ class AppLocalizationsZh extends AppLocalizations {
   String get instantStart => '即时开始';
 
   @override
-  String get welcome => 'Welcome!';
+  String get welcome => '欢迎！';
 
   @override
-  String get tagline => 'Test your memory and math skills today!';
+  String get tagline => '今天就来测试你的记忆力和数学能力吧！';
 
   @override
-  String get start => 'Start';
+  String get start => '开始';
 
   @override
-  String get topScore => 'Top score';
+  String get topScore => '最高分';
 
   @override
-  String get settings => 'Settings';
+  String get settings => '设置';
 
   @override
-  String get about => 'About';
+  String get about => '关于';
 
   @override
-  String get exit => 'Exit';
+  String get exit => '退出';
 
   @override
   String version(String version) {
-    return 'Version: $version';
+    return '版本: $version';
   }
 
   @override
-  String get best => 'Best';
+  String get best => '最佳';
 
   @override
   String get bestCombo => '最佳连击';
 
   @override
-  String get level => 'Level';
+  String get level => '等级';
 
   @override
-  String get catchIt => 'Catch it!';
+  String get catchIt => '抓住它！';
 
   @override
-  String get score => 'Score';
+  String get score => '分数';
 
   @override
-  String get gameOver => 'Game Over';
+  String get gameOver => '游戏结束';
 
   @override
-  String get answerWas => 'The answer was';
+  String get answerWas => '正确答案是';
 
   @override
-  String get anonymous => 'Anonymous';
+  String get anonymous => '匿名';
 
   @override
-  String get playAgain => 'Play Again';
+  String get playAgain => '再玩一次';
 
   @override
-  String get difficultySetting => 'Difficulty Setting';
+  String get difficultySetting => '难度设置';
 
   @override
-  String get paused => 'Paused';
+  String get paused => '已暂停';
 
   @override
-  String get resume => 'Resume';
+  String get resume => '继续';
 
   @override
-  String get sound => 'Sound';
+  String get sound => '音效';
 
   @override
-  String get vibrate => 'Vibrate';
+  String get vibrate => '震动';
 
   @override
-  String get restart => 'Restart';
+  String get restart => '重新开始';
 
   @override
-  String get mainMenu => 'Main menu';
+  String get mainMenu => '主菜单';
 
   @override
-  String get difficultySub => 'Choose how hard the numbers get';
+  String get difficultySub => '选择数字的难度';
 
   @override
-  String get easy => 'Easy';
+  String get easy => '简单';
 
   @override
-  String get medium => 'Medium';
+  String get medium => '中等';
 
   @override
-  String get hard => 'Hard';
+  String get hard => '困难';
 
   @override
-  String get extreme => 'Extreme';
+  String get extreme => '极限';
 
   @override
-  String get pickRightDesc => 'Choose the correct answer';
+  String get pickRightDesc => '选择正确答案';
 
   @override
-  String get noScoresYet => 'No scores yet';
+  String get noScoresYet => '暂无分数记录';
 
   @override
-  String get lastPlayedLabel => 'Last played';
+  String get lastPlayedLabel => '上次游玩';
 
   @override
   String get selectLevel => '选择等级';
@@ -271,11 +271,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get joinRoomDescription => '输入房间代码以加入现有游戏';
 
   @override
-  String get combatLocalDuel => 'Pass & Play';
+  String get combatLocalDuel => '传递对战';
 
   @override
-  String get combatLocalDuelDescription =>
-      'Two players, one device — split the screen and duel side by side';
+  String get combatLocalDuelDescription => '两名玩家，一台设备 — 分屏并肩对战';
+
+  @override
+  String get localDuelPlayer1 => '玩家1';
+
+  @override
+  String get localDuelPlayer2 => '玩家2';
 
   @override
   String get hostRoom => '房主房间';
@@ -483,29 +488,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get distanceWarning => '请确保设备距离在 10 米以内';
 
   @override
-  String get soundOn => 'Sound on';
+  String get soundOn => '音效开启';
 
   @override
-  String get menuTitle => 'Menu';
+  String get menuTitle => '菜单';
 
   @override
-  String get returnToMenu => 'Return to Menu';
+  String get returnToMenu => '返回菜单';
 
   @override
-  String get readyPlayAgain => 'Ready – Play Again';
+  String get readyPlayAgain => '准备就绪 – 再玩一次';
 
   @override
-  String get readyLabel => 'Ready';
+  String get readyLabel => '准备就绪';
 
   @override
-  String get waitingLabel => 'Waiting';
+  String get waitingLabel => '等待中';
 
   @override
-  String get connectedViaBluetooth => 'Connected via Bluetooth';
+  String get connectedViaBluetooth => '已通过蓝牙连接';
 
   @override
   String connectingTo(String name) {
-    return 'Connecting to $name...';
+    return '正在连接到$name...';
   }
 
   @override
@@ -572,11 +577,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '这里可以自定义所有内容！更改您的**用户名**、选择**主题**、调节**声音**和**语言**。您随时能重启此导览。';
 
   @override
-  String get tourAboutTitle => 'History & Rules';
+  String get tourAboutTitle => '历史与规则';
 
   @override
   String get tourAboutDesc =>
-      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
+      '随时可以在这里阅读关于塔的传说和完整的游戏规则。菜单介绍到此结束！点击**下一步**开始简短的**实战练习**——你将在屏幕引导下尝试**普通**、**选择正确答案**和**对战**模式。';
 
   @override
   String get tourNext => '下一步';
@@ -910,10 +915,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourRuleRegularTypeBackResult => '正确 — 你得了一**分**！';
 
   @override
-  String get name => 'Name';
+  String get name => '姓名';
 
   @override
-  String get fontSize => 'Font size';
+  String get fontSize => '字体大小';
 
   @override
   String get theme => '主题';
@@ -943,55 +948,54 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeHoloHud => '全息HUD';
 
   @override
-  String get volume => 'Volume';
+  String get volume => '音量';
 
   @override
-  String get language => 'Language';
+  String get language => '语言';
 
   @override
-  String get thankYou => 'Thank you for playing';
+  String get thankYou => '感谢你的游玩';
 
   @override
-  String get authorName => 'Author';
+  String get authorName => '作者';
 
   @override
-  String get appUpdates => 'App Updates';
+  String get appUpdates => '应用更新';
 
   @override
-  String get checkForUpdates => 'Check for Updates';
+  String get checkForUpdates => '检查更新';
 
   @override
-  String get tapToCheckUpdates =>
-      'Tap the button below to check for app updates.';
+  String get tapToCheckUpdates => '点击下方按钮检查应用更新。';
 
   @override
-  String get checkingForUpdates => 'Checking for updates...';
+  String get checkingForUpdates => '正在检查更新...';
 
   @override
-  String get usingLatestVersion => 'You\'re using the latest version!';
+  String get usingLatestVersion => '你正在使用最新版本！';
 
   @override
   String newVersionAvailable(String version, String forceMessage) {
-    return 'New version $version is available! $forceMessage';
+    return '新版本$version已发布！$forceMessage';
   }
 
   @override
-  String get thisUpdateRequired => 'This update is required.';
+  String get thisUpdateRequired => '此更新为必需更新。';
 
   @override
   String unableToCheckUpdates(String error) {
-    return 'Unable to check for updates. $error';
+    return '无法检查更新。$error';
   }
 
   @override
-  String get tryAgainLater => 'Please try again later.';
+  String get tryAgainLater => '请稍后再试。';
 
   @override
-  String get updatePostponed => 'Update available but postponed.';
+  String get updatePostponed => '有可用更新，但已推迟。';
 
   @override
-  String get connectWithUs => 'Connect with us';
+  String get connectWithUs => '关注我们';
 
   @override
-  String get share => 'Share';
+  String get share => '分享';
 }

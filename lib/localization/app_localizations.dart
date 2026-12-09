@@ -614,6 +614,18 @@ abstract class AppLocalizations {
   /// **'Two players, one device — split the screen and duel side by side'**
   String get combatLocalDuelDescription;
 
+  /// Label for the first player's panel in same-device Pass & Play Combat duel
+  ///
+  /// In en, this message translates to:
+  /// **'Player 1'**
+  String get localDuelPlayer1;
+
+  /// Label for the second player's panel in same-device Pass & Play Combat duel
+  ///
+  /// In en, this message translates to:
+  /// **'Player 2'**
+  String get localDuelPlayer2;
+
   /// Title for host room screen
   ///
   /// In en, this message translates to:

@@ -406,6 +406,14 @@
   "@combatLocalDuelDescription": {
     "description": "Description for the same-device split-screen Combat duel option"
   },
+  "localDuelPlayer1": "Player 1",
+  "@localDuelPlayer1": {
+    "description": "Label for the first player's panel in same-device Pass & Play Combat duel"
+  },
+  "localDuelPlayer2": "Player 2",
+  "@localDuelPlayer2": {
+    "description": "Label for the second player's panel in same-device Pass & Play Combat duel"
+  },
   "hostRoom": "Host Room",
   "@hostRoom": {
     "description": "Title for host room screen"

@@ -15,102 +15,102 @@ class AppLocalizationsTh extends AppLocalizations {
   String get instantStart => 'เริ่มทันที';
 
   @override
-  String get welcome => 'Welcome!';
+  String get welcome => 'ยินดีต้อนรับ!';
 
   @override
-  String get tagline => 'Test your memory and math skills today!';
+  String get tagline => 'ทดสอบความจำและทักษะคณิตศาสตร์ของคุณวันนี้!';
 
   @override
-  String get start => 'Start';
+  String get start => 'เริ่ม';
 
   @override
-  String get topScore => 'Top score';
+  String get topScore => 'คะแนนสูงสุด';
 
   @override
-  String get settings => 'Settings';
+  String get settings => 'ตั้งค่า';
 
   @override
-  String get about => 'About';
+  String get about => 'เกี่ยวกับ';
 
   @override
-  String get exit => 'Exit';
+  String get exit => 'ออก';
 
   @override
   String version(String version) {
-    return 'Version: $version';
+    return 'เวอร์ชัน: $version';
   }
 
   @override
-  String get best => 'Best';
+  String get best => 'ดีที่สุด';
 
   @override
   String get bestCombo => 'คอมโบสูงสุด';
 
   @override
-  String get level => 'Level';
+  String get level => 'เลเวล';
 
   @override
-  String get catchIt => 'Catch it!';
+  String get catchIt => 'จับมัน!';
 
   @override
-  String get score => 'Score';
+  String get score => 'คะแนน';
 
   @override
-  String get gameOver => 'Game Over';
+  String get gameOver => 'เกมจบ';
 
   @override
-  String get answerWas => 'The answer was';
+  String get answerWas => 'คำตอบที่ถูกคือ';
 
   @override
-  String get anonymous => 'Anonymous';
+  String get anonymous => 'ไม่ระบุชื่อ';
 
   @override
-  String get playAgain => 'Play Again';
+  String get playAgain => 'เล่นอีกครั้ง';
 
   @override
-  String get difficultySetting => 'Difficulty Setting';
+  String get difficultySetting => 'ตั้งค่าความยาก';
 
   @override
-  String get paused => 'Paused';
+  String get paused => 'หยุดชั่วคราว';
 
   @override
-  String get resume => 'Resume';
+  String get resume => 'เล่นต่อ';
 
   @override
-  String get sound => 'Sound';
+  String get sound => 'เสียง';
 
   @override
-  String get vibrate => 'Vibrate';
+  String get vibrate => 'การสั่น';
 
   @override
-  String get restart => 'Restart';
+  String get restart => 'เริ่มใหม่';
 
   @override
-  String get mainMenu => 'Main menu';
+  String get mainMenu => 'เมนูหลัก';
 
   @override
-  String get difficultySub => 'Choose how hard the numbers get';
+  String get difficultySub => 'เลือกระดับความยากของตัวเลข';
 
   @override
-  String get easy => 'Easy';
+  String get easy => 'ง่าย';
 
   @override
-  String get medium => 'Medium';
+  String get medium => 'ปานกลาง';
 
   @override
-  String get hard => 'Hard';
+  String get hard => 'ยาก';
 
   @override
-  String get extreme => 'Extreme';
+  String get extreme => 'โหดสุด';
 
   @override
-  String get pickRightDesc => 'Choose the correct answer';
+  String get pickRightDesc => 'เลือกคำตอบที่ถูกต้อง';
 
   @override
-  String get noScoresYet => 'No scores yet';
+  String get noScoresYet => 'ยังไม่มีคะแนน';
 
   @override
-  String get lastPlayedLabel => 'Last played';
+  String get lastPlayedLabel => 'เล่นล่าสุด';
 
   @override
   String get selectLevel => 'เลือกระดับ';
@@ -280,11 +280,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get joinRoomDescription => 'ป้อนรหัสห้องเพื่อเข้าร่วมเกมที่มีอยู่';
 
   @override
-  String get combatLocalDuel => 'Pass & Play';
+  String get combatLocalDuel => 'ผ่านเครื่องแล้วเล่น';
 
   @override
   String get combatLocalDuelDescription =>
-      'Two players, one device — split the screen and duel side by side';
+      'สองผู้เล่น เครื่องเดียว — แบ่งหน้าจอแล้วประชันกันแบบเคียงข้าง';
+
+  @override
+  String get localDuelPlayer1 => 'ผู้เล่น 1';
+
+  @override
+  String get localDuelPlayer2 => 'ผู้เล่น 2';
 
   @override
   String get hostRoom => 'ห้องโฮสต์';
@@ -501,29 +507,29 @@ class AppLocalizationsTh extends AppLocalizations {
       'ตรวจสอบให้แน่ใจว่าอุปกรณ์อยู่ห่างกันไม่เกิน 10 เมตร';
 
   @override
-  String get soundOn => 'Sound on';
+  String get soundOn => 'เปิดเสียง';
 
   @override
-  String get menuTitle => 'Menu';
+  String get menuTitle => 'เมนู';
 
   @override
-  String get returnToMenu => 'Return to Menu';
+  String get returnToMenu => 'กลับไปที่เมนู';
 
   @override
-  String get readyPlayAgain => 'Ready – Play Again';
+  String get readyPlayAgain => 'พร้อม – เล่นอีกครั้ง';
 
   @override
-  String get readyLabel => 'Ready';
+  String get readyLabel => 'พร้อม';
 
   @override
-  String get waitingLabel => 'Waiting';
+  String get waitingLabel => 'กำลังรอ';
 
   @override
-  String get connectedViaBluetooth => 'Connected via Bluetooth';
+  String get connectedViaBluetooth => 'เชื่อมต่อผ่านบลูทูธ';
 
   @override
   String connectingTo(String name) {
-    return 'Connecting to $name...';
+    return 'กำลังเชื่อมต่อกับ $name...';
   }
 
   @override
@@ -592,11 +598,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'จัดการทุกอย่างตรงนี้! ทั้ง **ชื่อผู้ใช้**, **ธีม**, **เสียง**, **ภาษา** สามารถกดดูทัวร์นี้ได้ทุกเวลาในนี้';
 
   @override
-  String get tourAboutTitle => 'History & Rules';
+  String get tourAboutTitle => 'ประวัติและกฎ';
 
   @override
   String get tourAboutDesc =>
-      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
+      'อ่านตำนานเบื้องหลังหอคอยและกฎทั้งหมดของเกมได้ทุกเมื่อจากที่นี่ เท่านี้ก็ครบสำหรับเมนูแล้ว! แตะ **ถัดไป** เพื่อเริ่ม**ฝึกปฏิบัติ**สั้น ๆ — คุณจะได้ลองโหมด **ปกติ**, **เลือกให้ถูก** และ **ต่อสู้** พร้อมคำแนะนำบนหน้าจอ';
 
   @override
   String get tourNext => 'ถัดไป';
@@ -962,10 +968,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tourRuleRegularTypeBackResult => 'ถูกต้อง — ได้ **คะแนน** แล้ว!';
 
   @override
-  String get name => 'Name';
+  String get name => 'ชื่อ';
 
   @override
-  String get fontSize => 'Font size';
+  String get fontSize => 'ขนาดตัวอักษร';
 
   @override
   String get theme => 'ธีม';
@@ -995,55 +1001,54 @@ class AppLocalizationsTh extends AppLocalizations {
   String get themeHoloHud => 'โฮโลฮัด';
 
   @override
-  String get volume => 'Volume';
+  String get volume => 'ระดับเสียง';
 
   @override
-  String get language => 'Language';
+  String get language => 'ภาษา';
 
   @override
-  String get thankYou => 'Thank you for playing';
+  String get thankYou => 'ขอบคุณที่เล่น';
 
   @override
-  String get authorName => 'Author';
+  String get authorName => 'ผู้สร้าง';
 
   @override
-  String get appUpdates => 'App Updates';
+  String get appUpdates => 'การอัปเดตแอป';
 
   @override
-  String get checkForUpdates => 'Check for Updates';
+  String get checkForUpdates => 'ตรวจสอบการอัปเดต';
 
   @override
-  String get tapToCheckUpdates =>
-      'Tap the button below to check for app updates.';
+  String get tapToCheckUpdates => 'แตะปุ่มด้านล่างเพื่อตรวจสอบการอัปเดตแอป';
 
   @override
-  String get checkingForUpdates => 'Checking for updates...';
+  String get checkingForUpdates => 'กำลังตรวจสอบการอัปเดต...';
 
   @override
-  String get usingLatestVersion => 'You\'re using the latest version!';
+  String get usingLatestVersion => 'คุณใช้เวอร์ชันล่าสุดอยู่แล้ว!';
 
   @override
   String newVersionAvailable(String version, String forceMessage) {
-    return 'New version $version is available! $forceMessage';
+    return 'มีเวอร์ชันใหม่ $version พร้อมใช้งาน! $forceMessage';
   }
 
   @override
-  String get thisUpdateRequired => 'This update is required.';
+  String get thisUpdateRequired => 'จำเป็นต้องอัปเดตนี้';
 
   @override
   String unableToCheckUpdates(String error) {
-    return 'Unable to check for updates. $error';
+    return 'ไม่สามารถตรวจสอบการอัปเดตได้ $error';
   }
 
   @override
-  String get tryAgainLater => 'Please try again later.';
+  String get tryAgainLater => 'กรุณาลองใหม่อีกครั้งในภายหลัง';
 
   @override
-  String get updatePostponed => 'Update available but postponed.';
+  String get updatePostponed => 'มีการอัปเดตแต่ถูกเลื่อนไว้';
 
   @override
-  String get connectWithUs => 'Connect with us';
+  String get connectWithUs => 'ติดต่อเรา';
 
   @override
-  String get share => 'Share';
+  String get share => 'แชร์';
 }

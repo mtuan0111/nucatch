@@ -289,6 +289,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Two players, one device — split the screen and duel side by side';
 
   @override
+  String get localDuelPlayer1 => 'Player 1';
+
+  @override
+  String get localDuelPlayer2 => 'Player 2';
+
+  @override
   String get hostRoom => 'Host Room';
 
   @override

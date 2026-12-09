@@ -488,8 +488,8 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
         builder: (context, p1State) => BlocBuilder<CombatBloc, CombatState>(
           bloc: p2Bloc,
           builder: (context, p2State) {
-            const player1Label = 'Player 1';
-            const player2Label = 'Player 2';
+            final player1Label = t.localDuelPlayer1;
+            final player2Label = t.localDuelPlayer2;
             final introState = p1State.combatStatus == CombatStatus.intro
                 ? p1State
                 : (p2State.combatStatus == CombatStatus.intro ? p2State : null);

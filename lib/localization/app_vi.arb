@@ -971,5 +971,11 @@
   "tryAgainLater": "Vui lòng thử lại sau.",
   "updatePostponed": "Có bản cập nhật nhưng đã hoãn lại.",
   "connectWithUs": "Kết nối với chúng tôi",
-  "share": "Chia sẻ"
+  "share": "Chia sẻ",
+  "combatLocalDuel": "Chuyền Tay Chơi",
+  "combatLocalDuelDescription": "Hai người chơi, một thiết bị — chia màn hình và đối đầu cạnh nhau",
+  "tourAboutTitle": "Lịch Sử & Luật Chơi",
+  "tourAboutDesc": "Đọc truyền thuyết về tòa tháp và toàn bộ luật chơi bất cứ lúc nào từ đây. Vậy là xong phần menu! Nhấn **Tiếp theo** để bắt đầu một buổi **thực hành ngắn** — bạn sẽ thử các chế độ **Thường**, **Chọn Đúng** và **Đối Kháng** với hướng dẫn ngay trên màn hình.",
+  "localDuelPlayer1": "Người chơi 1",
+  "localDuelPlayer2": "Người chơi 2"
 }

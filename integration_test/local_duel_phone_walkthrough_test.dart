@@ -3,7 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:nucatch/design/nu_design.dart'
-    show NuChoiceCard, NuChoiceCardVariant, NuDialog, NuKeypad, NuPrimaryButton;
+    show
+        NuChoiceCard,
+        NuChoiceCardVariant,
+        NuKeypad,
+        NuLinkButton,
+        NuPrimaryButton;
 import 'package:nucatch/helpers/const.dart' show kCombatInitialLives;
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/main.dart' as app;
@@ -147,7 +152,12 @@ void main() {
         find.descendant(of: hostKeypad, matching: find.text('0'));
     expect(wrongDigit, findsOneWidget);
 
-    final winnerText = find.text('Player 2 Wins!');
+    // Host (player 1) is the one losing lives here, so its half swaps to
+    // the loser's result panel ("You Lose!") while player 2's half swaps to
+    // the winner's ("You Win!") — each half swaps independently, no shared
+    // end-of-match dialog (see `nu_local_duel_screen_wired.dart`'s
+    // `_resultFor`, mirrored in `test/screens/local_duel_full_match_test.dart`).
+    final winnerText = find.text('You Win!');
     var ended = false;
     for (var i = 0; i < kCombatInitialLives + 3; i++) {
       if (winnerText.evaluate().isNotEmpty) {
@@ -165,20 +175,35 @@ void main() {
     // (combat_bloc.dart `_onCombatOpponentLifeUpdate`) before asserting.
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.byType(NuDialog), findsOneWidget);
-    expect(find.text('Player 2 Wins!'), findsOneWidget);
-    final appL10n = AppLocalizations.of(tester.element(find.byType(NuDialog)))!;
-    expect(
-      tester.widget<NuPrimaryButton>(find.byType(NuPrimaryButton)).label,
-      appL10n.mainMenu,
-    );
+    expect(find.text('You Win!'), findsOneWidget);
+    expect(find.text('You Lose!'), findsOneWidget);
 
-    // Confirm the end dialog's "Main menu" action actually returns to the
-    // mode picker — invoking `onPrimary` directly is equivalent to a real
-    // tap landing on the button (same proven pattern as `tapChoiceCard` in
-    // `screen_walkthrough.dart`), and closes both CombatBlocs via
-    // `_backToMenu` exactly as a real tap would.
-    tester.widget<NuDialog>(find.byType(NuDialog)).onPrimary?.call();
+    final appL10n = AppLocalizations.of(
+        tester.element(find.byType(NuLocalDuelScreenWired)))!;
+    expect(
+      tester
+          .widgetList<NuPrimaryButton>(find.byType(NuPrimaryButton))
+          .map((w) => w.label),
+      everyElement(appL10n.readyPlayAgain),
+    );
+    expect(find.byType(NuPrimaryButton), findsNWidgets(2));
+    expect(
+      tester
+          .widgetList<NuLinkButton>(find.byType(NuLinkButton))
+          .map((w) => w.label),
+      everyElement(appL10n.mainMenu),
+    );
+    expect(find.byType(NuLinkButton), findsNWidgets(2));
+
+    // Confirm the winner's "Main menu" link actually returns to the mode
+    // picker — invoking its onPressed directly is equivalent to a real tap
+    // landing on the button (same proven pattern as `tapChoiceCard` above),
+    // and closes both CombatBlocs via `_backToMenu` exactly as a real tap
+    // would.
+    tester
+        .widget<NuLinkButton>(find.byType(NuLinkButton).first)
+        .onPressed
+        ?.call();
     expect(await waitFor(find.byType(NuCombatModeScreenWired)), isTrue,
         reason: 'Main menu should return to the Combat Mode setup screen');
   });

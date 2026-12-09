@@ -15,25 +15,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get instantStart => 'Sofortstart';
 
   @override
-  String get welcome => 'Welcome!';
+  String get welcome => 'Willkommen!';
 
   @override
-  String get tagline => 'Test your memory and math skills today!';
+  String get tagline =>
+      'Teste heute dein Gedächtnis und deine Mathekenntnisse!';
 
   @override
   String get start => 'Start';
 
   @override
-  String get topScore => 'Top score';
+  String get topScore => 'Bestenliste';
 
   @override
-  String get settings => 'Settings';
+  String get settings => 'Einstellungen';
 
   @override
-  String get about => 'About';
+  String get about => 'Über';
 
   @override
-  String get exit => 'Exit';
+  String get exit => 'Beenden';
 
   @override
   String version(String version) {
@@ -41,7 +42,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get best => 'Best';
+  String get best => 'Beste';
 
   @override
   String get bestCombo => 'Beste Combo';
@@ -50,67 +51,67 @@ class AppLocalizationsDe extends AppLocalizations {
   String get level => 'Level';
 
   @override
-  String get catchIt => 'Catch it!';
+  String get catchIt => 'Fang es!';
 
   @override
-  String get score => 'Score';
+  String get score => 'Punkte';
 
   @override
-  String get gameOver => 'Game Over';
+  String get gameOver => 'Spiel vorbei';
 
   @override
-  String get answerWas => 'The answer was';
+  String get answerWas => 'Die Antwort war';
 
   @override
-  String get anonymous => 'Anonymous';
+  String get anonymous => 'Anonym';
 
   @override
-  String get playAgain => 'Play Again';
+  String get playAgain => 'Nochmal spielen';
 
   @override
-  String get difficultySetting => 'Difficulty Setting';
+  String get difficultySetting => 'Schwierigkeitseinstellung';
 
   @override
-  String get paused => 'Paused';
+  String get paused => 'Pausiert';
 
   @override
-  String get resume => 'Resume';
+  String get resume => 'Fortsetzen';
 
   @override
-  String get sound => 'Sound';
+  String get sound => 'Ton';
 
   @override
-  String get vibrate => 'Vibrate';
+  String get vibrate => 'Vibration';
 
   @override
-  String get restart => 'Restart';
+  String get restart => 'Neustart';
 
   @override
-  String get mainMenu => 'Main menu';
+  String get mainMenu => 'Hauptmenü';
 
   @override
-  String get difficultySub => 'Choose how hard the numbers get';
+  String get difficultySub => 'Wähle, wie schwer die Zahlen werden';
 
   @override
-  String get easy => 'Easy';
+  String get easy => 'Leicht';
 
   @override
-  String get medium => 'Medium';
+  String get medium => 'Mittel';
 
   @override
-  String get hard => 'Hard';
+  String get hard => 'Schwer';
 
   @override
-  String get extreme => 'Extreme';
+  String get extreme => 'Extrem';
 
   @override
-  String get pickRightDesc => 'Choose the correct answer';
+  String get pickRightDesc => 'Wähle die richtige Antwort';
 
   @override
-  String get noScoresYet => 'No scores yet';
+  String get noScoresYet => 'Noch keine Punktzahlen';
 
   @override
-  String get lastPlayedLabel => 'Last played';
+  String get lastPlayedLabel => 'Zuletzt gespielt';
 
   @override
   String get selectLevel => 'Level wählen';
@@ -284,11 +285,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gib einen Raumcode ein, um einem bestehenden Spiel beizutreten';
 
   @override
-  String get combatLocalDuel => 'Pass & Play';
+  String get combatLocalDuel => 'Weitergeben & Spielen';
 
   @override
   String get combatLocalDuelDescription =>
-      'Two players, one device — split the screen and duel side by side';
+      'Zwei Spieler, ein Gerät — teilt den Bildschirm und tretet nebeneinander an';
+
+  @override
+  String get localDuelPlayer1 => 'Spieler 1';
+
+  @override
+  String get localDuelPlayer2 => 'Spieler 2';
 
   @override
   String get hostRoom => 'Host-Raum';
@@ -511,29 +518,29 @@ class AppLocalizationsDe extends AppLocalizations {
       'Stelle sicher, dass die Geräte weniger als 10 Meter entfernt sind';
 
   @override
-  String get soundOn => 'Sound on';
+  String get soundOn => 'Ton an';
 
   @override
-  String get menuTitle => 'Menu';
+  String get menuTitle => 'Menü';
 
   @override
-  String get returnToMenu => 'Return to Menu';
+  String get returnToMenu => 'Zurück zum Menü';
 
   @override
-  String get readyPlayAgain => 'Ready – Play Again';
+  String get readyPlayAgain => 'Bereit – Nochmal spielen';
 
   @override
-  String get readyLabel => 'Ready';
+  String get readyLabel => 'Bereit';
 
   @override
-  String get waitingLabel => 'Waiting';
+  String get waitingLabel => 'Warten';
 
   @override
-  String get connectedViaBluetooth => 'Connected via Bluetooth';
+  String get connectedViaBluetooth => 'Über Bluetooth verbunden';
 
   @override
   String connectingTo(String name) {
-    return 'Connecting to $name...';
+    return 'Verbinde mit $name...';
   }
 
   @override
@@ -603,11 +610,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Passe alles hier an! Ändere deinen **Benutzernamen**, wähle ein **Theme**, passe **Ton** an, wähle deine **Sprache**. Du kannst diese Tour von hier aus jederzeit neu starten.';
 
   @override
-  String get tourAboutTitle => 'History & Rules';
+  String get tourAboutTitle => 'Geschichte & Regeln';
 
   @override
   String get tourAboutDesc =>
-      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
+      'Lies hier jederzeit die Legende hinter dem Turm und die vollständigen Spielregeln. Das war\'s für das Menü! Tippe auf **Weiter**, um eine kurze **praktische Übung** zu starten – du probierst die Modi **Normal**, **Richtig wählen** und **Kampf** mit einer Anleitung auf dem Bildschirm.';
 
   @override
   String get tourNext => 'Weiter';
@@ -987,7 +994,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get name => 'Name';
 
   @override
-  String get fontSize => 'Font size';
+  String get fontSize => 'Schriftgröße';
 
   @override
   String get theme => 'Design';
@@ -1017,55 +1024,55 @@ class AppLocalizationsDe extends AppLocalizations {
   String get themeHoloHud => 'Holo-HUD';
 
   @override
-  String get volume => 'Volume';
+  String get volume => 'Lautstärke';
 
   @override
-  String get language => 'Language';
+  String get language => 'Sprache';
 
   @override
-  String get thankYou => 'Thank you for playing';
+  String get thankYou => 'Danke, dass du spielst';
 
   @override
-  String get authorName => 'Author';
+  String get authorName => 'Autor';
 
   @override
-  String get appUpdates => 'App Updates';
+  String get appUpdates => 'App-Updates';
 
   @override
-  String get checkForUpdates => 'Check for Updates';
+  String get checkForUpdates => 'Nach Updates suchen';
 
   @override
   String get tapToCheckUpdates =>
-      'Tap the button below to check for app updates.';
+      'Tippe auf die Schaltfläche unten, um nach App-Updates zu suchen.';
 
   @override
-  String get checkingForUpdates => 'Checking for updates...';
+  String get checkingForUpdates => 'Suche nach Updates...';
 
   @override
-  String get usingLatestVersion => 'You\'re using the latest version!';
+  String get usingLatestVersion => 'Du verwendest die neueste Version!';
 
   @override
   String newVersionAvailable(String version, String forceMessage) {
-    return 'New version $version is available! $forceMessage';
+    return 'Neue Version $version ist verfügbar! $forceMessage';
   }
 
   @override
-  String get thisUpdateRequired => 'This update is required.';
+  String get thisUpdateRequired => 'Dieses Update ist erforderlich.';
 
   @override
   String unableToCheckUpdates(String error) {
-    return 'Unable to check for updates. $error';
+    return 'Updates konnten nicht überprüft werden. $error';
   }
 
   @override
-  String get tryAgainLater => 'Please try again later.';
+  String get tryAgainLater => 'Bitte versuche es später erneut.';
 
   @override
-  String get updatePostponed => 'Update available but postponed.';
+  String get updatePostponed => 'Update verfügbar, aber verschoben.';
 
   @override
-  String get connectWithUs => 'Connect with us';
+  String get connectWithUs => 'Verbinde dich mit uns';
 
   @override
-  String get share => 'Share';
+  String get share => 'Teilen';
 }

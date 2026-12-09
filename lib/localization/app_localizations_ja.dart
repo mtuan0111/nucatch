@@ -15,99 +15,99 @@ class AppLocalizationsJa extends AppLocalizations {
   String get instantStart => 'インスタントスタート';
 
   @override
-  String get welcome => 'Welcome!';
+  String get welcome => 'ようこそ！';
 
   @override
-  String get tagline => 'Test your memory and math skills today!';
+  String get tagline => '今日はあなたの記憶力と計算力を試そう！';
 
   @override
-  String get start => 'Start';
+  String get start => 'スタート';
 
   @override
-  String get topScore => 'Top score';
+  String get topScore => 'トップスコア';
 
   @override
-  String get settings => 'Settings';
+  String get settings => '設定';
 
   @override
-  String get about => 'About';
+  String get about => 'アプリについて';
 
   @override
-  String get exit => 'Exit';
+  String get exit => '終了';
 
   @override
   String version(String version) {
-    return 'Version: $version';
+    return 'バージョン: $version';
   }
 
   @override
-  String get best => 'Best';
+  String get best => 'ベスト';
 
   @override
   String get bestCombo => '最高コンボ';
 
   @override
-  String get level => 'Level';
+  String get level => 'レベル';
 
   @override
-  String get catchIt => 'Catch it!';
+  String get catchIt => 'キャッチしよう！';
 
   @override
-  String get score => 'Score';
+  String get score => 'スコア';
 
   @override
-  String get gameOver => 'Game Over';
+  String get gameOver => 'ゲームオーバー';
 
   @override
-  String get answerWas => 'The answer was';
+  String get answerWas => '正解は';
 
   @override
-  String get anonymous => 'Anonymous';
+  String get anonymous => '匿名';
 
   @override
-  String get playAgain => 'Play Again';
+  String get playAgain => 'もう一度プレイ';
 
   @override
-  String get difficultySetting => 'Difficulty Setting';
+  String get difficultySetting => '難易度設定';
 
   @override
-  String get paused => 'Paused';
+  String get paused => '一時停止中';
 
   @override
-  String get resume => 'Resume';
+  String get resume => '再開';
 
   @override
-  String get sound => 'Sound';
+  String get sound => 'サウンド';
 
   @override
-  String get vibrate => 'Vibrate';
+  String get vibrate => 'バイブレーション';
 
   @override
-  String get restart => 'Restart';
+  String get restart => 'リスタート';
 
   @override
-  String get mainMenu => 'Main menu';
+  String get mainMenu => 'メインメニュー';
 
   @override
-  String get difficultySub => 'Choose how hard the numbers get';
+  String get difficultySub => '数字の難しさを選んでください';
 
   @override
-  String get easy => 'Easy';
+  String get easy => '簡単';
 
   @override
-  String get medium => 'Medium';
+  String get medium => '普通';
 
   @override
-  String get hard => 'Hard';
+  String get hard => '難しい';
 
   @override
-  String get extreme => 'Extreme';
+  String get extreme => '超難問';
 
   @override
-  String get pickRightDesc => 'Choose the correct answer';
+  String get pickRightDesc => '正しい答えを選んでください';
 
   @override
-  String get noScoresYet => 'No scores yet';
+  String get noScoresYet => 'まだスコアがありません';
 
   @override
   String get lastPlayedLabel => '前回プレイ';
@@ -271,11 +271,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get joinRoomDescription => 'ルームコードを入力して既存のゲームに参加';
 
   @override
-  String get combatLocalDuel => 'Pass & Play';
+  String get combatLocalDuel => 'パス＆プレイ';
 
   @override
-  String get combatLocalDuelDescription =>
-      'Two players, one device — split the screen and duel side by side';
+  String get combatLocalDuelDescription => '2人のプレイヤーが1台の端末で — 画面を分けて横に並んで対戦しよう';
+
+  @override
+  String get localDuelPlayer1 => 'プレイヤー1';
+
+  @override
+  String get localDuelPlayer2 => 'プレイヤー2';
 
   @override
   String get hostRoom => 'ホストルーム';
@@ -487,29 +492,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get distanceWarning => 'デバイスが10メートル以内にあることを確認してください';
 
   @override
-  String get soundOn => 'Sound on';
+  String get soundOn => 'サウンドON';
 
   @override
-  String get menuTitle => 'Menu';
+  String get menuTitle => 'メニュー';
 
   @override
-  String get returnToMenu => 'Return to Menu';
+  String get returnToMenu => 'メニューに戻る';
 
   @override
-  String get readyPlayAgain => 'Ready – Play Again';
+  String get readyPlayAgain => '準備完了 – もう一度プレイ';
 
   @override
-  String get readyLabel => 'Ready';
+  String get readyLabel => '準備完了';
 
   @override
-  String get waitingLabel => 'Waiting';
+  String get waitingLabel => '待機中';
 
   @override
-  String get connectedViaBluetooth => 'Connected via Bluetooth';
+  String get connectedViaBluetooth => 'Bluetoothで接続中';
 
   @override
   String connectingTo(String name) {
-    return 'Connecting to $name...';
+    return '$nameに接続中...';
   }
 
   @override
@@ -577,11 +582,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '**ユーザー名**、**テーマ**、**サウンド**、**言語**などを変更できます。このツアーは設定からいつでも再開できます。';
 
   @override
-  String get tourAboutTitle => 'History & Rules';
+  String get tourAboutTitle => '歴史とルール';
 
   @override
   String get tourAboutDesc =>
-      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
+      '塔にまつわる伝説とゲームの全ルールは、ここからいつでも読めます。これでメニューの説明は終わりです！**次へ**をタップして短い**実践練習**を始めましょう — 画面のガイドに従って**ノーマル**、**ピックライト**、**対戦**モードを試してみます。';
 
   @override
   String get tourNext => '次へ';
@@ -925,10 +930,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tourRuleRegularTypeBackResult => '正解 — **1ポイント**獲得です！';
 
   @override
-  String get name => 'Name';
+  String get name => '名前';
 
   @override
-  String get fontSize => 'Font size';
+  String get fontSize => '文字サイズ';
 
   @override
   String get theme => 'テーマ';
@@ -958,55 +963,54 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themeHoloHud => 'ホロHUD';
 
   @override
-  String get volume => 'Volume';
+  String get volume => '音量';
 
   @override
-  String get language => 'Language';
+  String get language => '言語';
 
   @override
-  String get thankYou => 'Thank you for playing';
+  String get thankYou => 'プレイありがとうございました';
 
   @override
-  String get authorName => 'Author';
+  String get authorName => '作者';
 
   @override
-  String get appUpdates => 'App Updates';
+  String get appUpdates => 'アプリの更新';
 
   @override
-  String get checkForUpdates => 'Check for Updates';
+  String get checkForUpdates => '更新を確認';
 
   @override
-  String get tapToCheckUpdates =>
-      'Tap the button below to check for app updates.';
+  String get tapToCheckUpdates => '下のボタンをタップしてアプリの更新を確認してください。';
 
   @override
-  String get checkingForUpdates => 'Checking for updates...';
+  String get checkingForUpdates => '更新を確認中...';
 
   @override
-  String get usingLatestVersion => 'You\'re using the latest version!';
+  String get usingLatestVersion => '最新バージョンをご利用中です！';
 
   @override
   String newVersionAvailable(String version, String forceMessage) {
-    return 'New version $version is available! $forceMessage';
+    return '新しいバージョン$versionが利用可能です！$forceMessage';
   }
 
   @override
-  String get thisUpdateRequired => 'This update is required.';
+  String get thisUpdateRequired => 'この更新は必須です。';
 
   @override
   String unableToCheckUpdates(String error) {
-    return 'Unable to check for updates. $error';
+    return '更新を確認できませんでした。$error';
   }
 
   @override
-  String get tryAgainLater => 'Please try again later.';
+  String get tryAgainLater => '後でもう一度お試しください。';
 
   @override
-  String get updatePostponed => 'Update available but postponed.';
+  String get updatePostponed => '更新がありますが延期されました。';
 
   @override
-  String get connectWithUs => 'Connect with us';
+  String get connectWithUs => '私たちとつながる';
 
   @override
-  String get share => 'Share';
+  String get share => 'シェア';
 }

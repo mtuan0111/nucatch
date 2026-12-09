@@ -15,102 +15,102 @@ class AppLocalizationsHi extends AppLocalizations {
   String get instantStart => 'तत्काल शुरुआत';
 
   @override
-  String get welcome => 'Welcome!';
+  String get welcome => 'स्वागत है!';
 
   @override
-  String get tagline => 'Test your memory and math skills today!';
+  String get tagline => 'आज ही अपनी याददाश्त और गणित कौशल का परीक्षण करें!';
 
   @override
-  String get start => 'Start';
+  String get start => 'शुरू करें';
 
   @override
-  String get topScore => 'Top score';
+  String get topScore => 'सर्वश्रेष्ठ स्कोर';
 
   @override
-  String get settings => 'Settings';
+  String get settings => 'सेटिंग्स';
 
   @override
-  String get about => 'About';
+  String get about => 'के बारे में';
 
   @override
-  String get exit => 'Exit';
+  String get exit => 'बाहर जाएं';
 
   @override
   String version(String version) {
-    return 'Version: $version';
+    return 'वर्शन: $version';
   }
 
   @override
-  String get best => 'Best';
+  String get best => 'सर्वश्रेष्ठ';
 
   @override
   String get bestCombo => 'सर्वश्रेष्ठ कॉम्बो';
 
   @override
-  String get level => 'Level';
+  String get level => 'लेवल';
 
   @override
-  String get catchIt => 'Catch it!';
+  String get catchIt => 'इसे पकड़ो!';
 
   @override
-  String get score => 'Score';
+  String get score => 'स्कोर';
 
   @override
-  String get gameOver => 'Game Over';
+  String get gameOver => 'गेम ओवर';
 
   @override
-  String get answerWas => 'The answer was';
+  String get answerWas => 'सही उत्तर था';
 
   @override
-  String get anonymous => 'Anonymous';
+  String get anonymous => 'अनाम';
 
   @override
-  String get playAgain => 'Play Again';
+  String get playAgain => 'फिर से खेलें';
 
   @override
-  String get difficultySetting => 'Difficulty Setting';
+  String get difficultySetting => 'कठिनाई सेटिंग';
 
   @override
-  String get paused => 'Paused';
+  String get paused => 'रुका हुआ';
 
   @override
-  String get resume => 'Resume';
+  String get resume => 'फिर से शुरू करें';
 
   @override
-  String get sound => 'Sound';
+  String get sound => 'ध्वनि';
 
   @override
-  String get vibrate => 'Vibrate';
+  String get vibrate => 'कंपन';
 
   @override
-  String get restart => 'Restart';
+  String get restart => 'रीस्टार्ट';
 
   @override
-  String get mainMenu => 'Main menu';
+  String get mainMenu => 'मुख्य मेनू';
 
   @override
-  String get difficultySub => 'Choose how hard the numbers get';
+  String get difficultySub => 'चुनें कि संख्याएं कितनी कठिन होंगी';
 
   @override
-  String get easy => 'Easy';
+  String get easy => 'आसान';
 
   @override
-  String get medium => 'Medium';
+  String get medium => 'मध्यम';
 
   @override
-  String get hard => 'Hard';
+  String get hard => 'कठिन';
 
   @override
-  String get extreme => 'Extreme';
+  String get extreme => 'अत्यधिक कठिन';
 
   @override
-  String get pickRightDesc => 'Choose the correct answer';
+  String get pickRightDesc => 'सही उत्तर चुनें';
 
   @override
-  String get noScoresYet => 'No scores yet';
+  String get noScoresYet => 'अभी तक कोई स्कोर नहीं';
 
   @override
-  String get lastPlayedLabel => 'Last played';
+  String get lastPlayedLabel => 'आखिरी बार खेला गया';
 
   @override
   String get selectLevel => 'स्तर चुनें';
@@ -284,11 +284,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'मौजूदा गेम में शामिल होने के लिए रूम कोड दर्ज करें';
 
   @override
-  String get combatLocalDuel => 'Pass & Play';
+  String get combatLocalDuel => 'पास एंड प्ले';
 
   @override
   String get combatLocalDuelDescription =>
-      'Two players, one device — split the screen and duel side by side';
+      'दो खिलाड़ी, एक डिवाइस — स्क्रीन बाँटें और आमने-सामने मुकाबला करें';
+
+  @override
+  String get localDuelPlayer1 => 'खिलाड़ी 1';
+
+  @override
+  String get localDuelPlayer2 => 'खिलाड़ी 2';
 
   @override
   String get hostRoom => 'होस्ट रूम';
@@ -508,29 +514,29 @@ class AppLocalizationsHi extends AppLocalizations {
       'सुनिश्चित करें कि डिवाइस 10 मीटर से कम दूरी पर हैं';
 
   @override
-  String get soundOn => 'Sound on';
+  String get soundOn => 'ध्वनि चालू';
 
   @override
-  String get menuTitle => 'Menu';
+  String get menuTitle => 'मेनू';
 
   @override
-  String get returnToMenu => 'Return to Menu';
+  String get returnToMenu => 'मेनू पर वापस जाएं';
 
   @override
-  String get readyPlayAgain => 'Ready – Play Again';
+  String get readyPlayAgain => 'तैयार – फिर से खेलें';
 
   @override
-  String get readyLabel => 'Ready';
+  String get readyLabel => 'तैयार';
 
   @override
-  String get waitingLabel => 'Waiting';
+  String get waitingLabel => 'प्रतीक्षा कर रहे हैं';
 
   @override
-  String get connectedViaBluetooth => 'Connected via Bluetooth';
+  String get connectedViaBluetooth => 'ब्लूटूथ के माध्यम से जुड़ा हुआ';
 
   @override
   String connectingTo(String name) {
-    return 'Connecting to $name...';
+    return '$name से जुड़ रहे हैं...';
   }
 
   @override
@@ -600,11 +606,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'यहां सब कुछ वैयक्तिकृत करें! अपना **उपयोगकर्ता नाम** बदलें, **थीम** चुनें, **ध्वनि/संगीत** निकालें और **भाषा** चुनें। आप यहां से कभी भी इस टूर को पुनः आरंभ कर सकते हैं।';
 
   @override
-  String get tourAboutTitle => 'History & Rules';
+  String get tourAboutTitle => 'इतिहास और नियम';
 
   @override
   String get tourAboutDesc =>
-      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
+      'यहाँ से कभी भी टॉवर के पीछे की कहानी और खेल के पूरे नियम पढ़ें। यह मेनू के लिए काफी है! एक छोटी **व्यावहारिक अभ्यास** शुरू करने के लिए **आगे** पर टैप करें — आप स्क्रीन पर गाइड के साथ **रेगुलर**, **पिक राइट** और **कॉम्बैट** मोड आज़माएंगे।';
 
   @override
   String get tourNext => 'अगला';
@@ -977,10 +983,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tourRuleRegularTypeBackResult => 'सही — यह एक **पॉइंट** है!';
 
   @override
-  String get name => 'Name';
+  String get name => 'नाम';
 
   @override
-  String get fontSize => 'Font size';
+  String get fontSize => 'फ़ॉन्ट आकार';
 
   @override
   String get theme => 'थीम';
@@ -1010,55 +1016,55 @@ class AppLocalizationsHi extends AppLocalizations {
   String get themeHoloHud => 'होलो एचयूडी';
 
   @override
-  String get volume => 'Volume';
+  String get volume => 'वॉल्यूम';
 
   @override
-  String get language => 'Language';
+  String get language => 'भाषा';
 
   @override
-  String get thankYou => 'Thank you for playing';
+  String get thankYou => 'खेलने के लिए धन्यवाद';
 
   @override
-  String get authorName => 'Author';
+  String get authorName => 'लेखक';
 
   @override
-  String get appUpdates => 'App Updates';
+  String get appUpdates => 'ऐप अपडेट';
 
   @override
-  String get checkForUpdates => 'Check for Updates';
+  String get checkForUpdates => 'अपडेट के लिए जांचें';
 
   @override
   String get tapToCheckUpdates =>
-      'Tap the button below to check for app updates.';
+      'ऐप अपडेट की जांच के लिए नीचे दिए गए बटन पर टैप करें।';
 
   @override
-  String get checkingForUpdates => 'Checking for updates...';
+  String get checkingForUpdates => 'अपडेट की जांच हो रही है...';
 
   @override
-  String get usingLatestVersion => 'You\'re using the latest version!';
+  String get usingLatestVersion => 'आप नवीनतम वर्शन का उपयोग कर रहे हैं!';
 
   @override
   String newVersionAvailable(String version, String forceMessage) {
-    return 'New version $version is available! $forceMessage';
+    return 'नया वर्शन $version उपलब्ध है! $forceMessage';
   }
 
   @override
-  String get thisUpdateRequired => 'This update is required.';
+  String get thisUpdateRequired => 'यह अपडेट आवश्यक है।';
 
   @override
   String unableToCheckUpdates(String error) {
-    return 'Unable to check for updates. $error';
+    return 'अपडेट की जांच करने में असमर्थ। $error';
   }
 
   @override
-  String get tryAgainLater => 'Please try again later.';
+  String get tryAgainLater => 'कृपया बाद में फिर से प्रयास करें।';
 
   @override
-  String get updatePostponed => 'Update available but postponed.';
+  String get updatePostponed => 'अपडेट उपलब्ध है लेकिन टाल दिया गया।';
 
   @override
-  String get connectWithUs => 'Connect with us';
+  String get connectWithUs => 'हमसे जुड़ें';
 
   @override
-  String get share => 'Share';
+  String get share => 'शेयर करें';
 }

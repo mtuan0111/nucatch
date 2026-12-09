@@ -15,33 +15,33 @@ class AppLocalizationsId extends AppLocalizations {
   String get instantStart => 'Mulai Instan';
 
   @override
-  String get welcome => 'Welcome!';
+  String get welcome => 'Selamat datang!';
 
   @override
-  String get tagline => 'Test your memory and math skills today!';
+  String get tagline => 'Uji memori dan kemampuan matematikamu hari ini!';
 
   @override
-  String get start => 'Start';
+  String get start => 'Mulai';
 
   @override
-  String get topScore => 'Top score';
+  String get topScore => 'Skor terbaik';
 
   @override
-  String get settings => 'Settings';
+  String get settings => 'Pengaturan';
 
   @override
-  String get about => 'About';
+  String get about => 'Tentang';
 
   @override
-  String get exit => 'Exit';
+  String get exit => 'Keluar';
 
   @override
   String version(String version) {
-    return 'Version: $version';
+    return 'Versi: $version';
   }
 
   @override
-  String get best => 'Best';
+  String get best => 'Terbaik';
 
   @override
   String get bestCombo => 'Kombo terbaik';
@@ -50,67 +50,67 @@ class AppLocalizationsId extends AppLocalizations {
   String get level => 'Level';
 
   @override
-  String get catchIt => 'Catch it!';
+  String get catchIt => 'Tangkap!';
 
   @override
-  String get score => 'Score';
+  String get score => 'Skor';
 
   @override
-  String get gameOver => 'Game Over';
+  String get gameOver => 'Permainan Selesai';
 
   @override
-  String get answerWas => 'The answer was';
+  String get answerWas => 'Jawabannya adalah';
 
   @override
-  String get anonymous => 'Anonymous';
+  String get anonymous => 'Anonim';
 
   @override
-  String get playAgain => 'Play Again';
+  String get playAgain => 'Main Lagi';
 
   @override
-  String get difficultySetting => 'Difficulty Setting';
+  String get difficultySetting => 'Pengaturan Kesulitan';
 
   @override
-  String get paused => 'Paused';
+  String get paused => 'Dijeda';
 
   @override
-  String get resume => 'Resume';
+  String get resume => 'Lanjutkan';
 
   @override
-  String get sound => 'Sound';
+  String get sound => 'Suara';
 
   @override
-  String get vibrate => 'Vibrate';
+  String get vibrate => 'Getaran';
 
   @override
-  String get restart => 'Restart';
+  String get restart => 'Mulai Ulang';
 
   @override
-  String get mainMenu => 'Main menu';
+  String get mainMenu => 'Menu utama';
 
   @override
-  String get difficultySub => 'Choose how hard the numbers get';
+  String get difficultySub => 'Pilih seberapa sulit angka-angkanya';
 
   @override
-  String get easy => 'Easy';
+  String get easy => 'Mudah';
 
   @override
-  String get medium => 'Medium';
+  String get medium => 'Sedang';
 
   @override
-  String get hard => 'Hard';
+  String get hard => 'Sulit';
 
   @override
-  String get extreme => 'Extreme';
+  String get extreme => 'Ekstrem';
 
   @override
-  String get pickRightDesc => 'Choose the correct answer';
+  String get pickRightDesc => 'Pilih jawaban yang benar';
 
   @override
-  String get noScoresYet => 'No scores yet';
+  String get noScoresYet => 'Belum ada skor';
 
   @override
-  String get lastPlayedLabel => 'Last played';
+  String get lastPlayedLabel => 'Terakhir dimainkan';
 
   @override
   String get selectLevel => 'Pilih Level';
@@ -284,11 +284,17 @@ class AppLocalizationsId extends AppLocalizations {
       'Masukkan kode ruangan untuk bergabung dengan permainan yang ada';
 
   @override
-  String get combatLocalDuel => 'Pass & Play';
+  String get combatLocalDuel => 'Oper & Main';
 
   @override
   String get combatLocalDuelDescription =>
-      'Two players, one device — split the screen and duel side by side';
+      'Dua pemain, satu perangkat — bagi layar dan bertanding berdampingan';
+
+  @override
+  String get localDuelPlayer1 => 'Pemain 1';
+
+  @override
+  String get localDuelPlayer2 => 'Pemain 2';
 
   @override
   String get hostRoom => 'Ruangan Tuan Rumah';
@@ -508,29 +514,29 @@ class AppLocalizationsId extends AppLocalizations {
       'Pastikan perangkat berjarak kurang dari 10 meter';
 
   @override
-  String get soundOn => 'Sound on';
+  String get soundOn => 'Suara aktif';
 
   @override
   String get menuTitle => 'Menu';
 
   @override
-  String get returnToMenu => 'Return to Menu';
+  String get returnToMenu => 'Kembali ke Menu';
 
   @override
-  String get readyPlayAgain => 'Ready – Play Again';
+  String get readyPlayAgain => 'Siap – Main Lagi';
 
   @override
-  String get readyLabel => 'Ready';
+  String get readyLabel => 'Siap';
 
   @override
-  String get waitingLabel => 'Waiting';
+  String get waitingLabel => 'Menunggu';
 
   @override
-  String get connectedViaBluetooth => 'Connected via Bluetooth';
+  String get connectedViaBluetooth => 'Terhubung via Bluetooth';
 
   @override
   String connectingTo(String name) {
-    return 'Connecting to $name...';
+    return 'Menghubungkan ke $name...';
   }
 
   @override
@@ -599,11 +605,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Sesuaikan semuanya! Ubah **nama pengguna**, **tema**, **suara**, **bahasa**. Anda bisa ulangi tur ini kapan saja di sini.';
 
   @override
-  String get tourAboutTitle => 'History & Rules';
+  String get tourAboutTitle => 'Sejarah & Peraturan';
 
   @override
   String get tourAboutDesc =>
-      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
+      'Baca legenda di balik menara dan peraturan lengkap permainan kapan saja dari sini. Itulah menu lengkapnya! Ketuk **Lanjut** untuk mulai **latihan langsung** singkat — kamu akan mencoba mode **Reguler**, **Pilih yang Benar**, dan **Combat** dengan panduan di layar.';
 
   @override
   String get tourNext => 'Lanjut';
@@ -978,10 +984,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Benar — itu adalah **satu poin**!';
 
   @override
-  String get name => 'Name';
+  String get name => 'Nama';
 
   @override
-  String get fontSize => 'Font size';
+  String get fontSize => 'Ukuran font';
 
   @override
   String get theme => 'Tema';
@@ -1014,52 +1020,52 @@ class AppLocalizationsId extends AppLocalizations {
   String get volume => 'Volume';
 
   @override
-  String get language => 'Language';
+  String get language => 'Bahasa';
 
   @override
-  String get thankYou => 'Thank you for playing';
+  String get thankYou => 'Terima kasih telah bermain';
 
   @override
-  String get authorName => 'Author';
+  String get authorName => 'Penulis';
 
   @override
-  String get appUpdates => 'App Updates';
+  String get appUpdates => 'Pembaruan Aplikasi';
 
   @override
-  String get checkForUpdates => 'Check for Updates';
+  String get checkForUpdates => 'Periksa Pembaruan';
 
   @override
   String get tapToCheckUpdates =>
-      'Tap the button below to check for app updates.';
+      'Ketuk tombol di bawah untuk memeriksa pembaruan aplikasi.';
 
   @override
-  String get checkingForUpdates => 'Checking for updates...';
+  String get checkingForUpdates => 'Memeriksa pembaruan...';
 
   @override
-  String get usingLatestVersion => 'You\'re using the latest version!';
+  String get usingLatestVersion => 'Kamu menggunakan versi terbaru!';
 
   @override
   String newVersionAvailable(String version, String forceMessage) {
-    return 'New version $version is available! $forceMessage';
+    return 'Versi baru $version tersedia! $forceMessage';
   }
 
   @override
-  String get thisUpdateRequired => 'This update is required.';
+  String get thisUpdateRequired => 'Pembaruan ini wajib dilakukan.';
 
   @override
   String unableToCheckUpdates(String error) {
-    return 'Unable to check for updates. $error';
+    return 'Tidak dapat memeriksa pembaruan. $error';
   }
 
   @override
-  String get tryAgainLater => 'Please try again later.';
+  String get tryAgainLater => 'Silakan coba lagi nanti.';
 
   @override
-  String get updatePostponed => 'Update available but postponed.';
+  String get updatePostponed => 'Pembaruan tersedia tetapi ditunda.';
 
   @override
-  String get connectWithUs => 'Connect with us';
+  String get connectWithUs => 'Terhubung dengan kami';
 
   @override
-  String get share => 'Share';
+  String get share => 'Bagikan';
 }

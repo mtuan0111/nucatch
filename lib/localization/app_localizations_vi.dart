@@ -284,11 +284,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get joinRoomDescription => 'Nhập mã phòng để tham gia trận đấu';
 
   @override
-  String get combatLocalDuel => 'Pass & Play';
+  String get combatLocalDuel => 'Chuyền Tay Chơi';
 
   @override
   String get combatLocalDuelDescription =>
-      'Two players, one device — split the screen and duel side by side';
+      'Hai người chơi, một thiết bị — chia màn hình và đối đầu cạnh nhau';
+
+  @override
+  String get localDuelPlayer1 => 'Người chơi 1';
+
+  @override
+  String get localDuelPlayer2 => 'Người chơi 2';
 
   @override
   String get hostRoom => 'Phòng Chủ';
@@ -599,11 +605,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mọi thay đổi hiển thị ở đây! Từ **tên**, **giao diện**, **âm thanh**, **ngôn ngữ**.';
 
   @override
-  String get tourAboutTitle => 'History & Rules';
+  String get tourAboutTitle => 'Lịch Sử & Luật Chơi';
 
   @override
   String get tourAboutDesc =>
-      'Read the legend behind the tower and the full rules of the game any time from here. That covers the menu! Tap **Next** to start a short **hands-on practice** — you\'ll try **Regular**, **Pick Right** and **Combat** modes with a guide on screen.';
+      'Đọc truyền thuyết về tòa tháp và toàn bộ luật chơi bất cứ lúc nào từ đây. Vậy là xong phần menu! Nhấn **Tiếp theo** để bắt đầu một buổi **thực hành ngắn** — bạn sẽ thử các chế độ **Thường**, **Chọn Đúng** và **Đối Kháng** với hướng dẫn ngay trên màn hình.';
 
   @override
   String get tourNext => 'Tiếp theo';
