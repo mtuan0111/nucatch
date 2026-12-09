@@ -1,3 +1,35 @@
+## Released on: 09/12/2026 (hotfix)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 108          | 1                 | 2.8.19  |
+| iOS      | 106          | 1                 | 2.8.19  |
+
+### Release note:
+- **Emergency Android-only hotfix**: build 107 (and very likely 106, the prior live release) crashed on launch for every Android device — `FATAL EXCEPTION` in `androidx.startup.InitializationProvider` → `WorkManagerInitializer` → `WorkDatabase`. Root cause: Flutter 3.50.1's Gradle plugin turns on R8 minification by default for release builds; the project never shipped a `proguard-rules.pro`/`proguardFiles` line, so R8 stripped/renamed Room's generated `WorkDatabase_Impl` class (instantiated by name via reflection), which `androidx.work:work-runtime:2.7.0` (pulled in transitively by Google Mobile Ads' `play-services-ads-api:25.1.0`, never resolved upward by Gradle) needs at startup. Fix: forced `androidx.work:work-runtime` to `2.9.1` and added explicit `-keep` rules for Room/WorkManager generated classes in a new `android/app/proguard-rules.pro`, wired via `proguardFiles` in `android/app/build.gradle`. Verified fixed by reproducing the crash and confirming the fix on two emulators (a 16KB-page-size image and a standard image) with a real release APK before this release.
+- **iOS is not part of this hotfix** — WorkManager/Room are Android-only, iOS 2.8.19 build 106 (already submitted to App Store Connect with auto-release) is unaffected and must not be redeployed from this block.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Hotfix] Version 2.8.19 - 108 (Android only) _ Fix universal launch crash from R8-stripped WorkManager/Room generated classes`
+
+#### Brief for Store's new update:
+
+_ Fixed a crash on launch affecting some Android devices.
+_ Đã khắc phục lỗi gây thoát ứng dụng khi khởi động trên một số thiết bị Android.
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.19 --build-number=108 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.19 build_number:108 update_screenshots:false)`
+
+---
+
 ## Released on: 09/12/2026
 ### Version:
 | Platform | Build Number | Test Build Number | Version |

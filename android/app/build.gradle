@@ -70,6 +70,7 @@ android {
     buildTypes {
         release {
             signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
@@ -81,4 +82,11 @@ flutter {
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
     // Play Core modules are already provided by other dependencies
+
+    // play-services-ads-api pulls in androidx.work:work-runtime:2.7.0 (2021), whose
+    // bundled R8 rules predate AGP/R8 as used with Flutter 3.50.1's default-on release
+    // minification and crash WorkManagerInitializer at startup (WorkDatabase_Impl lookup
+    // fails post-shrink). Force a current, R8-safe work-runtime; Gradle's default
+    // highest-version-wins resolves every transitive reference to this version too.
+    implementation 'androidx.work:work-runtime:2.9.1'
 }
