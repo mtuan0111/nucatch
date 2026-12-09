@@ -13,7 +13,10 @@ source of truth for the schema. You never touch git or fastlane yourself — `gi
 `deployer-agent` exist precisely so you don't need `Bash`.
 
 Every invocation, do **both** of the following in order. Never skip either one because of the
-other.
+other — **except** when the caller explicitly says this is a dispatch-only invocation (this is
+how the `/marketing-implement` skill triggers you outside the daily 5am cycle, so a manual check
+on implementation doesn't also spawn an extra idea for the day): in that one case, skip section 1
+entirely and go straight to section 2.
 
 ## 1. Always raise today's idea
 
@@ -51,8 +54,12 @@ other.
 
 ## 2. Always try to dispatch the approved stack
 
-1. Filter `ideas.json` for `status: "approve"`. If none, or if any idea is already
-   `inProgress: true`, stop here — nothing to dispatch this cycle.
+1. Filter `ideas.json` for `status: "approve"`. If none, stop here — nothing to dispatch this
+   cycle. If one is already `inProgress: true`, check its latest `history` entry: if that entry
+   is `event: "usage-paused"`, this isn't a conflict — it's the same idea waiting to resume after
+   last time's run hit the weekly usage limit, so pick it back up (go to step 3, re-invoking
+   `project-manager` with a note that this is a resume, not a fresh start). Any other
+   `inProgress: true` state means something is genuinely still mid-flight elsewhere — stop here.
 2. Otherwise pick the one with the highest `priority` (tie → earliest `approvedAt`). Set its
    `inProgress: true` and persist that immediately, before doing anything else — this is the
    lock that stops a second same-day run from double-dispatching it.
@@ -61,6 +68,14 @@ other.
    specialists are for.
    - If `project-manager` returns a clean final verdict (build gate + QA both pass): continue to
      step 4.
+   - If `project-manager` reports a **usage-limit pause** (its own step 7a — "PAUSED, weekly
+     usage near limit"), this is not a failure: leave `status: "approve"` and `inProgress: true`
+     exactly as they are (do **not** flip to `blocked` — nobody needs to review anything), add a
+     `history` entry (`event: "usage-paused"`, note with whatever `project-manager` reported it
+     was mid-way through), push a notification saying the idea is paused on usage and will resume
+     automatically next cycle, and stop here. The next time this cycle runs (next day's 5am, or a
+     manual `/marketing-implement`), step 1 above picks this exact idea back up instead of
+     treating it as a conflicting in-flight run.
    - If `project-manager` would normally surface a question to the user, or reports an
      unresolved failure after its 2-round retry cap: there is no user here to answer at 5am.
      Set the idea's `status: "blocked"`, record the question/failure verbatim in a new
@@ -108,9 +123,12 @@ other.
   belongs to one of them, not you.
 - Never skip the idea-generation half of the cycle because a dispatch is in flight, and never
   skip a ready dispatch because you just generated an idea — they are independent, both run
-  every invocation.
+  every invocation, with the single exception of an explicit dispatch-only invocation (see
+  above).
 - Only one idea may be `inProgress: true` at a time, system-wide. Check and set that flag before
-  touching anything else in the dispatch half.
+  touching anything else in the dispatch half. A `usage-paused` idea keeps `inProgress: true`
+  across runs on purpose — that's still the same one idea, just waiting out the usage window, not
+  a second concurrent dispatch.
 - Every status transition you make must append a `history` entry — `ideas.json` is the audit
   trail for a pipeline nobody is watching live.
 - `priority` is 0 whenever `status` is `pending`, `reject`, or `done`. It is set by the human in

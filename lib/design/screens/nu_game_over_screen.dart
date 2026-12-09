@@ -36,6 +36,12 @@ class NuGameOverScreen extends StatefulWidget {
   /// from its normal tertiary tone to gold (`--nu-glow-gold`).
   final bool isNewBest;
 
+  /// Momentum Combo Meter — the longest combo streak reached this game.
+  /// Surfaced as a secondary "Best combo: xN" chip inside the score panel;
+  /// hidden entirely (no reserved space) when null or < 2 (spec §3). Always
+  /// tertiary-toned so it reads secondary to the gold best-score highlight.
+  final int? bestCombo;
+
   final String answer;
   final String playerName;
   final String mode;
@@ -59,6 +65,7 @@ class NuGameOverScreen extends StatefulWidget {
     this.score = '145',
     this.bestScore = '185',
     this.isNewBest = false,
+    this.bestCombo,
     this.answer = '478',
     this.playerName = 'Anonymous',
     this.mode = 'Medium Mode',
@@ -191,6 +198,19 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                   value: widget.bestScore,
                   tone:
                       widget.isNewBest ? NuChipTone.gold : NuChipTone.tertiary,
+                ),
+              ],
+              // Momentum Combo Meter secondary stat (spec §3) — hidden when
+              // < 2; always tertiary so it stays secondary to the score's own
+              // gold best highlight. Stacked directly under the Best chip with
+              // the same gap; no width wrapper (R15 — both chips self-size via
+              // NuChip's own FittedBox).
+              if (widget.bestCombo != null && widget.bestCombo! >= 2) ...[
+                const SizedBox(height: 8), // --nu-space-2
+                NuChip(
+                  label: t.bestCombo,
+                  value: 'x${widget.bestCombo}',
+                  tone: NuChipTone.tertiary,
                 ),
               ],
               if (showAnswerInside) ...[

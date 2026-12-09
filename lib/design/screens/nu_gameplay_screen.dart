@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
-import '../theme/nu_theme.dart';
 import '../widgets/nu_background.dart';
+import '../widgets/nu_combo_meter.dart';
 import '../widgets/nu_dialog.dart';
 import '../widgets/nu_equation_choices.dart';
 import '../widgets/nu_hud.dart';
@@ -64,6 +64,21 @@ class NuGameplayScreen extends StatefulWidget {
   final double ringProgress;
   final NuRingFeedback ringFeedback;
 
+  /// Momentum Combo Meter (spec
+  /// `.agents/specs/momentum-combo-meter-ui-spec.md`) — discrete tier 0..3
+  /// (0 = inactive, renders no [NuComboMeter] and fires no ring pulse) and
+  /// the multiplier to display. Both default so existing call sites keep
+  /// working; `lib/design/` never derives these from a raw combo count.
+  final int comboTier;
+  final double comboMultiplier;
+
+  /// Bumps (any monotonic change) each time the combo streak *increases* —
+  /// drives a one-shot ring pulse via `didUpdateWidget`, same one-shot
+  /// convention [ringValue]/[ringFeedback] use (the screen compares old vs
+  /// new, the caller never has to reset it). Never bumped on a reset or a
+  /// resubmit at the same count.
+  final int comboPulseToken;
+
   /// Forwarded to [NuKeypad.onDigit]/`onFn` as-is — `null` renders a
   /// visually disabled key (matches [NuKeypad]'s own convention). The pause
   /// key is always enabled (it only ever opens the local pause dialog).
@@ -119,6 +134,9 @@ class NuGameplayScreen extends StatefulWidget {
     this.ringValue = '',
     required this.ringProgress,
     this.ringFeedback = NuRingFeedback.none,
+    this.comboTier = 0,
+    this.comboMultiplier = 1.0,
+    this.comboPulseToken = 0,
     this.onDigit,
     this.onShuffle,
     this.onPause,
@@ -152,7 +170,7 @@ class NuGameplayScreen extends StatefulWidget {
 }
 
 class _NuGameplayScreenState extends State<NuGameplayScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   bool _showPaused = false;
 
   /// Whole-block "correct, moving on" zoom-out — grows + fades
@@ -163,10 +181,21 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   /// theme is available (unlike `initState`).
   late final AnimationController _zoomOutController;
 
+  /// Momentum Combo Meter — a brief, subtle scale bump on the ring+cue block
+  /// each time the combo streak ticks up (spec §2). Independent of
+  /// [_zoomOutController] (a correct answer that *also* raises the combo
+  /// should show both the zoom-out and this pulse), and driven by
+  /// `NuMotion.feedback` (not `.reward`) so it reads as a sibling feedback
+  /// beat rather than a competing reward-class event. Duration set in
+  /// [didChangeDependencies] once the theme is available, same as
+  /// [_zoomOutController].
+  late final AnimationController _comboPulseController;
+
   @override
   void initState() {
     super.initState();
     _zoomOutController = AnimationController(vsync: this);
+    _comboPulseController = AnimationController(vsync: this);
   }
 
   @override
@@ -174,6 +203,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     super.didChangeDependencies();
     final motion = Theme.of(context).extension<NuMotion>()!;
     _zoomOutController.duration = motion.reward;
+    _comboPulseController.duration = motion.feedback;
   }
 
   @override
@@ -192,11 +222,18 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
         !reduceMotion) {
       _zoomOutController.forward(from: 0);
     }
+    // Independent of the correct-answer zoom above — both may fire in the
+    // same `didUpdateWidget` call on a correct answer that also raises the
+    // combo tier (spec §2.5).
+    if (oldWidget.comboPulseToken != widget.comboPulseToken && !reduceMotion) {
+      _comboPulseController.forward(from: 0);
+    }
   }
 
   @override
   void dispose() {
     _zoomOutController.dispose();
+    _comboPulseController.dispose();
     super.dispose();
   }
 
@@ -211,6 +248,24 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   /// curve `NuNumberRing._explodeOpacity` uses.
   double _zoomOutOpacity(double t) =>
       (1.0 - Curves.easeIn.transform(t.clamp(0.0, 1.0))).clamp(0.0, 1.0);
+
+  /// Momentum Combo Meter pulse (spec §2.3/§2.4): a symmetric scale bump
+  /// 1.0 → (1 + peak) → 1.0 over the pulse window, ease-out attack /
+  /// ease-in release — same easeOut-grow/easeIn-settle shape the ring's own
+  /// explode/zoom effects use (no bespoke `NuMotion` curve slot exists).
+  /// Peak escalates with tier (1.04 / 1.08 / 1.12, capped at tier 3) so the
+  /// pulse grows with momentum without duplicating the HUD meter's color
+  /// escalation.
+  double _comboPulseScale(double t) {
+    final peak = switch (widget.comboTier) {
+      1 => 0.04,
+      2 => 0.08,
+      _ => 0.12,
+    };
+    final c = t.clamp(0.0, 1.0);
+    if (c <= 0.5) return 1.0 + peak * Curves.easeOut.transform(c * 2);
+    return (1.0 + peak) - peak * Curves.easeIn.transform((c - 0.5) * 2);
+  }
 
   void _openPaused() {
     setState(() => _showPaused = true);
@@ -283,14 +338,38 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     );
   }
 
+  /// Momentum Combo Meter row (spec §1.2) — rendered only while a combo is
+  /// active; its own leading gap is conditional too, so an inactive combo
+  /// adds zero footprint (mirrors `NuHud`'s own `if (stars != null)...`
+  /// pattern). Centered under the HUD in every layout.
+  Widget _comboMeterRow() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 10),
+        Center(
+          child: NuComboMeter(
+            comboTier: widget.comboTier,
+            multiplier: widget.comboMultiplier,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _ringAndCue(BuildContext context, AppLocalizations t, NuSizes sizes) {
     return AnimatedBuilder(
-      animation: _zoomOutController,
+      animation: Listenable.merge([_zoomOutController, _comboPulseController]),
       builder: (context, child) {
         final zoomT = _zoomOutController.value;
+        // Compose (multiply) the combo pulse into the zoom-out's own scale so
+        // the two effects stack instead of fighting over the same transform
+        // node (spec §2.3).
+        final scale = _zoomOutScale(zoomT) *
+            _comboPulseScale(_comboPulseController.value);
         return Opacity(
           opacity: _zoomOutOpacity(zoomT),
-          child: Transform.scale(scale: _zoomOutScale(zoomT), child: child),
+          child: Transform.scale(scale: scale, child: child),
         );
       },
       child: Column(
@@ -333,7 +412,6 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   // `NuCombatDuelScreen`'s own `isPickRightMode` already makes).
   // ---------------------------------------------------------------------
   Widget _questionDisplay(BuildContext context, AppLocalizations t) {
-    final theme = Theme.of(context).extension<NuTheme>()!;
     final sizes = NuSizes.resolve(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -384,6 +462,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
             NuKey(kind: NuKeyKind.pause, onPressed: _openPaused),
           ],
         ),
+        if (widget.comboTier > 0) _comboMeterRow(),
         const SizedBox(height: 12), // --nu-space-3
         Center(child: _questionDisplay(context, t)),
         Expanded(
@@ -417,6 +496,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _hud(context, t, _hudMaxFor(context, layout)),
+        if (widget.comboTier > 0) _comboMeterRow(),
         // `FittedBox` so the ring gives way (rather than overflowing) on a
         // short phone now that the keypad uses the refs' larger keys.
         Expanded(
@@ -448,6 +528,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _hud(context, t, _hudMaxFor(context, layout)),
+        if (widget.comboTier > 0) _comboMeterRow(),
         Expanded(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

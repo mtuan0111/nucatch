@@ -176,6 +176,17 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       _stopTapTimer();
       _vibrationBloc.add(VibrateShort());
 
+      // Momentum Combo Meter: bump the streak BEFORE awarding points so the
+      // multiplier read inside `_onAddPoint` reflects this correct answer.
+      // `bestCombo` only ever climbs (never reset by wrong/shuffle/timeout).
+      final newCombo = state.comboCount + 1;
+      emitter(
+        state.copyWith(
+          comboCount: newCombo,
+          bestCombo: newCombo > state.bestCombo ? newCombo : state.bestCombo,
+        ),
+      );
+
       await _onAddPoint(AddPoint(), emitter);
       emitter(
         state.copyWith(
@@ -311,9 +322,16 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       return;
     }
 
+    // Momentum Combo Meter: scale the flat per-turn award by the current
+    // multiplier. The combo is always incremented by the correct-submission
+    // site BEFORE this handler runs (Regular's finish-target branch and Pick
+    // Right's correct branch), so `state.comboMultiplier` already reflects
+    // this answer's streak. Points stay integer — round the scaled value.
+    final award =
+        (state.difficultyModel!.pointEachTurn * state.comboMultiplier).round();
     emitter(
       state.copyWith(
-        point: state.point + state.difficultyModel!.pointEachTurn,
+        point: state.point + award,
       ),
     );
   }
@@ -461,11 +479,18 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       _audioBloc.add(PlayCorrectAudio());
       _vibrationBloc.add(VibrateShort());
 
+      // Momentum Combo Meter: bump the streak BEFORE awarding points (same
+      // order as Regular mode) so the multiplier read by `_onAddPoint`
+      // reflects this correct answer. `bestCombo` only ever climbs.
+      final newCombo = state.comboCount + 1;
+
       // Trigger scale+fade-out animation
       emitter(
         state.copyWith(
           typing: state.expect, // Mark as complete
           pickRightJustCorrect: true,
+          comboCount: newCombo,
+          bestCombo: newCombo > state.bestCombo ? newCombo : state.bestCombo,
         ),
       );
 
@@ -506,6 +531,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       emitter(
         state.copyWith(
           pickRightShowCorrect: true, // Block taps + highlight correct answer
+          comboCount: 0, // Momentum Combo Meter: wrong answer breaks the streak
         ),
       );
 
@@ -681,6 +707,13 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     _stopTapTimer();
     _vibrationBloc.add(VibrateLong());
 
+    // Momentum Combo Meter: a wrong answer breaks the streak (bestCombo
+    // persists). Emitted before LifeLost/End so game-over state still carries
+    // the reset count.
+    if (state.comboCount != 0) {
+      emitter(state.copyWith(comboCount: 0));
+    }
+
     add(LifeLost());
 
     if (!state.isAbleToContinue) {
@@ -711,6 +744,13 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     final wasTutorial = state.isTutorial;
 
     _stopTapTimer();
+
+    // Momentum Combo Meter: a shuffle/pass breaks the streak (bestCombo
+    // persists).
+    if (state.comboCount != 0) {
+      emitter(state.copyWith(comboCount: 0));
+    }
+
     add(LifeLost());
     _vibrationBloc.add(VibrateMultiple());
 
@@ -974,6 +1014,13 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     if (!state.isAbleToTap) return;
 
     _stopTapTimer();
+
+    // Momentum Combo Meter: a turn timeout breaks the streak (bestCombo
+    // persists). Reset before LifeLost so a game-over caused by this timeout
+    // still carries the cleared count.
+    if (state.comboCount != 0) {
+      emitter(state.copyWith(comboCount: 0));
+    }
 
     await _onLostLife(LifeLost(), emitter);
 

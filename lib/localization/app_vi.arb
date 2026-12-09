@@ -1,5 +1,6 @@
 {
   "@@locale": "vi",
+  "bestCombo": "Combo cao nhất",
   "appTitle": "mẫu_flutter_mới",
   "@appTitle": {
     "description": "Tiêu đề của ứng dụng"

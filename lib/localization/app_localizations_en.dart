@@ -44,6 +44,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get best => 'Best';
 
   @override
+  String get bestCombo => 'Best combo';
+
+  @override
   String get level => 'Level';
 
   @override

@@ -91,6 +91,12 @@ class _NuPickRightGameplayScreenWiredState
 
   TurnState? _prevTurnStateForTutorial;
 
+  /// Momentum Combo Meter: previous streak + the one-shot ring-pulse signal
+  /// (bumped only on a combo *increase*), mirroring
+  /// [NuGameplayScreenWired]'s Regular-mode wiring.
+  int? _prevCombo;
+  int _comboPulseToken = 0;
+
   @override
   void initState() {
     super.initState();
@@ -148,6 +154,13 @@ class _NuPickRightGameplayScreenWiredState
   }
 
   void _handleTurnState(BuildContext context, TurnState state) {
+    // Fire the ring pulse only when the combo climbs (a correct pick that
+    // raised the streak).
+    if (_prevCombo != null && state.comboCount > _prevCombo!) {
+      setState(() => _comboPulseToken++);
+    }
+    _prevCombo = state.comboCount;
+
     _handleTutorialProgress(context, state);
     if (state.status == TurnStatus.gameOver) {
       final playerNavCubit = context.read<PlayerNavCubit>();
@@ -196,6 +209,9 @@ class _NuPickRightGameplayScreenWiredState
                   score: '${turnState.point}',
                   hudProgress: countdownProgress,
                   ringProgress: countdownProgress,
+                  comboTier: turnState.comboTier,
+                  comboMultiplier: turnState.comboMultiplier,
+                  comboPulseToken: _comboPulseToken,
                   isPickRightMode: true,
                   questionExpression: turnState.questionExpression ?? '',
                   equations: showExpect

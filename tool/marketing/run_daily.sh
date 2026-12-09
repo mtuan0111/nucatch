@@ -14,6 +14,7 @@ cd "$REPO_DIR" || exit 1
   echo "=== marketing-agent daily run: $(date) ==="
   claude -p "Run your full daily cycle now: (1) always raise and queue today's idea, (2) always check the approve stack and, if something's ready and nothing else is inProgress, dispatch the highest-priority approved idea end-to-end through project-manager, git-agent, and deployer-agent per your instructions. Follow .claude/agents/marketing-agent.md exactly, including the hard rules." \
     --agent marketing-agent \
-    --dangerously-skip-permissions
+    --dangerously-skip-permissions \
+    --remote-control "marketing-agent-$(date +%Y-%m-%d)"
   echo "=== exit code: $? ==="
 } >> "$LOG_FILE" 2>&1

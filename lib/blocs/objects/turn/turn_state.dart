@@ -21,6 +21,18 @@ class TurnState {
 
   final int lifeRemaining;
 
+  /// Momentum Combo Meter — the current consecutive-correct streak. Starts at
+  /// 0, increments on each correct answer, and resets to 0 on a wrong answer,
+  /// a shuffle/pass, or a turn timeout (see `TurnBloc`). Drives
+  /// [comboMultiplier]/[comboTier].
+  final int comboCount;
+
+  /// The longest [comboCount] reached this game. Persists through wrong
+  /// answers/shuffles/timeouts (only [comboCount] resets, not this) so Game
+  /// Over can surface the player's best streak. Bumped to `max(bestCombo,
+  /// comboCount)` on each correct answer in `TurnBloc`.
+  final int bestCombo;
+
   final String? requirementString;
   final String? expect;
   final String typing;
@@ -70,6 +82,8 @@ class TurnState {
     this.point = 0,
     this.difficultyModel,
     this.lifeRemaining = kSoloInitialLives,
+    this.comboCount = 0,
+    this.bestCombo = 0,
     this.requirementString,
     this.expect,
     this.status = TurnStatus.initial,
@@ -100,6 +114,8 @@ class TurnState {
     int? point,
     DifficultyModel? difficultyModel,
     int? lifeRemaining,
+    int? comboCount,
+    int? bestCombo,
     String? requirementString,
     String? expect,
     String? typing,
@@ -131,6 +147,8 @@ class TurnState {
       lifeRemaining: lifeRemaining != null
           ? (lifeRemaining < 0 ? 0 : lifeRemaining)
           : this.lifeRemaining,
+      comboCount: comboCount ?? this.comboCount,
+      bestCombo: bestCombo ?? this.bestCombo,
       requirementString: requirementString ?? this.requirementString,
       expect: expect ?? this.expect,
       typing: typing ?? this.typing,
@@ -158,6 +176,31 @@ class TurnState {
 
   String get levelAndTimeCorrect {
     return "$level - ${timesCorrect + 1}";
+  }
+
+  /// Momentum Combo Meter score multiplier, derived purely from [comboCount].
+  ///
+  /// Tier mapping (x1 → x1.25 → x1.5 → x2, capped at x2):
+  /// - `comboCount` 0 or 1 → 1.0 (first correct answer is x1; the bonus only
+  ///   kicks in as the streak grows)
+  /// - `comboCount` 2 → 1.25
+  /// - `comboCount` 3 → 1.5
+  /// - `comboCount` >= 4 → 2.0 (cap)
+  double get comboMultiplier {
+    if (comboCount >= 4) return 2.0;
+    if (comboCount == 3) return 1.5;
+    if (comboCount == 2) return 1.25;
+    return 1.0;
+  }
+
+  /// Discrete combo tier 0..3 for the HUD indicator's color/glow/scale
+  /// escalation — 0 = inactive (multiplier x1), 1 = x1.25, 2 = x1.5, 3 = x2.
+  /// Kept in lock-step with [comboMultiplier].
+  int get comboTier {
+    if (comboCount >= 4) return 3;
+    if (comboCount == 3) return 2;
+    if (comboCount == 2) return 1;
+    return 0;
   }
 
   int get currentTypingIndex => typing.length;

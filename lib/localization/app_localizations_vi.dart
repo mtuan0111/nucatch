@@ -45,6 +45,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get best => 'Cao nhất';
 
   @override
+  String get bestCombo => 'Combo cao nhất';
+
+  @override
   String get level => 'Cấp độ';
 
   @override

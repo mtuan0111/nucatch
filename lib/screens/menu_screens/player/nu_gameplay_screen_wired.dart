@@ -92,6 +92,13 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
   int? _prevLife;
   NuRingFeedback _feedback = NuRingFeedback.none;
 
+  /// Momentum Combo Meter: tracks the previous streak so a combo *increase*
+  /// can bump [_comboPulseToken], the one-shot signal that fires
+  /// `NuGameplayScreen`'s ring pulse. Only bumped on an increase — never on a
+  /// reset to 0 or a resubmit at the same count.
+  int? _prevCombo;
+  int _comboPulseToken = 0;
+
   @override
   void initState() {
     super.initState();
@@ -182,6 +189,14 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
     _prevPoint = state.point;
     _prevLife = state.lifeRemaining;
 
+    // Fire the ring pulse only when the combo climbs (a correct answer that
+    // raised the streak). `didUpdateWidget` in NuGameplayScreen reacts to the
+    // token value changing, so a plain increment is enough.
+    if (_prevCombo != null && state.comboCount > _prevCombo!) {
+      setState(() => _comboPulseToken++);
+    }
+    _prevCombo = state.comboCount;
+
     _handleTutorialProgress(context, state);
 
     if (state.status == TurnStatus.gameOver) {
@@ -240,6 +255,9 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                           : turnState.typing,
                       ringProgress: countdownProgress,
                       ringFeedback: _feedback,
+                      comboTier: turnState.comboTier,
+                      comboMultiplier: turnState.comboMultiplier,
+                      comboPulseToken: _comboPulseToken,
                       onDigit: (d) =>
                           turnBloc.add(Tap(keyValue: _digitToKey[d]!)),
                       onShuffle: shuffleEnabled

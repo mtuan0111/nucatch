@@ -1,5 +1,6 @@
 {
   "@@locale": "zh",
+  "bestCombo": "最佳连击",
   "appTitle": "new_flutter_template",
   "@appTitle": {
     "description": "The title of the application"

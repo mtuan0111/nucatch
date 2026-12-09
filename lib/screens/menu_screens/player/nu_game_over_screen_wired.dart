@@ -93,6 +93,7 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
                 score: '${turnState.point}',
                 bestScore: best != null ? '$best' : null,
                 isNewBest: isNewBest,
+                bestCombo: turnState.bestCombo,
                 answer: answer,
                 playerName:
                     (username?.isNotEmpty ?? false) ? username! : t.anonymous,

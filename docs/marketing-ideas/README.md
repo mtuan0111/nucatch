@@ -27,6 +27,13 @@ the spec: schema, lifecycle, operator commands, and the unattended-automation se
    more than 10% of `lib/design/` + wired-screen lines, otherwise left alone) → mark `done`. If
    QA/build fails twice (project-manager's retry cap) or any release step fails, mark `blocked`
    instead and stop — it does not retry automatically.
+   - **Exception: hitting your weekly Claude usage limit mid-implementation never produces
+     `blocked`.** `project-manager` treats a ~99% weekly-usage signal as a pause, not a failure —
+     it stops cleanly, leaves the idea `approve`/`inProgress: true`, and logs a `usage-paused`
+     history entry. The *next* run of this cycle (next day's 5am, or a manual
+     `/marketing-implement`) sees that same idea still `inProgress` with a `usage-paused` tag and
+     resumes it automatically instead of either double-dispatching it or treating the lock as
+     stuck — no human needs to touch anything for this case specifically.
 3. **Notify.** A push notification goes out for a newly raised idea, a completed release, or a
    `blocked` run, since nobody is watching this at 5am.
 
@@ -90,8 +97,11 @@ the same file, not the only way in.
 ## Automation (launchd)
 
 - Driver script: `tool/marketing/run_daily.sh` — invokes
-  `claude -p "..." --agent marketing-agent --dangerously-skip-permissions` from the repo root and
-  logs to `docs/marketing-ideas/logs/`.
+  `claude -p "..." --agent marketing-agent --dangerously-skip-permissions --remote-control "marketing-agent-<date>"`
+  from the repo root and logs to `docs/marketing-ideas/logs/`. Remote Control is always on for
+  this run, so you can watch or step into the 5am session live from your phone/companion app
+  under that day's session name if you want to — it doesn't change what runs unattended if you
+  don't.
 - Schedule: `~/Library/LaunchAgents/com.nucatch.marketing-agent.plist`, fires daily at 5:00am
   local time while this Mac is on and logged in.
 - **Pause it:** `launchctl unload ~/Library/LaunchAgents/com.nucatch.marketing-agent.plist`

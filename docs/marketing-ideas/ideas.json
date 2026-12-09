@@ -1,1 +1,81 @@
-[]
+[
+  {
+    "id": "2026-12-09-01",
+    "date": "2026-12-09",
+    "title": "Momentum Combo Meter — reward consecutive fast correct answers",
+    "status": "approve",
+    "priority": 1,
+    "docPath": "docs/marketing-ideas/reports/2026-12-09-01-momentum-combo-meter.md",
+    "feedback": "",
+    "inProgress": true,
+    "approvedAt": "2026-12-09T12:00:00+07:00",
+    "release": null,
+    "history": [
+      { "at": "2026-12-09T05:00:00+07:00", "event": "created" },
+      { "at": "2026-12-09T12:00:00+07:00", "event": "approved" },
+      { "at": "2026-12-09T13:05:00+07:00", "event": "dispatch-started", "note": "Highest-priority approved idea; inProgress lock set before handing report to project-manager." },
+      { "at": "2026-12-09T07:44:00+07:00", "event": "manual-recovery", "note": "Dispatch process from the dispatch-started attempt was no longer running (verified via ps/launchctl) and had never logged a usage-paused resume marker before dying — stale lock, not an active run. inProgress cleared by hand so the next dispatch cycle starts this idea cleanly instead of holding off forever." },
+      { "at": "2026-12-09T17:00:00+07:00", "event": "dispatch-started", "note": "Dispatch-only invocation. inProgress lock re-set before handing to project-manager. Implementation from an earlier attempt already present and uncommitted in the working tree (NuComboMeter widget, TurnBloc/TurnState combo logic, wired-adapter + Game Over best-combo changes, localization); orchestrator pre-reviewed it against .agents/specs/momentum-combo-meter-ui-spec.md, fixed a CombatState.copyWith override-contract compile error, and confirmed flutter test test/blocs + flutter analyze clean on touched files. project-manager asked to verify end-to-end (build gate + full QA) since that suite has not been run." }
+    ]
+  },
+  {
+    "id": "2026-12-09-02",
+    "date": "2026-12-09",
+    "title": "Daily Brain Warm-up — a once-a-day drill with a day-streak",
+    "status": "pending",
+    "priority": 0,
+    "docPath": "docs/marketing-ideas/reports/2026-12-09-02-daily-brain-warmup-streak.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": null,
+    "release": null,
+    "history": [
+      { "at": "2026-12-09T13:00:00+07:00", "event": "created" }
+    ]
+  },
+  {
+    "id": "2026-12-09-03",
+    "date": "2026-12-09",
+    "title": "Keypad Press Feedback Polish — snappy visual + haptic on the most-touched surface",
+    "status": "pending",
+    "priority": 0,
+    "docPath": "docs/marketing-ideas/reports/2026-12-09-03-keypad-press-feedback-polish.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": null,
+    "release": null,
+    "history": [
+      { "at": "2026-12-09T14:30:00+07:00", "event": "created" }
+    ]
+  },
+  {
+    "id": "2026-12-09-04",
+    "date": "2026-12-09",
+    "title": "Leaderboard Podium Polish — top-3 medals, staggered entrance, animated score count-up, your-row highlight",
+    "status": "pending",
+    "priority": 0,
+    "docPath": "docs/marketing-ideas/reports/2026-12-09-04-leaderboard-podium-polish.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": null,
+    "release": null,
+    "history": [
+      { "at": "2026-12-09T15:30:00+07:00", "event": "created" }
+    ]
+  },
+  {
+    "id": "2026-12-09-05",
+    "date": "2026-12-09",
+    "title": "Combat Duel \"Live Match\" Polish — animated life pips, turn-pass beat, opponent presence, decisive-moment flourish",
+    "status": "pending",
+    "priority": 0,
+    "docPath": "docs/marketing-ideas/reports/2026-12-09-05-combat-duel-live-match-polish.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": null,
+    "release": null,
+    "history": [
+      { "at": "2026-12-09T16:30:00+07:00", "event": "created" }
+    ]
+  }
+]

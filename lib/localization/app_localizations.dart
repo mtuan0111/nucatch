@@ -180,6 +180,12 @@ abstract class AppLocalizations {
   /// **'Best'**
   String get best;
 
+  /// Game Over screen label for the player's longest combo streak this game, paired with a 'xN' value chip (e.g. 'Best combo  x7').
+  ///
+  /// In en, this message translates to:
+  /// **'Best combo'**
+  String get bestCombo;
+
   /// Home screen chip label: the player's current level
   ///
   /// In en, this message translates to:

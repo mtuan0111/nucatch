@@ -58,6 +58,27 @@ every specialist escalates ambiguity *up to you*, never out to the user directly
    automatic retry cap, not separate budgets.** If it's still failing after 2 total rounds, stop
    the loop — if the right next step is unclear, re-invoke `grilling` with the user instead of
    guessing at a 3rd fix; otherwise report the unresolved failure to the user yourself.
+   - A **usage-limit pause (see below) is not a failed round** — don't burn any of the 2 retries
+     on it, and don't treat it as the "unresolved failure" case either.
+
+7a. **Usage-limit pause — stop cleanly, don't fail.** If any specialist call in steps 3–7 comes
+   back reporting (or the surrounding session otherwise signals) that your account's **weekly
+   usage has hit ~99%** — a rate-limit/usage-limit/quota error, or an explicit "usage almost
+   exhausted, resets at <time>" notice — this is a scheduling problem, not a quality problem:
+   - Stop dispatching further specialist work immediately. Don't start a new delegation once
+     you've seen this signal, even mid-plan.
+   - Leave in-flight work in a safe state: if a specialist mid-edit can cleanly finish or revert
+     its current file in one more call, let it; don't leave a half-written edit sitting broken.
+     Otherwise just record exactly which task/file it was mid-way through.
+   - Persist exactly where you stopped via `TaskUpdate` (which tasks are done, which was in
+     flight, and that the reason is the usage pause) so a resumed run — yours or a fresh
+     invocation — can pick the plan back up without re-deriving it.
+   - Report plainly: **"PAUSED — weekly usage near limit, resuming automatically once the usage
+     period resets."** Never report this as `blocked`/a failure requiring human review — there is
+     nothing to fix, it just needs the clock to turn over. You don't own a clock yourself (no
+     `Bash`, no scheduler): whatever invoked you is responsible for trying again later — a human
+     re-running the same request, or an unattended caller (e.g. `marketing-agent`'s daily cycle)
+     retrying the same in-progress item on its next run instead of treating it as newly blocked.
 
 8. **Confirm completion.** Once the build gate and `qa-agent` both report a pass (or you've hit
    the 2-round cap), report a final verdict to the user: what was implemented, what the build
@@ -79,3 +100,6 @@ every specialist escalates ambiguity *up to you*, never out to the user directly
   every agent, give each one only the slice relevant to its role plus the contract doc path.
 - If the requirement is ambiguous enough that `bff-agent` can't even define a contract, stop and
   grill the user rather than guessing.
+- A weekly usage-limit hit (step 7a) is never a `blocked`/failure verdict — it's a pause that
+  resolves itself once the usage period resets, so don't spend a retry on it and don't send the
+  user (or an unattended caller) a report that reads like something needs fixing.

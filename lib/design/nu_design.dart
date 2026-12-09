@@ -32,6 +32,7 @@ export 'widgets/nu_back_button.dart';
 export 'widgets/nu_background.dart';
 export 'widgets/nu_chip.dart';
 export 'widgets/nu_choice_card.dart';
+export 'widgets/nu_combo_meter.dart';
 export 'widgets/nu_dialog.dart';
 export 'widgets/nu_divider.dart';
 export 'widgets/nu_dropdown.dart';

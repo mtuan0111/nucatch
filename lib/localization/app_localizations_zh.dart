@@ -44,6 +44,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get best => 'Best';
 
   @override
+  String get bestCombo => '最佳连击';
+
+  @override
   String get level => 'Level';
 
   @override
