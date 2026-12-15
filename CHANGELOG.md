@@ -1,3 +1,56 @@
+## Released on: 15/12/2026 (1)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 111          | 1                 | 2.8.22  |
+| iOS      | 109          | 1                 | 2.8.22  |
+
+### Release note:
+- Added **Combo Word Bursts** to Solo Regular play: when the Momentum Combo streak reaches a milestone — 2, 3, 4, 6, then 10 and every +5 — the number ring plays an emotion word burst (NOT BAD, GOOD, GREAT, PERFECT, UNREAL). Built as one shared data-driven renderer, `NuEmotionBurst` (`lib/design/widgets/nu_emotion_burst.dart`), with one preset per word in `nu_emotion_burst_presets.dart` (word, duration, colors, glow, spark groups/trails, shockwaves, flash, optional edge vignette — all from `NuTheme`/`NuMotion`). Milestone selection lives in `lib/helpers/combo_words.dart`; scoring, multipliers, streak rules and audio are unchanged. Reduced motion shows only the word fading in and out. Pick Right keeps the compact `NuComboBurst`.
+- Milestone streaks now use a tier-scaled haptic pattern instead of the single default tap (`TurnBloc._vibrateCorrectAnswer`); non-milestone answers and the in-game tutorial keep the existing haptic. Replaced the removed combo meter (`nu_combo_meter.dart`) with a localized screen-reader announcement of the word; added `comboWord*` strings in all 10 locales.
+- The solved number now explodes faster on the Regular screen (350 ms instead of 600 ms) via a new optional `NuNumberRing.explodeDuration`; other modes keep 600 ms.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.22 - 111 / 2.8.22 - 109 _ Add Combo Word Bursts — emotion words and bursts for Solo streaks, faster number explode`
+
+#### Brief for Store's new update:
+
+_ Hit a streak in Solo play and the number now bursts into an emotion word — Not Bad, Good, Great, Perfect, Unreal — with sparks, shockwaves and a matching vibration. The solved number also explodes away faster.
+_ Đạt chuỗi trả lời đúng trong chế độ chơi đơn, con số giờ bùng nổ thành các từ cảm xúc — Not Bad, Good, Great, Perfect, Unreal — kèm tia lửa, sóng xung kích và rung tương ứng. Con số đã giải cũng biến mất nhanh hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.22.1 --build-number=111 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.22 --build-number=109.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.22 --build-number=111 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.22 --build-number=109 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.22.1 build_number:111)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.22 build_number:109.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.22 build_number:111 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.22 build_number:109 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 09/12/2026 (3)
 ### Version:
 | Platform | Build Number | Test Build Number | Version |

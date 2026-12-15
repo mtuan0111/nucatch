@@ -1981,6 +1981,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share'**
   String get share;
+
+  /// Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 2 (tier W1). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Bad'**
+  String get comboWordNotBad;
+
+  /// Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 3 (tier W2). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get comboWordGood;
+
+  /// Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 4 (tier W3). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Great'**
+  String get comboWordGreat;
+
+  /// Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 6 (tier W4). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect'**
+  String get comboWordPerfect;
+
+  /// Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 10 and every +5 after (tier W5). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Unreal'**
+  String get comboWordUnreal;
 }
 
 class _AppLocalizationsDelegate

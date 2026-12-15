@@ -1068,4 +1068,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get share => 'Bagikan';
+
+  @override
+  String get comboWordNotBad => 'Lumayan';
+
+  @override
+  String get comboWordGood => 'Bagus';
+
+  @override
+  String get comboWordGreat => 'Hebat';
+
+  @override
+  String get comboWordPerfect => 'Sempurna';
+
+  @override
+  String get comboWordUnreal => 'Luar Biasa';
 }

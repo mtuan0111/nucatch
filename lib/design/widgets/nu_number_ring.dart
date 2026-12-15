@@ -43,12 +43,17 @@ class NuNumberRing extends StatefulWidget {
   final double size;
   final NuRingFeedback feedback;
 
+  /// Length of the correct-answer explode (grow + fade). Read once when the
+  /// ring is created.
+  final Duration explodeDuration;
+
   const NuNumberRing({
     super.key,
     required this.value,
     required this.progress,
     required this.size,
     this.feedback = NuRingFeedback.none,
+    this.explodeDuration = const Duration(milliseconds: 600),
   });
 
   @override
@@ -84,7 +89,7 @@ class _NuNumberRingState extends State<NuNumberRing>
     // flourish, longer than the plain correct/wrong feedback window.
     _explodeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: widget.explodeDuration,
     );
   }
 

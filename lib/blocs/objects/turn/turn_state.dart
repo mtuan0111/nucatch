@@ -1,4 +1,5 @@
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
+import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 
@@ -56,7 +57,8 @@ class TurnState {
       selectedOption; // 0, 1, or 2 for selected button, null=not selected
   final int? correctIndex; // Index of correct button (0, 1, or 2)
   final List<String>? equations; // List of 3 result options in display order
-  final String? questionExpression; // Shared calculation question (e.g. '5 + 3 = ?')
+  final String?
+      questionExpression; // Shared calculation question (e.g. '5 + 3 = ?')
   final bool pickRightJustCorrect; // Animation flag: scale+fade-out on correct
   final bool pickRightShowCorrect; // Flag: show correct answer after wrong pick
 
@@ -202,6 +204,12 @@ class TurnState {
     if (comboCount == 2) return 1;
     return 0;
   }
+
+  /// Combo Word Bursts (idea 2026-12-14-02) — the cosmetic word tier for the
+  /// current streak, non-null only when [comboCount] *is* a milestone
+  /// (2/3/4/6/10, then every +5). Purely cosmetic: never feeds
+  /// [comboMultiplier]/[comboTier] or scoring. See `comboWordTierFor`.
+  ComboWordTier? get comboWordTier => comboWordTierFor(comboCount);
 
   int get currentTypingIndex => typing.length;
   bool get isFinishTarget => (expect?.isNotEmpty ?? false) && expect == typing;

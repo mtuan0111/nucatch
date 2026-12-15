@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../widgets/nu_background.dart';
-import '../widgets/nu_combo_meter.dart';
+import '../widgets/nu_combo_burst.dart';
+import '../widgets/nu_emotion_burst.dart';
+import '../widgets/nu_emotion_burst_presets.dart';
 import '../widgets/nu_dialog.dart';
 import '../widgets/nu_equation_choices.dart';
 import '../widgets/nu_hud.dart';
@@ -43,6 +48,10 @@ import '../widgets/nu_toggle.dart';
 /// expressions the ring can't) + [NuEquationChoices], and a standalone
 /// shuffle/pause key pair beside the HUD (no keypad to embed them in).
 /// Pause still opens the same [NuDialog] as Regular mode.
+/// How long the finished number takes to explode (grow + fade): quicker
+/// than `NuMotion.reward` so it clears before the emotion burst peaks.
+const Duration _kNumberExplode = Duration(milliseconds: 350);
+
 class NuGameplayScreen extends StatefulWidget {
   final String level;
   final String score;
@@ -64,13 +73,11 @@ class NuGameplayScreen extends StatefulWidget {
   final double ringProgress;
   final NuRingFeedback ringFeedback;
 
-  /// Momentum Combo Meter (spec
-  /// `.agents/specs/momentum-combo-meter-ui-spec.md`) — discrete tier 0..3
-  /// (0 = inactive, renders no [NuComboMeter] and fires no ring pulse) and
-  /// the multiplier to display. Both default so existing call sites keep
-  /// working; `lib/design/` never derives these from a raw combo count.
+  /// Momentum Combo scoring tier 0..3 — only drives the ring pulse's peak
+  /// scale now ([_comboPulseScale]); the HUD combo meter was removed by
+  /// Combo Word Bursts (idea 2026-12-14-02 §7). `lib/design/` never derives
+  /// it from a raw combo count.
   final int comboTier;
-  final double comboMultiplier;
 
   /// Bumps (any monotonic change) each time the combo streak *increases* —
   /// drives a one-shot ring pulse via `didUpdateWidget`, same one-shot
@@ -78,6 +85,14 @@ class NuGameplayScreen extends StatefulWidget {
   /// new, the caller never has to reset it). Never bumped on a reset or a
   /// resubmit at the same count.
   final int comboPulseToken;
+
+  /// Combo Word Bursts (`.agents/specs/combo-word-bursts-ui-spec.md`) —
+  /// bumps (any change) each time the streak rises onto a word milestone,
+  /// playing one [NuComboBurst] over the ring and announcing the word to
+  /// screen readers. The caller sets [comboBurstTier] in the same build
+  /// as the bump; the burst latches it at that moment. 0 never plays.
+  final int comboBurstToken;
+  final NuComboBurstTier comboBurstTier;
 
   /// Forwarded to [NuKeypad.onDigit]/`onFn` as-is — `null` renders a
   /// visually disabled key (matches [NuKeypad]'s own convention). The pause
@@ -135,8 +150,9 @@ class NuGameplayScreen extends StatefulWidget {
     required this.ringProgress,
     this.ringFeedback = NuRingFeedback.none,
     this.comboTier = 0,
-    this.comboMultiplier = 1.0,
     this.comboPulseToken = 0,
+    this.comboBurstToken = 0,
+    this.comboBurstTier = NuComboBurstTier.notBad,
     this.onDigit,
     this.onShuffle,
     this.onPause,
@@ -191,6 +207,22 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   /// [_zoomOutController].
   late final AnimationController _comboPulseController;
 
+  /// Event → preset mapping for [NuEmotionBurst]. A tier absent here plays
+  /// the existing [NuComboBurst]; adding an emotion is one entry.
+  static NuEmotionBurstPreset _emotionPresetFor(NuComboBurstTier tier) =>
+      switch (tier) {
+        NuComboBurstTier.notBad => NuEmotionPresets.notBad,
+        NuComboBurstTier.good => NuEmotionPresets.good,
+        NuComboBurstTier.great => NuEmotionPresets.great,
+        NuComboBurstTier.perfect => NuEmotionPresets.perfect,
+        NuComboBurstTier.unreal => NuEmotionPresets.unreal,
+      };
+
+  /// Play token + latched preset/word of the Regular-mode [NuEmotionBurst].
+  int _emotionBurstToken = 0;
+  NuEmotionBurstPreset _emotionPreset = NuEmotionPresets.perfect;
+  String _emotionWord = '';
+
   @override
   void initState() {
     super.initState();
@@ -202,7 +234,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final motion = Theme.of(context).extension<NuMotion>()!;
-    _zoomOutController.duration = motion.reward;
+    _zoomOutController.duration = _kNumberExplode;
     _comboPulseController.duration = motion.feedback;
   }
 
@@ -228,6 +260,53 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     if (oldWidget.comboPulseToken != widget.comboPulseToken && !reduceMotion) {
       _comboPulseController.forward(from: 0);
     }
+    // Accessibility replacement for the removed combo meter's `Semantics`
+    // label (report §7): announce the localized word on every milestone,
+    // regardless of reduce motion. The burst visual itself is excluded.
+    if (oldWidget.comboBurstToken != widget.comboBurstToken) {
+      final t = AppLocalizations.of(context);
+      _emotionPreset = _emotionPresetFor(widget.comboBurstTier);
+      _emotionWord = t == null ? '' : _comboWord(t, widget.comboBurstTier);
+      _emotionBurstToken++;
+      if (t != null) {
+        unawaited(SemanticsService.sendAnnouncement(
+          View.of(context),
+          _comboWord(t, widget.comboBurstTier),
+          Directionality.of(context),
+        ));
+      }
+    }
+  }
+
+  /// The localized milestone word for [tier] (title case; [NuComboBurst]
+  /// uppercases it for display).
+  String _comboWord(AppLocalizations t, NuComboBurstTier tier) {
+    switch (tier) {
+      case NuComboBurstTier.notBad:
+        return t.comboWordNotBad;
+      case NuComboBurstTier.good:
+        return t.comboWordGood;
+      case NuComboBurstTier.great:
+        return t.comboWordGreat;
+      case NuComboBurstTier.perfect:
+        return t.comboWordPerfect;
+      case NuComboBurstTier.unreal:
+        return t.comboWordUnreal;
+    }
+  }
+
+  /// One [NuComboBurst] wired to this screen's burst token/tier.
+  Widget _comboBurst(AppLocalizations t, NuSizes sizes,
+      {required bool compact}) {
+    // Only Pick Right's compact layer remains on the clamped legacy burst
+    // (it must never reach the choice cards); Regular uses [NuEmotionBurst].
+    return NuComboBurst(
+      playToken: widget.comboBurstToken,
+      tier: widget.comboBurstTier,
+      word: _comboWord(t, widget.comboBurstTier),
+      ringSize: sizes.ringSize,
+      compact: compact,
+    );
   }
 
   @override
@@ -254,8 +333,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   /// ease-in release — same easeOut-grow/easeIn-settle shape the ring's own
   /// explode/zoom effects use (no bespoke `NuMotion` curve slot exists).
   /// Peak escalates with tier (1.04 / 1.08 / 1.12, capped at tier 3) so the
-  /// pulse grows with momentum without duplicating the HUD meter's color
-  /// escalation.
+  /// pulse grows with momentum.
   double _comboPulseScale(double t) {
     final peak = switch (widget.comboTier) {
       1 => 0.04,
@@ -338,19 +416,52 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     );
   }
 
-  /// Momentum Combo Meter row (spec §1.2) — rendered only while a combo is
-  /// active; its own leading gap is conditional too, so an inactive combo
-  /// adds zero footprint (mirrors `NuHud`'s own `if (stars != null)...`
-  /// pattern). Centered under the HUD in every layout.
-  Widget _comboMeterRow() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+  /// Regular-mode ring slot (portrait and both landscape layouts): the
+  /// ring + cue block, plus a sibling [NuComboBurst] layer centred and scaled
+  /// exactly like it (same `FittedBox(scaleDown)` over a `ringSize` box).
+  ///
+  /// The burst is deliberately *not* inside [_ringAndCue]'s zoom-out/pulse
+  /// transform (spec §7), and its layer is clipped to this slot's own bounds
+  /// (`ClipRect` at the `Expanded` boundary) so sparks/rings can never paint
+  /// over a keypad cluster or the HUD (report §4: "never covers the keypad").
+  /// The ring's own zoom-out stays unclipped, as before. The burst canvas is
+  /// an `OverflowBox` of [NuComboBurst.regularCanvasFraction] (2.7) ×
+  /// `ringSize`, so it takes no layout space and is not clipped to the ring
+  /// box itself.
+  Widget _regularRingSlot(
+      BuildContext context, AppLocalizations t, NuSizes sizes) {
+    final canvas = sizes.ringSize * NuComboBurst.regularCanvasFraction;
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        const SizedBox(height: 10),
         Center(
-          child: NuComboMeter(
-            comboTier: widget.comboTier,
-            multiplier: widget.comboMultiplier,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: _ringAndCue(context, t, sizes),
+          ),
+        ),
+        Positioned.fill(
+          child: ClipRect(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox.square(
+                  dimension: sizes.ringSize,
+                  child: OverflowBox(
+                    minWidth: canvas,
+                    maxWidth: canvas,
+                    minHeight: canvas,
+                    maxHeight: canvas,
+                    child: NuEmotionBurst(
+                      playToken: _emotionBurstToken,
+                      preset: _emotionPreset,
+                      word: _emotionWord,
+                      ringSize: sizes.ringSize,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -381,6 +492,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
             progress: widget.ringProgress,
             size: sizes.ringSize,
             feedback: widget.ringFeedback,
+            explodeDuration: _kNumberExplode,
           ),
           // const SizedBox(height: 12), // --nu-space-3
           // Text(
@@ -423,18 +535,29 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
         // `BoxFit.scaleDown` only shrinks when the content is actually
         // bigger than this box, so this is a no-op everywhere `ringSize`
         // already exceeds the display's own natural size.
-        SizedBox(
-          width: sizes.ringSize,
-          height: sizes.ringSize,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: NuNumberDisplay(
-              value: widget.questionExpression.isNotEmpty
-                  ? widget.questionExpression
-                  : t.whichOneIsCorrect,
-              progress: widget.ringProgress,
+        // Combo Word Burst, compact preset (spec §7 Pick Right): a sibling
+        // over the display, canvas exactly the `ringSize` square, everything
+        // clamped inside the ring radius so it never reaches the choice
+        // cards or the shuffle/pause keys.
+        Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            SizedBox(
+              width: sizes.ringSize,
+              height: sizes.ringSize,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: NuNumberDisplay(
+                  value: widget.questionExpression.isNotEmpty
+                      ? widget.questionExpression
+                      : t.whichOneIsCorrect,
+                  progress: widget.ringProgress,
+                ),
+              ),
             ),
-          ),
+            Positioned.fill(child: _comboBurst(t, sizes, compact: true)),
+          ],
         ),
         // const SizedBox(height: 12), // --nu-space-3
         // Text(
@@ -462,7 +585,6 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
             NuKey(kind: NuKeyKind.pause, onPressed: _openPaused),
           ],
         ),
-        if (widget.comboTier > 0) _comboMeterRow(),
         const SizedBox(height: 12), // --nu-space-3
         Center(child: _questionDisplay(context, t)),
         Expanded(
@@ -496,17 +618,10 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _hud(context, t, _hudMaxFor(context, layout)),
-        if (widget.comboTier > 0) _comboMeterRow(),
-        // `FittedBox` so the ring gives way (rather than overflowing) on a
-        // short phone now that the keypad uses the refs' larger keys.
-        Expanded(
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: _ringAndCue(context, t, sizes),
-            ),
-          ),
-        ),
+        // `FittedBox` (inside the slot) so the ring gives way (rather than
+        // overflowing) on a short phone now that the keypad uses the refs'
+        // larger keys.
+        Expanded(child: _regularRingSlot(context, t, sizes)),
         const SizedBox(height: 12), // --nu-space-3
         Center(
           child: ConstrainedBox(
@@ -528,7 +643,6 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _hud(context, t, _hudMaxFor(context, layout)),
-        if (widget.comboTier > 0) _comboMeterRow(),
         Expanded(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -554,14 +668,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
               // left/right a rotated Dynamic-Island phone should report,
               // this Row's available height shrinks enough that the ring
               // alone (`sizes.ringSize` + the cue text) no longer fits.
-              Expanded(
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: _ringAndCue(context, t, sizes),
-                  ),
-                ),
-              ),
+              Expanded(child: _regularRingSlot(context, t, sizes)),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: _keypad(layout: NuKeypadLayout.right),

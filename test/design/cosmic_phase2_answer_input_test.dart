@@ -73,7 +73,8 @@ void main() {
     await _capture(tester, key, 'answer_correct_burst_t800');
   });
 
-  testWidgets('AC-4 — wrong drifts laterally and fades, not just a downward nudge',
+  testWidgets(
+      'AC-4 — wrong drifts laterally and fades, not just a downward nudge',
       (tester) async {
     final key = GlobalKey();
     await tester.binding.setSurfaceSize(const Size(280, 180));

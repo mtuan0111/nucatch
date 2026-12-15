@@ -3,6 +3,7 @@
   "autoCompactWindow": 250000,
   "permissions": {
     "allow": [
+      "ListMcpResourcesTool",
       "Bash(tee /tmp/screenshot_test_run1.log)",
       "Bash(grep -v \".dart$\")",
       "Bash(flutter drive *)",

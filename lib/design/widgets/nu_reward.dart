@@ -30,8 +30,8 @@ const _trophyShadow = Color(0x8CFF4D8D); // 0 0 14px rgba(255,77,141,.55)
 /// matching [NuThemeRegistry]'s "not implemented yet" convention.
 ///
 /// [NuRewardKind.win] is built for both themes; `levelUp` (3 gold stars,
-/// points number, combo chip — component board C25l) is built for Cosmic
-/// only so far, via [points]/[combo].
+/// points number, combo chip — component board C25l) is built via
+/// [points]/[combo].
 class NuReward extends StatefulWidget {
   final NuRewardKind kind;
 
@@ -1127,11 +1127,90 @@ class _NuRewardState extends State<NuReward> with TickerProviderStateMixin {
                   width: trophyW,
                   height: trophyH,
                   assetPath: widget.svgAsset,
-                ),
+                )
+              else
+                _buildTealGlowLevelUp(theme),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// `kind: levelUp` — reuses `_buildTealGlow`'s ray-ring/glow/confetti
+  /// backdrop, swapping the trophy SVG for three gold stars + the points
+  /// delta + a "COMBO x{n}" chip (component board C25l — same content
+  /// [_buildCosmicLevelUp] uses), built on Teal Glow's own gold/display
+  /// tokens throughout.
+  Widget _buildTealGlowLevelUp(NuTheme theme) {
+    final w = widget.width;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: w * 0.42,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: w * 0.5,
+                height: w * 0.5,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      theme.gold.withValues(alpha: 0.45),
+                      theme.gold.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.star, color: theme.gold, size: w * 0.22),
+                  SizedBox(width: w * 0.03),
+                  Icon(Icons.star, color: theme.gold, size: w * 0.34),
+                  SizedBox(width: w * 0.03),
+                  Icon(Icons.star, color: theme.gold, size: w * 0.22),
+                ],
+              ),
+              Positioned(
+                top: w * 0.02,
+                right: w * 0.14,
+                child:
+                    Icon(Icons.auto_awesome, color: theme.gold, size: w * 0.09),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: w * 0.05),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.points != null) ...[
+                Text(
+                  widget.points!,
+                  style: theme.display.copyWith(
+                    fontSize: w * 0.15,
+                    color: theme.gold,
+                  ),
+                ),
+                if (widget.combo != null) SizedBox(width: w * 0.06),
+              ],
+              if (widget.combo != null)
+                NuChip(
+                  label: 'COMBO',
+                  value: 'x${widget.combo}',
+                  tone: NuChipTone.gold,
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

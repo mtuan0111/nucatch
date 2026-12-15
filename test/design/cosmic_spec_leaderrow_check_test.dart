@@ -38,13 +38,25 @@ void main() {
             child: const Column(
               children: [
                 NuLeaderRow(
-                    rank: 1, player: 'Nova', mode: 'Regular', date: '2d', score: '980'),
+                    rank: 1,
+                    player: 'Nova',
+                    mode: 'Regular',
+                    date: '2d',
+                    score: '980'),
                 SizedBox(height: 10),
                 NuLeaderRow(
-                    rank: 2, player: 'Orion', mode: 'Regular', date: '3d', score: '860'),
+                    rank: 2,
+                    player: 'Orion',
+                    mode: 'Regular',
+                    date: '3d',
+                    score: '860'),
                 SizedBox(height: 10),
                 NuLeaderRow(
-                    rank: 3, player: 'Lyra', mode: 'Regular', date: '4d', score: '790'),
+                    rank: 3,
+                    player: 'Lyra',
+                    mode: 'Regular',
+                    date: '4d',
+                    score: '790'),
               ],
             ),
           ),

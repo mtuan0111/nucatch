@@ -834,5 +834,10 @@
   "connectWithUs": "हमसे जुड़ें",
   "share": "शेयर करें",
   "localDuelPlayer1": "खिलाड़ी 1",
-  "localDuelPlayer2": "खिलाड़ी 2"
+  "localDuelPlayer2": "खिलाड़ी 2",
+  "comboWordNotBad": "बुरा नहीं",
+  "comboWordGood": "अच्छा",
+  "comboWordGreat": "शानदार",
+  "comboWordPerfect": "परफेक्ट",
+  "comboWordUnreal": "गज़ब"
 }

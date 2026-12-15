@@ -1073,4 +1073,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get share => 'Partager';
+
+  @override
+  String get comboWordNotBad => 'Pas mal';
+
+  @override
+  String get comboWordGood => 'Bien';
+
+  @override
+  String get comboWordGreat => 'Génial';
+
+  @override
+  String get comboWordPerfect => 'Parfait';
+
+  @override
+  String get comboWordUnreal => 'Dingue';
 }

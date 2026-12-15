@@ -834,5 +834,10 @@
   "connectWithUs": "ติดต่อเรา",
   "share": "แชร์",
   "localDuelPlayer1": "ผู้เล่น 1",
-  "localDuelPlayer2": "ผู้เล่น 2"
+  "localDuelPlayer2": "ผู้เล่น 2",
+  "comboWordNotBad": "ไม่เลว",
+  "comboWordGood": "ดี",
+  "comboWordGreat": "เยี่ยม",
+  "comboWordPerfect": "เพอร์เฟกต์",
+  "comboWordUnreal": "เหลือเชื่อ"
 }

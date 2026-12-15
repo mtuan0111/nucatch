@@ -1013,4 +1013,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get share => 'シェア';
+
+  @override
+  String get comboWordNotBad => 'まずまず';
+
+  @override
+  String get comboWordGood => 'いいね';
+
+  @override
+  String get comboWordGreat => 'すごい';
+
+  @override
+  String get comboWordPerfect => '完璧';
+
+  @override
+  String get comboWordUnreal => '神業';
 }

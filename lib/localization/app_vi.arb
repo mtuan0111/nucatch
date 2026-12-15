@@ -977,5 +977,10 @@
   "tourAboutTitle": "Lịch Sử & Luật Chơi",
   "tourAboutDesc": "Đọc truyền thuyết về tòa tháp và toàn bộ luật chơi bất cứ lúc nào từ đây. Vậy là xong phần menu! Nhấn **Tiếp theo** để bắt đầu một buổi **thực hành ngắn** — bạn sẽ thử các chế độ **Thường**, **Chọn Đúng** và **Đối Kháng** với hướng dẫn ngay trên màn hình.",
   "localDuelPlayer1": "Người chơi 1",
-  "localDuelPlayer2": "Người chơi 2"
+  "localDuelPlayer2": "Người chơi 2",
+  "comboWordNotBad": "Khá ổn",
+  "comboWordGood": "Tốt",
+  "comboWordGreat": "Tuyệt",
+  "comboWordPerfect": "Hoàn hảo",
+  "comboWordUnreal": "Siêu đỉnh"
 }

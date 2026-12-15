@@ -1067,4 +1067,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get share => 'शेयर करें';
+
+  @override
+  String get comboWordNotBad => 'बुरा नहीं';
+
+  @override
+  String get comboWordGood => 'अच्छा';
+
+  @override
+  String get comboWordGreat => 'शानदार';
+
+  @override
+  String get comboWordPerfect => 'परफेक्ट';
+
+  @override
+  String get comboWordUnreal => 'गज़ब';
 }

@@ -834,5 +834,10 @@
   "connectWithUs": "关注我们",
   "share": "分享",
   "localDuelPlayer1": "玩家1",
-  "localDuelPlayer2": "玩家2"
+  "localDuelPlayer2": "玩家2",
+  "comboWordNotBad": "不错",
+  "comboWordGood": "很好",
+  "comboWordGreat": "太棒",
+  "comboWordPerfect": "完美",
+  "comboWordUnreal": "不可思议"
 }

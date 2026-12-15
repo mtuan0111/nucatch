@@ -1075,4 +1075,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get share => 'Teilen';
+
+  @override
+  String get comboWordNotBad => 'Nicht übel';
+
+  @override
+  String get comboWordGood => 'Gut';
+
+  @override
+  String get comboWordGreat => 'Super';
+
+  @override
+  String get comboWordPerfect => 'Perfekt';
+
+  @override
+  String get comboWordUnreal => 'Krass';
 }

@@ -1068,4 +1068,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get share => 'Chia sẻ';
+
+  @override
+  String get comboWordNotBad => 'Khá ổn';
+
+  @override
+  String get comboWordGood => 'Tốt';
+
+  @override
+  String get comboWordGreat => 'Tuyệt';
+
+  @override
+  String get comboWordPerfect => 'Hoàn hảo';
+
+  @override
+  String get comboWordUnreal => 'Siêu đỉnh';
 }

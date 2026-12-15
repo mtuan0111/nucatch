@@ -1,5 +1,15 @@
 # Marketing / growth idea pipeline
 
+## Pipeline architecture
+
+`project-manager` (`.claude/agents/project-manager.md`) is the entry point for this whole
+pipeline now — the daily cycle, `/marketing-review`'s decisions, and `/marketing-implement` all
+go through it first. For this pipeline it's a thin relay: it delegates straight to
+`marketing-agent` and hands back whatever `marketing-agent` reports, without running its normal
+clarify/plan workflow at that level. `marketing-agent` still makes its own separate, normal call
+back into `project-manager` to actually implement an approved idea — that's an ordinary nested
+requirement, not a loop.
+
 A `marketing-agent` (`.claude/agents/marketing-agent.md`) proposes one idea a day for making
 NuCatch better — either a new feature/mechanic tied to its core purpose (faster number reaction,
 sharper mental calculation, brain health) or an improvement to something that already exists
@@ -14,9 +24,13 @@ the spec: schema, lifecycle, operator commands, and the unattended-automation se
    their `feedback`) and brainstorm several candidates — new-feature and existing-feature-polish
    alike — before picking the single best one on merit, no fixed quota between the two
    categories. A rejection only rules out that specific pitch, not the whole feature it touched.
-   Write the chosen idea up: a dated report under `reports/` (including an "Also considered"
-   section for the runners-up), plus a `pending` entry appended to `ideas.json`. This happens
-   every day regardless of backlog — ideas stack up.
+   If the idea has a concrete visual surface to show (most do), `marketing-agent` also asks
+   `ui-ux-agent` for a draft Figma mockup on the baseline file's "Drafts" page (see
+   `design/figma.md`) — a pitch aid only, never a substitute for the real `.agents/specs/*.md`
+   written later if the idea is actually approved and built. Write the chosen idea up: a dated
+   report under `reports/` (including the Figma draft link if there is one, and an "Also
+   considered" section for the runners-up), plus a `pending` entry appended to `ideas.json`. This
+   happens every day regardless of backlog — ideas stack up.
 2. **Always try to dispatch.** Look at every idea with `status: "approve"`. If at least one
    exists, and nothing is currently `inProgress`, pick the highest `priority` (ties → earliest
    `approvedAt`) and run it end-to-end: hand to `project-manager` → implement/build/QA → write a
@@ -55,6 +69,7 @@ highest-priority approved idea in the stack.
   "feedback": "",
   "inProgress": false,
   "approvedAt": null,
+  "figmaDraftUrl": null,
   "release": { "version": "2.8.18", "androidBuild": 106, "iosBuild": 105 },
   "history": [
     { "at": "2026-12-09T05:00:00+07:00", "event": "created" }
@@ -71,6 +86,8 @@ highest-priority approved idea in the stack.
 - `feedback` is where your reject reason goes — the agent reads every rejected idea's feedback
   before proposing anything new, specifically to avoid raising something similar again.
 - `release` is only populated once `status` reaches `done`.
+- `figmaDraftUrl` is `null` whenever `ui-ux-agent` didn't produce a draft (no baseline file yet,
+  or the idea had no visual surface worth drafting) — it's a nice-to-have link, never required.
 
 ## Status lifecycle
 
@@ -91,17 +108,22 @@ Run `/marketing-review` any time. It lists every `pending`/`blocked` idea plus t
 - reject a `pending` idea (you give feedback),
 - re-prioritize or re-approve a `blocked` idea after you've looked into why it failed.
 
-You can also hand-edit `ideas.json` directly — `/marketing-review` is a convenience layer over
-the same file, not the only way in.
+The skill does all the asking live, in this conversation — once you've answered, it hands the
+decision to `project-manager` (as a structured instruction: idea id, decision, the relevant
+field), which relays it to `marketing-agent`'s "apply a review decision" step to actually persist
+it to `ideas.json`. You can also hand-edit `ideas.json` directly — this is a convenience layer
+over the same file, not the only way in.
 
 ## Automation (launchd)
 
 - Driver script: `tool/marketing/run_daily.sh` — invokes
-  `claude -p "..." --agent marketing-agent --dangerously-skip-permissions --remote-control "marketing-agent-<date>"`
-  from the repo root and logs to `docs/marketing-ideas/logs/`. Remote Control is always on for
-  this run, so you can watch or step into the 5am session live from your phone/companion app
-  under that day's session name if you want to — it doesn't change what runs unattended if you
-  don't.
+  `claude -p "..." --agent project-manager --dangerously-skip-permissions --remote-control "marketing-agent-<date>"`
+  from the repo root and logs to `docs/marketing-ideas/logs/`. The prompt is flagged as a
+  marketing-pipeline daily-cycle request, so `project-manager` relays it straight to
+  `marketing-agent` instead of trying to clarify/plan it itself (see "Pipeline architecture"
+  above). Remote Control is always on for this run, so you can watch or step into the 5am session
+  live from your phone/companion app under that day's session name if you want to — it doesn't
+  change what runs unattended if you don't.
 - Schedule: `~/Library/LaunchAgents/com.nucatch.marketing-agent.plist`, fires daily at 5:00am
   local time while this Mac is on and logged in.
 - **Pause it:** `launchctl unload ~/Library/LaunchAgents/com.nucatch.marketing-agent.plist`

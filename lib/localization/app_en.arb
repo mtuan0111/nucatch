@@ -1380,5 +1380,25 @@
   "share": "Share",
   "@share": {
     "description": "About screen: share button label"
+  },
+  "comboWordNotBad": "Not Bad",
+  "@comboWordNotBad": {
+    "description": "Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 2 (tier W1). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers."
+  },
+  "comboWordGood": "Good",
+  "@comboWordGood": {
+    "description": "Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 3 (tier W2). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers."
+  },
+  "comboWordGreat": "Great",
+  "@comboWordGreat": {
+    "description": "Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 4 (tier W3). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers."
+  },
+  "comboWordPerfect": "Perfect",
+  "@comboWordPerfect": {
+    "description": "Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 6 (tier W4). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers."
+  },
+  "comboWordUnreal": "Unreal",
+  "@comboWordUnreal": {
+    "description": "Solo gameplay combo word burst: short exclamation shown in an explosion over the number ring when the consecutive-correct streak reaches 10 and every +5 after (tier W5). Displayed uppercase, about 10 characters or fewer, gone in under 0.6 seconds; no numbers."
   }
 }

@@ -73,7 +73,8 @@ void main() {
     await _capture(tester, key, 'primary_rotate_t2');
   });
 
-  testWidgets('AC-1/AC-3 — primary button pressed shows vivid fill + inner glow',
+  testWidgets(
+      'AC-1/AC-3 — primary button pressed shows vivid fill + inner glow',
       (tester) async {
     final key = GlobalKey();
     await tester.binding.setSurfaceSize(const Size(340, 160));
@@ -136,7 +137,8 @@ void main() {
               height: 160,
               decoration: BoxDecoration(gradient: bundle.theme.background),
               child: Center(
-                child: NuPrimaryButton(label: 'Instant Start', onPressed: () {}),
+                child:
+                    NuPrimaryButton(label: 'Instant Start', onPressed: () {}),
               ),
             ),
           ),

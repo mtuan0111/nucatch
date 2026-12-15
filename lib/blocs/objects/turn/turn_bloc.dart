@@ -9,6 +9,7 @@ import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/blocs/objects/timer_pause.dart';
 import 'package:nucatch/blocs/objects/turn/turn_event.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
+import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/helper.dart';
 import 'package:nucatch/models/turn_record_model.dart';
@@ -102,6 +103,37 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     _tapTimer?.cancel();
   }
 
+  /// Correct-answer haptic (Regular and Pick Right correct branches only).
+  /// [newCombo] is the streak *including* this answer. A non-milestone
+  /// streak, or any answer during the in-game tutorial, keeps today's single
+  /// default `VibrateShort()`. A milestone (Combo Word Bursts, report §5)
+  /// replaces it with the tier's pattern from `comboMilestoneHaptics`.
+  ///
+  /// Every pulse is a plain `VibrateShort` event, so `VibrationBloc`'s own
+  /// enabled/disabled gating applies to the delayed pulses exactly as it does
+  /// to today's single tap. Audio is untouched by this.
+  void _vibrateCorrectAnswer(int newCombo) {
+    final tier = state.isTutorial ? null : comboWordTierFor(newCombo);
+    if (tier == null) {
+      _vibrationBloc.add(VibrateShort());
+      return;
+    }
+    unawaited(_playHapticPulses(comboMilestoneHaptics(tier)));
+  }
+
+  /// Sequences [pulses] with `Future.delayed` + an `isClosed` guard (the
+  /// same pattern the correct branches already use for their own delays),
+  /// so a bloc closed mid-pattern never adds to a dead `VibrationBloc`.
+  Future<void> _playHapticPulses(List<ComboHapticPulse> pulses) async {
+    for (final pulse in pulses) {
+      if (pulse.delayBeforeMs > 0) {
+        await Future.delayed(Duration(milliseconds: pulse.delayBeforeMs));
+      }
+      if (isClosed || _vibrationBloc.isClosed) return;
+      _vibrationBloc.add(VibrateShort(duration: pulse.durationMs));
+    }
+  }
+
   Future<void> _onTap(
     Tap event,
     Emitter<TurnState> emitter,
@@ -174,12 +206,14 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     // When correct Checking is finish the turn or not
     if (state.isFinishTarget) {
       _stopTapTimer();
-      _vibrationBloc.add(VibrateShort());
 
       // Momentum Combo Meter: bump the streak BEFORE awarding points so the
       // multiplier read inside `_onAddPoint` reflects this correct answer.
       // `bestCombo` only ever climbs (never reset by wrong/shuffle/timeout).
       final newCombo = state.comboCount + 1;
+      // Combo Word Bursts: a milestone streak swaps the default tap for a
+      // tier-scaled pattern (plain `VibrateShort()` otherwise).
+      _vibrateCorrectAnswer(newCombo);
       emitter(
         state.copyWith(
           comboCount: newCombo,
@@ -477,12 +511,13 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     if (isCorrect) {
       // Correct selection
       _audioBloc.add(PlayCorrectAudio());
-      _vibrationBloc.add(VibrateShort());
 
       // Momentum Combo Meter: bump the streak BEFORE awarding points (same
       // order as Regular mode) so the multiplier read by `_onAddPoint`
       // reflects this correct answer. `bestCombo` only ever climbs.
       final newCombo = state.comboCount + 1;
+      // Combo Word Bursts: milestone haptic pattern (same rule as Regular).
+      _vibrateCorrectAnswer(newCombo);
 
       // Trigger scale+fade-out animation
       emitter(
@@ -1108,9 +1143,8 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
         point: event.point,
         timesCorrect: event.timesCorrect,
         lifeRemaining: event.lifeRemaining,
-        status: event.showBeforePlaying
-            ? TurnStatus.initial
-            : TurnStatus.playing,
+        status:
+            event.showBeforePlaying ? TurnStatus.initial : TurnStatus.playing,
         typing: "",
         tapTimerRemaining:
             event.tapTimerSeconds ?? state.effectiveTimerDuration,

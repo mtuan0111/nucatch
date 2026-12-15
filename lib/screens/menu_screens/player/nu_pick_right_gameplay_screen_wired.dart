@@ -11,9 +11,11 @@ import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/helpers/tutorial_seeds.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_combo_burst_wiring.dart';
 import 'package:nucatch/widgets/countdown_overlay.dart';
 import 'package:nucatch/widgets/game_pause_guard.dart';
 import 'package:nucatch/widgets/tutorial_overlay.dart';
@@ -97,6 +99,11 @@ class _NuPickRightGameplayScreenWiredState
   int? _prevCombo;
   int _comboPulseToken = 0;
 
+  /// Combo Word Bursts token + tier (set together in one `setState`),
+  /// mirroring [NuGameplayScreenWired]'s Regular-mode wiring.
+  int _comboBurstToken = 0;
+  NuComboBurstTier _comboBurstTier = NuComboBurstTier.notBad;
+
   @override
   void initState() {
     super.initState();
@@ -155,9 +162,21 @@ class _NuPickRightGameplayScreenWiredState
 
   void _handleTurnState(BuildContext context, TurnState state) {
     // Fire the ring pulse only when the combo climbs (a correct pick that
-    // raised the streak).
+    // raised the streak). A climb onto a word milestone (never during the
+    // tutorial) also plays the compact Combo Word Burst.
     if (_prevCombo != null && state.comboCount > _prevCombo!) {
-      setState(() => _comboPulseToken++);
+      final burst = comboBurstTierForTransition(
+        previousCount: _prevCombo,
+        currentCount: state.comboCount,
+        isTutorial: state.isTutorial,
+      );
+      setState(() {
+        _comboPulseToken++;
+        if (burst != null) {
+          _comboBurstToken++;
+          _comboBurstTier = nuComboBurstTierOf(burst);
+        }
+      });
     }
     _prevCombo = state.comboCount;
 
@@ -210,8 +229,9 @@ class _NuPickRightGameplayScreenWiredState
                   hudProgress: countdownProgress,
                   ringProgress: countdownProgress,
                   comboTier: turnState.comboTier,
-                  comboMultiplier: turnState.comboMultiplier,
                   comboPulseToken: _comboPulseToken,
+                  comboBurstToken: _comboBurstToken,
+                  comboBurstTier: _comboBurstTier,
                   isPickRightMode: true,
                   questionExpression: turnState.questionExpression ?? '',
                   equations: showExpect

@@ -998,4 +998,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get share => '分享';
+
+  @override
+  String get comboWordNotBad => '不错';
+
+  @override
+  String get comboWordGood => '很好';
+
+  @override
+  String get comboWordGreat => '太棒';
+
+  @override
+  String get comboWordPerfect => '完美';
+
+  @override
+  String get comboWordUnreal => '不可思议';
 }

@@ -834,5 +834,10 @@
   "connectWithUs": "Terhubung dengan kami",
   "share": "Bagikan",
   "localDuelPlayer1": "Pemain 1",
-  "localDuelPlayer2": "Pemain 2"
+  "localDuelPlayer2": "Pemain 2",
+  "comboWordNotBad": "Lumayan",
+  "comboWordGood": "Bagus",
+  "comboWordGreat": "Hebat",
+  "comboWordPerfect": "Sempurna",
+  "comboWordUnreal": "Luar Biasa"
 }

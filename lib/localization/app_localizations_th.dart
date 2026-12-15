@@ -1051,4 +1051,19 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get share => 'แชร์';
+
+  @override
+  String get comboWordNotBad => 'ไม่เลว';
+
+  @override
+  String get comboWordGood => 'ดี';
+
+  @override
+  String get comboWordGreat => 'เยี่ยม';
+
+  @override
+  String get comboWordPerfect => 'เพอร์เฟกต์';
+
+  @override
+  String get comboWordUnreal => 'เหลือเชื่อ';
 }

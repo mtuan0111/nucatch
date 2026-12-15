@@ -95,7 +95,8 @@ void main() {
       child: NuPanel(
         icon: Icons.info,
         label: 'About',
-        child: const Text('Panel content', style: TextStyle(color: Colors.white)),
+        child:
+            const Text('Panel content', style: TextStyle(color: Colors.white)),
       ),
     ));
     await tester.pump();

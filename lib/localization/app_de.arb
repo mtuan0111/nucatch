@@ -834,5 +834,10 @@
   "connectWithUs": "Verbinde dich mit uns",
   "share": "Teilen",
   "localDuelPlayer1": "Spieler 1",
-  "localDuelPlayer2": "Spieler 2"
+  "localDuelPlayer2": "Spieler 2",
+  "comboWordNotBad": "Nicht übel",
+  "comboWordGood": "Gut",
+  "comboWordGreat": "Super",
+  "comboWordPerfect": "Perfekt",
+  "comboWordUnreal": "Krass"
 }

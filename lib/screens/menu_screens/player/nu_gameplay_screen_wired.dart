@@ -11,12 +11,14 @@ import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/helpers/tutorial_seeds.dart';
 import 'package:nucatch/widgets/countdown_overlay.dart';
 import 'package:nucatch/widgets/game_pause_guard.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_combo_burst_wiring.dart';
 import 'package:nucatch/widgets/tutorial_overlay.dart';
 
 /// Reverse of `keyboardArray`, digits only (excludes `reset`/`mainMenu`,
@@ -98,6 +100,12 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
   /// reset to 0 or a resubmit at the same count.
   int? _prevCombo;
   int _comboPulseToken = 0;
+
+  /// Combo Word Bursts: bumped (with [_comboBurstTier] set in the same
+  /// `setState`) whenever the streak rises onto a word milestone outside the
+  /// in-game tutorial — see `comboBurstTierForTransition`.
+  int _comboBurstToken = 0;
+  NuComboBurstTier _comboBurstTier = NuComboBurstTier.notBad;
 
   @override
   void initState() {
@@ -191,9 +199,22 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
 
     // Fire the ring pulse only when the combo climbs (a correct answer that
     // raised the streak). `didUpdateWidget` in NuGameplayScreen reacts to the
-    // token value changing, so a plain increment is enough.
+    // token value changing, so a plain increment is enough. A climb that
+    // lands on a word milestone (never during the tutorial) also plays the
+    // Combo Word Burst — no token on a break.
     if (_prevCombo != null && state.comboCount > _prevCombo!) {
-      setState(() => _comboPulseToken++);
+      final burst = comboBurstTierForTransition(
+        previousCount: _prevCombo,
+        currentCount: state.comboCount,
+        isTutorial: state.isTutorial,
+      );
+      setState(() {
+        _comboPulseToken++;
+        if (burst != null) {
+          _comboBurstToken++;
+          _comboBurstTier = nuComboBurstTierOf(burst);
+        }
+      });
     }
     _prevCombo = state.comboCount;
 
@@ -256,8 +277,9 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                       ringProgress: countdownProgress,
                       ringFeedback: _feedback,
                       comboTier: turnState.comboTier,
-                      comboMultiplier: turnState.comboMultiplier,
                       comboPulseToken: _comboPulseToken,
+                      comboBurstToken: _comboBurstToken,
+                      comboBurstTier: _comboBurstTier,
                       onDigit: (d) =>
                           turnBloc.add(Tap(keyValue: _digitToKey[d]!)),
                       onShuffle: shuffleEnabled

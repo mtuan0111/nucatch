@@ -837,5 +837,10 @@
   "connectWithUs": "私たちとつながる",
   "share": "シェア",
   "localDuelPlayer1": "プレイヤー1",
-  "localDuelPlayer2": "プレイヤー2"
+  "localDuelPlayer2": "プレイヤー2",
+  "comboWordNotBad": "まずまず",
+  "comboWordGood": "いいね",
+  "comboWordGreat": "すごい",
+  "comboWordPerfect": "完璧",
+  "comboWordUnreal": "神業"
 }

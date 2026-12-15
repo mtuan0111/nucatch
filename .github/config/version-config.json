@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.21.1",
-            "versionCode": 110,
+            "versionName": "2.8.22.1",
+            "versionCode": 111,
             "releaseNotes": {
-                "en-US": "Fixed the same-device \"Pass & Play\" mode showing English player labels regardless of your language setting. Completed translations across all supported languages — settings, difficulty, game-over, and Combat screens now stay fully in your language.",
-                "vi-VN": "Đã khắc phục lỗi chế độ \"Chuyền Tay Chơi\" hiển thị nhãn người chơi bằng tiếng Anh dù đã đổi ngôn ngữ. Hoàn thiện bản dịch cho tất cả ngôn ngữ được hỗ trợ — màn hình cài đặt, độ khó, kết thúc trò chơi và Đối Kháng nay hiển thị đầy đủ bằng ngôn ngữ của bạn."
+                "en-US": "Hit a streak in Solo play and the number now bursts into an emotion word — Not Bad, Good, Great, Perfect, Unreal — with sparks, shockwaves and a matching vibration. The solved number also explodes away faster.",
+                "vi-VN": "Đạt chuỗi trả lời đúng trong chế độ chơi đơn, con số giờ bùng nổ thành các từ cảm xúc — Not Bad, Good, Great, Perfect, Unreal — kèm tia lửa, sóng xung kích và rung tương ứng. Con số đã giải cũng biến mất nhanh hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.21",
-            "versionCode": 110,
+            "versionName": "2.8.22",
+            "versionCode": 111,
             "releaseNotes": {
-                "en-US": "Fixed the same-device \"Pass & Play\" mode showing English player labels regardless of your language setting. Completed translations across all supported languages — settings, difficulty, game-over, and Combat screens now stay fully in your language.",
-                "vi-VN": "Đã khắc phục lỗi chế độ \"Chuyền Tay Chơi\" hiển thị nhãn người chơi bằng tiếng Anh dù đã đổi ngôn ngữ. Hoàn thiện bản dịch cho tất cả ngôn ngữ được hỗ trợ — màn hình cài đặt, độ khó, kết thúc trò chơi và Đối Kháng nay hiển thị đầy đủ bằng ngôn ngữ của bạn."
+                "en-US": "Hit a streak in Solo play and the number now bursts into an emotion word — Not Bad, Good, Great, Perfect, Unreal — with sparks, shockwaves and a matching vibration. The solved number also explodes away faster.",
+                "vi-VN": "Đạt chuỗi trả lời đúng trong chế độ chơi đơn, con số giờ bùng nổ thành các từ cảm xúc — Not Bad, Good, Great, Perfect, Unreal — kèm tia lửa, sóng xung kích và rung tương ứng. Con số đã giải cũng biến mất nhanh hơn."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.21",
-            "buildNumber": "108.1",
+            "versionName": "2.8.22",
+            "buildNumber": "109.1",
             "releaseNotes": {
-                "en-US": "Fixed the same-device \"Pass & Play\" mode showing English player labels regardless of your language setting. Completed translations across all supported languages — settings, difficulty, game-over, and Combat screens now stay fully in your language.",
-                "vi-VN": "Đã khắc phục lỗi chế độ \"Chuyền Tay Chơi\" hiển thị nhãn người chơi bằng tiếng Anh dù đã đổi ngôn ngữ. Hoàn thiện bản dịch cho tất cả ngôn ngữ được hỗ trợ — màn hình cài đặt, độ khó, kết thúc trò chơi và Đối Kháng nay hiển thị đầy đủ bằng ngôn ngữ của bạn."
+                "en-US": "Hit a streak in Solo play and the number now bursts into an emotion word — Not Bad, Good, Great, Perfect, Unreal — with sparks, shockwaves and a matching vibration. The solved number also explodes away faster.",
+                "vi-VN": "Đạt chuỗi trả lời đúng trong chế độ chơi đơn, con số giờ bùng nổ thành các từ cảm xúc — Not Bad, Good, Great, Perfect, Unreal — kèm tia lửa, sóng xung kích và rung tương ứng. Con số đã giải cũng biến mất nhanh hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.21",
-            "buildNumber": "108",
+            "versionName": "2.8.22",
+            "buildNumber": "109",
             "releaseNotes": {
-                "en-US": "Fixed the same-device \"Pass & Play\" mode showing English player labels regardless of your language setting. Completed translations across all supported languages — settings, difficulty, game-over, and Combat screens now stay fully in your language.",
-                "vi-VN": "Đã khắc phục lỗi chế độ \"Chuyền Tay Chơi\" hiển thị nhãn người chơi bằng tiếng Anh dù đã đổi ngôn ngữ. Hoàn thiện bản dịch cho tất cả ngôn ngữ được hỗ trợ — màn hình cài đặt, độ khó, kết thúc trò chơi và Đối Kháng nay hiển thị đầy đủ bằng ngôn ngữ của bạn."
+                "en-US": "Hit a streak in Solo play and the number now bursts into an emotion word — Not Bad, Good, Great, Perfect, Unreal — with sparks, shockwaves and a matching vibration. The solved number also explodes away faster.",
+                "vi-VN": "Đạt chuỗi trả lời đúng trong chế độ chơi đơn, con số giờ bùng nổ thành các từ cảm xúc — Not Bad, Good, Great, Perfect, Unreal — kèm tia lửa, sóng xung kích và rung tương ứng. Con số đã giải cũng biến mất nhanh hơn."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-09T23:00:00+07:00",
+        "lastUpdated": "2026-12-15T23:55:14+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }
