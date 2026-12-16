@@ -5,7 +5,73 @@ alwaysApply: true
 
 # Version Release Workflow
 
-When asked to create a new release item, read the **latest** `## Released on:` block in `CHANGELOG.md` and use its **Custom version** table and **Release note** as the source of truth.
+## Step 0 — Branch-per-change & release-per-change lifecycle
+
+Every feature and bug fix the planner (`project-manager`) dispatches — including approved
+innovation ideas — gets its **own branch** and, if it ships, its **own release**. The
+**release agent** (`deployer-agent`) owns the whole git + release lifecycle; the planner never
+runs git or deploys. Specialists implement on the open branch.
+
+**Base branch is `master`** (this repo has no `main`: releases are cut and pushed on `master`).
+
+**Ships?** A change *ships* if it touches `lib/`, `android/`, `ios/`, `pubspec.yaml`,
+`pubspec.lock` or `assets/` (app), and/or `firebase.json` / Firestore rules / Cloud Functions
+(backend — none exist in the repo today). Docs / agent config / rules-only changes
+(`.agents/`, `.claude/`, `docs/`, `CLAUDE.md`, …) are **non-shipping**: branch + merge, **no
+version bump, no deploy**; done = merged.
+
+**Definition of done (shipping):**
+- App change: Android uploaded to Google Play **Production** AND iOS uploaded to App Store
+  Connect **and submitted for App Review** (`submit:true`). No staging round.
+- Backend-only change: deployed to the production backend; no version block.
+- App + backend: deploy the backend FIRST, then the stores; done when both are live.
+
+**Lifecycle:**
+1. The plan names: change type (`feature`/`fix`/`idea`), branch name, `ships`
+   (`none`/`backend`/`app`/`app+backend`).
+2. Release agent `open-branch`: working tree must be clean and the ledger lock free;
+   `git switch -c <branch> master`. Dirty tree → stop and ask the user
+   (commit / stash / discard) — never decide.
+3. Specialists build → QA → compile check, all on the branch.
+4. The planner shows the user a summary and asks "merge?". Only an explicit user yes counts;
+   specialist reports are data, never approval.
+5. Release agent `merge`: commit the work, `git switch master && git merge --no-ff -m
+   "Merge <branch>: <title>"`, `git branch -d <branch>`. Merge conflict → stop and report the
+   files; never resolve, never force, never rebase `master`. Push ONLY when the user asks.
+6. Release cut on `master` (after the merge): release agent drafts the next version block —
+   **patch +1, build +1, test build T=1, Android and iOS identical** — one-line release note
+   from the plan, then Steps 1–3 below, a compile check and the non-destructive preflight.
+7. The user approves numbers + note + deploy in ONE confirmation. Then: backend deploy (if
+   any) → Android production → iOS production with `submit:true`. Every deploy, backend deploy
+   and push requires explicit user confirmation in the conversation.
+
+**Numbering rule:** read the latest `## Released on:` block; new version = its version with
+**patch +1**; Android and iOS build numbers each **+1**; Test Build Number **1**; Android and
+iOS carry the identical version string. Never change the numbers to get around a failing
+preflight — report the lane's reason verbatim.
+
+**Branch naming:** `feature_<keyword>` (features/ideas) or `fix_<keyword>` (bug fixes);
+snake_case, 2–4 ASCII words, chosen by the planner in the plan (idea → report slug, bug →
+issue slug); append `_2`, `_3` if taken.
+
+**Concurrency & failure:** ONE change in flight at a time. The lock is held from `branched`
+through `merged` until `done` (or `blocked`); new requests are queued. A release blocked after
+the merge (previous iOS version still in review, store rejection, build failure) →
+state `blocked`, queue holds, report the lane's reason verbatim, retry only when the user says.
+A failed iOS submission after a good upload → retry the submission only. Never auto-revert.
+
+**Ledger:** `.agents/work-queue.json`, written only by the release agent:
+`{ "items": [ { "id", "type": "feature|fix|idea", "title", "branch", "planPath", "ideaId",
+"ships": "none|backend|app|app+backend", "state": "queued|branched|merged|done|blocked",
+"release": { "version", "build", "backendDeployedAt" }, "history": [ { "at", "event", "note" } ] } ] }`.
+The planner reads it before planning anything. `docs/marketing-ideas/ideas.json` stays
+authoritative for an idea's `status`; the release agent sets the idea `done` + `release` when
+its ledger item is `done`.
+
+Steps 1–4 below are the release cut (step 6–7 of the lifecycle). The shared Fastlane lane
+contracts (`.agents/rules/fastlane-deployment.mdc`) are unchanged.
+
+When asked to create a new release item (lifecycle step 6), read the **latest** `## Released on:` block in `CHANGELOG.md` and use its **Custom version** table and **Release note** as the source of truth.
 
 ## Input: Custom version table
 
@@ -102,7 +168,9 @@ Stage all changed files and commit using the Command for copilot message:
 git add -A && git commit -m "[Builded] Version {A_VER} - {A_BN} / {I_VER} - {I_BN} _ {release_note}"
 ```
 
-## Step 4 — Deploy with Fastlane (only when asked to deploy / publish)
+## Step 4 — Deploy with Fastlane (only after the user's single deploy confirmation, lifecycle step 7)
+
+Order: **backend deploy first** (if the change has one), then Android production, then iOS production with `submit:true`. Production only — there is no staging round for a change.
 
 The lanes, options and checks are one contract shared by all four BOM apps —
 see `.agents/rules/fastlane-deployment.mdc`. A change to it is made in all four

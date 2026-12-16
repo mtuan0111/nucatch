@@ -2,6 +2,14 @@
 
 ## Pipeline architecture
 
+> **Branch & release lifecycle.** Approved ideas follow `.agents/rules/version-release-workflow.mdc`
+> Step 0: each idea gets its own `feature_<keyword>` branch (from the report slug) and its own
+> release (patch +1, build +1, test build 1, no staging round), run by `project-manager` →
+> `deployer-agent` (the release agent) with `.agents/work-queue.json` as the ledger. Merge, every
+> deploy and every push need the user's explicit confirmation, so an idea reaches `done` when its
+> ledger item is `done` (the release agent sets `done` + `release` here) — the unattended
+> merge/push/deploy steps described below are superseded by that rule.
+
 `project-manager` (`.claude/agents/project-manager.md`) is the entry point for this whole
 pipeline now — the daily cycle, `/marketing-review`'s decisions, and `/marketing-implement` all
 go through it first. For this pipeline it's a thin relay: it delegates straight to
