@@ -558,3 +558,9 @@ and 7.
 - **Changing the scoring ladder to match the 5 word tiers.** Rejected: it changes score outcomes
   and leaderboard comparability for a feel upgrade. The word ladder stays cosmetic above the x2
   cap.
+
+## Released
+
+Shipped as **version 2.8.22, Android build 111 / iOS build 109** (commit 1edce67, 2026-12-15).
+It was released outside the marketing pipeline and closed out as `done` in `ideas.json` on
+2026-12-16 by a human review decision.
