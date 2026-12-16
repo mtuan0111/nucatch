@@ -839,5 +839,7 @@
   "comboWordGood": "Bien",
   "comboWordGreat": "Génial",
   "comboWordPerfect": "Parfait",
-  "comboWordUnreal": "Dingue"
+  "comboWordUnreal": "Dingue",
+  "levelUpLabel": "Niveau {level}",
+  "levelUpDigitHint": "+1 chiffre"
 }

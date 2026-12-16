@@ -44,6 +44,7 @@ export 'widgets/nu_hud.dart';
 export 'widgets/nu_icon_button.dart';
 export 'widgets/nu_keypad.dart';
 export 'widgets/nu_leader_row.dart';
+export 'widgets/nu_level_up_beat.dart';
 export 'widgets/nu_link_button.dart';
 export 'widgets/nu_logo.dart';
 export 'widgets/nu_number_display.dart';

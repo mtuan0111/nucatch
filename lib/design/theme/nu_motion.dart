@@ -28,6 +28,11 @@ class NuMotion extends ThemeExtension<NuMotion> {
   /// Screen-change baseline (rules §3b screen-change map).
   final Duration screen;
 
+  /// Level-Up Moment (`.agents/specs/level-up-moment-ui-spec.md` §6) —
+  /// length of the in-ring level-up beat and of the "+1" life-chip flight,
+  /// counted after their lead-in. No theme overrides it yet.
+  final Duration levelUpBeat;
+
   /// Primary CTA idle loop — pulse/shine/bloom-breathe while `pulse: true`
   /// (object catalog O3, e.g. Teal Glow's 2000ms pulse, Neon Arcade's 1600ms
   /// bloom breathe).
@@ -60,6 +65,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
     required this.feedback,
     required this.reward,
     this.screen = const Duration(milliseconds: 350),
+    this.levelUpBeat = const Duration(milliseconds: 900),
     required this.ctaPulse,
     required this.ambient,
     required this.enterCurve,
@@ -80,6 +86,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
     Duration? feedback,
     Duration? reward,
     Duration? screen,
+    Duration? levelUpBeat,
     Duration? ctaPulse,
     Duration? ambient,
     Curve? enterCurve,
@@ -98,6 +105,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
       feedback: feedback ?? this.feedback,
       reward: reward ?? this.reward,
       screen: screen ?? this.screen,
+      levelUpBeat: levelUpBeat ?? this.levelUpBeat,
       ctaPulse: ctaPulse ?? this.ctaPulse,
       ambient: ambient ?? this.ambient,
       enterCurve: enterCurve ?? this.enterCurve,
@@ -122,6 +130,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
       feedback: _lerpDuration(feedback, other.feedback, t),
       reward: _lerpDuration(reward, other.reward, t),
       screen: _lerpDuration(screen, other.screen, t),
+      levelUpBeat: _lerpDuration(levelUpBeat, other.levelUpBeat, t),
       ctaPulse: _lerpDuration(ctaPulse, other.ctaPulse, t),
       ambient: _lerpDuration(ambient, other.ambient, t),
       enterCurve: snapToOther ? other.enterCurve : enterCurve,

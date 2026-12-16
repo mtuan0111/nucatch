@@ -839,5 +839,7 @@
   "comboWordGood": "很好",
   "comboWordGreat": "太棒",
   "comboWordPerfect": "完美",
-  "comboWordUnreal": "不可思议"
+  "comboWordUnreal": "不可思议",
+  "levelUpLabel": "等级 {level}",
+  "levelUpDigitHint": "+1 位"
 }

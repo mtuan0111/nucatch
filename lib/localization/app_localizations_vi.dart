@@ -1083,4 +1083,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get comboWordUnreal => 'Siêu đỉnh';
+
+  @override
+  String levelUpLabel(int level) {
+    return 'Cấp độ $level';
+  }
+
+  @override
+  String get levelUpDigitHint => '+1 chữ số';
 }

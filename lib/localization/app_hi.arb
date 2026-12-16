@@ -839,5 +839,7 @@
   "comboWordGood": "अच्छा",
   "comboWordGreat": "शानदार",
   "comboWordPerfect": "परफेक्ट",
-  "comboWordUnreal": "गज़ब"
+  "comboWordUnreal": "गज़ब",
+  "levelUpLabel": "लेवल {level}",
+  "levelUpDigitHint": "+1 अंक"
 }

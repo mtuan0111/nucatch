@@ -14,6 +14,7 @@ import '../widgets/nu_dialog.dart';
 import '../widgets/nu_equation_choices.dart';
 import '../widgets/nu_hud.dart';
 import '../widgets/nu_keypad.dart';
+import '../widgets/nu_level_up_beat.dart';
 import '../widgets/nu_number_display.dart';
 import '../widgets/nu_number_ring.dart';
 import '../widgets/nu_secondary_button.dart';
@@ -61,7 +62,8 @@ class NuGameplayScreen extends StatefulWidget {
   /// ring drain in sync; omitted entirely (no bar at all) when null.
   final double? hudProgress;
 
-  /// Lives, 0..3 — omitted entirely when null.
+  /// Lives — omitted entirely when null. Usually 0..3, but each level-up
+  /// grants +1 life, so it can exceed 3 (`NuHud` grows the row to match).
   final int? stars;
 
   /// Regular mode only — ignored when [isPickRightMode] is true (the
@@ -93,6 +95,16 @@ class NuGameplayScreen extends StatefulWidget {
   /// as the bump; the burst latches it at that moment. 0 never plays.
   final int comboBurstToken;
   final NuComboBurstTier comboBurstTier;
+
+  /// Level-Up Moment (`.agents/specs/level-up-moment-ui-spec.md`) — bumps
+  /// (any change) when a correct answer raises the level: plays one
+  /// [NuLevelUpBeat] over the ring (Regular also flies a "+1" life chip to
+  /// the HUD lives row via [NuLifeGainFlight]) and announces the localized
+  /// "Level {n}" to screen readers after the beat's lead-in. Set
+  /// [levelUpLevel] (the NEW level) in the same build as the bump. 0 never
+  /// plays.
+  final int levelUpToken;
+  final int levelUpLevel;
 
   /// Forwarded to [NuKeypad.onDigit]/`onFn` as-is — `null` renders a
   /// visually disabled key (matches [NuKeypad]'s own convention). The pause
@@ -153,6 +165,8 @@ class NuGameplayScreen extends StatefulWidget {
     this.comboPulseToken = 0,
     this.comboBurstToken = 0,
     this.comboBurstTier = NuComboBurstTier.notBad,
+    this.levelUpToken = 0,
+    this.levelUpLevel = 1,
     this.onDigit,
     this.onShuffle,
     this.onPause,
@@ -223,6 +237,20 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   NuEmotionBurstPreset _emotionPreset = NuEmotionPresets.perfect;
   String _emotionWord = '';
 
+  /// Level-Up Moment: the ring-centre box the life chip flies from, the
+  /// fallback lives-row key (when [NuGameplayScreen.starsKey] is not a
+  /// `GlobalKey`), and the pending screen-reader announcement.
+  final GlobalKey _ringOriginKey = GlobalKey();
+  final GlobalKey _fallbackLivesKey = GlobalKey();
+  Timer? _levelUpAnnounce;
+
+  /// One key shared by `NuHud`'s lives row and [NuLifeGainFlight], so the
+  /// tour spotlight's own `GlobalKey` keeps working when the adapter sets it.
+  GlobalKey get _livesKey => switch (widget.starsKey) {
+        final GlobalKey key => key,
+        _ => _fallbackLivesKey,
+      };
+
   @override
   void initState() {
     super.initState();
@@ -276,6 +304,48 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
         ));
       }
     }
+    if (oldWidget.levelUpToken != widget.levelUpToken) {
+      _scheduleLevelUpAnnouncement();
+    }
+  }
+
+  /// Announces "Level {n}" once the beat's lead-in has passed (so it never
+  /// talks over the combo word), regardless of reduce motion.
+  void _scheduleLevelUpAnnouncement() {
+    _levelUpAnnounce?.cancel();
+    final t = AppLocalizations.of(context);
+    if (t == null) return;
+    final message = t.levelUpLabel(widget.levelUpLevel);
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    void announce() {
+      if (!mounted) return;
+      unawaited(SemanticsService.sendAnnouncement(
+        View.of(context),
+        message,
+        Directionality.of(context),
+      ));
+    }
+
+    final lead =
+        NuLevelUpBeat.leadInFor(motion, compact: widget.isPickRightMode);
+    if (lead == Duration.zero) {
+      announce();
+    } else {
+      _levelUpAnnounce = Timer(lead, announce);
+    }
+  }
+
+  /// One [NuLevelUpBeat] wired to this screen's level-up token.
+  Widget _levelUpBeat(AppLocalizations t, NuSizes sizes,
+      {required bool compact}) {
+    return NuLevelUpBeat(
+      playToken: widget.levelUpToken,
+      label: t.levelUpLabel(widget.levelUpLevel),
+      digitHint: compact ? null : t.levelUpDigitHint,
+      ringSize: sizes.ringSize,
+      compact: compact,
+      showLifeChip: !compact,
+    );
   }
 
   /// The localized milestone word for [tier] (title case; [NuComboBurst]
@@ -311,6 +381,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
 
   @override
   void dispose() {
+    _levelUpAnnounce?.cancel();
     _zoomOutController.dispose();
     _comboPulseController.dispose();
     super.dispose();
@@ -373,6 +444,18 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
                       ? _buildPortrait(context, t, sizes, layout)
                       : _buildLandscape(context, t, sizes, layout)),
             ),
+            // Level-Up Moment "+1" life chip (Regular only — Pick Right has
+            // no lives row): outside the ring slot's clip, under the dialog.
+            if (!widget.isPickRightMode)
+              Positioned.fill(
+                child: NuLifeGainFlight(
+                  playToken: widget.levelUpToken,
+                  originKey: _ringOriginKey,
+                  livesKey: _livesKey,
+                  livesCount: widget.stars ?? 0,
+                  ringSize: sizes.ringSize,
+                ),
+              ),
             if (_showPaused) _buildPausedDialog(t),
           ],
         ),
@@ -404,7 +487,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
       progress: widget.hudProgress,
       stars: widget.stars,
       scoreKey: widget.scoreKey,
-      starsKey: widget.starsKey,
+      starsKey: _livesKey,
       progressBarKey: widget.timerKey,
     );
     if (maxWidth == null) return hud;
@@ -446,17 +529,27 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: SizedBox.square(
+                  key: _ringOriginKey,
                   dimension: sizes.ringSize,
                   child: OverflowBox(
                     minWidth: canvas,
                     maxWidth: canvas,
                     minHeight: canvas,
                     maxHeight: canvas,
-                    child: NuEmotionBurst(
-                      playToken: _emotionBurstToken,
-                      preset: _emotionPreset,
-                      word: _emotionWord,
-                      ringSize: sizes.ringSize,
+                    // Level-Up Moment beat sits above the emotion burst
+                    // (spec §7: they never overlap in time; the label is the
+                    // more important read). Same origin/scale for both.
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        NuEmotionBurst(
+                          playToken: _emotionBurstToken,
+                          preset: _emotionPreset,
+                          word: _emotionWord,
+                          ringSize: sizes.ringSize,
+                        ),
+                        _levelUpBeat(t, sizes, compact: false),
+                      ],
                     ),
                   ),
                 ),
@@ -557,6 +650,9 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
               ),
             ),
             Positioned.fill(child: _comboBurst(t, sizes, compact: true)),
+            // Level-Up Moment, reduced variant: clipped to the ring circle,
+            // above the compact burst (spec §7, decision 4).
+            Positioned.fill(child: _levelUpBeat(t, sizes, compact: true)),
           ],
         ),
         // const SizedBox(height: 12), // --nu-space-3

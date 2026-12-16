@@ -839,5 +839,7 @@
   "comboWordGood": "Bien",
   "comboWordGreat": "Genial",
   "comboWordPerfect": "Perfecto",
-  "comboWordUnreal": "Increíble"
+  "comboWordUnreal": "Increíble",
+  "levelUpLabel": "Nivel {level}",
+  "levelUpDigitHint": "+1 dígito"
 }

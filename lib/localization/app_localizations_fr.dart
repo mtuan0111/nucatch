@@ -1088,4 +1088,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get comboWordUnreal => 'Dingue';
+
+  @override
+  String levelUpLabel(int level) {
+    return 'Niveau $level';
+  }
+
+  @override
+  String get levelUpDigitHint => '+1 chiffre';
 }

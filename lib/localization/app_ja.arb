@@ -842,5 +842,7 @@
   "comboWordGood": "いいね",
   "comboWordGreat": "すごい",
   "comboWordPerfect": "完璧",
-  "comboWordUnreal": "神業"
+  "comboWordUnreal": "神業",
+  "levelUpLabel": "レベル {level}",
+  "levelUpDigitHint": "+1桁"
 }

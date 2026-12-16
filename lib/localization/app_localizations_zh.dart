@@ -1013,4 +1013,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get comboWordUnreal => '不可思议';
+
+  @override
+  String levelUpLabel(int level) {
+    return '等级 $level';
+  }
+
+  @override
+  String get levelUpDigitHint => '+1 位';
 }

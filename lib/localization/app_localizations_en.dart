@@ -1080,4 +1080,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comboWordUnreal => 'Unreal';
+
+  @override
+  String levelUpLabel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String get levelUpDigitHint => '+1 digit';
 }

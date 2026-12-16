@@ -982,5 +982,7 @@
   "comboWordGood": "Tốt",
   "comboWordGreat": "Tuyệt",
   "comboWordPerfect": "Hoàn hảo",
-  "comboWordUnreal": "Siêu đỉnh"
+  "comboWordUnreal": "Siêu đỉnh",
+  "levelUpLabel": "Cấp độ {level}",
+  "levelUpDigitHint": "+1 chữ số"
 }

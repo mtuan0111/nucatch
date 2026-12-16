@@ -2011,6 +2011,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unreal'**
   String get comboWordUnreal;
+
+  /// Solo gameplay Level-Up Moment: short label shown over the number ring (displayed uppercase) and announced to screen readers when a correct answer raises the level. {level} is the new level number. Keep it short (about 12 characters or fewer).
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String levelUpLabel(int level);
+
+  /// Solo gameplay Level-Up Moment, Regular mode only: tiny hint under the level-up label telling the player the next target has one more digit. Keep it very short (about 10 characters or fewer).
+  ///
+  /// In en, this message translates to:
+  /// **'+1 digit'**
+  String get levelUpDigitHint;
 }
 
 class _AppLocalizationsDelegate

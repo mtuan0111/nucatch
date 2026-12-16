@@ -1066,4 +1066,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get comboWordUnreal => 'เหลือเชื่อ';
+
+  @override
+  String levelUpLabel(int level) {
+    return 'เลเวล $level';
+  }
+
+  @override
+  String get levelUpDigitHint => '+1 หลัก';
 }

@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.22.1",
-            "versionCode": 111,
+            "versionName": "2.8.23.1",
+            "versionCode": 112,
             "releaseNotes": {
-                "en-US": "Hit a streak in Solo play and the number now bursts into an emotion word — Not Bad, Good, Great, Perfect, Unreal — with sparks, shockwaves and a matching vibration. The solved number also explodes away faster.",
-                "vi-VN": "Đạt chuỗi trả lời đúng trong chế độ chơi đơn, con số giờ bùng nổ thành các từ cảm xúc — Not Bad, Good, Great, Perfect, Unreal — kèm tia lửa, sóng xung kích và rung tương ứng. Con số đã giải cũng biến mất nhanh hơn."
+                "en-US": "Rising a level in Solo play is now a real moment: a LEVEL celebration plays over the number, your new extra life flies into the lives row, and you get a heads-up that numbers are getting longer.",
+                "vi-VN": "Lên cấp trong chế độ chơi đơn giờ là một khoảnh khắc thực sự: hiệu ứng LEVEL xuất hiện trên con số, mạng sống mới bay vào hàng mạng và bạn được báo trước rằng các con số sẽ dài hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.22",
-            "versionCode": 111,
+            "versionName": "2.8.23",
+            "versionCode": 112,
             "releaseNotes": {
-                "en-US": "Hit a streak in Solo play and the number now bursts into an emotion word — Not Bad, Good, Great, Perfect, Unreal — with sparks, shockwaves and a matching vibration. The solved number also explodes away faster.",
-                "vi-VN": "Đạt chuỗi trả lời đúng trong chế độ chơi đơn, con số giờ bùng nổ thành các từ cảm xúc — Not Bad, Good, Great, Perfect, Unreal — kèm tia lửa, sóng xung kích và rung tương ứng. Con số đã giải cũng biến mất nhanh hơn."
+                "en-US": "Rising a level in Solo play is now a real moment: a LEVEL celebration plays over the number, your new extra life flies into the lives row, and you get a heads-up that numbers are getting longer.",
+                "vi-VN": "Lên cấp trong chế độ chơi đơn giờ là một khoảnh khắc thực sự: hiệu ứng LEVEL xuất hiện trên con số, mạng sống mới bay vào hàng mạng và bạn được báo trước rằng các con số sẽ dài hơn."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.22",
-            "buildNumber": "109.1",
+            "versionName": "2.8.23",
+            "buildNumber": "110.1",
             "releaseNotes": {
-                "en-US": "Hit a streak in Solo play and the number now bursts into an emotion word — Not Bad, Good, Great, Perfect, Unreal — with sparks, shockwaves and a matching vibration. The solved number also explodes away faster.",
-                "vi-VN": "Đạt chuỗi trả lời đúng trong chế độ chơi đơn, con số giờ bùng nổ thành các từ cảm xúc — Not Bad, Good, Great, Perfect, Unreal — kèm tia lửa, sóng xung kích và rung tương ứng. Con số đã giải cũng biến mất nhanh hơn."
+                "en-US": "Rising a level in Solo play is now a real moment: a LEVEL celebration plays over the number, your new extra life flies into the lives row, and you get a heads-up that numbers are getting longer.",
+                "vi-VN": "Lên cấp trong chế độ chơi đơn giờ là một khoảnh khắc thực sự: hiệu ứng LEVEL xuất hiện trên con số, mạng sống mới bay vào hàng mạng và bạn được báo trước rằng các con số sẽ dài hơn."
             }
         },
         "prod": {
-            "versionName": "2.8.22",
-            "buildNumber": "109",
+            "versionName": "2.8.23",
+            "buildNumber": "110",
             "releaseNotes": {
-                "en-US": "Hit a streak in Solo play and the number now bursts into an emotion word — Not Bad, Good, Great, Perfect, Unreal — with sparks, shockwaves and a matching vibration. The solved number also explodes away faster.",
-                "vi-VN": "Đạt chuỗi trả lời đúng trong chế độ chơi đơn, con số giờ bùng nổ thành các từ cảm xúc — Not Bad, Good, Great, Perfect, Unreal — kèm tia lửa, sóng xung kích và rung tương ứng. Con số đã giải cũng biến mất nhanh hơn."
+                "en-US": "Rising a level in Solo play is now a real moment: a LEVEL celebration plays over the number, your new extra life flies into the lives row, and you get a heads-up that numbers are getting longer.",
+                "vi-VN": "Lên cấp trong chế độ chơi đơn giờ là một khoảnh khắc thực sự: hiệu ứng LEVEL xuất hiện trên con số, mạng sống mới bay vào hàng mạng và bạn được báo trước rằng các con số sẽ dài hơn."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-15T23:55:14+07:00",
+        "lastUpdated": "2026-12-16T23:42:44+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

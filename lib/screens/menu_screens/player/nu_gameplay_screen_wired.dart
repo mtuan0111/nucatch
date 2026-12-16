@@ -19,6 +19,7 @@ import 'package:nucatch/helpers/tutorial_seeds.dart';
 import 'package:nucatch/widgets/countdown_overlay.dart';
 import 'package:nucatch/widgets/game_pause_guard.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_combo_burst_wiring.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_level_up_wiring.dart';
 import 'package:nucatch/widgets/tutorial_overlay.dart';
 
 /// Reverse of `keyboardArray`, digits only (excludes `reset`/`mainMenu`,
@@ -106,6 +107,13 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
   /// in-game tutorial — see `comboBurstTierForTransition`.
   int _comboBurstToken = 0;
   NuComboBurstTier _comboBurstTier = NuComboBurstTier.notBad;
+
+  /// Level-Up Moment: bumped (with [_levelUpLevel], the NEW level, in the
+  /// same `setState`) once per `isAbleToLevelUp` rising edge outside the
+  /// in-game tutorial — see `levelUpBeatLevelForTransition`.
+  int _levelUpToken = 0;
+  int _levelUpLevel = 1;
+  TurnState? _prevTurnForLevelUp;
 
   @override
   void initState() {
@@ -218,6 +226,18 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
     }
     _prevCombo = state.comboCount;
 
+    final newLevel = levelUpBeatLevelForTransition(
+      previous: _prevTurnForLevelUp,
+      current: state,
+    );
+    _prevTurnForLevelUp = state;
+    if (newLevel != null) {
+      setState(() {
+        _levelUpToken++;
+        _levelUpLevel = newLevel;
+      });
+    }
+
     _handleTutorialProgress(context, state);
 
     if (state.status == TurnStatus.gameOver) {
@@ -280,6 +300,8 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                       comboPulseToken: _comboPulseToken,
                       comboBurstToken: _comboBurstToken,
                       comboBurstTier: _comboBurstTier,
+                      levelUpToken: _levelUpToken,
+                      levelUpLevel: _levelUpLevel,
                       onDigit: (d) =>
                           turnBloc.add(Tap(keyValue: _digitToKey[d]!)),
                       onShuffle: shuffleEnabled

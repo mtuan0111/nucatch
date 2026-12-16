@@ -1028,4 +1028,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get comboWordUnreal => '神業';
+
+  @override
+  String levelUpLabel(int level) {
+    return 'レベル $level';
+  }
+
+  @override
+  String get levelUpDigitHint => '+1桁';
 }

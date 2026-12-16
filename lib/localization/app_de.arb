@@ -839,5 +839,7 @@
   "comboWordGood": "Gut",
   "comboWordGreat": "Super",
   "comboWordPerfect": "Perfekt",
-  "comboWordUnreal": "Krass"
+  "comboWordUnreal": "Krass",
+  "levelUpLabel": "Level {level}",
+  "levelUpDigitHint": "+1 Stelle"
 }

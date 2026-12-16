@@ -1083,4 +1083,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get comboWordUnreal => 'Luar Biasa';
+
+  @override
+  String levelUpLabel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String get levelUpDigitHint => '+1 digit';
 }

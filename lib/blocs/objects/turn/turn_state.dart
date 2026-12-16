@@ -243,6 +243,17 @@ class TurnState {
   bool get isAbleToLevelUp =>
       timesCorrect >= difficultyModel!.numberTurnEachLevel;
 
+  /// Level-Up Moment (idea 2026-12-16-01) — true when ONE more correct
+  /// answer completes the current level (the same condition `TurnBloc` uses
+  /// to grant the level-up's +1 life). Pure and derived; read it while the
+  /// answer being scored has not bumped [timesCorrect] yet (e.g. the
+  /// emission that raises [comboCount]). False without a difficulty.
+  bool get nextCorrectLevelsUp {
+    final model = difficultyModel;
+    if (model == null) return false;
+    return timesCorrect + 1 >= model.numberTurnEachLevel;
+  }
+
   double get tapTimerPercent {
     // log("Calculating tap timer percent: remaining $tapTimerRemaining / duration $tapTimerDuration");
     // Use a small epsilon to handle floating-point precision errors

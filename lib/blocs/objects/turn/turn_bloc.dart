@@ -18,6 +18,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import 'package:nucatch/helpers/preferences_key.dart';
 
+/// Regular mode: pause after a finished correct answer before `SetLevel`
+/// brings the next target in (tap timer already stopped).
+const Duration kRegularCorrectDelay = Duration(milliseconds: 1000);
+
+/// Level-Up Moment (idea 2026-12-16-01): Regular's post-correct pause on an
+/// answer that raises the level, so the level-up beat has room after any
+/// Combo Word Burst (burst 0–600 ms, beat ~600–1500 ms). Tap timer is
+/// stopped throughout, so the player loses no answer time.
+const Duration kRegularLevelUpCorrectDelay = Duration(milliseconds: 1600);
+
+/// Pick Right: the correct pick's scale+fade-out window before the point is
+/// awarded.
+const Duration kPickRightCorrectDelay = Duration(milliseconds: 400);
+
+/// Level-Up Moment: Pick Right's fade-out window on a pick that raises the
+/// level (the 500 ms rest that follows is unchanged).
+const Duration kPickRightLevelUpCorrectDelay = Duration(milliseconds: 640);
+
 class TurnBloc extends Bloc<TurnEvent, TurnState> {
   final TurnRecordedServices _turnedServices = TurnRecordedServices();
   final AudioBloc _audioBloc;
@@ -233,13 +251,18 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       );
 
       // Play sound immediately
-      if (state.isAbleToLevelUp) {
+      final levelsUp = state.isAbleToLevelUp;
+      if (levelsUp) {
         _audioBloc.add(PlayCorrectUpAudio());
       } else {
         _audioBloc.add(PlayCorrectAudio());
       }
 
-      await Future.delayed(const Duration(milliseconds: 1000));
+      // Level-Up Moment: a level-up answer holds a little longer so the
+      // level-up beat can play — never in the tutorial, which shows no beat.
+      await Future.delayed(levelsUp && !state.isTutorial
+          ? kRegularLevelUpCorrectDelay
+          : kRegularCorrectDelay);
       if (isClosed) {
         return;
       }
@@ -529,8 +552,13 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
         ),
       );
 
-      // Wait for fade-out animation to complete
-      await Future.delayed(const Duration(milliseconds: 400));
+      // Wait for fade-out animation to complete. Level-Up Moment: a pick
+      // that raises the level (read before `timesCorrect` is bumped below)
+      // holds a little longer so the reduced level-up beat can play — never
+      // in the tutorial, which shows no beat.
+      await Future.delayed(state.nextCorrectLevelsUp && !state.isTutorial
+          ? kPickRightLevelUpCorrectDelay
+          : kPickRightCorrectDelay);
       if (isClosed) return;
 
       // Add point and proceed

@@ -1082,4 +1082,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get comboWordUnreal => 'गज़ब';
+
+  @override
+  String levelUpLabel(int level) {
+    return 'लेवल $level';
+  }
+
+  @override
+  String get levelUpDigitHint => '+1 अंक';
 }

@@ -839,5 +839,7 @@
   "comboWordGood": "ดี",
   "comboWordGreat": "เยี่ยม",
   "comboWordPerfect": "เพอร์เฟกต์",
-  "comboWordUnreal": "เหลือเชื่อ"
+  "comboWordUnreal": "เหลือเชื่อ",
+  "levelUpLabel": "เลเวล {level}",
+  "levelUpDigitHint": "+1 หลัก"
 }

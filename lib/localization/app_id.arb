@@ -839,5 +839,7 @@
   "comboWordGood": "Bagus",
   "comboWordGreat": "Hebat",
   "comboWordPerfect": "Sempurna",
-  "comboWordUnreal": "Luar Biasa"
+  "comboWordUnreal": "Luar Biasa",
+  "levelUpLabel": "Level {level}",
+  "levelUpDigitHint": "+1 digit"
 }

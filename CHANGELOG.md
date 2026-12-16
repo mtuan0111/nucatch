@@ -1,3 +1,56 @@
+## Released on: 16/12/2026 (1)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 112          | 1                 | 2.8.23  |
+| iOS      | 110          | 1                 | 2.8.23  |
+
+### Release note:
+- Added the **Level-Up Moment** to Solo Regular and Pick Right: finishing a level now plays a short overlay over the number ring (`NuLevelUpBeat`, `lib/design/widgets/nu_level_up_beat.dart`, wired by `nu_level_up_wiring.dart`) using the existing `NuReward` level-up look with a "LEVEL {n}" label. Regular also shows a "+1 digit" hint and a gold "+1" chip that flies onto the HUD lives row; Pick Right gets a compact version with no chip (its HUD shows no lives). Combat is unchanged; the in-game tutorial skips it.
+- The pause after a level-up answer is longer (Regular 1600 ms, was 1000; Pick Right 640 ms, was 400) so the beat is seen; other answers keep their timing. Scoring, the +1 life and the correct_up sound are unchanged. New `NuMotion.levelUpBeat` (900 ms) timing value; reduced motion fades only; screen readers announce "Level {n}".
+- Added `levelUpLabel` and `levelUpDigitHint` strings in all 10 locales (native-speaker review pending). Design spec: `.agents/specs/level-up-moment-ui-spec.md`.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.23 - 112 / 2.8.23 - 110 _ Add Level-Up Moment — a visible celebration beat when you rise a level in Solo play`
+
+#### Brief for Store's new update:
+
+_ Rising a level in Solo play is now a real moment: a LEVEL celebration plays over the number, your new extra life flies into the lives row, and you get a heads-up that numbers are getting longer.
+_ Lên cấp trong chế độ chơi đơn giờ là một khoảnh khắc thực sự: hiệu ứng LEVEL xuất hiện trên con số, mạng sống mới bay vào hàng mạng và bạn được báo trước rằng các con số sẽ dài hơn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.23.1 --build-number=112 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.23 --build-number=110.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.23 --build-number=112 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.23 --build-number=110 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.23.1 build_number:112)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.23 build_number:110.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.23 build_number:112 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.23 build_number:110 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 15/12/2026 (1)
 ### Version:
 | Platform | Build Number | Test Build Number | Version |
