@@ -1,6 +1,6 @@
 # NuCatch agent tree
 
-Nine Claude Code subagents (`.claude/agents/*.md`) implementing a feature-build pipeline: plan →
+Ten Claude Code subagents (`.claude/agents/*.md`) implementing a feature-build pipeline: plan →
 contract → implement → build-gate → verify. Entry point is the `/build-feature` skill
 (`.claude/skills/build-feature/SKILL.md`), which dispatches `project-manager`.
 
@@ -23,7 +23,8 @@ Agents hand off work through **files**, not messages one agent writes to another
 |---|---|---|---|---|
 | Front/back-end contract | `bff-agent` | `frontend-agent`, `backend-agent` | `.agents/handoffs/<slug>-contract.md` | No — gitignored working artifact |
 | UI/UX spec | `ui-ux-agent` | `frontend-agent` | `.agents/specs/<slug>-ui-spec.md` | No — gitignored working artifact |
-| Android build-issue reference | `android-compiler-agent` | itself (next run), `flutter-compiler-agent` | `docs/build-issues/android.md` | Yes — shared team knowledge |
+| Android build-issue reference | `deployer-agent` | sonnet / medium | **Release agent** — owns git + release lifecycle: open-branch, merge, backend-deploy, release, close; sole writer of the ledger `.agents/work-queue.json`. Never dispatches agents; deploys/pushes only on user confirmation | First (open branch) and last (merge → release) in every change | Git/ledger/version files only — no app code |
+| `android-compiler-agent` | itself (next run), `flutter-compiler-agent` | `docs/build-issues/android.md` | Yes — shared team knowledge |
 | iOS build-issue reference | `ios-compiler-agent` | itself (next run), `flutter-compiler-agent` | `docs/build-issues/ios.md` | Yes — shared team knowledge |
 
 ## Roster
@@ -55,11 +56,29 @@ Deliberately **not** in this tree, unlike the sibling projects it's modeled on:
   entitlement code; `backend-agent` treats any purchase-related requirement as net-new
   infrastructure rather than an extension of existing code.
 
+## Branch & release lifecycle (every change)
+
+Spec: `.agents/rules/version-release-workflow.mdc` Step 0. One change in flight; branch from
+`master`; ledger `.agents/work-queue.json` is written only by `deployer-agent`.
+
+```mermaid
+flowchart LR
+    PLAN["project-manager<br/>plan: type, branch, ships"] --> OB["deployer-agent<br/>open-branch"]
+    OB --> BUILD["feature-build pipeline<br/>(below) on the branch"]
+    BUILD --> ASK{"user: merge?"}
+    ASK -- "yes" --> MG["deployer-agent<br/>merge --no-ff into master"]
+    MG -- "ships: none" --> DONE["done = merged"]
+    MG -- "ships: backend/app" --> REL["deployer-agent<br/>release: patch+1, build+1, T=1,<br/>preflight"]
+    REL --> CONF{"user: approve numbers,<br/>note, deploy?"}
+    CONF -- "yes" --> DEP["backend deploy first →<br/>Android production →<br/>iOS production submit:true"]
+    DEP --> CLOSE["deployer-agent close<br/>ledger done"]
+```
+
 ## Feature-build pipeline
 
 ```mermaid
 flowchart TD
-    REQ[Requirement] --> PM1["project-manager<br/>(plan, grill user if unclear)"]
+    REQ[Requirement] --> OB0["deployer-agent<br/>open-branch"] --> PM1["project-manager<br/>(plan, grill user if unclear)"]
     PM1 -- "dispatch plan" --> BFF["bff-agent<br/>(contract)"]
     BFF -- contract.md --> FE["frontend-agent"]
     BFF -- contract.md --> BE["backend-agent"]
@@ -77,7 +96,8 @@ flowchart TD
     QA -- "contract mismatch / bug" --> BFF
     BFF -- "re-dispatch fix" --> FE
     BFF -- "re-dispatch fix" --> BE
-    QA -- "pass" --> PM2["project-manager<br/>(confirm done)"]
+    QA -- "pass" --> PM2["project-manager<br/>(ask user: merge?)"]
+    PM2 --> MR0["deployer-agent<br/>merge → release"]
 
     classDef pm fill:#4363d8,color:#fff
     classDef bff fill:#f5c518,color:#000

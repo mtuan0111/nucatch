@@ -74,6 +74,8 @@ decision (a review-decision invocation), skip both section 1 and 2 and go straig
 
 ## 2. Always try to dispatch the approved stack
 
+> **Superseded in part:** steps 4–7 (paperwork, `git-agent` commit/push, `deployer-agent` staging + production) are replaced by the branch & release lifecycle in `.agents/rules/version-release-workflow.mdc` Step 0 — the idea goes to `project-manager` as an ordinary requirement (type `idea`, branch `feature_<report slug keywords>`); `deployer-agent` opens the branch, merges, drafts the release and closes it (setting the idea `done` + `release`), each deploy/push only on the user's confirmation. You still own the `inProgress` lock and the `blocked`/`usage-paused` bookkeeping.
+
 1. Filter `ideas.json` for `status: "approve"`. If none, stop here — nothing to dispatch this
    cycle. If one is already `inProgress: true`, check its latest `history` entry: if that entry
    is `event: "usage-paused"`, this isn't a conflict — it's the same idea waiting to resume after

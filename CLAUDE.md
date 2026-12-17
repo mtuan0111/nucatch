@@ -43,6 +43,8 @@ flutter run                           # run on a connected device/simulator
 
 `generate: true` in `pubspec.yaml` means localizations are also regenerated automatically on every build; run `flutter gen-l10n` manually after editing an `.arb` to refresh the generated Dart immediately.
 
+**Branch-per-change & release-per-change:** every feature/fix (incl. approved ideas) gets its own `feature_<kw>`/`fix_<kw>` branch off `master` and, if it ships, its own release (patch +1, build +1, test build 1; Android production + iOS production with `submit:true`, no staging round). The release agent (`deployer-agent`) owns git + release and the ledger `.agents/work-queue.json`; the planner (`project-manager`) never runs git; merge, deploys and pushes need the user's explicit confirmation. Spec: `.agents/rules/version-release-workflow.mdc` Step 0.
+
 Builds (CI): `flutter build appbundle --release`, `flutter build apk --release`, `flutter build ios --release --no-codesign`. Release builds use the commands in the latest `CHANGELOG.md` block (see `.agents/rules/version-release-workflow.mdc`).
 
 ### Integration tests
