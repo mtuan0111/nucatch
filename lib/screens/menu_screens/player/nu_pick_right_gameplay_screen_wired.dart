@@ -8,13 +8,19 @@ import 'package:nucatch/blocs/objects/timer_pause.dart';
 import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
 import 'package:nucatch/blocs/objects/turn/turn_event.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
+import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
+import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
+import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/best_run.dart';
 import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/helpers/tutorial_seeds.dart';
+import 'package:nucatch/localization/app_localizations.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_best_chase_wiring.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_combo_burst_wiring.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_level_up_wiring.dart';
 import 'package:nucatch/widgets/countdown_overlay.dart';
@@ -112,10 +118,42 @@ class _NuPickRightGameplayScreenWiredState
   int _levelUpLevel = 1;
   TurnState? _prevTurnForLevelUp;
 
+  /// Best-Run Chase: per-run best snapshot, crossing and precedence
+  /// (`nu_best_chase_wiring.dart`); [_newBestToken] bumps once per run when
+  /// the score goes strictly past the best (never in the tutorial).
+  final BestChaseTracker _bestChase = BestChaseTracker();
+  int _newBestToken = 0;
+
+  String? get _currentUserId =>
+      AuthServices().currentUser?.uid ?? AuthServices().offlineUserId;
+
+  /// Best-Run Chase: (re)load the player's all-time records so the run can
+  /// snapshot its best (same query `NuHomeScreenWired` / Game Over use).
+  void _loadBestRecords() {
+    context.read<TurnRecordedListBloc>().add(
+          LoadDataByPeriod(period: RankingPeriod.all, userId: _currentUserId),
+        );
+  }
+
+  /// One-time snapshot of the best for this run's difficulty (guarded by
+  /// [BestChaseTracker.acceptsSnapshot] in the listener's `listenWhen`).
+  void _takeBestSnapshot(BuildContext context, TurnRecordedListState list) {
+    final difficulty =
+        context.read<TurnBloc>().state.difficultyModel?.difficulty;
+    if (difficulty == null) return;
+    setState(() =>
+        _bestChase.takeSnapshot(bestForDifficulty(list.listModel, difficulty)));
+  }
+
   @override
   void initState() {
     super.initState();
     _guardedTurnBloc; // resolve while the element is active
+    _bestChase.startRun(_guardedTurnBloc.state);
+    if (!context.read<TutorialCubit>().state.isActive &&
+        !_guardedTurnBloc.state.isTutorial) {
+      _loadBestRecords();
+    }
     final tutorial = context.read<TutorialCubit>().state;
     if (tutorial.isActive &&
         tutorial.lesson.hostScreen == TutorialHostScreen.playScreen &&
@@ -172,7 +210,17 @@ class _NuPickRightGameplayScreenWiredState
     // Fire the ring pulse only when the combo climbs (a correct pick that
     // raised the streak). A climb onto a word milestone (never during the
     // tutorial) also plays the compact Combo Word Burst.
-    if (_prevCombo != null && state.comboCount > _prevCombo!) {
+    // Best-Run Chase first: its prediction decides whether this climb's
+    // word burst and this pass's level-up edge are suppressed (spec §6).
+    final comboClimbed = _prevCombo != null && state.comboCount > _prevCombo!;
+    final chase = _bestChase.observe(state, comboClimbed: comboClimbed);
+    if (chase.newRun) {
+      setState(() {}); // hide the previous run's track at once
+      if (!state.isTutorial) _loadBestRecords();
+    }
+    if (chase.newBest) setState(() => _newBestToken++);
+
+    if (comboClimbed) {
       final burst = comboBurstTierForTransition(
         previousCount: _prevCombo,
         currentCount: state.comboCount,
@@ -180,7 +228,7 @@ class _NuPickRightGameplayScreenWiredState
       );
       setState(() {
         _comboPulseToken++;
-        if (burst != null) {
+        if (burst != null && !chase.suppressBurst) {
           _comboBurstToken++;
           _comboBurstTier = nuComboBurstTierOf(burst);
         }
@@ -191,6 +239,7 @@ class _NuPickRightGameplayScreenWiredState
     final newLevel = levelUpBeatLevelForTransition(
       previous: _prevTurnForLevelUp,
       current: state,
+      suppressed: chase.suppressLevelUp,
     );
     _prevTurnForLevelUp = state;
     if (newLevel != null) {
@@ -220,94 +269,105 @@ class _NuPickRightGameplayScreenWiredState
           current.lesson.turnSeed != null &&
           (previous.seedToken != current.seedToken || !previous.isActive),
       listener: (context, state) => _seedTutorialTurn(state.lesson.turnSeed!),
-      child: BlocListener<TurnBloc, TurnState>(
-        listener: _handleTurnState,
-        child: BlocBuilder<TurnBloc, TurnState>(
-          builder: (context, turnState) {
-            return BlocBuilder<SettingBloc, SettingState>(
-              builder: (context, settingState) {
-                // Same countdown value as Regular mode's ring+HUD pair
-                // (`nu_gameplay_screen_wired.dart`) — Pick Right has no
-                // ring to sync against, but the HUD bar (and, in the
-                // interactive phase, the question display) still reflects
-                // it.
-                final countdownProgress = turnState.tapTimerPercent / 100;
+      child: BlocListener<TurnRecordedListBloc, TurnRecordedListState>(
+        listenWhen: (_, current) => _bestChase.acceptsSnapshot(current),
+        listener: _takeBestSnapshot,
+        child: BlocListener<TurnBloc, TurnState>(
+          listener: _handleTurnState,
+          child: BlocBuilder<TurnBloc, TurnState>(
+            builder: (context, turnState) {
+              return BlocBuilder<SettingBloc, SettingState>(
+                builder: (context, settingState) {
+                  // Same countdown value as Regular mode's ring+HUD pair
+                  // (`nu_gameplay_screen_wired.dart`) — Pick Right has no
+                  // ring to sync against, but the HUD bar (and, in the
+                  // interactive phase, the question display) still reflects
+                  // it.
+                  final countdownProgress = turnState.tapTimerPercent / 100;
 
-                // During the brief "read the question" flash, `TurnBloc`
-                // has already generated (and stored) the real equations —
-                // blank them out and disable the choices here rather than
-                // forwarding `turnState.equations` unconditionally, which
-                // would leak the answer early. `isAbleToTap` doesn't check
-                // turn status either (true during this phase too), so it
-                // needs the same explicit `!showExpect` gate.
-                final showExpect = turnState.isShowExpect;
-                final shuffleEnabled =
-                    turnState.isAbleToReset && turnState.isAbleToTap;
-                final content = NuGameplayScreen(
-                  level: turnState.levelAndTimeCorrect,
-                  score: '${turnState.point}',
-                  hudProgress: countdownProgress,
-                  ringProgress: countdownProgress,
-                  comboTier: turnState.comboTier,
-                  comboPulseToken: _comboPulseToken,
-                  comboBurstToken: _comboBurstToken,
-                  comboBurstTier: _comboBurstTier,
-                  levelUpToken: _levelUpToken,
-                  levelUpLevel: _levelUpLevel,
-                  isPickRightMode: true,
-                  questionExpression: turnState.questionExpression ?? '',
-                  equations: showExpect
-                      ? const ['', '', '']
-                      : (turnState.equations ?? const []),
-                  selectedOption: turnState.selectedOption,
-                  correctIndex: turnState.correctIndex,
-                  isCorrectAnimating: turnState.pickRightJustCorrect,
-                  showCorrectAnswer: turnState.pickRightShowCorrect,
-                  isEquationsEnabled: !showExpect && turnState.isAbleToTap,
-                  onSelectEquation: (index) =>
-                      turnBloc.add(PickRightButtonTap(buttonIndex: index)),
-                  onShuffle: shuffleEnabled
-                      ? () => turnBloc.add(ResetNewNumber(
-                          duration: const Duration(milliseconds: 200)))
-                      : null,
-                  onPause: () => turnBloc.add(TapTimerPause()),
-                  onResume: () => turnBloc.add(TapTimerResume()),
-                  onRestart: () {
-                    final difficulty = turnState.difficultyModel?.difficulty ??
-                        Difficulty.easy;
-                    turnBloc.add(SetDifficulty(
-                      difficulty: difficulty,
-                      onChanged: () => turnBloc.add(Start()),
-                    ));
-                  },
-                  onMainMenu: () {
-                    turnBloc.add(End(isCauseGameOver: false));
-                    context.read<MenuBloc>().add(ShowMenu());
-                  },
-                  soundOn: !settingState.isMuted,
-                  vibrateOn: settingState.isVibrate,
-                  onToggleSound: (_) =>
-                      context.read<SettingBloc>().add(ToggleMute()),
-                  onToggleVibrate: (v) => context
-                      .read<SettingBloc>()
-                      .add(ChangedIsVibrate(isVibrate: v)),
-                  scoreKey: TourKeys.scoreKey,
-                  timerKey: TourKeys.countdownBarKey,
-                  optionKeys: TourKeys.pickRightButtonKeys,
-                );
+                  // During the brief "read the question" flash, `TurnBloc`
+                  // has already generated (and stored) the real equations —
+                  // blank them out and disable the choices here rather than
+                  // forwarding `turnState.equations` unconditionally, which
+                  // would leak the answer early. `isAbleToTap` doesn't check
+                  // turn status either (true during this phase too), so it
+                  // needs the same explicit `!showExpect` gate.
+                  final showExpect = turnState.isShowExpect;
+                  final shuffleEnabled =
+                      turnState.isAbleToReset && turnState.isAbleToTap;
+                  final content = NuGameplayScreen(
+                    level: turnState.levelAndTimeCorrect,
+                    score: '${turnState.point}',
+                    hudProgress: countdownProgress,
+                    ringProgress: countdownProgress,
+                    comboTier: turnState.comboTier,
+                    comboPulseToken: _comboPulseToken,
+                    comboBurstToken: _comboBurstToken,
+                    comboBurstTier: _comboBurstTier,
+                    levelUpToken: _levelUpToken,
+                    levelUpLevel: _levelUpLevel,
+                    bestChase: _bestChase.chaseFor(
+                      t: AppLocalizations.of(context)!,
+                      point: turnState.point,
+                      isTutorial: turnState.isTutorial,
+                    ),
+                    newBestToken: _newBestToken,
+                    isPickRightMode: true,
+                    questionExpression: turnState.questionExpression ?? '',
+                    equations: showExpect
+                        ? const ['', '', '']
+                        : (turnState.equations ?? const []),
+                    selectedOption: turnState.selectedOption,
+                    correctIndex: turnState.correctIndex,
+                    isCorrectAnimating: turnState.pickRightJustCorrect,
+                    showCorrectAnswer: turnState.pickRightShowCorrect,
+                    isEquationsEnabled: !showExpect && turnState.isAbleToTap,
+                    onSelectEquation: (index) =>
+                        turnBloc.add(PickRightButtonTap(buttonIndex: index)),
+                    onShuffle: shuffleEnabled
+                        ? () => turnBloc.add(ResetNewNumber(
+                            duration: const Duration(milliseconds: 200)))
+                        : null,
+                    onPause: () => turnBloc.add(TapTimerPause()),
+                    onResume: () => turnBloc.add(TapTimerResume()),
+                    onRestart: () {
+                      final difficulty =
+                          turnState.difficultyModel?.difficulty ??
+                              Difficulty.easy;
+                      turnBloc.add(SetDifficulty(
+                        difficulty: difficulty,
+                        onChanged: () => turnBloc.add(Start()),
+                      ));
+                    },
+                    onMainMenu: () {
+                      turnBloc.add(End(isCauseGameOver: false));
+                      context.read<MenuBloc>().add(ShowMenu());
+                    },
+                    soundOn: !settingState.isMuted,
+                    vibrateOn: settingState.isVibrate,
+                    onToggleSound: (_) =>
+                        context.read<SettingBloc>().add(ToggleMute()),
+                    onToggleVibrate: (v) => context
+                        .read<SettingBloc>()
+                        .add(ChangedIsVibrate(isVibrate: v)),
+                    scoreKey: TourKeys.scoreKey,
+                    timerKey: TourKeys.countdownBarKey,
+                    optionKeys: TourKeys.pickRightButtonKeys,
+                  );
 
-                return Stack(
-                  children: [
-                    content,
-                    if (turnState.status == TurnStatus.intro)
-                      CountdownOverlay(seconds: turnState.countDown),
-                    if (resumeCountdownOverlay() case final overlay?) overlay,
-                    const TutorialOverlay(),
-                  ],
-                );
-              },
-            );
-          },
+                  return Stack(
+                    children: [
+                      content,
+                      if (turnState.status == TurnStatus.intro)
+                        CountdownOverlay(seconds: turnState.countDown),
+                      if (resumeCountdownOverlay() case final overlay?) overlay,
+                      const TutorialOverlay(),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );

@@ -1091,4 +1091,43 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get levelUpDigitHint => '+1 digit';
+
+  @override
+  String bestRunLabel(int score) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Terbaik $scoreString';
+  }
+
+  @override
+  String bestRunAhead(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '+$pointsString';
+  }
+
+  @override
+  String get newBestLabel => 'Rekor baru';
+
+  @override
+  String bestRunSemantics(int score, int percent) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Terbaik $scoreString, $percent persen';
+  }
+
+  @override
+  String bestRunAheadSemantics(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return 'Unggul $pointsString dari terbaikmu';
+  }
 }

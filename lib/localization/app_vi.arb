@@ -984,5 +984,10 @@
   "comboWordPerfect": "Hoàn hảo",
   "comboWordUnreal": "Siêu đỉnh",
   "levelUpLabel": "Cấp độ {level}",
-  "levelUpDigitHint": "+1 chữ số"
+  "levelUpDigitHint": "+1 chữ số",
+  "bestRunLabel": "Cao nhất {score}",
+  "bestRunAhead": "+{points}",
+  "newBestLabel": "Kỷ lục mới",
+  "bestRunSemantics": "Cao nhất {score}, {percent} phần trăm",
+  "bestRunAheadSemantics": "Vượt kỷ lục của bạn {points}"
 }

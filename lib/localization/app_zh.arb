@@ -841,5 +841,10 @@
   "comboWordPerfect": "完美",
   "comboWordUnreal": "不可思议",
   "levelUpLabel": "等级 {level}",
-  "levelUpDigitHint": "+1 位"
+  "levelUpDigitHint": "+1 位",
+  "bestRunLabel": "最佳 {score}",
+  "bestRunAhead": "+{points}",
+  "newBestLabel": "新纪录",
+  "bestRunSemantics": "最佳 {score}，百分之{percent}",
+  "bestRunAheadSemantics": "领先你的最佳成绩 {points}"
 }

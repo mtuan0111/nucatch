@@ -841,5 +841,10 @@
   "comboWordPerfect": "Sempurna",
   "comboWordUnreal": "Luar Biasa",
   "levelUpLabel": "Level {level}",
-  "levelUpDigitHint": "+1 digit"
+  "levelUpDigitHint": "+1 digit",
+  "bestRunLabel": "Terbaik {score}",
+  "bestRunAhead": "+{points}",
+  "newBestLabel": "Rekor baru",
+  "bestRunSemantics": "Terbaik {score}, {percent} persen",
+  "bestRunAheadSemantics": "Unggul {points} dari terbaikmu"
 }

@@ -1036,4 +1036,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get levelUpDigitHint => '+1桁';
+
+  @override
+  String bestRunLabel(int score) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'ベスト $scoreString';
+  }
+
+  @override
+  String bestRunAhead(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '+$pointsString';
+  }
+
+  @override
+  String get newBestLabel => 'ベスト更新';
+
+  @override
+  String bestRunSemantics(int score, int percent) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'ベスト $scoreString、$percentパーセント';
+  }
+
+  @override
+  String bestRunAheadSemantics(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '自己ベストを$pointsString上回っています';
+  }
 }

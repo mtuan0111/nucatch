@@ -841,5 +841,10 @@
   "comboWordPerfect": "Perfekt",
   "comboWordUnreal": "Krass",
   "levelUpLabel": "Level {level}",
-  "levelUpDigitHint": "+1 Stelle"
+  "levelUpDigitHint": "+1 Stelle",
+  "bestRunLabel": "Beste {score}",
+  "bestRunAhead": "+{points}",
+  "newBestLabel": "Neuer Rekord",
+  "bestRunSemantics": "Beste {score}, {percent} Prozent",
+  "bestRunAheadSemantics": "{points} vor deiner Bestleistung"
 }

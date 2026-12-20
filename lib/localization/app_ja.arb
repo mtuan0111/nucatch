@@ -844,5 +844,10 @@
   "comboWordPerfect": "完璧",
   "comboWordUnreal": "神業",
   "levelUpLabel": "レベル {level}",
-  "levelUpDigitHint": "+1桁"
+  "levelUpDigitHint": "+1桁",
+  "bestRunLabel": "ベスト {score}",
+  "bestRunAhead": "+{points}",
+  "newBestLabel": "ベスト更新",
+  "bestRunSemantics": "ベスト {score}、{percent}パーセント",
+  "bestRunAheadSemantics": "自己ベストを{points}上回っています"
 }

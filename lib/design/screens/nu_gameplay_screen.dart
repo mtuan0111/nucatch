@@ -15,6 +15,7 @@ import '../widgets/nu_equation_choices.dart';
 import '../widgets/nu_hud.dart';
 import '../widgets/nu_keypad.dart';
 import '../widgets/nu_level_up_beat.dart';
+import '../widgets/nu_new_best_beat.dart';
 import '../widgets/nu_number_display.dart';
 import '../widgets/nu_number_ring.dart';
 import '../widgets/nu_secondary_button.dart';
@@ -106,6 +107,16 @@ class NuGameplayScreen extends StatefulWidget {
   final int levelUpToken;
   final int levelUpLevel;
 
+  /// Best-Run Chase (`.agents/specs/best-run-chase-ui-spec.md`) — forwarded
+  /// to [NuHud.bestChase]; `null` (the default) keeps today's HUD exactly.
+  final NuBestChase? bestChase;
+
+  /// Best-Run Chase — bumps (any change) once per run when the score goes
+  /// strictly past the best: plays one [NuNewBestBeat] over the ring
+  /// (compact in Pick Right) and immediately announces the localized
+  /// "New best" to screen readers. 0 never plays.
+  final int newBestToken;
+
   /// Forwarded to [NuKeypad.onDigit]/`onFn` as-is — `null` renders a
   /// visually disabled key (matches [NuKeypad]'s own convention). The pause
   /// key is always enabled (it only ever opens the local pause dialog).
@@ -167,6 +178,8 @@ class NuGameplayScreen extends StatefulWidget {
     this.comboBurstTier = NuComboBurstTier.notBad,
     this.levelUpToken = 0,
     this.levelUpLevel = 1,
+    this.bestChase,
+    this.newBestToken = 0,
     this.onDigit,
     this.onShuffle,
     this.onPause,
@@ -307,6 +320,31 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     if (oldWidget.levelUpToken != widget.levelUpToken) {
       _scheduleLevelUpAnnouncement();
     }
+    // Best-Run Chase: the NEW BEST beat has no lead-in, so announce at once
+    // (regardless of reduce motion). Never 0 -> the adapter never bumps in
+    // the tutorial.
+    if (oldWidget.newBestToken != widget.newBestToken &&
+        widget.newBestToken != 0) {
+      final t = AppLocalizations.of(context);
+      if (t != null) {
+        unawaited(SemanticsService.sendAnnouncement(
+          View.of(context),
+          t.newBestLabel,
+          Directionality.of(context),
+        ));
+      }
+    }
+  }
+
+  /// One [NuNewBestBeat] wired to this screen's new-best token.
+  Widget _newBestBeat(AppLocalizations t, NuSizes sizes,
+      {required bool compact}) {
+    return NuNewBestBeat(
+      playToken: widget.newBestToken,
+      label: t.newBestLabel,
+      ringSize: sizes.ringSize,
+      compact: compact,
+    );
   }
 
   /// Announces "Level {n}" once the beat's lead-in has passed (so it never
@@ -489,6 +527,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
       scoreKey: widget.scoreKey,
       starsKey: _livesKey,
       progressBarKey: widget.timerKey,
+      bestChase: widget.bestChase,
     );
     if (maxWidth == null) return hud;
     return Center(
@@ -549,6 +588,11 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
                           ringSize: sizes.ringSize,
                         ),
                         _levelUpBeat(t, sizes, compact: false),
+                        // Best-Run Chase NEW BEST beat: third layer, same
+                        // origin/scale/clip (spec §5). Never overlaps the
+                        // two above (the adapter suppresses them on the
+                        // crossing answer).
+                        _newBestBeat(t, sizes, compact: false),
                       ],
                     ),
                   ),
@@ -653,6 +697,9 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
             // Level-Up Moment, reduced variant: clipped to the ring circle,
             // above the compact burst (spec §7, decision 4).
             Positioned.fill(child: _levelUpBeat(t, sizes, compact: true)),
+            // Best-Run Chase NEW BEST beat, compact: clipped to the ring
+            // circle, above the compact burst and level-up beat (spec §5).
+            Positioned.fill(child: _newBestBeat(t, sizes, compact: true)),
           ],
         ),
         // const SizedBox(height: 12), // --nu-space-3

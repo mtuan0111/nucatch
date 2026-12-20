@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
+import 'nu_beat_math.dart';
 import 'nu_reward.dart';
 
 // ===========================================================================
@@ -13,10 +14,8 @@ import 'nu_reward.dart';
 // (`reward` lead-in, `levelUpBeat` / `feedback` run, rule R13). Sizes are
 // fractions of `ringSize` (`R`); positions are `(x, y)` fractions of the
 // `R x R` ring box, origin top-left. Keyframes are `(t, value)` pairs,
-// interpolated piecewise-linearly (`_lerpKeys`).
+// interpolated piecewise-linearly (`nuLerpKeys`, `nu_beat_math.dart`).
 // ===========================================================================
-
-typedef _Keys = List<(double, double)>;
 
 // --- Regular (full) -------------------------------------------------------
 
@@ -61,18 +60,30 @@ const double _kLabelGlowBlur = 0.55;
 
 // --- Envelopes (beat-local `t`) ---------------------------------------------
 
-const _Keys _kBackdropOpacity = [(0, 0), (0.15, 1), (0.75, 1), (1, 0)];
+const NuBeatKeys _kBackdropOpacity = [(0, 0), (0.15, 1), (0.75, 1), (1, 0)];
 const double _kBackdropScaleFrom = 0.6;
 const double _kBackdropScaleEnd = 0.22;
 
-const _Keys _kLabelOpacity = [(0, 0), (0.08, 0), (0.25, 1), (0.80, 1), (1, 0)];
+const NuBeatKeys _kLabelOpacity = [
+  (0, 0),
+  (0.08, 0),
+  (0.25, 1),
+  (0.80, 1),
+  (1, 0)
+];
 const double _kLabelScaleFrom = 0.85;
 const double _kLabelScaleStart = 0.08;
 const double _kLabelScaleEnd = 0.25;
 
-const _Keys _kHintOpacity = [(0, 0), (0.30, 0), (0.45, 1), (0.80, 1), (1, 0)];
+const NuBeatKeys _kHintOpacity = [
+  (0, 0),
+  (0.30, 0),
+  (0.45, 1),
+  (0.80, 1),
+  (1, 0)
+];
 
-const _Keys _kReduceOpacity = [(0, 0), (0.25, 1), (0.70, 1), (1, 0)];
+const NuBeatKeys _kReduceOpacity = [(0, 0), (0.25, 1), (0.70, 1), (1, 0)];
 
 // --- "+1" life chip -----------------------------------------------------------
 
@@ -111,34 +122,6 @@ const double _kStarsGapDivisor = 7;
 // `nu_combo_burst.dart` (spec §6).
 const Curve _kPopCurve = Curves.easeOut;
 const Curve _kFlightCurve = Curves.easeInOutCubic;
-
-/// Piecewise-linear interpolation through [keys]; end values hold outside.
-double _lerpKeys(_Keys keys, double t) {
-  if (t <= keys.first.$1) return keys.first.$2;
-  if (t >= keys.last.$1) return keys.last.$2;
-  var i = 0;
-  while (i < keys.length - 2 && t > keys[i + 1].$1) {
-    i++;
-  }
-  final (t0, v0) = keys[i];
-  final (t1, v1) = keys[i + 1];
-  if (t1 == t0) return v1;
-  return v0 + (v1 - v0) * (t - t0) / (t1 - t0);
-}
-
-/// Eased 0..1 progress of [t] inside `[start, end]`.
-double _phase(double t, double start, double end, Curve curve) =>
-    curve.transform(((t - start) / (end - start)).clamp(0.0, 1.0));
-
-/// Places [child]'s centre at [centre] inside a `Stack`.
-Widget _centredAt(Offset centre, Widget child) => Positioned(
-      left: centre.dx,
-      top: centre.dy,
-      child: FractionalTranslation(
-        translation: const Offset(-0.5, -0.5),
-        child: child,
-      ),
-    );
 
 /// Level-Up Moment (idea 2026-12-16-01, spec
 /// `.agents/specs/level-up-moment-ui-spec.md`) — the in-ring beat: the
@@ -300,19 +283,19 @@ class _NuLevelUpBeatState extends State<NuLevelUpBeat>
   }
 
   List<Widget> _layers(NuTheme theme, double r, double t) {
-    final backdropOpacity = _lerpKeys(_kBackdropOpacity, t).clamp(0.0, 1.0);
+    final backdropOpacity = nuLerpKeys(_kBackdropOpacity, t).clamp(0.0, 1.0);
     final backdropScale = _kBackdropScaleFrom +
         (1 - _kBackdropScaleFrom) *
-            _phase(t, 0, _kBackdropScaleEnd, _kPopCurve);
-    final labelOpacity = _lerpKeys(_kLabelOpacity, t).clamp(0.0, 1.0);
+            nuBeatPhase(t, 0, _kBackdropScaleEnd, _kPopCurve);
+    final labelOpacity = nuLerpKeys(_kLabelOpacity, t).clamp(0.0, 1.0);
     final labelScale = _kLabelScaleFrom +
         (1 - _kLabelScaleFrom) *
-            _phase(t, _kLabelScaleStart, _kLabelScaleEnd, _kPopCurve);
+            nuBeatPhase(t, _kLabelScaleStart, _kLabelScaleEnd, _kPopCurve);
     final rewardWidth = (_compact ? _kCompactRewardWidth : _kRewardWidth) * r;
     final rewardTop = (_compact ? _kCompactRewardTop : _kRewardTop) * r;
     return [
       if (_compact)
-        _centredAt(
+        nuCentredAt(
           Offset(r / 2, r / 2),
           Container(
             width: _kScrimDiameter * r,
@@ -336,7 +319,7 @@ class _NuLevelUpBeatState extends State<NuLevelUpBeat>
           ),
         ),
       ),
-      _centredAt(
+      nuCentredAt(
         Offset(_kLabelCentre.dx * r, _kLabelCentre.dy * r),
         Opacity(
           opacity: labelOpacity,
@@ -344,10 +327,10 @@ class _NuLevelUpBeatState extends State<NuLevelUpBeat>
         ),
       ),
       if (_hint != null)
-        _centredAt(
+        nuCentredAt(
           Offset(_kHintCentre.dx * r, _kHintCentre.dy * r),
           Opacity(
-            opacity: _lerpKeys(_kHintOpacity, t).clamp(0.0, 1.0),
+            opacity: nuLerpKeys(_kHintOpacity, t).clamp(0.0, 1.0),
             child: _hintRow(theme),
           ),
         ),
@@ -355,19 +338,19 @@ class _NuLevelUpBeatState extends State<NuLevelUpBeat>
   }
 
   List<Widget> _reduceLayers(NuTheme theme, double r, double t) {
-    final opacity = _lerpKeys(_kReduceOpacity, t).clamp(0.0, 1.0);
+    final opacity = nuLerpKeys(_kReduceOpacity, t).clamp(0.0, 1.0);
     return [
-      _centredAt(
+      nuCentredAt(
         Offset(_kReduceLabelCentre.dx * r, _kReduceLabelCentre.dy * r),
         Opacity(opacity: opacity, child: _labelText(theme)),
       ),
       if (_hint != null)
-        _centredAt(
+        nuCentredAt(
           Offset(_kReduceHintCentre.dx * r, _kReduceHintCentre.dy * r),
           Opacity(opacity: opacity, child: _hintRow(theme)),
         ),
       if (_showChip)
-        _centredAt(
+        nuCentredAt(
           Offset(_kReduceChipCentre.dx * r, _kReduceChipCentre.dy * r),
           Opacity(
             opacity: opacity,
@@ -628,9 +611,9 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
     // Chip position / scale / opacity.
     var pos = spawn;
     var scale = _kChipScaleFrom +
-        (1 - _kChipScaleFrom) * _phase(t, 0, _kChipPopEnd, _kPopCurve);
+        (1 - _kChipScaleFrom) * nuBeatPhase(t, 0, _kChipPopEnd, _kPopCurve);
     if (dest != null && t > _kChipPopEnd) {
-      final u = _phase(t, _kChipPopEnd, _kChipFlyEnd, _kFlightCurve);
+      final u = nuBeatPhase(t, _kChipPopEnd, _kChipFlyEnd, _kFlightCurve);
       final mid = Offset.lerp(spawn, dest, 0.5)!;
       final control = mid - Offset(0, _kFlightArc * widget.ringSize);
       final a = Offset.lerp(spawn, control, u)!;
@@ -645,7 +628,7 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
 
     // Landing highlight on the new star.
     final landing = dest != null && t > _kChipFlyEnd
-        ? _phase(t, _kChipFlyEnd, 1, _kPopCurve)
+        ? nuBeatPhase(t, _kChipFlyEnd, 1, _kPopCurve)
         : null;
 
     return SizedBox.expand(
@@ -653,7 +636,7 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
         clipBehavior: Clip.none,
         children: [
           if (landing != null) ...[
-            _centredAt(
+            nuCentredAt(
               dest!,
               Container(
                 width: _kLandingDisc * _starSize,
@@ -665,7 +648,7 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
                 ),
               ),
             ),
-            _centredAt(
+            nuCentredAt(
               dest,
               Container(
                 width: _starSize *
@@ -686,7 +669,7 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
             ),
           ],
           if (chipOpacity > 0)
-            _centredAt(
+            nuCentredAt(
               pos,
               Opacity(
                 opacity: chipOpacity,
