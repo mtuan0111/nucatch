@@ -139,3 +139,7 @@ plus their wired adapters. No Combat change.
 - **Target-number arrival animation** (each new target rolls in like a slot machine). Pleasant, but
   it sits on the same "typing/number feel" surface as the pending Keypad Press Feedback Polish and
   the parked typed-answer digit polish. Better decided together with those.
+
+## Released
+
+Shipped in 2.8.24 (Android build 113 on Play Production; iOS build 111 submitted for App Review with auto release), 2026-12-21.
