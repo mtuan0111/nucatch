@@ -1414,5 +1414,52 @@
   "levelUpDigitHint": "+1 digit",
   "@levelUpDigitHint": {
     "description": "Solo gameplay Level-Up Moment, Regular mode only: tiny hint under the level-up label telling the player the next target has one more digit. Keep it very short (about 10 characters or fewer)."
+  },
+  "bestRunLabel": "Best {score}",
+  "@bestRunLabel": {
+    "description": "Solo gameplay HUD: small label next to the best-run track showing the score to beat, e.g. 'Best 1,240'. Reuses the 'best' word. Keep it short (about 14 characters or fewer).",
+    "placeholders": {
+      "score": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "bestRunAhead": "+{points}",
+  "@bestRunAhead": {
+    "description": "Solo gameplay HUD: replaces the best label once the player is ahead of their best; the points ahead, e.g. '+120'.",
+    "placeholders": {
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "newBestLabel": "New best",
+  "@newBestLabel": {
+    "description": "Solo gameplay NEW BEST beat shown (uppercase) over the number ring the moment the run passes the player's best score for this difficulty; also announced to screen readers. About 14 characters or fewer."
+  },
+  "bestRunSemantics": "Best {score}, {percent} percent",
+  "@bestRunSemantics": {
+    "description": "Screen-reader label of the best-run track while the player is not ahead of their best: the score to beat and how far along they are, in percent.",
+    "placeholders": {
+      "score": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "bestRunAheadSemantics": "Ahead of your best by {points}",
+  "@bestRunAheadSemantics": {
+    "description": "Screen-reader label of the best-run track once the player is ahead of their best: the points ahead.",
+    "placeholders": {
+      "points": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

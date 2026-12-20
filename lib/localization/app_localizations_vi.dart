@@ -1091,4 +1091,43 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get levelUpDigitHint => '+1 chữ số';
+
+  @override
+  String bestRunLabel(int score) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Cao nhất $scoreString';
+  }
+
+  @override
+  String bestRunAhead(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '+$pointsString';
+  }
+
+  @override
+  String get newBestLabel => 'Kỷ lục mới';
+
+  @override
+  String bestRunSemantics(int score, int percent) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Cao nhất $scoreString, $percent phần trăm';
+  }
+
+  @override
+  String bestRunAheadSemantics(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return 'Vượt kỷ lục của bạn $pointsString';
+  }
 }

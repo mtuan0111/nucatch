@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
@@ -10,6 +12,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.d
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/best_run.dart';
 import 'package:nucatch/helpers/helper.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/localization/app_localizations.dart';
@@ -67,8 +70,30 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
 
     return BlocBuilder<TurnRecordedListBloc, TurnRecordedListState>(
       builder: (context, recordedState) {
-        final best = recordedState.listModel?.firstOrNull?.point;
-        final isNewBest = best != null && turnState.point >= best;
+        // Best-Run Chase (contract §6): the best at THIS run's difficulty
+        // (Pick Right is its own `Difficulty`), compared strictly so it
+        // agrees with the gameplay HUD's crossing on a tie. The reload this
+        // screen dispatches races `TurnBloc`'s own `SaveRecorded`, so the
+        // just-finished run may or may not be in the list — exclude it by
+        // `turnId` so the comparison is always against the PREVIOUS best.
+        final finishedId = turnState.recordedItem?.turnId;
+        final runDifficulty = turnState.difficultyModel?.difficulty;
+        final previousBest = runDifficulty == null
+            ? null
+            : bestForDifficulty(
+                recordedState.listModel
+                    ?.where((r) => finishedId == null || r.turnId != finishedId)
+                    .toList(),
+                runDifficulty,
+              );
+        final isNewBest =
+            previousBest != null && turnState.point > previousBest;
+        // No previous best at this difficulty: no chip (today's null
+        // handling). Otherwise the chip shows the best including this run,
+        // so a new best reads as this score in gold.
+        final best = previousBest == null
+            ? null
+            : math.max(previousBest, turnState.point);
         void goToMainMenu() => context.read<MenuBloc>().add(ShowMenu());
 
         // `design/HANDOFF_teal_glow.md` step 5: "Android back → Main Menu" —

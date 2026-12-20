@@ -1,12 +1,62 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
+import 'nu_best_track.dart';
 import 'nu_progress_bar.dart';
 import 'nu_stars.dart';
 
 const _holoSegments = 10;
+
+// Best-Run Chase placement shape constants (spec
+// `.agents/specs/best-run-chase-ui-spec.md` §3).
+/// HUD width from which the element sits inline between Level and Score
+/// even without a lives row (spec §3; §13 addendum: with a lives row it is
+/// always inline, so the placement never changes as lives change mid-run).
+const double _kInlineMinWidth = 400;
+
+/// Inline: padding either side of the element in the stats row's middle.
+const double _kInlinePad = 12;
+
+/// Stacked: gap above the element's own row, and the width rule.
+const double _kStackedGap = 4;
+const double _kStackedFullWidthBelow = 320;
+const double _kStackedWidthFraction = 0.5;
+
+/// Best-Run Chase (idea 2026-12-19-01) — everything [NuHud] needs to draw
+/// the "chase your best" element, already computed by the caller (the
+/// wired adapter owns the best score, the point maths and the copy).
+@immutable
+class NuBestChase {
+  /// 0..1 towards the best (the widget clamps again). Ignored visually
+  /// when [isAhead] (the track draws full).
+  final double progress;
+
+  /// Ready-made visible label, e.g. "Best 1,240" or "+120".
+  final String label;
+
+  /// Ready-made, localized screen-reader label for the whole element.
+  final String semanticsLabel;
+
+  /// True only once the run is strictly past the best (N >= 1): label,
+  /// fill and goal switch to `theme.gold`.
+  final bool isAhead;
+
+  const NuBestChase({
+    required this.progress,
+    required this.label,
+    required this.semanticsLabel,
+    this.isAhead = false,
+  });
+}
+
+/// Where [NuHud] places the [NuBestTrack] element for a given HUD width
+/// (spec §3 + §13 addendum). [inline] adds zero height; [stacked] adds its
+/// own short row under the stats row.
+enum NuBestPlacement { inline, stacked }
 
 /// Themes whose [NuNumberRing] already renders the countdown as a filled
 /// ring (`NuNumberRing._buildTealGlow` — see that switch's own grouping)
@@ -49,6 +99,14 @@ class NuHud extends StatelessWidget {
   final Key? scoreKey;
   final Key? starsKey;
 
+  /// Best-Run Chase — `null` (the default) renders exactly today's HUD (no
+  /// extra widget, no `LayoutBuilder`); non-null adds one [NuBestTrack]
+  /// placed by [placementFor].
+  final NuBestChase? bestChase;
+
+  /// Tour/test hook forwarded onto the [NuBestTrack] element.
+  final Key? bestKey;
+
   const NuHud({
     super.key,
     required this.level,
@@ -60,11 +118,43 @@ class NuHud extends StatelessWidget {
     this.progressBarKey,
     this.scoreKey,
     this.starsKey,
+    this.bestChase,
+    this.bestKey,
   });
+
+  /// Spec §3 + §13 addendum: inline (zero height) whenever the HUD has a
+  /// lives row (Regular — independent of the life count, which changes
+  /// mid-run) or is at least 400 dp wide; stacked otherwise (Pick Right
+  /// phone portrait).
+  static NuBestPlacement placementFor({
+    required double width,
+    required int? stars,
+  }) {
+    if (width >= _kInlineMinWidth || stars != null) {
+      return NuBestPlacement.inline;
+    }
+    return NuBestPlacement.stacked;
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
+    if (bestChase == null) return _buildFor(context, theme, null);
+    return LayoutBuilder(builder: (context, constraints) {
+      if (!constraints.hasBoundedWidth) return _buildFor(context, theme, null);
+      final width = constraints.maxWidth;
+      return _buildFor(
+        context,
+        theme,
+        _BestSlot(
+          placement: placementFor(width: width, stars: stars),
+          width: width,
+        ),
+      );
+    });
+  }
+
+  Widget _buildFor(BuildContext context, NuTheme theme, _BestSlot? best) {
     switch (theme.id) {
       case NuThemeId.cosmic:
       case NuThemeId.retroPixel:
@@ -77,15 +167,15 @@ class NuHud extends StatelessWidget {
       case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
       case NuThemeId.christmasNewYear:
       case NuThemeId.tealGlow:
-        return _buildTealGlow(context, theme);
+        return _buildTealGlow(context, theme, best);
       case NuThemeId.boldSwiss:
-        return _buildBoldSwiss(context, theme);
+        return _buildBoldSwiss(context, theme, best);
       case NuThemeId.clayToy:
-        return _buildClayToy(context, theme);
+        return _buildClayToy(context, theme, best);
       case NuThemeId.holoHud:
-        return _buildHoloHud(context, theme);
+        return _buildHoloHud(context, theme, best);
       case NuThemeId.neonArcade:
-        return _buildNeonArcade(context, theme);
+        return _buildNeonArcade(context, theme, best);
       default:
         throw UnimplementedError(
             'NuHud for ${theme.id} is not implemented yet.');
@@ -97,7 +187,8 @@ class NuHud extends StatelessWidget {
   /// (component-spec §3 Theme F; `swiss_registry.html` `.hud-pill`: `.l`
   /// 10px/700/60%/uppercase, `.v` Inter Tight 800 22px) — a real two-tier
   /// type split, not just a bold-weight bump like the shared build.
-  Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
+  Widget _buildBoldSwiss(BuildContext context, NuTheme theme,
+      [_BestSlot? best]) {
     final sizes = NuSizes.resolve(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,17 +203,27 @@ class NuHud extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Flexible(child: _pill(levelLabel, level, theme, sizes)),
-            const SizedBox(width: 12),
-            Flexible(
-                child: _pill(scoreLabel, score, theme, sizes,
-                    key: scoreKey, alignEnd: true)),
-          ],
-        ),
+        if (best?.placement == NuBestPlacement.inline)
+          _inlineRow(
+            best!,
+            _pill(levelLabel, level, theme, sizes),
+            _pill(scoreLabel, score, theme, sizes,
+                key: scoreKey, alignEnd: true),
+            cross: CrossAxisAlignment.start,
+          )
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Flexible(child: _pill(levelLabel, level, theme, sizes)),
+              const SizedBox(width: 12),
+              Flexible(
+                  child: _pill(scoreLabel, score, theme, sizes,
+                      key: scoreKey, alignEnd: true)),
+            ],
+          ),
+        ..._stackedRow(best),
         if (stars != null) ...[
           const SizedBox(height: 10),
           Center(
@@ -146,7 +247,7 @@ class NuHud extends StatelessWidget {
   /// `.hud-pill` — unlike Teal Glow/Cosmic's plain inline "icon + Label:
   /// Value" row, Clay Toy wraps level/score in actual cream clay pill chips
   /// with a small muted label line stacked above a bold value line.
-  Widget _buildClayToy(BuildContext context, NuTheme theme) {
+  Widget _buildClayToy(BuildContext context, NuTheme theme, [_BestSlot? best]) {
     final sizes = NuSizes.resolve(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,14 +262,23 @@ class NuHud extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(child: _clayStat(levelLabel, level, theme)),
-            const SizedBox(width: 12),
-            Flexible(child: _clayStat(scoreLabel, score, theme, key: scoreKey)),
-          ],
-        ),
+        if (best?.placement == NuBestPlacement.inline)
+          _inlineRow(
+            best!,
+            _clayStat(levelLabel, level, theme),
+            _clayStat(scoreLabel, score, theme, key: scoreKey),
+          )
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(child: _clayStat(levelLabel, level, theme)),
+              const SizedBox(width: 12),
+              Flexible(
+                  child: _clayStat(scoreLabel, score, theme, key: scoreKey)),
+            ],
+          ),
+        ..._stackedRow(best),
         if (stars != null) ...[
           const SizedBox(height: 10),
           Center(
@@ -184,6 +294,48 @@ class NuHud extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  /// Best-Run Chase inline placement: the element in the free middle of the stats
+  /// row. Level/Score keep the same max width a `Flexible` gave them
+  /// (`(w - 12) / 2`), so their natural size is unchanged; the middle yields.
+  Widget _inlineRow(_BestSlot best, Widget level, Widget score,
+      {CrossAxisAlignment cross = CrossAxisAlignment.center, Key? scoreKey}) {
+    final cap = math.max(0.0, (best.width - 12) / 2);
+    return Row(
+      crossAxisAlignment: cross,
+      children: [
+        ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: cap), child: level),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _kInlinePad),
+            child: NuBestTrack(key: bestKey, chase: bestChase!),
+          ),
+        ),
+        ConstrainedBox(
+            key: scoreKey,
+            constraints: BoxConstraints(maxWidth: cap),
+            child: score),
+      ],
+    );
+  }
+
+  /// Best-Run Chase stacked placement: its own right-aligned row under the
+  /// stats row (empty for the inline placement).
+  List<Widget> _stackedRow(_BestSlot? best) {
+    if (best?.placement != NuBestPlacement.stacked) return const [];
+    final w = best!.width;
+    return [
+      const SizedBox(height: _kStackedGap),
+      Align(
+        alignment: Alignment.centerRight,
+        child: SizedBox(
+          width: w < _kStackedFullWidthBelow ? w : w * _kStackedWidthFraction,
+          child: NuBestTrack(key: bestKey, chase: bestChase!),
+        ),
+      ),
+    ];
   }
 
   Widget _pill(String label, String value, NuTheme theme, NuSizes sizes,
@@ -257,7 +409,8 @@ class NuHud extends StatelessWidget {
     );
   }
 
-  Widget _buildTealGlow(BuildContext context, NuTheme theme) {
+  Widget _buildTealGlow(BuildContext context, NuTheme theme,
+      [_BestSlot? best]) {
     final sizes = NuSizes.resolve(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -273,18 +426,27 @@ class NuHud extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-                child:
-                    _stat(Icons.access_time, levelLabel, level, theme, sizes)),
-            const SizedBox(width: 12),
-            Flexible(
-                child: _stat(Icons.bar_chart, scoreLabel, score, theme, sizes,
-                    key: scoreKey)),
-          ],
-        ),
+        if (best?.placement == NuBestPlacement.inline)
+          _inlineRow(
+            best!,
+            _stat(Icons.access_time, levelLabel, level, theme, sizes),
+            _stat(Icons.bar_chart, scoreLabel, score, theme, sizes,
+                key: scoreKey),
+          )
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                  child: _stat(
+                      Icons.access_time, levelLabel, level, theme, sizes)),
+              const SizedBox(width: 12),
+              Flexible(
+                  child: _stat(Icons.bar_chart, scoreLabel, score, theme, sizes,
+                      key: scoreKey)),
+            ],
+          ),
+        ..._stackedRow(best),
         if (stars != null) ...[
           const SizedBox(height: 10),
           Center(
@@ -305,7 +467,8 @@ class NuHud extends StatelessWidget {
   /// C19 — HTML `.hud-pill .l{10px weight700 letterSpacing.8 upper muted}` /
   /// `.hud-pill .v{Audiowide16 cyan textShadow0 0 8px rgba(cyan,.6)}` — a
   /// stacked label-over-value pill, not Teal Glow's inline icon + "Label: ".
-  Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
+  Widget _buildNeonArcade(BuildContext context, NuTheme theme,
+      [_BestSlot? best]) {
     final sizes = NuSizes.resolve(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -320,19 +483,28 @@ class NuHud extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-                child: _neonStat(
-                    levelLabel, level, theme, CrossAxisAlignment.start)),
-            const SizedBox(width: 12),
-            Flexible(
-                key: scoreKey,
-                child: _neonStat(
-                    scoreLabel, score, theme, CrossAxisAlignment.end)),
-          ],
-        ),
+        if (best?.placement == NuBestPlacement.inline)
+          _inlineRow(
+            best!,
+            _neonStat(levelLabel, level, theme, CrossAxisAlignment.start),
+            _neonStat(scoreLabel, score, theme, CrossAxisAlignment.end),
+            scoreKey: scoreKey,
+          )
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                  child: _neonStat(
+                      levelLabel, level, theme, CrossAxisAlignment.start)),
+              const SizedBox(width: 12),
+              Flexible(
+                  key: scoreKey,
+                  child: _neonStat(
+                      scoreLabel, score, theme, CrossAxisAlignment.end)),
+            ],
+          ),
+        ..._stackedRow(best),
         if (stars != null) ...[
           const SizedBox(height: 10),
           Center(
@@ -392,24 +564,33 @@ class NuHud extends StatelessWidget {
   /// Registry `.pips .ico` (stars, filled) is cyan; `.pips.shield .ico`
   /// (hearts, filled) is red — both empty states fall to the same muted
   /// gray, matched literally (R1) rather than the prose's "red when lost".
-  Widget _buildHoloHud(BuildContext context, NuTheme theme) {
+  Widget _buildHoloHud(BuildContext context, NuTheme theme, [_BestSlot? best]) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-                child:
-                    _holoPill(levelLabel, level, theme, Alignment.centerLeft)),
-            const SizedBox(width: 12),
-            Flexible(
-                key: scoreKey,
-                child:
-                    _holoPill(scoreLabel, score, theme, Alignment.centerRight)),
-          ],
-        ),
+        if (best?.placement == NuBestPlacement.inline)
+          _inlineRow(
+            best!,
+            _holoPill(levelLabel, level, theme, Alignment.centerLeft),
+            _holoPill(scoreLabel, score, theme, Alignment.centerRight),
+            scoreKey: scoreKey,
+          )
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                  child: _holoPill(
+                      levelLabel, level, theme, Alignment.centerLeft)),
+              const SizedBox(width: 12),
+              Flexible(
+                  key: scoreKey,
+                  child: _holoPill(
+                      scoreLabel, score, theme, Alignment.centerRight)),
+            ],
+          ),
+        ..._stackedRow(best),
         if (progress != null) ...[
           const SizedBox(height: 10),
           _holoSegMeter(progress!, theme, key: progressBarKey),
@@ -525,4 +706,17 @@ class NuHud extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Resolved Best-Run Chase placement for one [NuHud] build.
+class _BestSlot {
+  final NuBestPlacement placement;
+
+  /// The HUD's available width.
+  final double width;
+
+  const _BestSlot({
+    required this.placement,
+    required this.width,
+  });
 }

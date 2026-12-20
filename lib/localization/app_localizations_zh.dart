@@ -1021,4 +1021,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get levelUpDigitHint => '+1 位';
+
+  @override
+  String bestRunLabel(int score) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return '最佳 $scoreString';
+  }
+
+  @override
+  String bestRunAhead(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '+$pointsString';
+  }
+
+  @override
+  String get newBestLabel => '新纪录';
+
+  @override
+  String bestRunSemantics(int score, int percent) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return '最佳 $scoreString，百分之$percent';
+  }
+
+  @override
+  String bestRunAheadSemantics(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '领先你的最佳成绩 $pointsString';
+  }
 }

@@ -15,10 +15,18 @@ import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 /// Never fires while the in-game tutorial is running, on the adapter's
 /// first observed state ([previous] `null`), or without a difficulty
 /// (`isAbleToLevelUp` force-unwraps it).
+///
+/// Best-Run Chase precedence (`.agents/specs/best-run-chase-ui-spec.md`
+/// §6): [suppressed] is true while the NEW BEST answer is open
+/// (`BestChaseStep.suppressLevelUp`) — the edge is discarded, never queued,
+/// so no beat, no life-chip flight and no level announcement for that one
+/// answer.
 int? levelUpBeatLevelForTransition({
   required TurnState? previous,
   required TurnState current,
+  bool suppressed = false,
 }) {
+  if (suppressed) return null;
   if (current.isTutorial) return null;
   if (previous == null) return null;
   if (current.difficultyModel == null) return null;

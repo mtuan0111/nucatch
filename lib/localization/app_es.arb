@@ -841,5 +841,10 @@
   "comboWordPerfect": "Perfecto",
   "comboWordUnreal": "Increíble",
   "levelUpLabel": "Nivel {level}",
-  "levelUpDigitHint": "+1 dígito"
+  "levelUpDigitHint": "+1 dígito",
+  "bestRunLabel": "Mejor {score}",
+  "bestRunAhead": "+{points}",
+  "newBestLabel": "Nuevo récord",
+  "bestRunSemantics": "Mejor {score}, {percent} por ciento",
+  "bestRunAheadSemantics": "{points} por encima de tu mejor marca"
 }

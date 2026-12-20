@@ -841,5 +841,10 @@
   "comboWordPerfect": "परफेक्ट",
   "comboWordUnreal": "गज़ब",
   "levelUpLabel": "लेवल {level}",
-  "levelUpDigitHint": "+1 अंक"
+  "levelUpDigitHint": "+1 अंक",
+  "bestRunLabel": "सर्वश्रेष्ठ {score}",
+  "bestRunAhead": "+{points}",
+  "newBestLabel": "नया रिकॉर्ड",
+  "bestRunSemantics": "सर्वश्रेष्ठ {score}, {percent} प्रतिशत",
+  "bestRunAheadSemantics": "आपके सर्वश्रेष्ठ से {points} आगे"
 }

@@ -2023,6 +2023,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+1 digit'**
   String get levelUpDigitHint;
+
+  /// Solo gameplay HUD: small label next to the best-run track showing the score to beat, e.g. 'Best 1,240'. Reuses the 'best' word. Keep it short (about 14 characters or fewer).
+  ///
+  /// In en, this message translates to:
+  /// **'Best {score}'**
+  String bestRunLabel(int score);
+
+  /// Solo gameplay HUD: replaces the best label once the player is ahead of their best; the points ahead, e.g. '+120'.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points}'**
+  String bestRunAhead(int points);
+
+  /// Solo gameplay NEW BEST beat shown (uppercase) over the number ring the moment the run passes the player's best score for this difficulty; also announced to screen readers. About 14 characters or fewer.
+  ///
+  /// In en, this message translates to:
+  /// **'New best'**
+  String get newBestLabel;
+
+  /// Screen-reader label of the best-run track while the player is not ahead of their best: the score to beat and how far along they are, in percent.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {score}, {percent} percent'**
+  String bestRunSemantics(int score, int percent);
+
+  /// Screen-reader label of the best-run track once the player is ahead of their best: the points ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahead of your best by {points}'**
+  String bestRunAheadSemantics(int points);
 }
 
 class _AppLocalizationsDelegate

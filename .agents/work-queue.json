@@ -1,1 +1,27 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "2026-12-19-01",
+      "type": "idea",
+      "title": "Best-Run Chase",
+      "branch": "feature_best_run_chase",
+      "planPath": null,
+      "ideaId": "2026-12-19-01",
+      "ships": "app",
+      "state": "merged",
+      "release": null,
+      "history": [
+        {
+          "at": "2026-12-20",
+          "event": "branched",
+          "note": "Opened feature_best_run_chase off master at 9e55c18; report docs/marketing-ideas/reports/2026-12-19-01-best-run-chase.md"
+        },
+        {
+          "at": "2026-12-20",
+          "event": "merged",
+          "note": "User confirmed merge. Work committed as cb6b218; merged into master with --no-ff; feature branch deleted. Not pushed, not released (2.8.24 release pending separate confirmation). .agents/handoffs and .agents/specs are gitignored so not committed."
+        }
+      ]
+    }
+  ]
+}

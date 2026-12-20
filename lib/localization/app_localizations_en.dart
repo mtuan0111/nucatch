@@ -1088,4 +1088,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get levelUpDigitHint => '+1 digit';
+
+  @override
+  String bestRunLabel(int score) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Best $scoreString';
+  }
+
+  @override
+  String bestRunAhead(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '+$pointsString';
+  }
+
+  @override
+  String get newBestLabel => 'New best';
+
+  @override
+  String bestRunSemantics(int score, int percent) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Best $scoreString, $percent percent';
+  }
+
+  @override
+  String bestRunAheadSemantics(int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return 'Ahead of your best by $pointsString';
+  }
 }

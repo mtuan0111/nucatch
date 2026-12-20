@@ -841,5 +841,10 @@
   "comboWordPerfect": "เพอร์เฟกต์",
   "comboWordUnreal": "เหลือเชื่อ",
   "levelUpLabel": "เลเวล {level}",
-  "levelUpDigitHint": "+1 หลัก"
+  "levelUpDigitHint": "+1 หลัก",
+  "bestRunLabel": "ดีที่สุด {score}",
+  "bestRunAhead": "+{points}",
+  "newBestLabel": "สถิติใหม่",
+  "bestRunSemantics": "ดีที่สุด {score} {percent} เปอร์เซ็นต์",
+  "bestRunAheadSemantics": "นำสถิติของคุณอยู่ {points}"
 }

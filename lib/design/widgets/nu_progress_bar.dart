@@ -47,12 +47,20 @@ class NuProgressBar extends StatelessWidget {
   /// Accessibility semantics label (e.g. "Level progress", "Turn timer").
   final String? semanticsLabel;
 
+  /// Single-bar mode only: replaces the fill colour in every theme branch
+  /// (a gradient fill becomes this solid colour, its glow follows it; the
+  /// hatch / segment / flat fill uses it directly). `null` (the default)
+  /// renders exactly the theme's own fill. Ignored by the split variant.
+  /// Best-Run Chase's gold "ahead" state (`NuBestTrack`) is the caller.
+  final Color? fillColor;
+
   const NuProgressBar({
     super.key,
     required this.progress,
     this.opponentProgress,
     this.height,
     this.semanticsLabel,
+    this.fillColor,
   });
 
   /// Convenience constructor for dual / split turn timers (e.g. Combat Duel).
@@ -155,6 +163,14 @@ class NuProgressBar extends StatelessWidget {
             : cosmic
                 ? theme.glowPrimary.withValues(alpha: 0.6)
                 : nuProgressGlow;
+    // Single-bar `fillColor` override: solid fill, glow in the same colour
+    // (none for Clay Toy, which has no glow of its own).
+    final singleFill = fillColor;
+    final singleGlow = singleFill == null
+        ? glowColor
+        : clay
+            ? Colors.transparent
+            : singleFill.withValues(alpha: 0.6);
 
     Widget cometHead(Color color) => Align(
           alignment: Alignment.centerRight,
@@ -179,12 +195,13 @@ class NuProgressBar extends StatelessWidget {
         child: youClamped > 0
             ? DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: youGradient,
+                  color: singleFill,
+                  gradient: singleFill == null ? youGradient : null,
                   boxShadow: [
-                    BoxShadow(color: glowColor, blurRadius: 8),
+                    BoxShadow(color: singleGlow, blurRadius: 8),
                   ],
                 ),
-                child: cosmic ? cometHead(theme.primary) : null,
+                child: cosmic ? cometHead(singleFill ?? theme.primary) : null,
               )
             : const SizedBox.shrink(),
       );
@@ -271,7 +288,7 @@ class NuProgressBar extends StatelessWidget {
           )
         : PixelSegmentedBar(
             value: progress,
-            onColor: theme.primary,
+            onColor: fillColor ?? theme.primary,
             offColor: theme.container,
             height: height ?? 12,
           );
@@ -299,7 +316,7 @@ class NuProgressBar extends StatelessWidget {
         alignment: Alignment.centerLeft,
         widthFactor: youClamped,
         child: youClamped > 0
-            ? ColoredBox(color: theme.primary)
+            ? ColoredBox(color: fillColor ?? theme.primary)
             : const SizedBox.shrink(),
       );
     } else {
@@ -363,7 +380,7 @@ class NuProgressBar extends StatelessWidget {
         );
 
     final content = !hasOpponent
-        ? hatchFill(youClamped, theme.primary)
+        ? hatchFill(youClamped, fillColor ?? theme.primary)
         : Row(
             children: [
               if (youClamped > 0)

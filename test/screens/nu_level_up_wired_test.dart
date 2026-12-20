@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
+import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
+import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
+import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/localization/app_localizations.dart';
@@ -36,6 +39,21 @@ class _StubSettingBloc extends Bloc<SettingEvent, SettingState>
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
+/// A `TurnRecordedListBloc` stand-in: the adapters dispatch
+/// `LoadDataByPeriod` on entry (Best-Run Chase); this one ignores it and
+/// never emits, so the chase stays off and this file's level-up assertions
+/// are unaffected.
+class _StubRecordedListBloc
+    extends Bloc<TurnRecordedListEvent, TurnRecordedListState>
+    implements TurnRecordedListBloc {
+  _StubRecordedListBloc() : super(TurnRecordedListState(numberOfTopBoard: 20)) {
+    on<TurnRecordedListEvent>((_, __) {});
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
 const _easy = DifficultyModel(
   difficulty: Difficulty.easy,
   pointEachTurn: 10,
@@ -63,6 +81,8 @@ Widget _wrap(TurnBloc bloc, Widget child) {
         BlocProvider<TurnBloc>.value(value: bloc),
         BlocProvider<SettingBloc>(create: (_) => _StubSettingBloc()),
         BlocProvider<TutorialCubit>(create: (_) => TutorialCubit()),
+        BlocProvider<TurnRecordedListBloc>(
+            create: (_) => _StubRecordedListBloc()),
       ],
       child: child,
     ),
