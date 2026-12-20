@@ -5,82 +5,37 @@
     
     
       
-      <testcase classname="fastlane.lanes" name="00: default_platform" time="0.000268">
+      <testcase classname="fastlane.lanes" name="0: default_platform" time="0.000167">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="01: Switch to ios asc_api_key lane" time="8.5e-05">
+      <testcase classname="fastlane.lanes" name="1: Switch to ios asc_api_key lane" time="6.6e-05">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="02: app_store_connect_api_key" time="0.001411">
+      <testcase classname="fastlane.lanes" name="2: app_store_connect_api_key" time="0.00161">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="03: Switch to ios release_preflight lane" time="0.000228">
+      <testcase classname="fastlane.lanes" name="3: Switch to ios release_preflight lane" time="0.000135">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="04: Switch to ios asc_api_key lane" time="0.000117">
+      <testcase classname="fastlane.lanes" name="4: Switch to ios asc_api_key lane" time="7.4e-05">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="05: app_store_connect_api_key" time="0.001231">
+      <testcase classname="fastlane.lanes" name="5: app_store_connect_api_key" time="0.001087">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="06: latest_testflight_build_number" time="1.901252">
-        
-      </testcase>
-    
-      
-      <testcase classname="fastlane.lanes" name="07: Switch to ios build_release_ipa lane" time="0.000319">
-        
-      </testcase>
-    
-      
-      <testcase classname="fastlane.lanes" name="08: Switch to ios check_profile_installed lane" time="0.000231">
-        
-      </testcase>
-    
-      
-      <testcase classname="fastlane.lanes" name="09: Switch to ios write_export_options lane" time="0.000451">
-        
-      </testcase>
-    
-      
-      <testcase classname="fastlane.lanes" name="10: deliver" time="139.805587">
-        
-      </testcase>
-    
-      
-      <testcase classname="fastlane.lanes" name="11: Switch to ios submit_review lane" time="0.000118">
-        
-      </testcase>
-    
-      
-      <testcase classname="fastlane.lanes" name="12: Switch to ios asc_api_key lane" time="0.000108">
-        
-      </testcase>
-    
-      
-      <testcase classname="fastlane.lanes" name="13: app_store_connect_api_key" time="0.001434">
-        
-      </testcase>
-    
-      
-      <testcase classname="fastlane.lanes" name="14: Switch to ios wait_for_processed_build lane" time="0.000334">
-        
-      </testcase>
-    
-      
-      <testcase classname="fastlane.lanes" name="15: deliver" time="20.082656">
+      <testcase classname="fastlane.lanes" name="6: latest_testflight_build_number" time="1.480335">
         
       </testcase>
     

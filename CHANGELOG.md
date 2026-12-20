@@ -1,3 +1,55 @@
+## Released on: 20/12/2026 (1)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 113          | 1                 | 2.8.24  |
+| iOS      | 111          | 1                 | 2.8.24  |
+
+### Release note:
+- Added **Best-Run Chase** to Solo Regular and Pick Right: the HUD now shows a live track toward your personal best for the current difficulty (`NuBestTrack`, `lib/design/widgets/nu_best_track.dart`; best resolved by `lib/helpers/best_run.dart`, wired by `nu_best_chase_wiring.dart`), a gold "+N" once you are ahead, and a one-time mid-run **NEW BEST** moment (`NuNewBestBeat`, `lib/design/widgets/nu_new_best_beat.dart`) when the score first passes the old record. `NuHud` was reworked to host the track. Scoring, lives and Combat are unchanged; the in-game tutorial skips it. Reduced motion fades only.
+- Added the Best-Run Chase strings in all 10 locales (native-speaker review pending). Idea report: `docs/marketing-ideas/reports/2026-12-19-01-best-run-chase.md`.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.24 - 113 / 2.8.24 - 111 _ Add Best-Run Chase — a live personal-best track in the Solo HUD and a NEW BEST moment `
+
+#### Brief for Store's new update:
+
+_ While you play Solo, a gold marker now tracks your personal best so you can see how close you are to beating it, and a NEW BEST celebration plays the moment you pass it.
+_ Khi chơi đơn, một dấu mốc vàng giờ theo dõi kỷ lục cá nhân để bạn biết mình sắp phá kỷ lục đến đâu, và hiệu ứng NEW BEST xuất hiện ngay khoảnh khắc bạn vượt qua nó.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.24.1 --build-number=113 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.24 --build-number=111.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.24 --build-number=113 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.24 --build-number=111 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.24.1 build_number:113)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.24 build_number:111.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.24 build_number:113 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.24 build_number:111 submit:true auto_release:true update_screenshots:false)`
+
+---
+
 ## Released on: 16/12/2026 (1)
 ### Version:
 | Platform | Build Number | Test Build Number | Version |

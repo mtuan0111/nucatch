@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.23.1",
-            "versionCode": 112,
+            "versionName": "2.8.24.1",
+            "versionCode": 113,
             "releaseNotes": {
-                "en-US": "Rising a level in Solo play is now a real moment: a LEVEL celebration plays over the number, your new extra life flies into the lives row, and you get a heads-up that numbers are getting longer.",
-                "vi-VN": "Lên cấp trong chế độ chơi đơn giờ là một khoảnh khắc thực sự: hiệu ứng LEVEL xuất hiện trên con số, mạng sống mới bay vào hàng mạng và bạn được báo trước rằng các con số sẽ dài hơn."
+                "en-US": "While you play Solo, a gold marker now tracks your personal best so you can see how close you are to beating it, and a NEW BEST celebration plays the moment you pass it.",
+                "vi-VN": "Khi chơi đơn, một dấu mốc vàng giờ theo dõi kỷ lục cá nhân để bạn biết mình sắp phá kỷ lục đến đâu, và hiệu ứng NEW BEST xuất hiện ngay khoảnh khắc bạn vượt qua nó."
             }
         },
         "prod": {
-            "versionName": "2.8.23",
-            "versionCode": 112,
+            "versionName": "2.8.24",
+            "versionCode": 113,
             "releaseNotes": {
-                "en-US": "Rising a level in Solo play is now a real moment: a LEVEL celebration plays over the number, your new extra life flies into the lives row, and you get a heads-up that numbers are getting longer.",
-                "vi-VN": "Lên cấp trong chế độ chơi đơn giờ là một khoảnh khắc thực sự: hiệu ứng LEVEL xuất hiện trên con số, mạng sống mới bay vào hàng mạng và bạn được báo trước rằng các con số sẽ dài hơn."
+                "en-US": "While you play Solo, a gold marker now tracks your personal best so you can see how close you are to beating it, and a NEW BEST celebration plays the moment you pass it.",
+                "vi-VN": "Khi chơi đơn, một dấu mốc vàng giờ theo dõi kỷ lục cá nhân để bạn biết mình sắp phá kỷ lục đến đâu, và hiệu ứng NEW BEST xuất hiện ngay khoảnh khắc bạn vượt qua nó."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.23",
-            "buildNumber": "110.1",
+            "versionName": "2.8.24",
+            "buildNumber": "111.1",
             "releaseNotes": {
-                "en-US": "Rising a level in Solo play is now a real moment: a LEVEL celebration plays over the number, your new extra life flies into the lives row, and you get a heads-up that numbers are getting longer.",
-                "vi-VN": "Lên cấp trong chế độ chơi đơn giờ là một khoảnh khắc thực sự: hiệu ứng LEVEL xuất hiện trên con số, mạng sống mới bay vào hàng mạng và bạn được báo trước rằng các con số sẽ dài hơn."
+                "en-US": "While you play Solo, a gold marker now tracks your personal best so you can see how close you are to beating it, and a NEW BEST celebration plays the moment you pass it.",
+                "vi-VN": "Khi chơi đơn, một dấu mốc vàng giờ theo dõi kỷ lục cá nhân để bạn biết mình sắp phá kỷ lục đến đâu, và hiệu ứng NEW BEST xuất hiện ngay khoảnh khắc bạn vượt qua nó."
             }
         },
         "prod": {
-            "versionName": "2.8.23",
-            "buildNumber": "110",
+            "versionName": "2.8.24",
+            "buildNumber": "111",
             "releaseNotes": {
-                "en-US": "Rising a level in Solo play is now a real moment: a LEVEL celebration plays over the number, your new extra life flies into the lives row, and you get a heads-up that numbers are getting longer.",
-                "vi-VN": "Lên cấp trong chế độ chơi đơn giờ là một khoảnh khắc thực sự: hiệu ứng LEVEL xuất hiện trên con số, mạng sống mới bay vào hàng mạng và bạn được báo trước rằng các con số sẽ dài hơn."
+                "en-US": "While you play Solo, a gold marker now tracks your personal best so you can see how close you are to beating it, and a NEW BEST celebration plays the moment you pass it.",
+                "vi-VN": "Khi chơi đơn, một dấu mốc vàng giờ theo dõi kỷ lục cá nhân để bạn biết mình sắp phá kỷ lục đến đâu, và hiệu ứng NEW BEST xuất hiện ngay khoảnh khắc bạn vượt qua nó."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-16T23:42:44+07:00",
+        "lastUpdated": "2026-12-20T12:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }
