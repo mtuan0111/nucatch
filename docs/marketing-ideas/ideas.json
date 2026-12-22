@@ -515,5 +515,65 @@
         "note": "Released in 2.8.24 (Android 113 / iOS 111); iOS submitted for review with auto release."
       }
     ]
+  },
+  {
+    "id": "2026-12-21-01",
+    "date": "2026-12-21",
+    "title": "Practice Rival — duel a CPU opponent (\"NuBot\") in Combat when no friend is around",
+    "status": "pending",
+    "priority": 0,
+    "docPath": "docs/marketing-ideas/reports/2026-12-21-01-practice-rival-nubot.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": null,
+    "release": null,
+    "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=536-2334",
+    "history": [
+      {
+        "at": "2026-12-21T05:00:00+07:00",
+        "event": "created",
+        "note": "New Combat mechanic: an always-available CPU opponent. Every Combat entry today needs a second human (BLE/Firestore room or Pass & Play), so solo players never experience the showcase mode. Proposal: a 'Practice Rival' card on Combat Mode, a Rookie/Rival/Champion picker, then a real match on the existing NuCombatDuelScreenWired. It reuses LocalLoopbackCombatService.pair() (already proven by Pass & Play, including the transport-agnostic rematch handshake): the player's CombatBloc on pair.host, NuBot's CombatBloc on pair.guest, driven by a new CombatBotDriver (sibling of CombatTutorialDriver) that dispatches CombatTap / CombatPickRightButtonTap at tier-specific human-like gaps with a per-digit slip chance. Real reducers on both sides, so no Combat rule, scoring or transport change. NuBot's bloc is muted, it auto-readies for instant rematch, it never claims an away-win, and per-tier 'Beaten' marks are stored locally. Not recorded to the online leaderboard by default. New ARB keys in all 10 locales. No backend or dependency. Figma draft on Drafts page, section '2026-12-21 — Practice Rival' (536:2334; frames A 536:2335, B 536:2342, C 536:2481, D 536:2485; portrait only, some hand-built elements). Also considered: fold-aware Nu gameplay layout, memorize-phase number arrival polish, three-term expressions at higher levels, alternate app icons per theme, 60-second Sprint mode."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-21-02",
+    "date": "2026-12-21",
+    "title": "Living Mode Cards — tiny looping previews show how each mode plays, and the Combat card stops saying \"Bluetooth only\"",
+    "status": "pending",
+    "priority": 0,
+    "docPath": "docs/marketing-ideas/reports/2026-12-21-02-living-mode-cards.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": null,
+    "release": null,
+    "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=542-1680",
+    "history": [
+      {
+        "at": "2026-12-21T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED extra idea for the day (relayed by the main session; 2026-12-21-01 Practice Rival is the 5am pick). Existing-screen polish + clarity fix on Select Play Mode and Combat Mode. The mode cards are static glyphs, and the Combat card uses Icons.bluetooth with combatModeDescription 'Play with another player via Bluetooth connection and take turns', although Pass & Play (same device, no Bluetooth) now lives behind it; the menu tour's tourSoloDesc repeats 'over Bluetooth'. Proposal: a new presentational NuModeGlyph (solo / combat / createRoom / joinRoom / localDuel micro-loops, ~2.4 s, played on entry with ~150 ms stagger then ~6 s idle, drawn in each theme's existing icon colour, timing from NuMotion, static final frame under OS reduce-motion), shown via a new optional NuChoiceCard glyph param inside every theme's existing icon tile; Difficulty screen untouched (null glyph = today's UI). Combat card gets a duel icon and honest copy in all 10 locales; optional same fix to tourSoloDesc. No gameplay, BLoC, navigation, game-flow, backend or dependency change, deliberately clear of the upcoming fix_match_teardown work. Figma draft on Drafts page, section '2026-12-21 (2) — Living Mode Cards' (542:1680; frames A 542:1681 Select Play Mode, B 542:1726 Combat Mode, C 542:1809 glyph storyboard; hand-built glyphs, portrait Teal Glow only). Also considered: spoken-number Ear Mode (TTS), Top Score personal sparkline, NuCatch Speed Rating, in-app reduce-motion toggle, 60-second Sprint mode."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-22-01",
+    "date": "2026-12-22",
+    "title": "Number Span — how many digits can you hold? A working-memory test on the Difficulty screen",
+    "status": "pending",
+    "priority": 0,
+    "docPath": "docs/marketing-ideas/reports/2026-12-22-01-number-span.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": null,
+    "release": null,
+    "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=575-2534",
+    "history": [
+      {
+        "at": "2026-12-22T05:00:00+07:00",
+        "event": "created",
+        "note": "New Solo drill (digit-span working-memory test) built on the existing Regular loop. Starts at 3 digits, +1 digit per correct recall, two tries per length mapped onto lifeRemaining so two misses reach the existing game-over path unchanged; span = longest length recalled. New Difficulty.span appended at the END of the enum (TurnRecordedModel stores difficulty.index). No points, combo, word bursts or level-up beat in span; NuNewBestBeat reused when passing the best span. Best span stored locally in SharedPreferences only, never as a leaderboard record or in Firestore (older clients would mislabel index 5 as Easy). Difficulty.values loops (nu_home_screen_wired.dart:83, combat_bloc.dart:164) must skip span; Solo only, hidden in Combat host and tutorial. Screens: compact 'Memory test' Number Span card under Pick Right on Difficulty, Span HUD (Span N, two try pips, no score chip), span variant of Game Over (N digits, Best chip, soft '~7 for most adults' benchmark, lengths row). ~8 new ARB keys x 10 locales. Figma draft on Drafts page, section '2026-12-22 — Number Span' (575:2534; frames A 575:2535 Difficulty, B 575:2544 Span gameplay, C 575:2549 Result; hand-built card/pips/rows, 7-digit ring fit untested, post-fix state not re-screenshotted). Also considered: keypad layout option (phone vs calculator) + left-handed swap, 60-second Sprint mode (7th time), New Year 2027 event (window too short), rewarded-ad Second Wind continue, global percentile brag."
+      }
+    ]
   }
 ]
