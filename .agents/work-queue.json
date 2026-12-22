@@ -30,6 +30,29 @@
           "note": "Released 2.8.24: Android 113 uploaded to Play Production; iOS 111 uploaded and submitted for App Review with auto_release:true. update_screenshots:false. Not pushed."
         }
       ]
+    },
+    {
+      "id": "2026-12-22-01",
+      "type": "fix",
+      "title": "Level-Up Moment: life star animates in place",
+      "branch": "fix_level_up_star",
+      "planPath": null,
+      "ideaId": null,
+      "ships": "app",
+      "state": "merged",
+      "release": null,
+      "history": [
+        {
+          "at": "2026-12-22",
+          "event": "branched",
+          "note": "Opened fix_level_up_star off master carrying approved uncommitted changes."
+        },
+        {
+          "at": "2026-12-22",
+          "event": "merged",
+          "note": "Committed 9e9f9a6, merged --no-ff as 18c6de6, branch deleted. analyze clean (info-only deprecations), nu_level_up_beat_test 18/18 pass. Not pushed. Release 2.8.25 (114/112) drafted, awaiting user confirmation."
+        }
+      ]
     }
   ]
 }

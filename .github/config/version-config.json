@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.24.1",
-            "versionCode": 113,
+            "versionName": "2.8.25.1",
+            "versionCode": 114,
             "releaseNotes": {
-                "en-US": "While you play Solo, a gold marker now tracks your personal best so you can see how close you are to beating it, and a NEW BEST celebration plays the moment you pass it.",
-                "vi-VN": "Khi chơi đơn, một dấu mốc vàng giờ theo dõi kỷ lục cá nhân để bạn biết mình sắp phá kỷ lục đến đâu, và hiệu ứng NEW BEST xuất hiện ngay khoảnh khắc bạn vượt qua nó."
+                "en-US": "When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.",
+                "vi-VN": "Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số."
             }
         },
         "prod": {
-            "versionName": "2.8.24",
-            "versionCode": 113,
+            "versionName": "2.8.25",
+            "versionCode": 114,
             "releaseNotes": {
-                "en-US": "While you play Solo, a gold marker now tracks your personal best so you can see how close you are to beating it, and a NEW BEST celebration plays the moment you pass it.",
-                "vi-VN": "Khi chơi đơn, một dấu mốc vàng giờ theo dõi kỷ lục cá nhân để bạn biết mình sắp phá kỷ lục đến đâu, và hiệu ứng NEW BEST xuất hiện ngay khoảnh khắc bạn vượt qua nó."
+                "en-US": "When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.",
+                "vi-VN": "Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.24",
-            "buildNumber": "111.1",
+            "versionName": "2.8.25",
+            "buildNumber": "112.1",
             "releaseNotes": {
-                "en-US": "While you play Solo, a gold marker now tracks your personal best so you can see how close you are to beating it, and a NEW BEST celebration plays the moment you pass it.",
-                "vi-VN": "Khi chơi đơn, một dấu mốc vàng giờ theo dõi kỷ lục cá nhân để bạn biết mình sắp phá kỷ lục đến đâu, và hiệu ứng NEW BEST xuất hiện ngay khoảnh khắc bạn vượt qua nó."
+                "en-US": "When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.",
+                "vi-VN": "Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số."
             }
         },
         "prod": {
-            "versionName": "2.8.24",
-            "buildNumber": "111",
+            "versionName": "2.8.25",
+            "buildNumber": "112",
             "releaseNotes": {
-                "en-US": "While you play Solo, a gold marker now tracks your personal best so you can see how close you are to beating it, and a NEW BEST celebration plays the moment you pass it.",
-                "vi-VN": "Khi chơi đơn, một dấu mốc vàng giờ theo dõi kỷ lục cá nhân để bạn biết mình sắp phá kỷ lục đến đâu, và hiệu ứng NEW BEST xuất hiện ngay khoảnh khắc bạn vượt qua nó."
+                "en-US": "When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.",
+                "vi-VN": "Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-20T12:00:00+07:00",
+        "lastUpdated": "2026-12-22T12:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }
