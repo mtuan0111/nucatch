@@ -44,7 +44,6 @@ Widget _beatHost(int token,
           digitHint: hint,
           ringSize: _ring,
           compact: compact,
-          showLifeChip: !compact,
         ),
       ),
     );
@@ -171,7 +170,7 @@ void main() {
             .pump(_ms(duration.inMilliseconds * (f == 0.2 ? 0.2 : 0.3)));
         expect(find.text('LEVEL 4'), findsOneWidget, reason: 't=$f');
         expect(find.text('+1 digit'), findsNothing);
-        expect(find.byType(NuLifeChip), findsNothing);
+        expect(find.byKey(const ValueKey('level-up-new-star')), findsNothing);
 
         // Hard clip: a ClipOval exactly the ring square.
         final clip = find.descendant(
@@ -209,8 +208,7 @@ void main() {
       await tester.pump(_ms(_motion.reward.inMilliseconds * 0.5));
       expect(find.text('LEVEL 4'), findsOneWidget);
       expect(find.byType(NuReward), findsNothing);
-      expect(find.byType(NuLifeChip), findsOneWidget,
-          reason: 'static chip replaces the flight');
+      expect(find.byKey(const ValueKey('level-up-new-star')), findsNothing);
       final opacity = tester.widget<Opacity>(find
           .ancestor(of: find.text('LEVEL 4'), matching: find.byType(Opacity))
           .first);
@@ -222,18 +220,12 @@ void main() {
   });
 
   group('NuLifeGainFlight', () {
-    final originKey = GlobalKey();
     final livesKey = GlobalKey();
 
     Widget host(int token, {bool withLives = true, bool reduce = false}) =>
         _wrap(
           Stack(
             children: [
-              Positioned(
-                left: 100,
-                top: 400,
-                child: SizedBox.square(key: originKey, dimension: _ring),
-              ),
               if (withLives)
                 Positioned(
                   left: 40,
@@ -247,7 +239,6 @@ void main() {
               Positioned.fill(
                 child: NuLifeGainFlight(
                   playToken: token,
-                  originKey: originKey,
                   livesKey: livesKey,
                   livesCount: 4,
                   ringSize: _ring,
@@ -266,13 +257,21 @@ void main() {
               (w.decoration as BoxDecoration).border != null),
         );
 
-    testWidgets('chip flies and lands on the 4th star of a scaled row',
+    testWidgets('new star animates on the 4th star of a scaled row',
         (tester) async {
       await tester.pumpWidget(host(0));
       await tester.pumpWidget(host(1));
-      await tester.pump(_lead);
+      await tester.pump();
       await tester.pump(_ms(_beat.inMilliseconds * 0.1));
-      expect(find.byType(NuLifeChip), findsOneWidget);
+      expect(find.byKey(const ValueKey('level-up-new-star')), findsOneWidget);
+      final fourthStar = find.descendant(
+          of: find.byType(NuStars), matching: find.byType(Icon));
+      expect(
+          (tester.getCenter(find.byKey(const ValueKey('level-up-new-star'))) -
+                  tester.getCenter(fourthStar.at(3)))
+              .distance,
+          lessThan(1.0),
+          reason: 'star must animate in place');
 
       await tester.pump(_ms(_beat.inMilliseconds * 0.8));
       final ring = landingRing();
@@ -287,14 +286,14 @@ void main() {
 
       await tester.pump(_beat);
       await tester.pump();
-      expect(find.byType(NuLifeChip), findsNothing);
+      expect(find.byKey(const ValueKey('level-up-new-star')), findsNothing);
       expect(landingRing(), findsNothing);
     });
 
     testWidgets('missing lives row does not throw', (tester) async {
       await tester.pumpWidget(host(0, withLives: false));
       await tester.pumpWidget(host(1, withLives: false));
-      await tester.pump(_lead);
+      await tester.pump();
       await tester.pump(_ms(_beat.inMilliseconds * 0.5));
       expect(tester.takeException(), isNull);
       expect(landingRing(), findsNothing);
@@ -304,9 +303,9 @@ void main() {
     testWidgets('draws nothing under reduced motion', (tester) async {
       await tester.pumpWidget(host(0, reduce: true));
       await tester.pumpWidget(host(1, reduce: true));
-      await tester.pump(_lead);
+      await tester.pump();
       await tester.pump(_ms(_beat.inMilliseconds * 0.5));
-      expect(find.byType(NuLifeChip), findsNothing);
+      expect(find.byKey(const ValueKey('level-up-new-star')), findsNothing);
       await tester.pump(_beat);
     });
   });
@@ -362,16 +361,20 @@ void main() {
         await tester.pump();
         expect(find.byType(NuLifeGainFlight), findsOneWidget);
         await tester.pumpWidget(_wrap(regular(1)));
+        await tester.pump();
+        await tester.pump(_ms(100));
+        expect(find.byKey(const ValueKey('level-up-new-star')), findsOneWidget,
+            reason: 'star animates immediately, before the beat lead-in');
+        expect(find.text('LEVEL 4'), findsNothing);
         await tester.pump(_lead);
         await tester.pump(_ms(_beat.inMilliseconds * 0.5));
         expect(find.text('LEVEL 4'), findsOneWidget);
         expect(find.text('+1 DIGIT'), findsNothing);
         expect(find.text('+1 digit'), findsOneWidget);
-        expect(find.byType(NuLifeChip), findsOneWidget);
         expect(tester.takeException(), isNull);
         await drain(tester);
         expect(find.text('LEVEL 4'), findsNothing);
-        expect(find.byType(NuLifeChip), findsNothing);
+        expect(find.byKey(const ValueKey('level-up-new-star')), findsNothing);
       });
 
       testWidgets('Pick Right $size: compact beat clear of cards and keys',
@@ -384,7 +387,7 @@ void main() {
         await tester.pump(_ms(_motion.feedback.inMilliseconds * 0.5));
         expect(find.text('LEVEL 4'), findsOneWidget);
         expect(find.text('+1 digit'), findsNothing);
-        expect(find.byType(NuLifeChip), findsNothing);
+        expect(find.byKey(const ValueKey('level-up-new-star')), findsNothing);
 
         final clip = tester.getRect(find.descendant(
             of: find.byType(NuLevelUpBeat), matching: find.byType(ClipOval)));
