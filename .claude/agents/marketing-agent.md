@@ -51,6 +51,11 @@ decision (a review-decision invocation), skip both section 1 and 2 and go straig
    *specific pitch* (and close variants of it) — it does not blacklist the whole feature/screen.
    A different, genuinely distinct idea about the same feature is still fair game later. Also
    never re-propose something already `done`.
+   **Minimalism principle (applies to every idea, motion/UI ones especially):** pitch the
+   smallest on-screen change that delivers the value. Things appear where they belong — never
+   spawn in the middle of the screen and travel to their destination — and use one motion, one
+   place, one beat. Fewer simultaneous elements, no decorative flourishes, no extra overlays or
+   screens when an in-place change will do. State this in the report's implementation sketch.
 5. **If the idea has a concrete visual surface to show, get a Figma draft.** This is a judgment
    call per idea, not tied to category — most ideas (new mechanic or polish alike) touch *some*
    screen; skip this only for the rare idea that's genuinely backend/logic-only with nothing to

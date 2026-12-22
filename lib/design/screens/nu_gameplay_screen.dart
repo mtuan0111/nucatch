@@ -99,7 +99,7 @@ class NuGameplayScreen extends StatefulWidget {
 
   /// Level-Up Moment (`.agents/specs/level-up-moment-ui-spec.md`) — bumps
   /// (any change) when a correct answer raises the level: plays one
-  /// [NuLevelUpBeat] over the ring (Regular also flies a "+1" life chip to
+  /// [NuLevelUpBeat] over the ring (Regular also pops the new life star on
   /// the HUD lives row via [NuLifeGainFlight]) and announces the localized
   /// "Level {n}" to screen readers after the beat's lead-in. Set
   /// [levelUpLevel] (the NEW level) in the same build as the bump. 0 never
@@ -250,10 +250,9 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   NuEmotionBurstPreset _emotionPreset = NuEmotionPresets.perfect;
   String _emotionWord = '';
 
-  /// Level-Up Moment: the ring-centre box the life chip flies from, the
-  /// fallback lives-row key (when [NuGameplayScreen.starsKey] is not a
-  /// `GlobalKey`), and the pending screen-reader announcement.
-  final GlobalKey _ringOriginKey = GlobalKey();
+  /// Level-Up Moment: the fallback lives-row key (when
+  /// [NuGameplayScreen.starsKey] is not a `GlobalKey`) and the pending
+  /// screen-reader announcement.
   final GlobalKey _fallbackLivesKey = GlobalKey();
   Timer? _levelUpAnnounce;
 
@@ -382,7 +381,6 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
       digitHint: compact ? null : t.levelUpDigitHint,
       ringSize: sizes.ringSize,
       compact: compact,
-      showLifeChip: !compact,
     );
   }
 
@@ -482,13 +480,12 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
                       ? _buildPortrait(context, t, sizes, layout)
                       : _buildLandscape(context, t, sizes, layout)),
             ),
-            // Level-Up Moment "+1" life chip (Regular only — Pick Right has
+            // Level-Up Moment new-life star (Regular only — Pick Right has
             // no lives row): outside the ring slot's clip, under the dialog.
             if (!widget.isPickRightMode)
               Positioned.fill(
                 child: NuLifeGainFlight(
                   playToken: widget.levelUpToken,
-                  originKey: _ringOriginKey,
                   livesKey: _livesKey,
                   livesCount: widget.stars ?? 0,
                   ringSize: sizes.ringSize,
@@ -568,7 +565,6 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: SizedBox.square(
-                  key: _ringOriginKey,
                   dimension: sizes.ringSize,
                   child: OverflowBox(
                     minWidth: canvas,

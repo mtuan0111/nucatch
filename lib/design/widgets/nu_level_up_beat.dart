@@ -48,9 +48,8 @@ const double _kScrimAlpha = 0.60;
 
 const Offset _kReduceLabelCentre = Offset(0.50, 0.50);
 const Offset _kReduceHintCentre = Offset(0.50, 0.64);
-const Offset _kReduceChipCentre = Offset(0.50, 0.78);
 
-// --- Typography shared by label / hint / chip -------------------------------
+// --- Typography shared by label / hint -------------------------------
 
 /// Letter spacing as a fraction of the font size.
 const double _kLetterSpacing = 0.04;
@@ -85,27 +84,18 @@ const NuBeatKeys _kHintOpacity = [
 
 const NuBeatKeys _kReduceOpacity = [(0, 0), (0.25, 1), (0.70, 1), (1, 0)];
 
-// --- "+1" life chip -----------------------------------------------------------
+// --- New life star (Level-Up Moment) -------------------------------------
 
-const double _kChipHeight = 0.13;
-const double _kChipIcon = 0.09;
-const double _kChipFont = 0.085;
-const double _kChipPadX = 0.045;
-const double _kChipGlowBlur = 0.10;
+/// Glow blur of the animated star, × its size.
+const double _kStarGlowBlur = 0.5;
 
-/// Chip spawn offset from the ring centre (right of the label), × `R`.
-const Offset _kChipSpawn = Offset(0.30, 0.16);
-
-/// Flight phases (flight-local `t`).
-const double _kChipPopEnd = 0.28;
-const double _kChipFadeInEnd = 0.12;
-const double _kChipFlyEnd = 0.78;
-const double _kChipFadeEnd = 0.88;
-const double _kChipScaleFrom = 0.6;
-const double _kChipScaleLanding = 0.7;
-
-/// Bezier control point lift toward the screen top, × `R`.
-const double _kFlightArc = 0.25;
+/// Star phases (local `t`): the new star pops in place, holds, then the
+/// overlay fades while the landing ring expands.
+const double _kStarPopEnd = 0.28;
+const double _kStarFadeInEnd = 0.12;
+const double _kStarHoldEnd = 0.62;
+const double _kStarFadeEnd = 0.80;
+const double _kStarScaleFrom = 0.3;
 
 /// Landing highlight: ring stroke (× star size), ring diameter range,
 /// ring peak alpha, glow disc diameter.
@@ -121,7 +111,7 @@ const double _kStarsGapDivisor = 7;
 // --- Curves: `NuMotion` has no burst-curve slot — same accepted precedent as
 // `nu_combo_burst.dart` (spec §6).
 const Curve _kPopCurve = Curves.easeOut;
-const Curve _kFlightCurve = Curves.easeInOutCubic;
+const Curve _kStarPopCurve = Curves.easeOutBack;
 
 /// Level-Up Moment (idea 2026-12-16-01, spec
 /// `.agents/specs/level-up-moment-ui-spec.md`) — the in-ring beat: the
@@ -130,7 +120,7 @@ const Curve _kFlightCurve = Curves.easeInOutCubic;
 /// "+1 digit" hint.
 ///
 /// Purely presentational: plays once each time [playToken] changes (never on
-/// mount), latching [label]/[digitHint]/[compact]/[showLifeChip]/reduce
+/// mount), latching [label]/[digitHint]/[compact]/reduce
 /// motion at that moment. Regular waits a `NuMotion.reward` lead-in (so any
 /// Combo Word Burst clears first) and runs `NuMotion.levelUpBeat`; [compact]
 /// (Pick Right) starts immediately and runs `NuMotion.feedback`, clipped to
@@ -151,11 +141,8 @@ class NuLevelUpBeat extends StatefulWidget {
   /// Ring diameter the beat is sized from (`NuSizes.ringSize`).
   final double ringSize;
 
-  /// Pick Right reduced variant (inside the ring circle, no hint/chip).
+  /// Pick Right reduced variant (inside the ring circle, no hint).
   final bool compact;
-
-  /// Reduced motion only: draw a static "+1" life chip (Regular).
-  final bool showLifeChip;
 
   const NuLevelUpBeat({
     super.key,
@@ -164,7 +151,6 @@ class NuLevelUpBeat extends StatefulWidget {
     this.digitHint,
     required this.ringSize,
     this.compact = false,
-    this.showLifeChip = false,
   });
 
   /// Lead-in before the beat shows: `reward` in Regular, none in compact.
@@ -199,7 +185,6 @@ class _NuLevelUpBeatState extends State<NuLevelUpBeat>
   String? _hint;
   bool _compact = false;
   bool _reduce = false;
-  bool _showChip = false;
 
   @override
   void initState() {
@@ -225,7 +210,6 @@ class _NuLevelUpBeatState extends State<NuLevelUpBeat>
     _compact = widget.compact;
     _hint = _compact ? null : widget.digitHint;
     _reduce = MediaQuery.disableAnimationsOf(context);
-    _showChip = widget.showLifeChip && !_compact;
     final motion = Theme.of(context).extension<NuMotion>()!;
     _controller.duration = NuLevelUpBeat.durationFor(motion,
         compact: _compact, reduceMotion: _reduce);
@@ -349,14 +333,6 @@ class _NuLevelUpBeatState extends State<NuLevelUpBeat>
           Offset(_kReduceHintCentre.dx * r, _kReduceHintCentre.dy * r),
           Opacity(opacity: opacity, child: _hintRow(theme)),
         ),
-      if (_showChip)
-        nuCentredAt(
-          Offset(_kReduceChipCentre.dx * r, _kReduceChipCentre.dy * r),
-          Opacity(
-            opacity: opacity,
-            child: NuLifeChip(ringSize: r),
-          ),
-        ),
     ];
   }
 
@@ -417,72 +393,23 @@ class _NuLevelUpBeatState extends State<NuLevelUpBeat>
   }
 }
 
-/// The "+1" life chip (spec §3): a gold pill with a star and "+1", content
-/// colour picked against the gold fill (rule R18). Shared by
-/// [NuLevelUpBeat]'s reduced-motion static chip and [NuLifeGainFlight].
-class NuLifeChip extends StatelessWidget {
-  final double ringSize;
-
-  const NuLifeChip({super.key, required this.ringSize});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).extension<NuTheme>()!;
-    final r = ringSize;
-    final h = _kChipHeight * r;
-    final content =
-        ThemeData.estimateBrightnessForColor(theme.gold) == Brightness.light
-            ? theme.surfaceDim
-            : theme.onSurface;
-    final fs = _kChipFont * r;
-    return Container(
-      height: h,
-      padding: EdgeInsets.symmetric(horizontal: _kChipPadX * r),
-      decoration: BoxDecoration(
-        color: theme.gold,
-        borderRadius: BorderRadius.circular(h / 2),
-        boxShadow: [
-          BoxShadow(color: theme.glowGold, blurRadius: _kChipGlowBlur * r),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.star, size: _kChipIcon * r, color: content),
-          Text(
-            '+1',
-            maxLines: 1,
-            softWrap: false,
-            textScaler: TextScaler.noScaling,
-            style: theme.label.copyWith(
-              fontSize: fs,
-              fontWeight: FontWeight.w800,
-              color: content,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Level-Up Moment's "+1" life chip flying from the ring centre to the new
-/// star in the HUD lives row (spec §3, Regular only), ending in a gold
-/// landing ring + glow on that star. The life is already granted when this
-/// plays, so the chip explains the new star rather than delivering it.
+/// Level-Up Moment's new life star: the star the level-up just added to the
+/// HUD lives row (spec §3, Regular only) pops in place — a gold overlay star
+/// of the same size with an overshoot scale and glow — then a gold landing
+/// ring + glow expands from it. No "+1" text and no travel (minimal: one
+/// place, one motion). The life is already granted when this plays, so the
+/// animation draws attention to the star rather than delivering it.
 ///
 /// Mount as `Positioned.fill` in the screen's outer `Stack` (outside the
-/// ring slot's clip). Plays on [playToken] change after the same
-/// `NuMotion.reward` lead-in as [NuLevelUpBeat], for `NuMotion.levelUpBeat`;
-/// it latches both endpoints at the end of the lead-in from [originKey]
-/// (a box centred on the ring) and [livesKey] (the keyed `NuStars` row,
-/// destination slot `livesCount - 1`). A missing origin draws nothing; a
-/// missing lives row keeps the chip at its spawn point and fades it. Draws
-/// nothing under reduced motion (the beat shows a static chip instead).
-/// Root is `ExcludeSemantics` + `IgnorePointer`.
+/// ring slot's clip). Plays on [playToken] change with NO lead-in — the star
+/// is added to the HUD in that same build, so the animation starts the
+/// moment it appears — for `NuMotion.levelUpBeat`; it latches the
+/// destination right after that frame from [livesKey]
+/// (the keyed `NuStars` row, slot `livesCount - 1`). A missing lives row
+/// draws nothing; so does reduced motion. Root is `ExcludeSemantics` +
+/// `IgnorePointer`.
 class NuLifeGainFlight extends StatefulWidget {
   final int playToken;
-  final GlobalKey originKey;
   final GlobalKey livesKey;
 
   /// The NEW lives count; the destination is star index `livesCount - 1`.
@@ -492,7 +419,6 @@ class NuLifeGainFlight extends StatefulWidget {
   const NuLifeGainFlight({
     super.key,
     required this.playToken,
-    required this.originKey,
     required this.livesKey,
     required this.livesCount,
     required this.ringSize,
@@ -512,10 +438,9 @@ class NuLifeGainFlight extends StatefulWidget {
 class _NuLifeGainFlightState extends State<NuLifeGainFlight>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  Timer? _leadIn;
+  int _run = 0;
   bool _active = false;
 
-  Offset? _spawn;
   Offset? _dest;
 
   /// On-screen star size at the destination (includes any `FittedBox`).
@@ -540,14 +465,19 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
   }
 
   void _play() {
-    _leadIn?.cancel();
+    _run++;
     _controller.stop();
     if (_active) setState(() => _active = false);
     if (MediaQuery.disableAnimationsOf(context)) return;
     _livesCount = widget.livesCount;
     final motion = Theme.of(context).extension<NuMotion>()!;
     _controller.duration = motion.levelUpBeat;
-    _leadIn = Timer(NuLevelUpBeat.leadInFor(motion, compact: false), _start);
+    // No lead-in: the star is added to the HUD in this same build, so the
+    // animation starts with it (post-frame, once the row has laid out).
+    final run = _run;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (run == _run) _start();
+    });
   }
 
   RenderBox? _boxOf(BuildContext? ctx) {
@@ -559,30 +489,21 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
   void _start() {
     if (!mounted) return;
     final own = _boxOf(context);
-    final origin = _boxOf(widget.originKey.currentContext);
-    if (own == null || origin == null) return;
-    final ringCentre = own
-        .globalToLocal(origin.localToGlobal(origin.size.center(Offset.zero)));
-    _spawn = ringCentre +
-        Offset(
-            _kChipSpawn.dx * widget.ringSize, _kChipSpawn.dy * widget.ringSize);
-    _dest = null;
     final lives = _boxOf(widget.livesKey.currentContext);
-    if (lives != null && _livesCount > 0) {
-      final h = lives.size.height;
-      final slot = NuLifeGainFlight.starSlotCentre(_livesCount - 1, h);
-      _dest = own.globalToLocal(lives.localToGlobal(slot));
-      _starSize =
-          (lives.localToGlobal(Offset(0, h)) - lives.localToGlobal(Offset.zero))
-              .distance;
-    }
+    if (own == null || lives == null || _livesCount <= 0) return;
+    final h = lives.size.height;
+    final slot = NuLifeGainFlight.starSlotCentre(_livesCount - 1, h);
+    _dest = own.globalToLocal(lives.localToGlobal(slot));
+    _starSize =
+        (lives.localToGlobal(Offset(0, h)) - lives.localToGlobal(Offset.zero))
+            .distance;
     setState(() => _active = true);
     _controller.forward(from: 0);
   }
 
   @override
   void dispose() {
-    _leadIn?.cancel();
+    _run++;
     _controller.dispose();
     super.dispose();
   }
@@ -603,33 +524,20 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
 
   Widget _frame(BuildContext context) {
     final t = _controller.value;
-    final spawn = _spawn;
-    if (t <= 0 || t >= 1 || spawn == null) return const SizedBox.shrink();
-    final theme = Theme.of(context).extension<NuTheme>()!;
     final dest = _dest;
+    if (t <= 0 || t >= 1 || dest == null) return const SizedBox.shrink();
+    final theme = Theme.of(context).extension<NuTheme>()!;
 
-    // Chip position / scale / opacity.
-    var pos = spawn;
-    var scale = _kChipScaleFrom +
-        (1 - _kChipScaleFrom) * nuBeatPhase(t, 0, _kChipPopEnd, _kPopCurve);
-    if (dest != null && t > _kChipPopEnd) {
-      final u = nuBeatPhase(t, _kChipPopEnd, _kChipFlyEnd, _kFlightCurve);
-      final mid = Offset.lerp(spawn, dest, 0.5)!;
-      final control = mid - Offset(0, _kFlightArc * widget.ringSize);
-      final a = Offset.lerp(spawn, control, u)!;
-      final b = Offset.lerp(control, dest, u)!;
-      pos = Offset.lerp(a, b, u)!;
-      scale = 1 + (_kChipScaleLanding - 1) * u;
-    }
-    final fadeIn = (t / _kChipFadeInEnd).clamp(0.0, 1.0);
+    final scale = _kStarScaleFrom +
+        (1 - _kStarScaleFrom) * nuBeatPhase(t, 0, _kStarPopEnd, _kStarPopCurve);
+    final fadeIn = (t / _kStarFadeInEnd).clamp(0.0, 1.0);
     final fadeOut = 1 -
-        ((t - _kChipFlyEnd) / (_kChipFadeEnd - _kChipFlyEnd)).clamp(0.0, 1.0);
-    final chipOpacity = (fadeIn * fadeOut).clamp(0.0, 1.0);
+        ((t - _kStarHoldEnd) / (_kStarFadeEnd - _kStarHoldEnd)).clamp(0.0, 1.0);
+    final starOpacity = (fadeIn * fadeOut).clamp(0.0, 1.0);
 
-    // Landing highlight on the new star.
-    final landing = dest != null && t > _kChipFlyEnd
-        ? nuBeatPhase(t, _kChipFlyEnd, 1, _kPopCurve)
-        : null;
+    // Landing highlight on the new star, expanding as the star overlay fades.
+    final landing =
+        t > _kStarHoldEnd ? nuBeatPhase(t, _kStarHoldEnd, 1, _kPopCurve) : null;
 
     return SizedBox.expand(
       child: Stack(
@@ -637,7 +545,7 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
         children: [
           if (landing != null) ...[
             nuCentredAt(
-              dest!,
+              dest,
               Container(
                 width: _kLandingDisc * _starSize,
                 height: _kLandingDisc * _starSize,
@@ -668,14 +576,24 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
               ),
             ),
           ],
-          if (chipOpacity > 0)
+          if (starOpacity > 0)
             nuCentredAt(
-              pos,
+              dest,
               Opacity(
-                opacity: chipOpacity,
+                opacity: starOpacity,
                 child: Transform.scale(
                   scale: scale,
-                  child: NuLifeChip(ringSize: widget.ringSize),
+                  child: Icon(
+                    Icons.star,
+                    key: const ValueKey('level-up-new-star'),
+                    size: _starSize,
+                    color: theme.gold,
+                    shadows: [
+                      Shadow(
+                          color: theme.glowGold,
+                          blurRadius: _kStarGlowBlur * _starSize),
+                    ],
+                  ),
                 ),
               ),
             ),
