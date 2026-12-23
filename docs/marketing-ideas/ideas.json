@@ -575,5 +575,25 @@
         "note": "New Solo drill (digit-span working-memory test) built on the existing Regular loop. Starts at 3 digits, +1 digit per correct recall, two tries per length mapped onto lifeRemaining so two misses reach the existing game-over path unchanged; span = longest length recalled. New Difficulty.span appended at the END of the enum (TurnRecordedModel stores difficulty.index). No points, combo, word bursts or level-up beat in span; NuNewBestBeat reused when passing the best span. Best span stored locally in SharedPreferences only, never as a leaderboard record or in Firestore (older clients would mislabel index 5 as Easy). Difficulty.values loops (nu_home_screen_wired.dart:83, combat_bloc.dart:164) must skip span; Solo only, hidden in Combat host and tutorial. Screens: compact 'Memory test' Number Span card under Pick Right on Difficulty, Span HUD (Span N, two try pips, no score chip), span variant of Game Over (N digits, Best chip, soft '~7 for most adults' benchmark, lengths row). ~8 new ARB keys x 10 locales. Figma draft on Drafts page, section '2026-12-22 — Number Span' (575:2534; frames A 575:2535 Difficulty, B 575:2544 Span gameplay, C 575:2549 Result; hand-built card/pips/rows, 7-digit ring fit untested, post-fix state not re-screenshotted). Also considered: keypad layout option (phone vs calculator) + left-handed swap, 60-second Sprint mode (7th time), New Year 2027 event (window too short), rewarded-ad Second Wind continue, global percentile brag."
       }
     ]
+  },
+  {
+    "id": "2026-12-23-01",
+    "date": "2026-12-23",
+    "title": "Combat Lobby in Place — the room code you match, ready checks that flip where they stand, no pop-ups",
+    "status": "pending",
+    "priority": 0,
+    "docPath": "docs/marketing-ideas/reports/2026-12-23-01-combat-lobby-in-place.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": null,
+    "release": null,
+    "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=580-1810",
+    "history": [
+      {
+        "at": "2026-12-23T05:00:00+07:00",
+        "event": "created",
+        "note": "Existing-feature polish + localization/design-system fix on the Combat BLE lobby (Host Room, Join Room). Today: Join Room rows show the raw BLE name (nu_join_room_screen_wired.dart:204 passes device.name, e.g. 'Nucatch-4821'; the prefix is only stripped at connect time, line 157) while the host shows NuRoomCode tiles; the host's join request is a plain Material AlertDialog with hardcoded English ('Connection Request' / 'Player $endpointName wants to join. Accept?' / Reject / Accept, nu_host_room_screen_wired.dart:134-157); CombatDialogs still uses pre-Teal-Glow AlertTemplate chrome for the 'Opponent Ready!/Host Ready!' OK-modal and the 2 s 'Both Players Ready!' blocking modal; error toasts show raw exceptions in English ('Failed to connect: $e' etc.). Proposal (minimalism: in place, one motion, no overlays): host rows show the code as a compact NuRoomCode row; the join request renders in the Opponent slot with Accept/Decline calling the same accept/rejectConnection; the opponent-ready and both-ready modals are removed, the ready circle flip is the one motion beat and the status line carries the text; the 2 s hold before _startGameAndNavigate is kept as a plain delay; friendly localized error lines; ~8-10 ARB keys x 10 locales. No BLE protocol, RoomState, navigation, Combat rule or backend change; no overlap with Practice Rival / Living Mode Cards (Combat Mode screen). Figma draft on Drafts page, section '2026-12-23 — Combat Lobby in Place' (580:1810; frames A 580:1812, B 580:1857, C 580:1918, D 580:1970; ready panel/code tiles/request slot hand-built, portrait only). Also considered: keypad layout option + left-handed swap, 'Ready for Medium?' adaptive nudge, Game Over count-up choreography (3rd time), 60-second Sprint mode (8th time, proposed to retire from runner-up lists)."
+      }
+    ]
   }
 ]

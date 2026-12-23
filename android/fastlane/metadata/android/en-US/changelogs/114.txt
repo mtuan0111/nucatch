@@ -1,0 +1,1 @@
+• When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.

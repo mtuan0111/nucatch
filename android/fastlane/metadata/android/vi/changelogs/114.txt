@@ -1,0 +1,1 @@
+• Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số.
