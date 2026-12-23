@@ -1,3 +1,54 @@
+## Released on: 23/12/2026 (1)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 114          | 1                 | 2.8.25  |
+| iOS      | 113          | 1                 | 2.8.26  |
+
+### Release note:
+- iOS-only re-cut of the **Level-Up Moment** fix: the new life star animates in place on the HUD the moment it appears; the "+1" chip and the flight from the ring are gone (`lib/design/widgets/nu_level_up_beat.dart`, `lib/design/screens/nu_gameplay_screen.dart`). Android stays at 2.8.25 (114).
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.25 - 114 / 2.8.26 - 113 _ Level-Up Moment: the new life star now animates in place on the HUD the moment it appears (no +1 chip, no flight from the ring) `
+
+#### Brief for Store's new update:
+
+_ When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.
+_ Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.25.1 --build-number=114 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.26 --build-number=113.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.25 --build-number=114 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.26 --build-number=113 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.25.1 build_number:114)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.26 build_number:113.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.25 build_number:114 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.26 build_number:113 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 22/12/2026 (1)
 ### Version:
 | Platform | Build Number | Test Build Number | Version |
