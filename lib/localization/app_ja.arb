@@ -851,5 +851,15 @@
   "bestRunAhead": "+{points}",
   "newBestLabel": "ベスト更新",
   "bestRunSemantics": "ベスト {score}、{percent}パーセント",
-  "bestRunAheadSemantics": "自己ベストを{points}上回っています"
+  "bestRunAheadSemantics": "自己ベストを{points}上回っています",
+  "themeChristmasNewYear": "クリスマス＆新年",
+  "themeLunarNewYear": "旧正月",
+  "themeGalleryTitle": "テーマ",
+  "themeGallerySeasonal": "季節限定",
+  "themeStatusInSeason": "開催中",
+  "themeApply": "適用",
+  "themeGalleryBack": "戻る",
+  "themeSeasonBanner": "{season}は{date}まで開催中です。好きなテーマを選べます。選んだテーマは次のシーズンまで保たれます。",
+  "themeCardSelected": "{theme}テーマ、選択中",
+  "themeCardNotSelected": "{theme}テーマ、未選択"
 }

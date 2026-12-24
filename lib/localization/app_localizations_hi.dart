@@ -1135,4 +1135,43 @@ class AppLocalizationsHi extends AppLocalizations {
 
     return 'आपके सर्वश्रेष्ठ से $pointsString आगे';
   }
+
+  @override
+  String get themeChristmasNewYear => 'क्रिसमस और नव वर्ष';
+
+  @override
+  String get themeLunarNewYear => 'चंद्र नव वर्ष';
+
+  @override
+  String get themeGalleryTitle => 'थीम';
+
+  @override
+  String get themeGallerySeasonal => 'मौसमी';
+
+  @override
+  String get themeStatusInSeason => 'अभी चालू';
+
+  @override
+  String get themeApply => 'लागू करें';
+
+  @override
+  String get themeGalleryBack => 'वापस';
+
+  @override
+  String themeSeasonBanner(String season, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$season $dateString तक चालू है। कोई भी लुक चुनें; आपका चुनाव अगले सीज़न तक बना रहेगा।';
+  }
+
+  @override
+  String themeCardSelected(String theme) {
+    return '$theme थीम, चयनित';
+  }
+
+  @override
+  String themeCardNotSelected(String theme) {
+    return '$theme थीम, चयनित नहीं';
+  }
 }

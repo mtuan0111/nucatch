@@ -112,4 +112,115 @@ void main() {
     expect(NuThemeRegistry.isImplemented(NuThemeId.christmasNewYear), isTrue);
     expect(NuThemeRegistry.isImplemented(NuThemeId.lunarNewYear), isTrue);
   });
+
+  group('per-season opt-out', () {
+    const optOutKey = NuThemeCubit.seasonalOptOutKey;
+
+    Future<NuThemeCubit> start(SharedPreferences prefs, DateTime now) async {
+      final cubit = NuThemeCubit();
+      await cubit.initialize(prefs, now: () => now);
+      return cubit;
+    }
+
+    test('picking a non-seasonal theme inside a window writes the opt-out',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final cubit = await start(prefs, DateTime(2026, 12, 24));
+      expect(cubit.state, NuThemeId.christmasNewYear);
+
+      cubit.setTheme(NuThemeId.neonArcade);
+      expect(cubit.state, NuThemeId.neonArcade);
+      expect(prefs.getString('nu_theme_id'), NuThemeId.neonArcade.name);
+      expect(prefs.getString(optOutKey), 'christmasNewYear-2026-12-25');
+      await cubit.close();
+    });
+
+    test('the opt-out is respected on the next cold start in the same season',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final first = await start(prefs, DateTime(2026, 12, 24));
+      first.setTheme(NuThemeId.cosmic);
+      await first.close();
+
+      for (final day in [
+        DateTime(2026, 12, 26),
+        DateTime(2027, 1, 1), // last day of the Christmas window
+      ]) {
+        final next = await start(prefs, day);
+        expect(next.state, NuThemeId.cosmic, reason: '$day');
+        await next.close();
+      }
+    });
+
+    test('the opt-out is ignored for a different / the next season occurrence',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final first = await start(prefs, DateTime(2026, 12, 24));
+      first.setTheme(NuThemeId.cosmic);
+      await first.close();
+
+      // Jan 2 2027: Lunar New Year 2027's window -> a new season wins.
+      final lunar = await start(prefs, DateTime(2027, 1, 2));
+      expect(lunar.state, NuThemeId.lunarNewYear);
+      await lunar.close();
+
+      // Christmas 2027: same theme, but a new occurrence -> seasonal wins.
+      final nextChristmas = await start(prefs, DateTime(2027, 12, 20));
+      expect(nextChristmas.state, NuThemeId.christmasNewYear);
+      await nextChristmas.close();
+
+      // Outside every window the saved pick still resumes.
+      final summer = await start(prefs, DateTime(2027, 6, 15));
+      expect(summer.state, NuThemeId.cosmic);
+      await summer.close();
+    });
+
+    test('picking the active seasonal theme clears the opt-out', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final cubit = await start(prefs, DateTime(2026, 12, 24));
+      cubit.setTheme(NuThemeId.holoHud);
+      expect(prefs.getString(optOutKey), isNotNull);
+
+      cubit.setTheme(NuThemeId.christmasNewYear);
+      expect(prefs.containsKey(optOutKey), isFalse);
+      await cubit.close();
+
+      final next = await start(prefs, DateTime(2026, 12, 28));
+      expect(next.state, NuThemeId.christmasNewYear);
+      await next.close();
+    });
+
+    test('a pick outside every window never touches the opt-out key', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final cubit = await start(prefs, DateTime(2027, 6, 15));
+      cubit.setTheme(NuThemeId.boldSwiss);
+      expect(prefs.containsKey(optOutKey), isFalse);
+      await cubit.close();
+
+      SharedPreferences.setMockInitialValues(
+          {optOutKey: 'christmasNewYear-2026-12-25'});
+      final prefs2 = await SharedPreferences.getInstance();
+      final cubit2 = await start(prefs2, DateTime(2027, 6, 15));
+      cubit2.setTheme(NuThemeId.clayToy);
+      expect(prefs2.getString(optOutKey), 'christmasNewYear-2026-12-25');
+      await cubit2.close();
+    });
+
+    test('a stale opt-out from another occurrence does not suppress the season',
+        () async {
+      SharedPreferences.setMockInitialValues({
+        'nu_theme_id': NuThemeId.neonArcade.name,
+        optOutKey: 'christmasNewYear-2025-12-25',
+      });
+      final cubit = await start(
+          await SharedPreferences.getInstance(), DateTime(2026, 12, 24));
+      expect(cubit.state, NuThemeId.christmasNewYear);
+      await cubit.close();
+    });
+  });
 }

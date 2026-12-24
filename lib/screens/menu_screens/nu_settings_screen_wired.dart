@@ -8,6 +8,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
     as tlre;
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/const.dart' show kEnableAccountSignIn, lang;
+import 'package:nucatch/screens/menu_screens/nu_theme_gallery_screen_wired.dart';
 import 'package:nucatch/widgets/account_setting_row.dart';
 
 /// Wires the Teal Glow redesign's [NuSettingsScreen] to this app's real
@@ -82,32 +83,9 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
           for (final entry in languages.entries) entry.value: entry.key,
         };
 
-        // Theme mapping — labels come from AppLocalizations, not hardcoded.
-        final themeIdToLabel = {
-          NuThemeId.tealGlow: t.themeTealGlow,
-          NuThemeId.neonArcade: t.themeNeonArcade,
-          NuThemeId.clayToy: t.themeClayToy,
-          NuThemeId.cosmic: t.themeCosmic,
-          NuThemeId.retroPixel: t.themeRetroPixel,
-          NuThemeId.boldSwiss: t.themeBoldSwiss,
-          NuThemeId.doodleNotebook: t.themeDoodleNotebook,
-          NuThemeId.holoHud: t.themeHoloHud,
-          NuThemeId.christmasNewYear: "Christmas & New year",
-          NuThemeId.lunarNewYear: "Lunar new year",
-        };
-        final implementedWithLabels = NuThemeRegistry.implemented
-            .where((id) => themeIdToLabel.containsKey(id))
-            .toList();
-        final themeLabels =
-            implementedWithLabels.map((id) => themeIdToLabel[id]!).toList();
-        final labelToThemeId = {
-          for (final id in implementedWithLabels) themeIdToLabel[id]!: id,
-        };
-
         return BlocBuilder<NuThemeCubit, NuThemeId>(
           builder: (context, currentTheme) {
-            final currentThemeLabel =
-                themeIdToLabel[currentTheme] ?? t.themeTealGlow;
+            final currentThemeLabel = nuThemeLabel(t, currentTheme);
 
             return NuSettingsScreen(
               onBack: () => context.read<MenuBloc>().add(ShowMenu()),
@@ -134,12 +112,13 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                 final code = labelToCode[label];
                 if (code != null) settingBloc.add(ChangedLocale(locale: code));
               },
-              themeLabel: currentThemeLabel,
-              themeOptions: themeLabels,
-              onThemeLabelChanged: (label) {
-                final id = labelToThemeId[label];
-                if (id != null) context.read<NuThemeCubit>().setTheme(id);
-              },
+              currentThemeId: currentTheme,
+              currentThemeLabel: currentThemeLabel,
+              onOpenThemeGallery: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const NuThemeGalleryScreenWired(),
+                ),
+              ),
               extraFields: [
                 if (kEnableAccountSignIn)
                   BlocBuilder<UserBloc, UserState>(

@@ -848,5 +848,15 @@
   "bestRunAhead": "+{points}",
   "newBestLabel": "新纪录",
   "bestRunSemantics": "最佳 {score}，百分之{percent}",
-  "bestRunAheadSemantics": "领先你的最佳成绩 {points}"
+  "bestRunAheadSemantics": "领先你的最佳成绩 {points}",
+  "themeChristmasNewYear": "圣诞与新年",
+  "themeLunarNewYear": "农历新年",
+  "themeGalleryTitle": "主题",
+  "themeGallerySeasonal": "季节限定",
+  "themeStatusInSeason": "进行中",
+  "themeApply": "应用",
+  "themeGalleryBack": "返回",
+  "themeSeasonBanner": "{season}将持续到{date}。可随意选择任意主题；你的选择会保留到下一个季节。",
+  "themeCardSelected": "{theme}主题，已选择",
+  "themeCardNotSelected": "{theme}主题，未选择"
 }

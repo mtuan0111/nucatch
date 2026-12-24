@@ -848,5 +848,15 @@
   "bestRunAhead": "+{points}",
   "newBestLabel": "Neuer Rekord",
   "bestRunSemantics": "Beste {score}, {percent} Prozent",
-  "bestRunAheadSemantics": "{points} vor deiner Bestleistung"
+  "bestRunAheadSemantics": "{points} vor deiner Bestleistung",
+  "themeChristmasNewYear": "Weihnachten & Neujahr",
+  "themeLunarNewYear": "Mondneujahr",
+  "themeGalleryTitle": "Designs",
+  "themeGallerySeasonal": "Saisonal",
+  "themeStatusInSeason": "Läuft gerade",
+  "themeApply": "Übernehmen",
+  "themeGalleryBack": "Zurück",
+  "themeSeasonBanner": "{season} läuft bis {date}. Wähle jedes beliebige Design; deine Wahl bleibt bis zur nächsten Saison bestehen.",
+  "themeCardSelected": "Design {theme}, ausgewählt",
+  "themeCardNotSelected": "Design {theme}, nicht ausgewählt"
 }

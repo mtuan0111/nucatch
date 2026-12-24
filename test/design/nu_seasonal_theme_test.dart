@@ -136,4 +136,50 @@ void main() {
           NuThemeId.christmasNewYear);
     });
   });
+
+  group('resolveSeasonalWindow', () {
+    test('Christmas 2026 season: event Dec 25, inclusive end Jan 1 2027', () {
+      final window = resolveSeasonalWindow(DateTime(2026, 12, 24));
+      expect(window, isNotNull);
+      expect(window!.theme, NuThemeId.christmasNewYear);
+      expect(window.eventDate, DateTime(2026, 12, 25));
+      expect(window.end, DateTime(2027, 1, 1));
+    });
+
+    test('the window start and last day both report the same occurrence', () {
+      final first = resolveSeasonalWindow(DateTime(2026, 11, 15));
+      final last = resolveSeasonalWindow(DateTime(2027, 1, 1));
+      expect(first, isNotNull);
+      expect(first, last);
+      expect(last!.end, DateTime(2027, 1, 1));
+    });
+
+    test('Lunar New Year 2027 window: event Feb 6, end Feb 13', () {
+      final window = resolveSeasonalWindow(DateTime(2027, 1, 2));
+      expect(window, isNotNull);
+      expect(window!.theme, NuThemeId.lunarNewYear);
+      expect(window.eventDate, DateTime(2027, 2, 6));
+      expect(window.end, DateTime(2027, 2, 13));
+    });
+
+    test('null outside every window', () {
+      expect(resolveSeasonalWindow(DateTime(2027, 6, 15)), isNull);
+      expect(resolveSeasonalWindow(DateTime(2026, 11, 14)), isNull);
+    });
+
+    test('resolveSeasonalTheme agrees with the window for every day of a year',
+        () {
+      for (var d = DateTime(2026, 6, 1);
+          d.isBefore(DateTime(2027, 6, 1));
+          d = DateTime(d.year, d.month, d.day + 1)) {
+        expect(resolveSeasonalTheme(d), resolveSeasonalWindow(d)?.theme,
+            reason: '$d');
+      }
+    });
+
+    test('nuSeasonalThemeIds lists both seasonal themes', () {
+      expect(nuSeasonalThemeIds,
+          [NuThemeId.christmasNewYear, NuThemeId.lunarNewYear]);
+    });
+  });
 }

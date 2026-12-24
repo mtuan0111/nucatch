@@ -1,14 +1,21 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
+import '../theme/nu_motion.dart';
+import '../theme/nu_theme.dart';
+import '../theme/nu_theme_id.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_dropdown.dart';
 import '../widgets/nu_panel.dart';
+import '../widgets/nu_pressable.dart';
 import '../widgets/nu_screen_header.dart';
 import '../widgets/nu_secondary_button.dart';
 import '../widgets/nu_slider.dart';
 import '../widgets/nu_text_field.dart';
+import '../widgets/nu_theme_swatch_dots.dart';
 import '../widgets/nu_toggle.dart';
 
 /// Settings — not in the original reference sheets (`design/
@@ -57,11 +64,15 @@ class NuSettingsScreen extends StatelessWidget {
   final List<String> localeOptions;
   final ValueChanged<String>? onLocaleLabelChanged;
 
-  /// Display label of the current theme (not the enum name) — [NuDropdown]
-  /// shows/selects by label; the wired adapter maps label <-> theme id.
-  final String themeLabel;
-  final List<String> themeOptions;
-  final ValueChanged<String>? onThemeLabelChanged;
+  /// The current theme — drives the Theme row's swatch dots (a catalog
+  /// read via `NuThemeRegistry`, not app state).
+  final NuThemeId currentThemeId;
+
+  /// Localized display name of [currentThemeId], resolved by the caller.
+  final String currentThemeLabel;
+
+  /// Tapping the Theme row — the wired adapter opens the theme gallery.
+  final VoidCallback? onOpenThemeGallery;
 
   final List<Widget> extraFields;
 
@@ -83,9 +94,9 @@ class NuSettingsScreen extends StatelessWidget {
     this.localeLabel = 'English',
     this.localeOptions = const ['English'],
     this.onLocaleLabelChanged,
-    this.themeLabel = 'Teal Glow',
-    this.themeOptions = const ['Teal Glow'],
-    this.onThemeLabelChanged,
+    this.currentThemeId = NuThemeId.tealGlow,
+    this.currentThemeLabel = 'Teal Glow',
+    this.onOpenThemeGallery,
     this.extraFields = const [],
   });
 
@@ -119,10 +130,11 @@ class NuSettingsScreen extends StatelessWidget {
       NuPanel(
         icon: Icons.palette,
         label: t.theme,
-        child: NuDropdown(
-          value: themeLabel,
-          options: themeOptions,
-          onChanged: onThemeLabelChanged,
+        child: _NuThemeRow(
+          themeId: currentThemeId,
+          label: currentThemeLabel,
+          semanticsLabel: '${t.theme}: $currentThemeLabel',
+          onTap: onOpenThemeGallery,
         ),
       ),
       NuPanel(
@@ -233,6 +245,82 @@ class NuRestartTourField extends StatelessWidget {
           label: t.tourRestartFromSettings,
           icon: Icons.play_arrow,
           onPressed: onPressed,
+        ),
+      ),
+    );
+  }
+}
+
+/// The Settings Theme row (`.agents/specs/theme-gallery-ui-spec.md` §2.2):
+/// the current theme's name, its [NuThemeSwatchDots] and a chevron, as one
+/// full-width tap target that opens the theme gallery. Press feedback is
+/// [NuPressable]'s `pressT` (rule R17) rendered as an opacity dip to 0.7.
+class _NuThemeRow extends StatefulWidget {
+  final NuThemeId themeId;
+  final String label;
+  final String semanticsLabel;
+  final VoidCallback? onTap;
+
+  const _NuThemeRow({
+    required this.themeId,
+    required this.label,
+    required this.semanticsLabel,
+    this.onTap,
+  });
+
+  @override
+  State<_NuThemeRow> createState() => _NuThemeRowState();
+}
+
+class _NuThemeRowState extends State<_NuThemeRow>
+    with SingleTickerProviderStateMixin, NuPressable {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).extension<NuTheme>()!;
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    final sizes = NuSizes.resolve(context);
+    final enabled = widget.onTap != null;
+
+    return Semantics(
+      button: true,
+      label: widget.semanticsLabel,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: enabled ? (_) => handlePressDown() : null,
+        onTapUp: enabled ? (_) => handlePressEnd() : null,
+        onTapCancel: enabled ? handlePressEnd : null,
+        onTap: widget.onTap,
+        child: AnimatedBuilder(
+          animation: pressController,
+          builder: (context, child) => Opacity(
+            opacity: lerpDouble(1, 0.7, motion.pressCurve.transform(pressT))!,
+            child: child,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: sizes.touch),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.label,
+                    style: theme.body.copyWith(color: theme.onSurface),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                ExcludeSemantics(
+                  child: NuThemeSwatchDots(themeId: widget.themeId),
+                ),
+                const SizedBox(width: 12),
+                Icon(
+                  Icons.chevron_right,
+                  size: 24,
+                  color: theme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

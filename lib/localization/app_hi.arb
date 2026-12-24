@@ -848,5 +848,15 @@
   "bestRunAhead": "+{points}",
   "newBestLabel": "नया रिकॉर्ड",
   "bestRunSemantics": "सर्वश्रेष्ठ {score}, {percent} प्रतिशत",
-  "bestRunAheadSemantics": "आपके सर्वश्रेष्ठ से {points} आगे"
+  "bestRunAheadSemantics": "आपके सर्वश्रेष्ठ से {points} आगे",
+  "themeChristmasNewYear": "क्रिसमस और नव वर्ष",
+  "themeLunarNewYear": "चंद्र नव वर्ष",
+  "themeGalleryTitle": "थीम",
+  "themeGallerySeasonal": "मौसमी",
+  "themeStatusInSeason": "अभी चालू",
+  "themeApply": "लागू करें",
+  "themeGalleryBack": "वापस",
+  "themeSeasonBanner": "{season} {date} तक चालू है। कोई भी लुक चुनें; आपका चुनाव अगले सीज़न तक बना रहेगा।",
+  "themeCardSelected": "{theme} थीम, चयनित",
+  "themeCardNotSelected": "{theme} थीम, चयनित नहीं"
 }

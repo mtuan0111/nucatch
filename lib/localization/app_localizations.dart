@@ -2065,6 +2065,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ahead of your best by {points}'**
   String bestRunAheadSemantics(int points);
+
+  /// Theme name: Christmas & New Year seasonal theme
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas & New Year'**
+  String get themeChristmasNewYear;
+
+  /// Theme name: Lunar New Year seasonal theme
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar New Year'**
+  String get themeLunarNewYear;
+
+  /// Theme gallery screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Themes'**
+  String get themeGalleryTitle;
+
+  /// Theme gallery: label of the seasonal themes group
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal'**
+  String get themeGallerySeasonal;
+
+  /// Theme gallery: chip on a seasonal theme whose event window is open today
+  ///
+  /// In en, this message translates to:
+  /// **'In season'**
+  String get themeStatusInSeason;
+
+  /// Theme gallery preview: button that switches the app to the previewed theme
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get themeApply;
+
+  /// Theme gallery preview: link that returns to the grid
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get themeGalleryBack;
+
+  /// Theme gallery banner while a seasonal event window is open
+  ///
+  /// In en, this message translates to:
+  /// **'{season} is on until {date}. Pick any look you like; your choice stays until the next season.'**
+  String themeSeasonBanner(String season, DateTime date);
+
+  /// Accessibility label of a theme card that is the current theme
+  ///
+  /// In en, this message translates to:
+  /// **'{theme} theme, selected'**
+  String themeCardSelected(String theme);
+
+  /// Accessibility label of a theme card that is not the current theme
+  ///
+  /// In en, this message translates to:
+  /// **'{theme} theme, not selected'**
+  String themeCardNotSelected(String theme);
 }
 
 class _AppLocalizationsDelegate

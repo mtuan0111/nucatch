@@ -1136,4 +1136,43 @@ class AppLocalizationsVi extends AppLocalizations {
 
     return 'Vượt kỷ lục của bạn $pointsString';
   }
+
+  @override
+  String get themeChristmasNewYear => 'Giáng sinh & Năm mới';
+
+  @override
+  String get themeLunarNewYear => 'Tết Nguyên Đán';
+
+  @override
+  String get themeGalleryTitle => 'Giao diện';
+
+  @override
+  String get themeGallerySeasonal => 'Theo mùa';
+
+  @override
+  String get themeStatusInSeason => 'Đang diễn ra';
+
+  @override
+  String get themeApply => 'Áp dụng';
+
+  @override
+  String get themeGalleryBack => 'Quay lại';
+
+  @override
+  String themeSeasonBanner(String season, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$season diễn ra đến $dateString. Hãy chọn giao diện bạn thích; lựa chọn của bạn được giữ đến mùa tiếp theo.';
+  }
+
+  @override
+  String themeCardSelected(String theme) {
+    return 'Giao diện $theme, đã chọn';
+  }
+
+  @override
+  String themeCardNotSelected(String theme) {
+    return 'Giao diện $theme, chưa chọn';
+  }
 }

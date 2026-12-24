@@ -1133,4 +1133,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return 'Ahead of your best by $pointsString';
   }
+
+  @override
+  String get themeChristmasNewYear => 'Christmas & New Year';
+
+  @override
+  String get themeLunarNewYear => 'Lunar New Year';
+
+  @override
+  String get themeGalleryTitle => 'Themes';
+
+  @override
+  String get themeGallerySeasonal => 'Seasonal';
+
+  @override
+  String get themeStatusInSeason => 'In season';
+
+  @override
+  String get themeApply => 'Apply';
+
+  @override
+  String get themeGalleryBack => 'Back';
+
+  @override
+  String themeSeasonBanner(String season, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$season is on until $dateString. Pick any look you like; your choice stays until the next season.';
+  }
+
+  @override
+  String themeCardSelected(String theme) {
+    return '$theme theme, selected';
+  }
+
+  @override
+  String themeCardNotSelected(String theme) {
+    return '$theme theme, not selected';
+  }
 }

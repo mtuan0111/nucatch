@@ -991,5 +991,15 @@
   "bestRunAhead": "+{points}",
   "newBestLabel": "Kỷ lục mới",
   "bestRunSemantics": "Cao nhất {score}, {percent} phần trăm",
-  "bestRunAheadSemantics": "Vượt kỷ lục của bạn {points}"
+  "bestRunAheadSemantics": "Vượt kỷ lục của bạn {points}",
+  "themeChristmasNewYear": "Giáng sinh & Năm mới",
+  "themeLunarNewYear": "Tết Nguyên Đán",
+  "themeGalleryTitle": "Giao diện",
+  "themeGallerySeasonal": "Theo mùa",
+  "themeStatusInSeason": "Đang diễn ra",
+  "themeApply": "Áp dụng",
+  "themeGalleryBack": "Quay lại",
+  "themeSeasonBanner": "{season} diễn ra đến {date}. Hãy chọn giao diện bạn thích; lựa chọn của bạn được giữ đến mùa tiếp theo.",
+  "themeCardSelected": "Giao diện {theme}, đã chọn",
+  "themeCardNotSelected": "Giao diện {theme}, chưa chọn"
 }
