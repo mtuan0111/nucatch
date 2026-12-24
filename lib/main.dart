@@ -13,6 +13,7 @@ import 'package:skeleton_core/skeleton_core.dart'
     hide UpdateCheckerWrapper, MenuNav, TopScoreNav;
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_arc_progress.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/navs/menu_nav.dart';
@@ -134,7 +135,17 @@ Future<void> main() async {
           ),
         ),
       ),
-      BlocProvider(create: (context) => TutorialCubit()),
+      // Not lazy: the cubit's `TutorialArcProgress` runs its one-off
+      // migration as it's created, reading `has_completed_tour` to tell an
+      // existing player (tour already done before this update: every arc
+      // seen) from a new one. Created lazily — first read only once the
+      // player reaches a mode — a brand-new player who skips the tour on
+      // launch would already have that flag written by then, and lose
+      // every just-in-time arc to the migration.
+      BlocProvider(
+        lazy: false,
+        create: (context) => TutorialCubit(progress: TutorialArcProgress()),
+      ),
       BlocProvider(
         create: (context) {
           final cubit = NuThemeCubit();

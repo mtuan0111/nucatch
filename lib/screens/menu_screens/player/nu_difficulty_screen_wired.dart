@@ -10,8 +10,11 @@ import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
 import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
 import 'package:nucatch/blocs/objects/turn/turn_event.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_arc_progress.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/preferences_key.dart';
+import 'package:nucatch/helpers/tutorial_script.dart' show TutorialArc;
 
 /// Wires the Teal Glow redesign's [NuDifficultyScreen] to this app's real
 /// `TurnBloc` / `PlayerNavCubit` state — the same `SetDifficulty` → `Start`
@@ -130,6 +133,34 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
     ));
   }
 
+  /// Pick Right's first-ever tap (Solo only — never from Combat's host
+  /// difficulty pick) runs its practice instead of the 3-2-1: the same
+  /// `SetDifficulty` as a normal tap (so the Pick Right gameplay screen is
+  /// the one `SoloNav` mounts), then the arc starts, `PlayerNav` moves to
+  /// the play screen and its first lesson seeds the game. Its last card
+  /// (and Skip) then starts a real Pick Right round (`solo_nav.dart`).
+  void _onPickRight() {
+    final tutorialCubit = context.read<TutorialCubit>();
+    final startPractice = _playerNavCubit.currentPlayMode == PlayMode.solo &&
+        shouldStartJustInTimeArc(
+          arc: TutorialArc.pickRight,
+          tutorial: tutorialCubit.state,
+          tour: context.read<TourBloc>().state,
+        );
+    if (!startPractice) {
+      _play(Difficulty.pickRight);
+      return;
+    }
+    _turnBloc.add(SetDifficulty(
+      difficulty: Difficulty.pickRight,
+      onChanged: () {
+        // A second tap that slipped in before the first one landed.
+        if (tutorialCubit.state.isActive) return;
+        tutorialCubit.startArc(TutorialArc.pickRight);
+      },
+    ));
+  }
+
   void _onBack() {
     if (Theme.of(context).platform == TargetPlatform.iOS) {
       context.read<MenuBloc>().add(ShowMenu());
@@ -147,7 +178,7 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
       onMedium: () => _play(Difficulty.medium),
       onHard: () => _play(Difficulty.hard),
       onExtreme: () => _play(Difficulty.extreme),
-      onPickRight: () => _play(Difficulty.pickRight),
+      onPickRight: _onPickRight,
     );
   }
 }

@@ -624,6 +624,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tourFinish => 'Hoàn thành';
 
   @override
+  String get tourPlay => 'Chơi';
+
+  @override
+  String get tourDone => 'Xong';
+
+  @override
   String get tourRestartFromSettings => 'Khởi động lại hướng dẫn';
 
   @override
@@ -710,7 +716,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tourRuleRegularWrapUpDesc =>
-      'Bây giờ hãy thử chế độ Chọn Đúng — một cách chơi khác.';
+      'Bạn đã nắm được những điều cơ bản.\nNhấn **Chơi** để vào ván thật — chúc may mắn!';
 
   @override
   String get tourRulePickRightWelcomeTitle => 'Chế độ Chọn Đúng';
@@ -764,7 +770,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tourRulePickRightWrapUpDesc =>
-      'Bây giờ hãy thử Chế độ đối kháng — nơi bạn chơi với Đối thủ thật.';
+      'Nhấn **Chơi** để vào ván Chọn Đúng thật — chúc may mắn!';
 
   @override
   String get tourRuleCombatWelcomeTitle => 'Chào mừng Đối kháng';
@@ -832,11 +838,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn thắng! Làm đối thủ hết mạng sẽ kết thúc trận đấu với phần thắng thuộc về bạn.';
 
   @override
-  String get tourRuleCombatWrapUpTitle => 'Hoàn thành Hướng dẫn!';
+  String get tourRuleCombatWrapUpTitle => 'Đó là Chế độ đối kháng!';
 
   @override
   String get tourRuleCombatWrapUpDesc =>
-      'Đó là tất cả — Chơi đơn, Chọn Đúng, và Chế độ đối kháng. Chúc bạn may mắn!';
+      'Để đấu thật, một người nhấn **Tạo phòng** và người kia nhấn **Tham gia phòng**. Chúc bạn may mắn!';
 
   @override
   String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
@@ -864,11 +870,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
 
   @override
-  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+  String get tourRuleLocalDuelWrapUpTitle => 'Đó là Chuyền Tay Chơi!';
 
   @override
   String get tourRuleLocalDuelWrapUpDesc =>
-      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+      'Rủ một người bạn và cùng chia sẻ màn hình. Chúc bạn may mắn!';
 
   @override
   String get menuGreeting =>

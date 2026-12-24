@@ -113,25 +113,41 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
             description:
                 tutorialLessonDescription(context, lesson, tutorial.phase),
             progress: TourProgress.lessonLabel(context, tutorial.lessonIndex),
-            onSkip: () => context.read<TutorialCubit>().finish(),
-            onPrevious: () {
-              if (tutorial.isFirstLesson) {
-                // Back out of the in-game tutorial entirely, into the last
-                // main-menu tour step — mirrors how the menu tour's own
-                // Previous button behaves. The practice itself stops too, so
-                // its card doesn't stay on screen under the menu tour's.
-                context.read<TutorialCubit>().backToMenuTour();
-                context
-                    .read<TourBloc>()
-                    .add(TourJumpToStep(TourProgress.menuSteps.last.index));
-              } else {
-                context.read<TutorialCubit>().previous();
-              }
-            },
+            onSkip: () => context.read<TutorialCubit>().skip(),
+            // An arc started just in time (the first time its mode was
+            // opened) has nothing before its first lesson: no Previous.
+            onPrevious: tutorial.isFirstLesson && tutorial.isJustInTimeArc
+                ? null
+                : () {
+                    if (tutorial.isFirstLesson) {
+                      // Back out of the Regular practice entirely, into the
+                      // last main-menu tour step — mirrors how the menu
+                      // tour's own Previous button behaves. The practice
+                      // itself stops too, so its card doesn't stay on
+                      // screen under the menu tour's.
+                      context.read<TutorialCubit>().backToMenuTour();
+                      context.read<TourBloc>().add(
+                          TourJumpToStep(TourProgress.menuSteps.last.index));
+                    } else {
+                      context.read<TutorialCubit>().previous();
+                    }
+                  },
             onNext: showNextButton
                 ? () => context.read<TutorialCubit>().next()
                 : null,
-            nextLabel: tutorial.isLastLesson ? lang(context).tourFinish : null,
+            // The last card ends the arc: Solo arcs go straight into a real
+            // round ("Play"), Combat arcs back to the Combat Mode screen
+            // ("Done") — see `solo_nav.dart` / `combat_nav.dart`.
+            nextLabel: tutorial.isLastLesson
+                ? switch (tutorial.arc) {
+                    TutorialArc.regular ||
+                    TutorialArc.pickRight =>
+                      lang(context).tourPlay,
+                    TutorialArc.combat ||
+                    TutorialArc.localDuel =>
+                      lang(context).tourDone,
+                  }
+                : null,
           ),
         );
       },

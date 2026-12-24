@@ -22,17 +22,32 @@ flutter test test/layout/keypad_spacing_test.dart    # keys never touch
 Window profiles (phones, Fold cover / inner / book / tabletop, Flip, tablets)
 are in `test/helpers/foldable_devices.dart`.
 
-## The full-tour integration test
+## The tour integration tests
 
-`integration_test/tour_guide_test.dart` walks the **whole tour forwards and
-back** on a real device or simulator:
+`integration_test/tour_guide_test.dart` walks the **first-launch tour** — the
+five menu steps and the Regular practice — **forwards and back** on a real
+device or simulator, then checks that the last card's **Play** started a real
+Regular round and completed the tour. The other arcs start just in time, so
+each has its own one-test file entered the way a player would, all sharing
+the same checks (`integration_test/tour_test_harness.dart`):
+
+| File | Entry | Ends on |
+|---|---|---|
+| `tour_guide_test.dart` | fresh install, tour auto-starts | a real Regular round |
+| `tour_jit_pick_right_test.dart` | returning player, first Pick Right tap on the Solo difficulty screen | a real Pick Right round |
+| `tour_jit_combat_test.dart` | returning player, first Combat Mode open | the Combat Mode screen |
+| `local_duel_tutorial_walkthrough_test.dart` | returning player (Combat seen), first Pass & Play tap | the Combat Mode screen, then a real local duel |
+| `tour_jit_skip_then_pick_right_test.dart` | fresh install, Skip Tour on the first card, then the first Pick Right tap | Skip on the Pick Right practice → a real Pick Right round |
+
+Each walk checks:
 
 - **every step**: the card's title and "Part · n / N" label; the card fully on
   screen with its buttons tappable; the highlighted element on screen and
   less than half covered by the card;
 - **every step after the first**: taps Previous, checks where it lands
-  (`TourProgress.previousBefore` / `TutorialCubit.previousSeededIndex`),
-  then plays forward again;
+  (`TourProgress.previousBefore` / `TutorialCubit.previousSeededIndex`,
+  never outside the arc), then plays forward again; a just-in-time arc's
+  first card must have no Previous;
 - **every lesson that sets the game up**: the real `TurnBloc` / `CombatBloc`
   holds that lesson's number / question, whether reached with Next or
   Previous;
@@ -40,8 +55,8 @@ back** on a real device or simulator:
 
 Lessons are completed from `TutorialScript` (tap Next, the required key or
 answer, or wait for the real timer / scripted opponent), so the test needs
-no edits when lessons are added, removed or reordered. It takes about two
-minutes.
+no edits when lessons are added, removed or reordered. Every file takes the
+same `--dart-define`s below.
 
 ```bash
 flutter test integration_test/tour_guide_test.dart -d <deviceId>

@@ -625,6 +625,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tourFinish => 'समाप्त करें';
 
   @override
+  String get tourPlay => 'खेलें';
+
+  @override
+  String get tourDone => 'हो गया';
+
+  @override
   String get tourRestartFromSettings => 'टूर रीसेट करें';
 
   @override
@@ -711,7 +717,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourRuleRegularWrapUpDesc =>
-      'अब आइए सही चुनें मोड आज़माएं — खेलने का एक अलग तरीका।';
+      'आपने बुनियादी बातें सीख लीं।\nअसली राउंड के लिए **खेलें** पर टैप करें — शुभकामनाएं!';
 
   @override
   String get tourRulePickRightWelcomeTitle => 'सही चुनें मोड';
@@ -765,7 +771,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourRulePickRightWrapUpDesc =>
-      'अब आइए कॉम्बैट मोड आज़माएं — जहाँ आप एक असली प्रतिद्वंद्वी के खिलाफ खेलते हैं।';
+      'सही चुनें के असली राउंड के लिए **खेलें** पर टैप करें — शुभकामनाएं!';
 
   @override
   String get tourRuleCombatWelcomeTitle => 'कॉम्बैट में स्वागत है';
@@ -833,11 +839,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'आप जीत गए! प्रतिद्वंद्वी की लाइफ खत्म करने से मैच आपके पक्ष में खत्म हो जाता है।';
 
   @override
-  String get tourRuleCombatWrapUpTitle => 'ट्यूटोरियल पूर्ण!';
+  String get tourRuleCombatWrapUpTitle => 'यह कॉम्बैट मोड है!';
 
   @override
   String get tourRuleCombatWrapUpDesc =>
-      'यह सब कुछ है — सोलो मोड, सही चुनें, और कॉम्बैट। आपको शुभकामनाएं!';
+      'असली मुकाबले के लिए, एक खिलाड़ी **रूम बनाएं** और दूसरा **रूम ज्वाइन करें** पर टैप करे। आपको शुभकामनाएं!';
 
   @override
   String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
@@ -865,11 +871,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
 
   @override
-  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+  String get tourRuleLocalDuelWrapUpTitle => 'यह पास एंड प्ले है!';
 
   @override
   String get tourRuleLocalDuelWrapUpDesc =>
-      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+      'किसी दोस्त को साथ लें और स्क्रीन साझा करें। आपको शुभकामनाएं!';
 
   @override
   String get menuGreeting => 'आज ही अपनी याददाश्त और गणित कौशल को परखें!';

@@ -617,6 +617,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tourFinish => 'สิ้นสุด';
 
   @override
+  String get tourPlay => 'เล่น';
+
+  @override
+  String get tourDone => 'เสร็จแล้ว';
+
+  @override
   String get tourRestartFromSettings => 'เริ่มต้นทัวร์ใหม่';
 
   @override
@@ -700,7 +706,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get tourRuleRegularWrapUpDesc =>
-      'ตอนนี้มาลองโหมดเลือกคำตอบที่ถูก — วิธีเล่นที่แตกต่างออกไป';
+      'คุณเข้าใจพื้นฐานแล้ว\nแตะ **เล่น** เพื่อเริ่มรอบจริง — ขอให้โชคดี!';
 
   @override
   String get tourRulePickRightWelcomeTitle => 'เลือกคำตอบที่ถูก';
@@ -751,7 +757,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get tourRulePickRightWrapUpDesc =>
-      'ตอนนี้มาลองโหมดต่อสู้ — ซึ่งคุณจะได้เล่นแข่งกับคู่ต่อสู้จริงๆ';
+      'แตะ **เล่น** เพื่อเริ่มรอบเลือกคำตอบที่ถูกจริง — ขอให้โชคดี!';
 
   @override
   String get tourRuleCombatWelcomeTitle => 'ยินดีต้อนรับสู่โหมดต่อสู้';
@@ -818,11 +824,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'คุณชนะ! การทำให้ชีวิตคู่ต่อสู้หมดจะเป็นการจบเกมโดยที่คุณเป็นฝ่ายชนะ';
 
   @override
-  String get tourRuleCombatWrapUpTitle => 'สอนเล่นเสร็จสิ้น!';
+  String get tourRuleCombatWrapUpTitle => 'นั่นคือโหมดต่อสู้!';
 
   @override
   String get tourRuleCombatWrapUpDesc =>
-      'นั่นคือทั้งหมด — โหมดเล่นคนเดียว, เลือกคำตอบที่ถูก, และ โหมดต่อสู้ ขอให้โชคดี!';
+      'หากจะดวลจริง ให้คนหนึ่งแตะ **สร้างห้อง** และอีกคนแตะ **เข้าร่วมห้อง** ขอให้โชคดี!';
 
   @override
   String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
@@ -850,11 +856,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
 
   @override
-  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+  String get tourRuleLocalDuelWrapUpTitle => 'นั่นคือผ่านเครื่องแล้วเล่น!';
 
   @override
   String get tourRuleLocalDuelWrapUpDesc =>
-      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+      'ชวนเพื่อนมาแล้วแชร์หน้าจอกัน ขอให้โชคดี!';
 
   @override
   String get menuGreeting => 'ทดสอบความจำและทักษะคณิตศาสตร์ของคุณวันนี้!';

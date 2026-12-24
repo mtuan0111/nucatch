@@ -622,6 +622,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourFinish => 'Finish';
 
   @override
+  String get tourPlay => 'Play';
+
+  @override
+  String get tourDone => 'Done';
+
+  @override
   String get tourRestartFromSettings => 'Restart Tour';
 
   @override
@@ -708,7 +714,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourRuleRegularWrapUpDesc =>
-      'Now let\'s try Pick Right mode — a different way to play.';
+      'You\'ve got the basics.\nTap **Play** for a real round — good luck!';
 
   @override
   String get tourRulePickRightWelcomeTitle => 'Pick Right Mode';
@@ -761,7 +767,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourRulePickRightWrapUpDesc =>
-      'Now let\'s try Combat Mode — where you play against a real opponent.';
+      'Tap **Play** for a real Pick Right round — good luck!';
 
   @override
   String get tourRuleCombatWelcomeTitle => 'Welcome to Combat';
@@ -829,11 +835,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'You win! Running your opponent out of lives ends the match in your favor.';
 
   @override
-  String get tourRuleCombatWrapUpTitle => 'Tutorial Complete!';
+  String get tourRuleCombatWrapUpTitle => 'That\'s Combat!';
 
   @override
   String get tourRuleCombatWrapUpDesc =>
-      'That\'s everything — Solo, Pick Right, and Combat. Good luck out there!';
+      'To duel for real, one of you taps **Create Room** and the other **Join Room**. Good luck out there!';
 
   @override
   String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
@@ -861,11 +867,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
 
   @override
-  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+  String get tourRuleLocalDuelWrapUpTitle => 'That\'s Pass & Play!';
 
   @override
   String get tourRuleLocalDuelWrapUpDesc =>
-      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+      'Grab a friend and share the screen. Good luck out there!';
 
   @override
   String get menuGreeting => 'Test your memory and math skills today!';
