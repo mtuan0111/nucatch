@@ -451,12 +451,12 @@
     "id": "2026-12-18-01",
     "date": "2026-12-18",
     "title": "Theme Gallery — see every look before you pick it (visual live-preview theme picker in Settings)",
-    "status": "pending",
-    "priority": 0,
+    "status": "approve",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-18-01-theme-gallery.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T00:00:00+07:00",
     "release": null,
     "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=497-2029",
     "history": [
@@ -464,6 +464,11 @@
         "at": "2026-12-18T05:00:00+07:00",
         "event": "created",
         "note": "Existing-feature polish of Settings > Theme. All 10 NuThemeIds have full bundles in NuThemeRegistry: the 8 core themes plus the seasonal Christmas & New Year and Lunar New Year. Players only see them as names in a NuDropdown, and the two seasonal labels are hardcoded English in nu_settings_screen_wired.dart. Proposal: the Theme row shows the name, a swatch strip and a chevron, and opens a new NuThemeGalleryScreen (wired adapter). It is a 2-column grid of live mini-previews, each a real NuBackground/NuNumberRing/NuPrimaryButton wrapped in Theme(NuThemeRegistry.of(id).toThemeData()), with a Seasonal group. A large preview has Apply, which calls NuThemeCubit.setTheme. Explains the seasonal cold-start override with a banner. Optional per-season opt-out persisted so a manual pick sticks until the next season (behaviour change, flagged for review). Localizes the 2 seasonal labels. No gameplay/scoring/backend/dependency change. Figma draft on Drafts page, section '2026-12-18 — Theme Gallery' (497:2029; frames A 497:2030, B 498:1263, C 498:1350; colours approximated). Also considered: theme unlocks as progression, typed-answer digit polish, mental-math technique tips, 60-second Sprint mode, New Year 2027 event."
+      },
+      {
+        "at": "2026-12-24T00:00:00+07:00",
+        "event": "approved",
+        "note": "User approved in the live session (relayed by project-manager as a review decision), priority 2. Status pending -> approve, inProgress stays false. Not dispatched by marketing-agent: implementation and release are being orchestrated directly by project-manager in this session under the user's supervision."
       }
     ]
   },
