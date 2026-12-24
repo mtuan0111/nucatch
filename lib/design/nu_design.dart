@@ -23,6 +23,7 @@ export 'screens/nu_top_score_detail_screen.dart';
 export 'screens/nu_top_score_screen.dart';
 export 'screens/nu_you_win_screen.dart';
 export 'theme/nu_motion.dart';
+export 'theme/nu_reduce_motion.dart';
 export 'theme/nu_seasonal_theme.dart';
 export 'theme/nu_theme.dart';
 export 'theme/nu_theme_cubit.dart';

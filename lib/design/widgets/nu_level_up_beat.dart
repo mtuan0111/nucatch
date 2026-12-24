@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import 'nu_beat_math.dart';
@@ -209,7 +210,7 @@ class _NuLevelUpBeatState extends State<NuLevelUpBeat>
     _label = widget.label.toUpperCase();
     _compact = widget.compact;
     _hint = _compact ? null : widget.digitHint;
-    _reduce = MediaQuery.disableAnimationsOf(context);
+    _reduce = nuReduceMotion(context);
     final motion = Theme.of(context).extension<NuMotion>()!;
     _controller.duration = NuLevelUpBeat.durationFor(motion,
         compact: _compact, reduceMotion: _reduce);
@@ -468,7 +469,7 @@ class _NuLifeGainFlightState extends State<NuLifeGainFlight>
     _run++;
     _controller.stop();
     if (_active) setState(() => _active = false);
-    if (MediaQuery.disableAnimationsOf(context)) return;
+    if (nuReduceMotion(context)) return;
     _livesCount = widget.livesCount;
     final motion = Theme.of(context).extension<NuMotion>()!;
     _controller.duration = motion.levelUpBeat;

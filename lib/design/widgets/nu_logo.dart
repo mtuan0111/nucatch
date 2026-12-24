@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -67,7 +68,7 @@ class _NuLogoState extends State<NuLogo> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final theme = Theme.of(context).extension<NuTheme>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final isCosmic = theme.id == NuThemeId.cosmic;
     final isHolo = theme.id == NuThemeId.holoHud;
     // Rules §3b object O2 ("star-digits orbit the wordmark... 20s/rev") —

@@ -861,5 +861,7 @@
   "themeGalleryBack": "戻る",
   "themeSeasonBanner": "{season}は{date}まで開催中です。好きなテーマを選べます。選んだテーマは次のシーズンまで保たれます。",
   "themeCardSelected": "{theme}テーマ、選択中",
-  "themeCardNotSelected": "{theme}テーマ、未選択"
+  "themeCardNotSelected": "{theme}テーマ、未選択",
+  "reduceMotion": "動きを減らす",
+  "reduceMotionHint": "エフェクト・背景・遷移を控えめに"
 }

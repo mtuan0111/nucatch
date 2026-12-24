@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
@@ -108,7 +109,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// Theme E C07) — same tap-feedback shell as [_buildText], themed colors.
   Widget _buildRetroPixelText(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -159,7 +160,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// natively, no painter needed.
   Widget _buildDoodleText(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -249,7 +250,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// underlined ink-colored text, no accent tint.
   Widget _buildBoldSwissText(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -297,7 +298,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// current caller) — same flat outline bar C06 defines, just link-sized.
   Widget _buildBoldSwissPill(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final height = NuSizes.resolve(context).buttonLink;
     final fontSize = height * 0.38;
@@ -357,7 +358,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// paper-pill chrome [NuSecondaryButton]'s C06 build uses.
   Widget _buildDoodlePill(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final height = NuSizes.resolve(context).buttonLink;
     final fontSize = height * 0.38;
@@ -425,7 +426,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// same pill.
   Widget _buildClayToy(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final height = NuSizes.resolve(context).buttonLink;
     final fontSize = height * 0.36;
@@ -497,7 +498,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// "text, not pill" choice as [_buildText]'s own Teal Glow deviation note.
   Widget _buildNeonArcadeText(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final color = _pressed ? theme.energy : theme.primary;
 
@@ -550,7 +551,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// language for call-site stability.
   Widget _buildNeonArcadePill(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final height = NuSizes.resolve(context).buttonLink;
     final fontSize = height * 0.38;
@@ -610,7 +611,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// label, same tap-feedback shell as [_buildText].
   Widget _buildCosmicText(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -656,7 +657,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// for the (currently unused by any caller) pill variant.
   Widget _buildCosmicPill(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final height = NuSizes.resolve(context).buttonLink;
     final fontSize = height * 0.38;
@@ -726,7 +727,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
 
   Widget _buildPill(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final height = NuSizes.resolve(context).buttonLink;
     final fontSize = height * 0.38; // nu.css: calc(button-link * 0.38)
@@ -794,7 +795,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
 
   Widget _buildText(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     // Caption-styled, not label-styled (component-spec §2 C07: "caption-size
     // label") — so `caps` doesn't apply; the reference shows title case
@@ -865,7 +866,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// after the label, not before.
   Widget _buildHoloHudText(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -918,7 +919,7 @@ class _NuLinkButtonState extends State<NuLinkButton>
   /// chamfer/outline recipe at the link height so it doesn't throw.
   Widget _buildHoloHudPill(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final height = NuSizes.resolve(context).buttonLink;
 

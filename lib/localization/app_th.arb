@@ -858,5 +858,7 @@
   "themeGalleryBack": "กลับ",
   "themeSeasonBanner": "{season} มีถึงวันที่ {date} เลือกธีมที่ชอบได้เลย ธีมที่คุณเลือกจะอยู่จนถึงฤดูกาลถัดไป",
   "themeCardSelected": "ธีม {theme} เลือกอยู่",
-  "themeCardNotSelected": "ธีม {theme} ไม่ได้เลือก"
+  "themeCardNotSelected": "ธีม {theme} ไม่ได้เลือก",
+  "reduceMotion": "ลดการเคลื่อนไหว",
+  "reduceMotionHint": "เอฟเฟกต์ พื้นหลัง และการเปลี่ยนฉากที่นิ่งขึ้น"
 }

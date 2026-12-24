@@ -2125,6 +2125,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{theme} theme, not selected'**
   String themeCardNotSelected(String theme);
+
+  /// No description provided for @reduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get reduceMotion;
+
+  /// No description provided for @reduceMotionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Calmer bursts, backgrounds and transitions'**
+  String get reduceMotionHint;
 }
 
 class _AppLocalizationsDelegate

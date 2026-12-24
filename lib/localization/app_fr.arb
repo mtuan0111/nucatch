@@ -858,5 +858,7 @@
   "themeGalleryBack": "Retour",
   "themeSeasonBanner": "{season} est actif jusqu'au {date}. Choisissez le look que vous voulez ; votre choix reste jusqu'à la prochaine saison.",
   "themeCardSelected": "Thème {theme}, sélectionné",
-  "themeCardNotSelected": "Thème {theme}, non sélectionné"
+  "themeCardNotSelected": "Thème {theme}, non sélectionné",
+  "reduceMotion": "Réduire les animations",
+  "reduceMotionHint": "Effets, fonds et transitions plus calmes"
 }

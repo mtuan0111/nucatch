@@ -1106,4 +1106,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return '$theme主题，未选择';
   }
+
+  @override
+  String get reduceMotion => '减少动画';
+
+  @override
+  String get reduceMotionHint => '更平静的特效、背景与转场';
 }

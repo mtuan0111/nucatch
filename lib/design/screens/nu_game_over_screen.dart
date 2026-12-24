@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
@@ -97,7 +98,7 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (nuReduceMotion(context)) {
       _enterController.value = 1;
     } else if (_enterController.value == 0) {
       _enterController.forward();

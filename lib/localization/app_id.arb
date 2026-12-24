@@ -858,5 +858,7 @@
   "themeGalleryBack": "Kembali",
   "themeSeasonBanner": "{season} aktif hingga {date}. Pilih tampilan apa pun; pilihanmu tetap berlaku sampai musim berikutnya.",
   "themeCardSelected": "Tema {theme}, dipilih",
-  "themeCardNotSelected": "Tema {theme}, tidak dipilih"
+  "themeCardNotSelected": "Tema {theme}, tidak dipilih",
+  "reduceMotion": "Kurangi gerakan",
+  "reduceMotionHint": "Efek, latar, dan transisi yang lebih tenang"
 }

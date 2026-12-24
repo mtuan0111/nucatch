@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
@@ -759,7 +760,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
     final height = NuSizes.resolve(context).buttonSecondary;
     final fontSize = height * 0.34;
     final label = widget.caps ? widget.label.toUpperCase() : widget.label;
-    _syncRotate(MediaQuery.disableAnimationsOf(context));
+    _syncRotate(nuReduceMotion(context));
 
     return Semantics(
       button: true,

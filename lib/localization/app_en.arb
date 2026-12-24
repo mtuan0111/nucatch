@@ -1528,5 +1528,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reduceMotion": "Reduce motion",
+  "reduceMotionHint": "Calmer bursts, backgrounds and transitions"
 }

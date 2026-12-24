@@ -1001,5 +1001,7 @@
   "themeGalleryBack": "Quay lại",
   "themeSeasonBanner": "{season} diễn ra đến {date}. Hãy chọn giao diện bạn thích; lựa chọn của bạn được giữ đến mùa tiếp theo.",
   "themeCardSelected": "Giao diện {theme}, đã chọn",
-  "themeCardNotSelected": "Giao diện {theme}, chưa chọn"
+  "themeCardNotSelected": "Giao diện {theme}, chưa chọn",
+  "reduceMotion": "Giảm chuyển động",
+  "reduceMotionHint": "Hiệu ứng, nền và chuyển cảnh dịu hơn"
 }

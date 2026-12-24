@@ -858,5 +858,7 @@
   "themeGalleryBack": "Atrás",
   "themeSeasonBanner": "{season} está activo hasta el {date}. Elige el aspecto que quieras; tu elección se mantiene hasta la próxima temporada.",
   "themeCardSelected": "Tema {theme}, seleccionado",
-  "themeCardNotSelected": "Tema {theme}, no seleccionado"
+  "themeCardNotSelected": "Tema {theme}, no seleccionado",
+  "reduceMotion": "Reducir movimiento",
+  "reduceMotionHint": "Efectos, fondos y transiciones más tranquilos"
 }

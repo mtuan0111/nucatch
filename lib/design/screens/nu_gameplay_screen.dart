@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
@@ -281,7 +282,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   @override
   void didUpdateWidget(covariant NuGameplayScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     // Keyed off `ringValue` rather than `ringFeedback` resetting back to
     // `none`, same reasoning `NuNumberRing` itself documents for its own
     // explode reset: the next number should always arrive fully visible,

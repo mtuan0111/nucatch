@@ -858,5 +858,7 @@
   "themeGalleryBack": "返回",
   "themeSeasonBanner": "{season}将持续到{date}。可随意选择任意主题；你的选择会保留到下一个季节。",
   "themeCardSelected": "{theme}主题，已选择",
-  "themeCardNotSelected": "{theme}主题，未选择"
+  "themeCardNotSelected": "{theme}主题，未选择",
+  "reduceMotion": "减少动画",
+  "reduceMotionHint": "更平静的特效、背景与转场"
 }

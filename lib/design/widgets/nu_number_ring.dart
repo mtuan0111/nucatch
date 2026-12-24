@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
@@ -96,7 +97,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     if (reduceMotion) {
       if (_orbitController.isAnimating) _orbitController.stop();
     } else if (!_orbitController.isAnimating) {
@@ -107,7 +108,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   @override
   void didUpdateWidget(covariant NuNumberRing oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     if (oldWidget.progress != widget.progress) {
       final from = _progressAnimation.value;
       if (reduceMotion) {

@@ -1175,4 +1175,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return 'Giao diện $theme, chưa chọn';
   }
+
+  @override
+  String get reduceMotion => 'Giảm chuyển động';
+
+  @override
+  String get reduceMotionHint => 'Hiệu ứng, nền và chuyển cảnh dịu hơn';
 }

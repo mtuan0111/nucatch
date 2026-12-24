@@ -1121,4 +1121,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return '$themeテーマ、未選択';
   }
+
+  @override
+  String get reduceMotion => '動きを減らす';
+
+  @override
+  String get reduceMotionHint => 'エフェクト・背景・遷移を控えめに';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../widgets/nu_background.dart';
@@ -15,6 +16,7 @@ import '../widgets/nu_screen_header.dart';
 import '../widgets/nu_secondary_button.dart';
 import '../widgets/nu_slider.dart';
 import '../widgets/nu_text_field.dart';
+import '../widgets/nu_text.dart';
 import '../widgets/nu_theme_swatch_dots.dart';
 import '../widgets/nu_toggle.dart';
 
@@ -52,6 +54,11 @@ class NuSettingsScreen extends StatelessWidget {
   final bool isVibrate;
   final ValueChanged<bool>? onVibrateChanged;
 
+  /// In-app "Reduce motion" switch ([NuReduceMotion.inApp]). When the OS
+  /// setting is on the row shows on and ignores taps (the OS always wins).
+  final bool reduceMotion;
+  final ValueChanged<bool>? onReduceMotionChanged;
+
   final int numberOfTopBoard;
   final ValueChanged<int>? onNumberOfTopBoardChanged;
 
@@ -87,6 +94,8 @@ class NuSettingsScreen extends StatelessWidget {
     this.onVolumeChanged,
     this.isVibrate = true,
     this.onVibrateChanged,
+    this.reduceMotion = false,
+    this.onReduceMotionChanged,
     this.numberOfTopBoard = 20,
     this.onNumberOfTopBoardChanged,
     this.onlyShowMyRecorded = false,
@@ -159,6 +168,27 @@ class NuSettingsScreen extends StatelessWidget {
         child: Align(
           alignment: Alignment.centerRight,
           child: NuToggle(value: isVibrate, onChanged: onVibrateChanged),
+        ),
+      ),
+      NuPanel(
+        icon: Icons.motion_photos_off_outlined,
+        label: t.reduceMotion,
+        child: Row(
+          children: [
+            Expanded(
+              child: NuText(
+                t.reduceMotionHint,
+                variant: NuTextVariant.caption,
+                muted: true,
+              ),
+            ),
+            NuToggle(
+              value: reduceMotion || MediaQuery.disableAnimationsOf(context),
+              onChanged: MediaQuery.disableAnimationsOf(context)
+                  ? null
+                  : onReduceMotionChanged,
+            ),
+          ],
         ),
       ),
       NuPanel(

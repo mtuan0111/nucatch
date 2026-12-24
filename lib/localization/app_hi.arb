@@ -858,5 +858,7 @@
   "themeGalleryBack": "वापस",
   "themeSeasonBanner": "{season} {date} तक चालू है। कोई भी लुक चुनें; आपका चुनाव अगले सीज़न तक बना रहेगा।",
   "themeCardSelected": "{theme} थीम, चयनित",
-  "themeCardNotSelected": "{theme} थीम, चयनित नहीं"
+  "themeCardNotSelected": "{theme} थीम, चयनित नहीं",
+  "reduceMotion": "एनिमेशन कम करें",
+  "reduceMotionHint": "शांत इफ़ेक्ट, बैकग्राउंड और ट्रांज़िशन"
 }

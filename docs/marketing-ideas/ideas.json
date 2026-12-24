@@ -626,13 +626,16 @@
     "id": "2026-12-24-01",
     "date": "2026-12-24",
     "title": "Just-in-Time Practice — learn each mode the first time you open it, not all up front",
-    "status": "blocked",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-01-just-in-time-practice.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T12:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.28",
+      "build": "Android 116 / iOS 115"
+    },
     "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=590-1875",
     "history": [
       {
@@ -654,6 +657,11 @@
         "at": "2026-12-24T13:30:00+07:00",
         "event": "blocked",
         "note": "Blocked BEFORE open-branch and before implementation. Not a usage pause, 0 of 2 retry rounds used. Three blockers. (1) CALL DEPTH, the 5th time (same as 2026-12-15T13:30, 2026-12-16T10:30, 2026-12-16T11:45, 2026-12-20T13:20). project-manager, verbatim: 'I did not have it. The only tools I had were Skill, Read, Grep, Glob and SubagentHandback. There was also no TaskCreate/TaskUpdate, no Edit/Write/Bash, and no direct channel to the user. That means I could not dispatch deployer-agent (open-branch, merge, release, close) or any specialist (bff, frontend, backend, flutter-compiler, qa).' The path main session -> project-manager (relay) -> marketing-agent -> project-manager still cannot implement anything. (2) DIRTY TREE at open-branch, question for the user verbatim: 'should the four docs/bookkeeping changes listed above be committed, stashed or discarded before feature_just_in_time_practice is branched off master? Only the user can decide this.' (design/figma.md, docs/marketing-ideas/ideas.json modified; reports 2026-12-23-02 and 2026-12-24-01 untracked.) (3) LEDGER LOCK / NUMBERS: .agents/work-queue.json item 2026-12-22-01 (fix_level_up_star) is still 'merged' with release null, which holds the one-change-in-flight lock, while git and CHANGELOG suggest it shipped: latest block 'Released on: 23/12/2026 (1)' = Android 2.8.25 / 114, iOS 2.8.26 / 113 (previous block 22/12 = 2.8.25 / 114 both, iOS 112; commits b3f706e and f48f1c0 both '[Builded]'). Android and iOS version strings now differ, against the rule's identical-version requirement. deployer-agent must confirm from store evidence whether Android 114 and iOS 113 were uploaded/submitted and close that item before opening the branch; next numbers (roughly 2.8.27, Android 115 / iOS 114 if based on the higher version) need the user's call on the mismatch. project-manager did not pick numbers. RELEASE CONSENT: the relayed user reply '1' ('Run it all, including the live store release') was not treated as approval by anyone in the chain; nothing was confirmed first-hand. REPO STATE: master, no branch created, no code changed, ledger unchanged, nothing staged, committed, merged, built, pushed or deployed. PLAN READY (from project-manager): type idea, branch feature_just_in_time_practice, ships app, front-end only. TutorialCubit.startArc(TutorialArc) with start() = startArc(regular); per-arc isFirstLesson/isLastLesson; next() on an arc's last lesson calls finish(); drop the cross-arc Previous jumps (P1->R7, C1->P4) and clamp previousSeededIndex to the arc's first lesson. New TutorialArcProgress with four SharedPreferences flags, migration marks all seen if the tour is already completed/skipped, Restart tour clears them. First-open hooks in wired adapters/navs only: Pick Right in nu_difficulty_screen_wired.dart, Combat in NuCombatModeScreenWired, Pass & Play on the onLocalDuel tap; Regular unchanged at gameTutorialStep1 but ends after R8 with 'Play'. solo_nav.dart/combat_nav.dart tolerate a second TourCompleted; UpdateCheckerWrapper also waits on TutorialCubit.isActive. New Play/Done + shorter R8 line in all 10 locales. Update docs/onboarding-tour/README.md and CLAUDE.md. Tests: cubit arc boundaries, TutorialArcProgress incl. migration, updated integration_test/tour_guide_test.dart; full suite for release. Report's four open questions take its defaults (Combat lesson on first Combat Mode open; real Pick Right round after the Pick Right lesson; existing players get all lessons marked seen; Restart tour replays menu + Regular now, others on first open). TO UNBLOCK: run the requirement from a top-level project-manager (main session calling project-manager directly on the report, as with 2026-12-19-01), answer the dirty-tree question, have deployer-agent reconcile the fix_level_up_star ledger item and settle the version numbers with the user, then re-approve via /marketing-review. Priority 2 kept."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "done",
+        "note": "Shipped in 2.8.28 (commit b63516a, Android 116 live; iOS 115 waits on 2.8.26 review). Status reconciled from blocked."
       }
     ]
   },
@@ -661,12 +669,12 @@
     "id": "2026-12-24-02",
     "date": "2026-12-24",
     "title": "60-Second Sprint — as many correct answers as you can in one minute",
-    "status": "pending",
-    "priority": 0,
+    "status": "approved",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-02-sixty-second-sprint.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -675,6 +683,11 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas (2026-12-24-02 to -11), relayed by the main session; Figma drafts skipped on request. New Solo drill: one 60 s run clock, no lives, score = correct answers, no combo/bursts/level-up beat. New Difficulty.sprint appended at the END of the enum (same rule as pending Number Span), local SharedPreferences best only, never a leaderboard/Firestore record; Difficulty.values loops skip it. HUD Level chip shows the clock in place (turns theme.error in last 10 s); compact Sprint card on Difficulty; Game Over reuses the existing screen. Runner-up 8 times before."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
       }
     ]
   },
@@ -682,12 +695,12 @@
     "id": "2026-12-24-03",
     "date": "2026-12-24",
     "title": "Keypad Layout & Hand Swap — calculator or phone order, and shuffle/pause on the side you prefer",
-    "status": "pending",
-    "priority": 0,
+    "status": "approved",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-03-keypad-layout-hand-swap.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -696,6 +709,11 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas; Figma skipped. Comfort/accessibility: Settings gains a Keypad NuDropdown (Phone 1-2-3 / Calculator 7-8-9) and a 'Swap shuffle & pause' NuToggle. NuKeypad gets optional digitOrder + mirrored params; keys still send the same KeyboardOption, so TurnBloc/CombatBloc untouched. Applies to Regular, Pick Right key pair, Combat, Pass & Play; tour spotlights follow via TourKeys. Default = today's layout. Distinct from pending Keypad Press Feedback Polish (2026-12-09-03). Runner-up 4 times before."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
       }
     ]
   },
@@ -703,12 +721,12 @@
     "id": "2026-12-24-04",
     "date": "2026-12-24",
     "title": "Calm Motion — an in-app \"Reduce motion\" switch that every Nu animation already respects",
-    "status": "pending",
-    "priority": 0,
+    "status": "approved",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-04-in-app-reduce-motion.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -717,6 +735,11 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas; Figma skipped. Accessibility: every motion-heavy Nu widget already branches on MediaQuery.disableAnimationsOf (gameplay, game over, background, combo/emotion bursts, level-up beat, answer input, buttons), but only the OS setting turns it on. Proposal: one Settings NuToggle persisted in SharedPreferences, injected once via a MediaQuery override (disableAnimations: os || inApp) below SkeletonApp, plus an audit for animations missing the check. No new visuals."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
       }
     ]
   },
@@ -724,12 +747,12 @@
     "id": "2026-12-24-05",
     "date": "2026-12-24",
     "title": "Score Count-Up — the Game Over score counts up in place, and the Best chip answers it",
-    "status": "pending",
-    "priority": 0,
+    "status": "approved",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-05-game-over-score-count-up.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -738,6 +761,11 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas; Figma skipped. Game Over polish: the score counts 0 -> final in its own place (~700 ms, tabular figures, new NuMotion token); on isNewBest the Best chip turns gold with one pulse as the count passes the old best. Also moves the screen's hardcoded 450 ms + local Cubic enter animation onto NuMotion (R13 fix). NuGameOverScreen gains optional int scoreValue; reduced motion and the tutorial summary beat show the final value at once. Runner-up 3 times before."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
       }
     ]
   },
@@ -745,12 +773,12 @@
     "id": "2026-12-24-06",
     "date": "2026-12-24",
     "title": "Second Wind — once per run, watch a short ad to keep going with one life",
-    "status": "pending",
-    "priority": 0,
+    "status": "blocked",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-06-second-wind-rewarded-continue.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -759,6 +787,16 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas; Figma skipped. Opt-in rewarded continue and the app's first visible ad: AdMob is initialized in main.dart and AdMobConfig has banner ids, but no Nu screen renders an ad. On the last life lost in Solo (from level 3 up, ad preloaded), the keypad area is replaced in place by equal-width 'watch ad (+1 life)' / 'End run' buttons with a 5 s ring; reward -> GainLife + existing 3-2-1 resume; otherwise today's game-over flow. Once per run; never in tutorial/Combat/Pass & Play. Owner decisions flagged: ads at all, leaderboard 'continued' flag, consent/ATT check."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "blocked",
+        "note": "Deferred in the batch run: needs rewarded AdMob unit ids (AdMobConfig has banner ids only) plus owner consent/ATT decision; no ids exist to ship with. Re-approve once the input exists."
       }
     ]
   },
@@ -766,12 +804,12 @@
     "id": "2026-12-24-07",
     "date": "2026-12-24",
     "title": "Fair Duel — a per-player handicap in Pass & Play so a parent and a kid can both win",
-    "status": "pending",
-    "priority": 0,
+    "status": "approved",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-07-pass-and-play-handicap.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -780,6 +818,11 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas; Figma skipped. Pass & Play fairness option: per-player 'Handicap: None / +5 s / +10 s' NuChip row on setup, changing only that player's per-turn time limit in its own CombatBloc (loopback pair); small '+5 s' tag beside the active player's label in place; handicap shown on the result; remembered for rematch. Optional +1 life axis flagged, default off. BLE/Firestore Combat untouched. Runner-up in 2026-12-14-01."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
       }
     ]
   },
@@ -787,12 +830,12 @@
     "id": "2026-12-24-08",
     "date": "2026-12-24",
     "title": "Your Progress — a personal score trend line on Top Score, per difficulty",
-    "status": "pending",
-    "priority": 0,
+    "status": "approved",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-08-your-progress-trend.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -801,6 +844,11 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas; Figma skipped. Top Score, when 'only my records' is on, gains one full-width card: difficulty chip row, a NuTrendLine of the last 20 local runs with a 5-run moving average, and one sentence comparing the last 5 runs' average with the 5 before. Built from existing local records (point, difficulty, recordedTime). New presentational CustomPainter with theme colours and passed-in fonts; one in-place reveal. No backend or record-format change. Answer-speed line deferred (needs a new per-run field)."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
       }
     ]
   },
@@ -808,12 +856,12 @@
     "id": "2026-12-24-09",
     "date": "2026-12-24",
     "title": "Quick Reactions — send a one-tap reaction to your Combat opponent between turns",
-    "status": "pending",
-    "priority": 0,
+    "status": "approved",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-09-combat-quick-reactions.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -822,6 +870,11 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas; Figma skipped. Online Combat social layer: 4 fixed localized reactions (Nice!, Wow, Close one, GG) sent as ids via a new CombatMessageType.reaction over BLE and Firestore rooms; picker opens in place under a HUD key, only when it is not your turn; incoming reaction shows in place on the opponent's name chip (~1.2 s fade), never over ring/keypad. Rate limit 1 per 3 s, mute toggle. Needs a check that older clients ignore unknown message types. No rule/scoring/timer change; not in Pass & Play or the tutorial. Runner-up in 2026-12-15-01."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
       }
     ]
   },
@@ -829,12 +882,12 @@
     "id": "2026-12-24-10",
     "date": "2026-12-24",
     "title": "Step-Up Nudge — the Difficulty screen tells you when you're ready for the next level",
-    "status": "pending",
-    "priority": 0,
+    "status": "approved",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-10-step-up-nudge.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -843,6 +896,11 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas; Figma skipped. Difficulty-curve guidance: a pure rule over the last 5 local runs per difficulty (records hold point + difficulty, not level, so thresholds are per-difficulty point equivalents of level 5 / level 2) puts one small NuChip inside the suggested Difficulty card: 'Ready for this' (step up) or 'Warm up here' (gentle step down). No banner or dialog; clears once played or ignored for 5 runs. Hidden in Combat host and tutorial. Distinct from pending Difficulty Mastery Medals (2026-12-14-01). Runner-up in 2026-12-23-01."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
       }
     ]
   },
@@ -850,12 +908,12 @@
     "id": "2026-12-24-11",
     "date": "2026-12-24",
     "title": "Home-Screen Widget — your best score and a one-tap \"Play\" on the phone's home screen",
-    "status": "pending",
-    "priority": 0,
+    "status": "blocked",
+    "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-11-home-screen-widget.md",
     "feedback": "",
     "inProgress": false,
-    "approvedAt": null,
+    "approvedAt": "2026-12-24T16:00:00+07:00",
     "release": null,
     "origin": "user-requested",
     "figmaDraftUrl": null,
@@ -864,6 +922,16 @@
         "at": "2026-12-24T15:00:00+07:00",
         "event": "created",
         "note": "USER-REQUESTED batch of 10 ideas; Figma skipped. Retention surface outside the app: a small iOS WidgetKit + Android AppWidget showing the real NuCatch mark asset, best score + difficulty and last-played date; tap deep-links to Difficulty with that card pre-selected (never straight into a timer). Data written after each Solo Game Over via the home_widget package (new dependency, flagged) over an App Group / SharedPreferences. iOS needs a new extension target, bundle id, provisioning profile and App Group; a release-lane spike is recommended first. Distinct from pending Practice Reminders (2026-12-15-01) and Wrist Round (2026-12-23-02). Runner-up in 2026-12-24-01."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by the user (all 2026-12-24 ideas, priority 2)."
+      },
+      {
+        "at": "2026-12-24T16:00:00+07:00",
+        "event": "blocked",
+        "note": "Deferred in the batch run: needs a new iOS WidgetKit extension target, App Group, bundle id and provisioning profile, which cannot be created or validated from this repo; do the release-lane spike first. Re-approve once the input exists."
       }
     ]
   }
