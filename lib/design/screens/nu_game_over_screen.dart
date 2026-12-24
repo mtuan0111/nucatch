@@ -1,8 +1,13 @@
+import 'dart:math' as math;
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
+import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_chip.dart';
@@ -31,6 +36,16 @@ class NuGameOverScreen extends StatefulWidget {
   /// omitted entirely when null (no data yet), not shown as `0` — same
   /// convention as [NuHomeScreen]'s own chips.
   final String? bestScore;
+
+  /// The final score as a number. When set (and motion is not reduced) the
+  /// score counts up from 0 to it in place; null shows [score] at once, as
+  /// before. Callers pass null for the tutorial's summary beat so its
+  /// spotlight never points at a moving number.
+  final int? scoreValue;
+
+  /// The best before this run — with [isNewBest], the Best chip turns gold
+  /// (one pulse) as the count passes it. Null: gold from the first frame.
+  final int? previousBest;
 
   /// True when [score] just became the new best — the Best chip switches
   /// from its normal tertiary tone to gold (`--nu-glow-gold`).
@@ -64,6 +79,8 @@ class NuGameOverScreen extends StatefulWidget {
     super.key,
     this.score = '145',
     this.bestScore = '185',
+    this.scoreValue,
+    this.previousBest,
     this.isNewBest = false,
     this.bestCombo,
     this.answer = '478',
@@ -81,34 +98,69 @@ class NuGameOverScreen extends StatefulWidget {
 }
 
 class _NuGameOverScreenState extends State<NuGameOverScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _enterController;
+  late final AnimationController _countController;
 
-  // nu.css `--md-sys-motion-easing-emphasized-decelerate`.
-  static const _emphasizedDecelerate = Cubic(0.05, 0.7, 0.1, 1);
+  /// The count runs only when a numeric score was given.
+  bool get _counts => widget.scoreValue != null;
 
   @override
   void initState() {
     super.initState();
-    _enterController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 450));
+    _enterController = AnimationController(vsync: this);
+    _countController = AnimationController(vsync: this);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    _enterController.duration = motion.enter;
+    _countController.duration = motion.scoreCountUp;
+    if (nuReduceMotion(context)) {
       _enterController.value = 1;
-    } else if (_enterController.value == 0) {
-      _enterController.forward();
+      _countController.value = 1;
+    } else {
+      if (_enterController.value == 0) _enterController.forward();
+      // The number starts rolling once the panel is on screen.
+      if (_counts && _countController.value == 0) {
+        _countController.forward();
+      } else if (!_counts) {
+        _countController.value = 1;
+      }
     }
   }
 
   @override
   void dispose() {
     _enterController.dispose();
+    _countController.dispose();
     super.dispose();
   }
+
+  /// Fraction of the count's timeline at which the rolling number passes
+  /// [NuGameOverScreen.previousBest] (1 when it never does).
+  double _crossFraction(Curve curve) {
+    final target = widget.scoreValue;
+    final old = widget.previousBest;
+    if (target == null || old == null || target <= 0) return 0;
+    final want = (old / target).clamp(0.0, 1.0);
+    // Invert the (monotonic) curve by bisection.
+    var lo = 0.0, hi = 1.0;
+    for (var i = 0; i < 24; i++) {
+      final mid = (lo + hi) / 2;
+      if (curve.transform(mid) < want) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return hi;
+  }
+
+  /// Share of the count's timeline the Best chip's one pulse lasts.
+  static const _pulseSpan = 0.25;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +176,10 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
           child: AnimatedBuilder(
             animation: _enterController,
             builder: (context, child) {
-              final t = _emphasizedDecelerate.transform(_enterController.value);
+              final t = Theme.of(context)
+                  .extension<NuMotion>()!
+                  .settleCurve
+                  .transform(_enterController.value);
               return Opacity(
                 opacity: t,
                 child: Transform.translate(
@@ -190,15 +245,10 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
               ],
               NuText(t.score, variant: NuTextVariant.overline),
               const SizedBox(height: 2),
-              _numDisplay(theme, sizes, widget.score, compact: compact),
+              _scoreNumber(context, theme, sizes, compact: compact),
               if (widget.bestScore != null) ...[
                 const SizedBox(height: 8), // --nu-space-2
-                NuChip(
-                  label: t.best,
-                  value: widget.bestScore,
-                  tone:
-                      widget.isNewBest ? NuChipTone.gold : NuChipTone.tertiary,
-                ),
+                _bestChip(context, t),
               ],
               // Momentum Combo Meter secondary stat (spec §3) — hidden when
               // < 2; always tertiary so it stays secondary to the score's own
@@ -291,11 +341,62 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
     );
   }
 
-  Widget _numDisplay(NuTheme theme, NuSizes sizes, String value,
+  /// The score — counting 0 -> final in its own place when [scoreValue] is
+  /// set. Tabular figures keep the width from jittering while it rolls.
+  Widget _scoreNumber(BuildContext context, NuTheme theme, NuSizes sizes,
       {required bool compact}) {
+    if (!_counts) {
+      return _numDisplay(theme, sizes, widget.score, compact: compact);
+    }
+    final curve = Theme.of(context).extension<NuMotion>()!.settleCurve;
+    return AnimatedBuilder(
+      animation: _countController,
+      builder: (context, _) {
+        final shown =
+            (widget.scoreValue! * curve.transform(_countController.value))
+                .round();
+        final done = _countController.value >= 1;
+        return _numDisplay(
+          theme,
+          sizes,
+          done ? widget.score : '$shown',
+          compact: compact,
+          tabular: true,
+        );
+      },
+    );
+  }
+
+  /// The Best chip: gold from the start when no count runs; otherwise it
+  /// turns gold with one scale pulse as the rolling score passes the old best.
+  Widget _bestChip(BuildContext context, AppLocalizations t) {
+    NuChip chip(NuChipTone tone) =>
+        NuChip(label: t.best, value: widget.bestScore, tone: tone);
+    if (!widget.isNewBest) return chip(NuChipTone.tertiary);
+    if (!_counts) return chip(NuChipTone.gold);
+    final curve = Theme.of(context).extension<NuMotion>()!.settleCurve;
+    final cross = math.min(_crossFraction(curve), 1 - _pulseSpan);
+    return AnimatedBuilder(
+      animation: _countController,
+      builder: (context, _) {
+        final v = _countController.value;
+        final passed = v >= cross;
+        final p = ((v - cross) / _pulseSpan).clamp(0.0, 1.0);
+        final scale = passed ? 1 + 0.12 * math.sin(math.pi * p) : 1.0;
+        return Transform.scale(
+          scale: scale,
+          child: chip(passed ? NuChipTone.gold : NuChipTone.tertiary),
+        );
+      },
+    );
+  }
+
+  Widget _numDisplay(NuTheme theme, NuSizes sizes, String value,
+      {required bool compact, bool tabular = false}) {
     return Text(
       value,
       style: theme.display.copyWith(
+        fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
         fontSize: compact ? sizes.displaySmall : sizes.displayMedium,
         height: 1.05,
         shadows: [

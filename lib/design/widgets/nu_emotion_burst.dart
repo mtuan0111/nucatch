@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 
@@ -354,7 +355,7 @@ class _NuEmotionBurstState extends State<NuEmotionBurst>
   void _play() {
     _preset = widget.preset;
     _word = widget.word;
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _reduceMotion = nuReduceMotion(context);
     final motion = Theme.of(context).extension<NuMotion>()!;
     _controller.duration = _preset.duration(motion);
     _active = true;
@@ -385,7 +386,7 @@ class _NuEmotionBurstState extends State<NuEmotionBurst>
     final t = _controller.value;
     if (t <= 0 || t >= 1) return const SizedBox.shrink();
     final theme = Theme.of(context).extension<NuTheme>()!;
-    final reduce = _reduceMotion || MediaQuery.disableAnimationsOf(context);
+    final reduce = _reduceMotion || nuReduceMotion(context);
     return SizedBox.expand(
       child: Stack(
         alignment: Alignment.center,

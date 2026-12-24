@@ -1528,5 +1528,83 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reduceMotion": "Reduce motion",
+  "reduceMotionHint": "Calmer bursts, backgrounds and transitions",
+  "keypadLayout": "Keypad",
+  "keypadLayoutPhone": "Phone (1-2-3)",
+  "keypadLayoutCalculator": "Calculator (7-8-9)",
+  "keypadSwapKeys": "Swap shuffle & pause",
+  "stepNudgeReady": "Ready for this",
+  "stepNudgeWarmUp": "Warm up here",
+  "progressTitle": "Your progress",
+  "progressNeedRuns": "Play {count} games at {mode} to see your trend.",
+  "@progressNeedRuns": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "progressAverage": "Average of your last 5: {avg}",
+  "@progressAverage": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "progressAverageUp": "Average of your last 5: {avg} (up {delta} from the 5 before)",
+  "@progressAverageUp": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "progressAverageDown": "Average of your last 5: {avg} (down {delta} from the 5 before)",
+  "@progressAverageDown": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "handicapTitle": "Handicap",
+  "handicapNone": "None",
+  "handicapSeconds": "+{seconds} s",
+  "@handicapSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "sprintTitle": "Sprint · 60 s",
+  "sprintDescription": "How many can you solve in one minute?",
+  "sprintBestLine": "Best: {n}",
+  "@sprintBestLine": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sprintTimeLabel": "Time",
+  "reactNice": "Nice!",
+  "reactWow": "Wow",
+  "reactClose": "Close one",
+  "reactGg": "GG",
+  "reactOpen": "React",
+  "reactMute": "Mute reactions",
+  "reactUnmute": "Show reactions"
 }

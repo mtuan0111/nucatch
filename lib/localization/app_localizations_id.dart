@@ -1175,4 +1175,98 @@ class AppLocalizationsId extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return 'Tema $theme, tidak dipilih';
   }
+
+  @override
+  String get reduceMotion => 'Kurangi gerakan';
+
+  @override
+  String get reduceMotionHint => 'Efek, latar, dan transisi yang lebih tenang';
+
+  @override
+  String get keypadLayout => 'Papan tombol';
+
+  @override
+  String get keypadLayoutPhone => 'Ponsel (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'Kalkulator (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'Tukar acak & jeda';
+
+  @override
+  String get stepNudgeReady => 'Siap untuk ini';
+
+  @override
+  String get stepNudgeWarmUp => 'Pemanasan di sini';
+
+  @override
+  String get progressTitle => 'Kemajuanmu';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return 'Mainkan $count permainan di $mode untuk melihat tren kamu.';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return 'Rata-rata 5 terakhirmu: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return 'Rata-rata 5 terakhirmu: $avg (naik $delta dari 5 sebelumnya)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return 'Rata-rata 5 terakhirmu: $avg (turun $delta dari 5 sebelumnya)';
+  }
+
+  @override
+  String get handicapTitle => 'Handikap';
+
+  @override
+  String get handicapNone => 'Tidak ada';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds dtk';
+  }
+
+  @override
+  String get sprintTitle => 'Sprint · 60 dtk';
+
+  @override
+  String get sprintDescription =>
+      'Berapa banyak yang bisa kamu selesaikan dalam satu menit?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'Terbaik: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'Waktu';
+
+  @override
+  String get reactNice => 'Keren!';
+
+  @override
+  String get reactWow => 'Wow';
+
+  @override
+  String get reactClose => 'Nyaris';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'Reaksi';
+
+  @override
+  String get reactMute => 'Bisukan reaksi';
+
+  @override
+  String get reactUnmute => 'Tampilkan reaksi';
 }

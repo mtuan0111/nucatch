@@ -5,16 +5,19 @@ import 'package:flutter/material.dart';
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_dropdown.dart';
+import '../widgets/nu_keypad.dart';
 import '../widgets/nu_panel.dart';
 import '../widgets/nu_pressable.dart';
 import '../widgets/nu_screen_header.dart';
 import '../widgets/nu_secondary_button.dart';
 import '../widgets/nu_slider.dart';
 import '../widgets/nu_text_field.dart';
+import '../widgets/nu_text.dart';
 import '../widgets/nu_theme_swatch_dots.dart';
 import '../widgets/nu_toggle.dart';
 
@@ -52,6 +55,18 @@ class NuSettingsScreen extends StatelessWidget {
   final bool isVibrate;
   final ValueChanged<bool>? onVibrateChanged;
 
+  /// In-app "Reduce motion" switch ([NuReduceMotion.inApp]). When the OS
+  /// setting is on the row shows on and ignores taps (the OS always wins).
+  final bool reduceMotion;
+  final ValueChanged<bool>? onReduceMotionChanged;
+
+  /// Keypad comfort (Settings > Keypad): digit order and shuffle/pause swap.
+  /// Values live in [NuKeypadPrefs]; the wired adapter passes them in.
+  final NuKeypadDigitOrder keypadOrder;
+  final ValueChanged<NuKeypadDigitOrder>? onKeypadOrderChanged;
+  final bool keypadMirrored;
+  final ValueChanged<bool>? onKeypadMirroredChanged;
+
   final int numberOfTopBoard;
   final ValueChanged<int>? onNumberOfTopBoardChanged;
 
@@ -87,6 +102,12 @@ class NuSettingsScreen extends StatelessWidget {
     this.onVolumeChanged,
     this.isVibrate = true,
     this.onVibrateChanged,
+    this.reduceMotion = false,
+    this.onReduceMotionChanged,
+    this.keypadOrder = NuKeypadDigitOrder.phone,
+    this.onKeypadOrderChanged,
+    this.keypadMirrored = false,
+    this.onKeypadMirroredChanged,
     this.numberOfTopBoard = 20,
     this.onNumberOfTopBoardChanged,
     this.onlyShowMyRecorded = false,
@@ -159,6 +180,55 @@ class NuSettingsScreen extends StatelessWidget {
         child: Align(
           alignment: Alignment.centerRight,
           child: NuToggle(value: isVibrate, onChanged: onVibrateChanged),
+        ),
+      ),
+      NuPanel(
+        icon: Icons.dialpad,
+        label: t.keypadLayout,
+        child: NuDropdown(
+          value: keypadOrder == NuKeypadDigitOrder.calculator
+              ? t.keypadLayoutCalculator
+              : t.keypadLayoutPhone,
+          options: [t.keypadLayoutPhone, t.keypadLayoutCalculator],
+          onChanged: onKeypadOrderChanged == null
+              ? null
+              : (label) => onKeypadOrderChanged!(
+                    label == t.keypadLayoutCalculator
+                        ? NuKeypadDigitOrder.calculator
+                        : NuKeypadDigitOrder.phone,
+                  ),
+        ),
+      ),
+      NuPanel(
+        icon: Icons.swap_horiz,
+        label: t.keypadSwapKeys,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: NuToggle(
+            value: keypadMirrored,
+            onChanged: onKeypadMirroredChanged,
+          ),
+        ),
+      ),
+      NuPanel(
+        icon: Icons.motion_photos_off_outlined,
+        label: t.reduceMotion,
+        child: Row(
+          children: [
+            Expanded(
+              child: NuText(
+                t.reduceMotionHint,
+                variant: NuTextVariant.caption,
+                muted: true,
+              ),
+            ),
+            NuToggle(
+              value: reduceMotion || MediaQuery.disableAnimationsOf(context),
+              onChanged: MediaQuery.disableAnimationsOf(context)
+                  ? null
+                  : onReduceMotionChanged,
+            ),
+          ],
         ),
       ),
       NuPanel(

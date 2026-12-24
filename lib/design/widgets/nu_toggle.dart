@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -112,7 +113,7 @@ class NuToggle extends StatelessWidget {
   /// C12 — "Flat track, square-ish thumb" (component-spec §3 Theme F).
   Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final switchVisual = _buildBoldSwissSwitchVisual(theme, duration);
 
@@ -150,7 +151,7 @@ class NuToggle extends StatelessWidget {
   /// the discrete registry size wins over the generic 32px row height.
   Widget _buildClayToy(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final switchVisual = _buildClaySwitchVisual(theme, duration);
 
@@ -184,7 +185,7 @@ class NuToggle extends StatelessWidget {
 
   Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final switchVisual = _buildDoodleSwitchVisual(theme, duration);
 
@@ -315,7 +316,7 @@ class NuToggle extends StatelessWidget {
 
   Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final switchVisual = _buildNeonSwitchVisual(theme, duration);
 
@@ -392,7 +393,7 @@ class NuToggle extends StatelessWidget {
 
   Widget _buildCosmic(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final switchVisual = _buildCosmicSwitchVisual(theme, duration);
 
@@ -473,7 +474,7 @@ class NuToggle extends StatelessWidget {
 
   Widget _buildTealGlow(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final switchVisual = _buildSwitchVisual(theme, duration);
 
@@ -546,7 +547,7 @@ class NuToggle extends StatelessWidget {
   /// and square knob, matched as-is (no chamfer either, despite the prose).
   Widget _buildHoloHud(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final switchVisual = _buildHoloSwitchVisual(theme, duration);
 

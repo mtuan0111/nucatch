@@ -1,3 +1,64 @@
+## Released on: 24/12/2026 (3)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 117          | 1                 | 2.8.29  |
+| iOS      | 116          | 1                 | 2.8.29  |
+
+### Release note:
+- Cumulative release of eight approved ideas of 2026-12-24 (one commit each on `feature_batch_2026_12_24`); two more (Second Wind, Home-Screen Widget) stay blocked on store/ad-unit setup.
+- **60-Second Sprint**: a one-minute solo drill (no lives, 1 point per answer, local best only, never on the leaderboard) (`lib/blocs/objects/turn/turn_bloc.dart`, `nu_difficulty_screen.dart`). Idea 2026-12-24-02.
+- **Keypad Layout & Hand Swap**: digit order and left-hand mirror (`NuKeypadPrefs`). Idea 2026-12-24-03.
+- **Calm Motion**: in-app reduce-motion toggle (`nu_reduce_motion.dart`). Idea 2026-12-24-04.
+- **Score Count-Up**: Game Over score counts up in place. Idea 2026-12-24-05.
+- **Fair Duel**: per-player time handicap in Pass & Play (`pass_play_handicap.dart`). Idea 2026-12-24-07.
+- **Your Progress**: trend card on Top Score from local run history (`run_history.dart`, `progress_trend.dart`). Idea 2026-12-24-08.
+- **Quick Reactions**: four fixed reactions in Combat over the existing transport; old clients ignore them (`CombatMessageType.reaction`, `nu_reaction_bar.dart`). Idea 2026-12-24-09.
+- **Step-Up Nudge**: Difficulty suggests the next level (`step_up_nudge.dart`). Idea 2026-12-24-10.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.29 - 117 / 2.8.29 - 116 _ 60-Second Sprint + keypad layout & hand swap + Calm Motion + score count-up + Fair Duel handicap + Your Progress + Quick Reactions + Step-Up Nudge `
+
+#### Brief for Store's new update:
+
+_ Eight small upgrades. Try the new 60-Second Sprint from the Difficulty screen, tune the keypad (digit order, left-hand mirror) and switch on Calm Motion in Settings, and watch your Game Over score count up.
+_ Difficulty now suggests your next step, Top Score shows your own progress trend, Pass & Play has a fair time handicap, and Combat has four friendly quick reactions.
+_ Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần.
+_ Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.29.1 --build-number=117 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.29 --build-number=116.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.29 --build-number=117 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.29 --build-number=116 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.29.1 build_number:117)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.29 build_number:116.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.29 build_number:117 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.29 build_number:116 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 24/12/2026 (2)
 ### Version:
 | Platform | Build Number | Test Build Number | Version |

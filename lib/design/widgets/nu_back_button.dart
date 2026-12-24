@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -95,7 +96,7 @@ class _NuBackButtonState extends State<NuBackButton>
   /// (component-spec §3 Theme F).
   Widget _buildBoldSwiss(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -135,7 +136,7 @@ class _NuBackButtonState extends State<NuBackButton>
   /// Theme C O3 ("press = squash") rather than Teal Glow's uniform scale.
   Widget _buildClayToy(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
     final scaleX = _pressed ? 1.06 : 1.0;
     final scaleY = _pressed ? 0.92 : 1.0;
@@ -218,7 +219,7 @@ class _NuBackButtonState extends State<NuBackButton>
   /// (same accepted simplification `NuKey`/`NuChip` icons use elsewhere).
   Widget _buildDoodleNotebook(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -271,7 +272,7 @@ class _NuBackButtonState extends State<NuBackButton>
   /// tile, not Teal/Cosmic's circle.
   Widget _buildNeonArcade(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -321,7 +322,7 @@ class _NuBackButtonState extends State<NuBackButton>
     // (`border-radius:8px` on a 24px box, the same ~1:3.1 ratio): a rounded
     // square, not a circle.
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -365,7 +366,7 @@ class _NuBackButtonState extends State<NuBackButton>
   /// holding the blurred glass) since `Border.all` can't carry a gradient.
   Widget _buildCosmic(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(
@@ -425,7 +426,7 @@ class _NuBackButtonState extends State<NuBackButton>
   /// on this board.
   Widget _buildHoloHud(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final duration = reduceMotion ? Duration.zero : motion.press;
 
     return Semantics(

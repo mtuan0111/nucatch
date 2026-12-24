@@ -50,6 +50,8 @@ Future<void> main() async {
       // SharedPreferences (for theme persistence)
       try {
         _globalPrefs = await SharedPreferences.getInstance();
+        NuReduceMotion.load(_globalPrefs);
+        NuKeypadPrefs.load(_globalPrefs);
         debugPrint('✅ SharedPreferences initialized successfully');
       } catch (e) {
         debugPrint('⚠️ Failed to initialize SharedPreferences: $e');

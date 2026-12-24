@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import 'nu_beat_math.dart';
@@ -164,7 +165,7 @@ class _NuNewBestBeatState extends State<NuNewBestBeat>
     _controller.stop();
     _label = widget.label.toUpperCase();
     _compact = widget.compact;
-    _reduce = MediaQuery.disableAnimationsOf(context);
+    _reduce = nuReduceMotion(context);
     final motion = Theme.of(context).extension<NuMotion>()!;
     _controller.duration = NuNewBestBeat.durationFor(motion, compact: _compact);
     _active = true;

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 
@@ -761,7 +762,7 @@ class _NuComboBurstState extends State<NuComboBurst>
     _tier = widget.tier;
     _word = widget.word;
     _compact = widget.compact;
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _reduceMotion = nuReduceMotion(context);
     final motion = Theme.of(context).extension<NuMotion>()!;
     _controller.duration =
         NuComboBurst.durationFor(_tier, compact: _compact, motion: motion);
@@ -793,7 +794,7 @@ class _NuComboBurstState extends State<NuComboBurst>
     final t = _controller.value;
     if (t <= 0 || t >= 1) return const SizedBox.shrink();
     final theme = Theme.of(context).extension<NuTheme>()!;
-    final reduce = _reduceMotion || MediaQuery.disableAnimationsOf(context);
+    final reduce = _reduceMotion || nuReduceMotion(context);
     return SizedBox.expand(
       child: Stack(
         alignment: Alignment.center,

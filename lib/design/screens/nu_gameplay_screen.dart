@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
@@ -56,6 +57,9 @@ const Duration _kNumberExplode = Duration(milliseconds: 350);
 
 class NuGameplayScreen extends StatefulWidget {
   final String level;
+
+  /// Overrides the HUD's "Level" caption (Sprint shows "Time" there).
+  final String? levelLabel;
   final String score;
 
   /// Progress fill for [NuHud], 0..1 — the real adapter feeds it the same
@@ -166,6 +170,7 @@ class NuGameplayScreen extends StatefulWidget {
   const NuGameplayScreen({
     super.key,
     required this.level,
+    this.levelLabel,
     required this.score,
     this.hudProgress,
     this.stars,
@@ -281,7 +286,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
   @override
   void didUpdateWidget(covariant NuGameplayScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     // Keyed off `ringValue` rather than `ringFeedback` resetting back to
     // `none`, same reasoning `NuNumberRing` itself documents for its own
     // explode reset: the next number should always arrive fully visible,
@@ -517,7 +522,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     final hud = NuHud(
       level: widget.level,
       score: widget.score,
-      levelLabel: t.level,
+      levelLabel: widget.levelLabel ?? t.level,
       scoreLabel: t.score,
       progress: widget.hudProgress,
       stars: widget.stars,

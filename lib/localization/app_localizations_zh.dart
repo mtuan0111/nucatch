@@ -1106,4 +1106,97 @@ class AppLocalizationsZh extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return '$theme主题，未选择';
   }
+
+  @override
+  String get reduceMotion => '减少动画';
+
+  @override
+  String get reduceMotionHint => '更平静的特效、背景与转场';
+
+  @override
+  String get keypadLayout => '键盘';
+
+  @override
+  String get keypadLayoutPhone => '手机 (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => '计算器 (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => '交换换题与暂停键';
+
+  @override
+  String get stepNudgeReady => '可以挑战了';
+
+  @override
+  String get stepNudgeWarmUp => '先在这里热身';
+
+  @override
+  String get progressTitle => '你的进步';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return '在$mode玩满$count局即可查看你的趋势。';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return '最近5局平均:$avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return '最近5局平均:$avg(比之前5局高$delta)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return '最近5局平均:$avg(比之前5局低$delta)';
+  }
+
+  @override
+  String get handicapTitle => '让时';
+
+  @override
+  String get handicapNone => '无';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds秒';
+  }
+
+  @override
+  String get sprintTitle => '冲刺 · 60秒';
+
+  @override
+  String get sprintDescription => '一分钟你能答对几题?';
+
+  @override
+  String sprintBestLine(String n) {
+    return '最佳:$n';
+  }
+
+  @override
+  String get sprintTimeLabel => '时间';
+
+  @override
+  String get reactNice => '漂亮!';
+
+  @override
+  String get reactWow => '哇';
+
+  @override
+  String get reactClose => '好险';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => '表情';
+
+  @override
+  String get reactMute => '关闭表情';
+
+  @override
+  String get reactUnmute => '显示表情';
 }

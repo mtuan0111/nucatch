@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -43,7 +44,7 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
     _controller.duration = theme.id == NuThemeId.clayToy
         ? const Duration(milliseconds: 1200)
         : const Duration(milliseconds: 2400);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     if (reduceMotion) {
       if (_controller.isAnimating) _controller.stop();
     } else if (!_controller.isAnimating) {
@@ -93,7 +94,7 @@ class _NuScanIndicatorState extends State<NuScanIndicator>
   /// trailing dots via [PixelBlink].
   Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     const stepCurve = StepCurve(4);
 
     return RepaintBoundary(

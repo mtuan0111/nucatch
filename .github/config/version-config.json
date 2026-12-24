@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.28.1",
-            "versionCode": 116,
+            "versionName": "2.8.29.1",
+            "versionCode": 117,
             "releaseNotes": {
-                "en-US": "Each practice now teaches itself the first time you open that mode: Regular right after the menu tour, then Pick Right and Combat the first time you play them, instead of 27 steps up front. New Theme Gallery in Settings: preview every look on a live mini screen before you pick it.",
-                "vi-VN": "Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu. Thư viện giao diện mới trong Cài đặt: xem trước mọi giao diện trên một màn hình mini trực tiếp trước khi chọn."
+                "en-US": "Eight small upgrades. Try the new 60-Second Sprint from the Difficulty screen, tune the keypad (digit order, left-hand mirror) and switch on Calm Motion in Settings, and watch your Game Over score count up. Difficulty now suggests your next step, Top Score shows your own progress trend, Pass & Play has a fair time handicap, and Combat has four friendly quick reactions.",
+                "vi-VN": "Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần. Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện."
             }
         },
         "prod": {
-            "versionName": "2.8.28",
-            "versionCode": 116,
+            "versionName": "2.8.29",
+            "versionCode": 117,
             "releaseNotes": {
-                "en-US": "Each practice now teaches itself the first time you open that mode: Regular right after the menu tour, then Pick Right and Combat the first time you play them, instead of 27 steps up front. New Theme Gallery in Settings: preview every look on a live mini screen before you pick it.",
-                "vi-VN": "Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu. Thư viện giao diện mới trong Cài đặt: xem trước mọi giao diện trên một màn hình mini trực tiếp trước khi chọn."
+                "en-US": "Eight small upgrades. Try the new 60-Second Sprint from the Difficulty screen, tune the keypad (digit order, left-hand mirror) and switch on Calm Motion in Settings, and watch your Game Over score count up. Difficulty now suggests your next step, Top Score shows your own progress trend, Pass & Play has a fair time handicap, and Combat has four friendly quick reactions.",
+                "vi-VN": "Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần. Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.28",
-            "buildNumber": "115.1",
+            "versionName": "2.8.29",
+            "buildNumber": "116.1",
             "releaseNotes": {
-                "en-US": "Each practice now teaches itself the first time you open that mode: Regular right after the menu tour, then Pick Right and Combat the first time you play them, instead of 27 steps up front. New Theme Gallery in Settings: preview every look on a live mini screen before you pick it.",
-                "vi-VN": "Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu. Thư viện giao diện mới trong Cài đặt: xem trước mọi giao diện trên một màn hình mini trực tiếp trước khi chọn."
+                "en-US": "Eight small upgrades. Try the new 60-Second Sprint from the Difficulty screen, tune the keypad (digit order, left-hand mirror) and switch on Calm Motion in Settings, and watch your Game Over score count up. Difficulty now suggests your next step, Top Score shows your own progress trend, Pass & Play has a fair time handicap, and Combat has four friendly quick reactions.",
+                "vi-VN": "Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần. Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện."
             }
         },
         "prod": {
-            "versionName": "2.8.28",
-            "buildNumber": "115",
+            "versionName": "2.8.29",
+            "buildNumber": "116",
             "releaseNotes": {
-                "en-US": "Each practice now teaches itself the first time you open that mode: Regular right after the menu tour, then Pick Right and Combat the first time you play them, instead of 27 steps up front. New Theme Gallery in Settings: preview every look on a live mini screen before you pick it.",
-                "vi-VN": "Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu. Thư viện giao diện mới trong Cài đặt: xem trước mọi giao diện trên một màn hình mini trực tiếp trước khi chọn."
+                "en-US": "Eight small upgrades. Try the new 60-Second Sprint from the Difficulty screen, tune the keypad (digit order, left-hand mirror) and switch on Calm Motion in Settings, and watch your Game Over score count up. Difficulty now suggests your next step, Top Score shows your own progress trend, Pass & Play has a fair time handicap, and Combat has four friendly quick reactions.",
+                "vi-VN": "Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần. Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-24T18:00:00+07:00",
+        "lastUpdated": "2026-12-24T22:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

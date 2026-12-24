@@ -12,6 +12,7 @@ import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/run_history.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 import 'package:nucatch/services/turn_services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -42,6 +43,15 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
   final VibrationBloc _vibrationBloc;
   Timer? _tapTimer;
 
+  /// 60-Second Sprint run clock (separate from the per-turn [_tapTimer]).
+  Timer? _sprintTimer;
+
+  /// Length of a Sprint run.
+  static const int kSprintMs = 60000;
+
+  /// SharedPreferences key of the local-only Sprint best.
+  static const String sprintBestKey = 'sprint_best_v1';
+
   /// Reasons currently holding the tap timer; `state.isTimerPaused` mirrors
   /// [TimerPauseHolds.isPaused]. Cleared whenever a brand-new game or turn
   /// state is emitted.
@@ -69,6 +79,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     on<CountDownIntro>(_onCountDownIntro);
 
     on<TapTimerTick>(_onTapTimerTick);
+    on<SprintTick>(_onSprintTick);
     on<TapTimerTimeout>(_onTapTimerTimeout);
     on<TapTimerPause>(_onTapTimerPause);
     on<TapTimerResume>(_onTapTimerResume);
@@ -81,6 +92,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
   @override
   Future<void> close() {
     _tapTimer?.cancel();
+    _sprintTimer?.cancel();
     return super.close();
   }
 
@@ -216,6 +228,15 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       await _onMarkWrongTap(
         emitter,
       );
+      if (state.isSprint) {
+        // A miss just moves on to the next number.
+        if (isClosed || state.status == TurnStatus.gameOver) return;
+        await Future.delayed(
+            const Duration(milliseconds: kAnimationDurationSlow));
+        if (isClosed || state.status == TurnStatus.gameOver) return;
+        add(SetLevel(level: state.level));
+        return;
+      }
       if (!state.isAbleToContinue) {
         return;
       }
@@ -292,6 +313,11 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       return;
     }
 
+    // A Sprint run that already ended must not start another number.
+    if (state.isSprint && state.status == TurnStatus.gameOver) {
+      return;
+    }
+
     // A tutorial lesson's real correct-tap can reach here (e.g. the
     // "level up" lesson) — bumping the level is all it needs; clearing
     // `expect` and regenerating a new real challenge/timer below would (a)
@@ -356,6 +382,9 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       return;
     }
 
+    // Sprint has no lives: a miss costs nothing but the number itself.
+    if (state.isSprint) return;
+
     emitter(
       state.copyWith(
         lifeRemaining: state.lifeRemaining - event.lifeRemaining,
@@ -384,8 +413,11 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     // site BEFORE this handler runs (Regular's finish-target branch and Pick
     // Right's correct branch), so `state.comboMultiplier` already reflects
     // this answer's streak. Points stay integer — round the scaled value.
-    final award =
-        (state.difficultyModel!.pointEachTurn * state.comboMultiplier).round();
+    // Sprint's score is the number of correct answers: no combo multiplier.
+    final award = state.isSprint
+        ? 1
+        : (state.difficultyModel!.pointEachTurn * state.comboMultiplier)
+            .round();
     emitter(
       state.copyWith(
         point: state.point + award,
@@ -429,6 +461,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       /// - [Difficulty.hard]: Creates a multiplication/division calculation expression for advanced difficulty.
       /// - [Difficulty.extreme]: Randomly selects between generating a complex plus/minus calculation, a higher-level random number, or a multiplication/division calculation for the most challenging experience.
       case Difficulty.medium:
+      case Difficulty.sprint:
         // Generate a plus/minus calculation expression for medium difficulty
         Map<String, String> result =
             Helper().randomCalculatorWithPlusMinus(state.level);
@@ -857,6 +890,14 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       return;
     }
 
+    // Sprint never reaches the leaderboard or the run history: older
+    // clients would read its new difficulty index as Easy.
+    if (state.isSprint) {
+      debugPrint('⚠️ Save skipped: Sprint keeps a local best only');
+      event.callback?.call();
+      return;
+    }
+
     if (state.recordedItem == null) {
       debugPrint('⚠️ Save skipped: recordedItem is null');
       event.callback?.call();
@@ -876,6 +917,14 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     }
 
     debugPrint('✅ Starting save for score: ${state.recordedItem!.point}');
+
+    // Local-only run history (trend + step-up nudge); never leaves the device.
+    final recorded = state.recordedItem!;
+    unawaited(RunHistory.add(RunEntry(
+      point: recorded.point,
+      difficulty: recorded.difficulty,
+      at: recorded.recordedTime,
+    )));
 
     emitter(
       state.copyWith(
@@ -922,11 +971,16 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     }
 
     _pauseHolds.clear();
+    _sprintTimer?.cancel();
     emitter(
       const TurnState().copyWith(
         countDown: event.seconds,
         status: TurnStatus.intro,
         point: 0,
+        sprintRemainingMs:
+            state.difficultyModel?.difficulty == Difficulty.sprint
+                ? kSprintMs
+                : 0,
         difficultyModel:
             state.difficultyModel ?? DifficultyModel.getModel(Difficulty.easy),
       ),
@@ -972,11 +1026,38 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
     _vibrationBloc.add(VibrateLong());
 
+    if (state.isSprint) _startSprintClock();
+
     add(
       SetLevel(
         level: 1,
       ),
     );
+  }
+
+  /// 60-Second Sprint: counts the run clock down in 100 ms steps (frozen
+  /// while the game is paused, like the turn timer).
+  void _startSprintClock() {
+    _sprintTimer?.cancel();
+    const step = 100;
+    var remaining = kSprintMs;
+    _sprintTimer = Timer.periodic(const Duration(milliseconds: step), (timer) {
+      if (isClosed) {
+        timer.cancel();
+        return;
+      }
+      if (state.isTimerPaused) return;
+      remaining = remaining - step < 0 ? 0 : remaining - step;
+      add(SprintTick(remaining));
+      if (remaining == 0) timer.cancel();
+    });
+  }
+
+  void _onSprintTick(SprintTick event, Emitter<TurnState> emitter) {
+    if (isClosed || !state.isSprint) return;
+    if (state.status == TurnStatus.gameOver) return;
+    emitter(state.copyWith(sprintRemainingMs: event.remainingMs));
+    if (event.remainingMs <= 0) add(End(isCauseGameOver: true));
   }
 
   Future<void> _onEnd(
@@ -998,12 +1079,23 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     }
 
     _stopTapTimer();
+    _sprintTimer?.cancel();
 
     if (event.isCauseGameOver) {
       _audioBloc.add(PlayEndAudio());
     }
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    // 60-Second Sprint: the best is local only. Keep the earlier best for
+    // Game Over's chip, then store this run's if it beats it.
+    int? previousSprintBest;
+    if (state.isSprint && !state.isTutorial) {
+      previousSprintBest = prefs.getInt(sprintBestKey);
+      if (state.point > (previousSprintBest ?? 0)) {
+        await prefs.setInt(sprintBestKey, state.point);
+      }
+    }
     String? username = prefs.getString(PreferencesKey.USERNAME);
 
     // Get Firebase UID from UserServices
@@ -1032,6 +1124,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       state.copyWith(
         status: TurnStatus.gameOver,
         recordedItem: itemModel,
+        previousSprintBest: previousSprintBest,
       ),
     );
 
@@ -1148,6 +1241,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     if (isClosed) return;
 
     _pauseHolds.clear();
+    _sprintTimer?.cancel();
     emitter(
       const TurnState(),
     );

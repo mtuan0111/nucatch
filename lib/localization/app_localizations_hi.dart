@@ -1174,4 +1174,97 @@ class AppLocalizationsHi extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return '$theme थीम, चयनित नहीं';
   }
+
+  @override
+  String get reduceMotion => 'एनिमेशन कम करें';
+
+  @override
+  String get reduceMotionHint => 'शांत इफ़ेक्ट, बैकग्राउंड और ट्रांज़िशन';
+
+  @override
+  String get keypadLayout => 'कीपैड';
+
+  @override
+  String get keypadLayoutPhone => 'फ़ोन (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'कैलकुलेटर (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'शफ़ल और पॉज़ बदलें';
+
+  @override
+  String get stepNudgeReady => 'इसके लिए तैयार';
+
+  @override
+  String get stepNudgeWarmUp => 'यहाँ वार्म-अप करें';
+
+  @override
+  String get progressTitle => 'आपकी प्रगति';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return 'अपना ट्रेंड देखने के लिए $mode में $count गेम खेलें।';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return 'आपके पिछले 5 का औसत: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return 'आपके पिछले 5 का औसत: $avg (पिछले 5 से $delta अधिक)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return 'आपके पिछले 5 का औसत: $avg (पिछले 5 से $delta कम)';
+  }
+
+  @override
+  String get handicapTitle => 'हैंडीकैप';
+
+  @override
+  String get handicapNone => 'कोई नहीं';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds सेकंड';
+  }
+
+  @override
+  String get sprintTitle => 'स्प्रिंट · 60 सेकंड';
+
+  @override
+  String get sprintDescription => 'एक मिनट में आप कितने हल कर सकते हैं?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'सर्वश्रेष्ठ: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'समय';
+
+  @override
+  String get reactNice => 'बढ़िया!';
+
+  @override
+  String get reactWow => 'वाह';
+
+  @override
+  String get reactClose => 'बाल-बाल';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'प्रतिक्रिया';
+
+  @override
+  String get reactMute => 'प्रतिक्रियाएँ बंद करें';
+
+  @override
+  String get reactUnmute => 'प्रतिक्रियाएँ दिखाएँ';
 }

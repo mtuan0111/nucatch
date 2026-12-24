@@ -1180,4 +1180,98 @@ class AppLocalizationsEs extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return 'Tema $theme, no seleccionado';
   }
+
+  @override
+  String get reduceMotion => 'Reducir movimiento';
+
+  @override
+  String get reduceMotionHint =>
+      'Efectos, fondos y transiciones más tranquilos';
+
+  @override
+  String get keypadLayout => 'Teclado';
+
+  @override
+  String get keypadLayoutPhone => 'Teléfono (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'Calculadora (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'Intercambiar mezclar y pausa';
+
+  @override
+  String get stepNudgeReady => 'Listo para este';
+
+  @override
+  String get stepNudgeWarmUp => 'Calienta aquí';
+
+  @override
+  String get progressTitle => 'Tu progreso';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return 'Juega $count partidas en $mode para ver tu tendencia.';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return 'Promedio de tus últimas 5: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return 'Promedio de tus últimas 5: $avg (+$delta respecto a las 5 anteriores)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return 'Promedio de tus últimas 5: $avg (−$delta respecto a las 5 anteriores)';
+  }
+
+  @override
+  String get handicapTitle => 'Ventaja';
+
+  @override
+  String get handicapNone => 'Ninguna';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get sprintTitle => 'Sprint · 60 s';
+
+  @override
+  String get sprintDescription => '¿Cuántas resuelves en un minuto?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'Mejor: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'Tiempo';
+
+  @override
+  String get reactNice => '¡Bien!';
+
+  @override
+  String get reactWow => 'Guau';
+
+  @override
+  String get reactClose => 'Por poco';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'Reaccionar';
+
+  @override
+  String get reactMute => 'Silenciar reacciones';
+
+  @override
+  String get reactUnmute => 'Mostrar reacciones';
 }

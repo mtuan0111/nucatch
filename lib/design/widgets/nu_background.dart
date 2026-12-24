@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../theme/nu_reduce_motion.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
@@ -48,7 +49,7 @@ class _NuBackgroundState extends State<NuBackground>
     super.didChangeDependencies();
     final motion = Theme.of(context).extension<NuMotion>()!;
     _controller.duration = motion.ambient;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     if (reduceMotion && _controller.isAnimating) {
       _controller.stop();
     } else if (!reduceMotion && !_controller.isAnimating) {

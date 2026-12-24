@@ -139,6 +139,20 @@ class CombatOpponentTapTimerSync extends CombatEvent {
   CombatOpponentTapTimerSync({required this.remaining});
 }
 
+// ===== Quick reactions =====
+
+/// The player picked reaction [id] (index into `kCombatReactions`).
+class CombatReactionSent extends CombatEvent {
+  final int id;
+  CombatReactionSent({required this.id});
+}
+
+/// The opponent's reaction [id] arrived.
+class CombatReactionReceived extends CombatEvent {
+  final int id;
+  CombatReactionReceived({required this.id});
+}
+
 // ===== Mid-round pause sync (both players pause together) =====
 
 /// This device's guarded pause began (`paused: true` — the player folded,

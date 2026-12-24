@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'nu_chip.dart';
 import 'nu_stars.dart';
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -108,7 +109,7 @@ class NuPlayerPanel extends StatelessWidget {
   /// turn change" (a hard on/off toggle, not a fade/glow breathe).
   Widget _buildRetroPixel(BuildContext context, NuTheme theme) {
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final isYou = side == NuPlayerSide.you;
     final showTurn = isYou && active;
     final fill = isYou ? theme.secondary : theme.tertiary;

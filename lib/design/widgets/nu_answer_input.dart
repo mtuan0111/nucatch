@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../theme/themes/retro_pixel.dart';
@@ -62,7 +63,7 @@ class _NuAnswerInputState extends State<NuAnswerInput>
   @override
   void didUpdateWidget(NuAnswerInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (MediaQuery.disableAnimationsOf(context)) return;
+    if (nuReduceMotion(context)) return;
     final isBoldSwiss =
         Theme.of(context).extension<NuTheme>()!.id == NuThemeId.boldSwiss;
     // Bold Swiss (O7) plays this same one-shot burst timeline on *both*
@@ -78,7 +79,7 @@ class _NuAnswerInputState extends State<NuAnswerInput>
     }
     if (widget.status == NuAnswerStatus.wrong &&
         oldWidget.status != NuAnswerStatus.wrong &&
-        !MediaQuery.disableAnimationsOf(context)) {
+        !nuReduceMotion(context)) {
       _wobbleController.forward(from: 0);
     }
   }
@@ -86,7 +87,7 @@ class _NuAnswerInputState extends State<NuAnswerInput>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     if (reduceMotion) {
       if (_cursorController.isAnimating) {
         _cursorController

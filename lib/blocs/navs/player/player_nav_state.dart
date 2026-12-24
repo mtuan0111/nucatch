@@ -12,6 +12,10 @@ enum Difficulty {
   hard,
   extreme,
   pickRight,
+
+  /// 60-Second Sprint (idea 2026-12-24-02). Appended at the END: records
+  /// store `difficulty.index`, so existing values must keep their index.
+  sprint,
 }
 
 class PlayerNavInitial extends PlayerNavState {}
@@ -96,6 +100,15 @@ class DifficultyModel {
       numberOfCharacters: 6, // Used for equation complexity
       isPickRightMode: true,
     ),
+    // 60-Second Sprint: Medium's number style, 1 point per correct answer
+    // (see TurnBloc), no lives. A level here only lengthens the numbers.
+    Difficulty.sprint: const DifficultyModel(
+      difficulty: Difficulty.sprint,
+      pointEachTurn: 1,
+      numberTurnEachLevel: 5,
+      timeLimitPerTurn: 20,
+      numberOfCharacters: 6,
+    ),
   };
 
   static DifficultyModel getModel(Difficulty difficulty) {
@@ -104,7 +117,7 @@ class DifficultyModel {
 }
 
 /// Example usage:
-/// 
+///
 /// ```dart
 /// final model = DifficultyModel.getModel(Difficulty.medium);
 /// debugPrint(model.timeLimitPerTurn); // 20

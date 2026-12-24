@@ -234,6 +234,12 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
     }
   }
 
+  /// "0:42" for the Sprint run clock (rounded up, so 0:00 only at the end).
+  static String _clock(int ms) {
+    final s = (ms / 1000).ceil();
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
   void _handleTurnState(BuildContext context, TurnState state) {
     if (_prevPoint != null && state.point > _prevPoint!) {
       _triggerFeedback(NuRingFeedback.correct);
@@ -258,7 +264,7 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
     }
     if (chase.newBest) setState(() => _newBestToken++);
 
-    if (comboClimbed) {
+    if (comboClimbed && !state.isSprint) {
       final burst = comboBurstTierForTransition(
         previousCount: _prevCombo,
         currentCount: state.comboCount,
@@ -277,7 +283,7 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
     final newLevel = levelUpBeatLevelForTransition(
       previous: _prevTurnForLevelUp,
       current: state,
-      suppressed: chase.suppressLevelUp,
+      suppressed: chase.suppressLevelUp || state.isSprint,
     );
     _prevTurnForLevelUp = state;
     if (newLevel != null) {
@@ -339,16 +345,26 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                   return Stack(
                     children: [
                       NuGameplayScreen(
-                        level: turnState.levelAndTimeCorrect,
+                        // 60-Second Sprint: the HUD's Level slot shows the run
+                        // clock (and its bar drains with it); no lives row.
+                        level: turnState.isSprint
+                            ? _clock(turnState.sprintRemainingMs)
+                            : turnState.levelAndTimeCorrect,
+                        levelLabel: turnState.isSprint
+                            ? AppLocalizations.of(context)!.sprintTimeLabel
+                            : null,
                         score: '${turnState.point}',
-                        hudProgress: countdownProgress,
-                        stars: turnState.lifeRemaining,
+                        hudProgress: turnState.isSprint
+                            ? turnState.sprintRemainingMs / TurnBloc.kSprintMs
+                            : countdownProgress,
+                        stars:
+                            turnState.isSprint ? null : turnState.lifeRemaining,
                         ringValue: turnState.isShowExpect
                             ? (turnState.requirementString ?? '')
                             : turnState.typing,
                         ringProgress: countdownProgress,
                         ringFeedback: _feedback,
-                        comboTier: turnState.comboTier,
+                        comboTier: turnState.isSprint ? 0 : turnState.comboTier,
                         comboPulseToken: _comboPulseToken,
                         comboBurstToken: _comboBurstToken,
                         comboBurstTier: _comboBurstTier,

@@ -1121,4 +1121,97 @@ class AppLocalizationsJa extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return '$themeテーマ、未選択';
   }
+
+  @override
+  String get reduceMotion => '動きを減らす';
+
+  @override
+  String get reduceMotionHint => 'エフェクト・背景・遷移を控えめに';
+
+  @override
+  String get keypadLayout => 'キーパッド';
+
+  @override
+  String get keypadLayoutPhone => '電話 (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => '電卓 (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'シャッフルと一時停止を入れ替え';
+
+  @override
+  String get stepNudgeReady => '挑戦の準備OK';
+
+  @override
+  String get stepNudgeWarmUp => 'ここでウォームアップ';
+
+  @override
+  String get progressTitle => 'あなたの成長';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return '$modeで$count回プレイすると推移が表示されます。';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return '直近5回の平均: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return '直近5回の平均: $avg(その前の5回より$deltaアップ)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return '直近5回の平均: $avg(その前の5回より$deltaダウン)';
+  }
+
+  @override
+  String get handicapTitle => 'ハンデ';
+
+  @override
+  String get handicapNone => 'なし';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds秒';
+  }
+
+  @override
+  String get sprintTitle => 'スプリント · 60秒';
+
+  @override
+  String get sprintDescription => '1分で何問解ける?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'ベスト: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => '時間';
+
+  @override
+  String get reactNice => 'ナイス!';
+
+  @override
+  String get reactWow => 'すごい';
+
+  @override
+  String get reactClose => '惜しい';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'リアクション';
+
+  @override
+  String get reactMute => 'リアクションをオフ';
+
+  @override
+  String get reactUnmute => 'リアクションを表示';
 }

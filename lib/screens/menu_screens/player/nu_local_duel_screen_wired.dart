@@ -10,6 +10,8 @@ import 'package:nucatch/blocs/objects/combat/combat_state.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/screens/nu_difficulty_screen.dart';
+import 'package:nucatch/design/widgets/nu_handicap_row.dart';
+import 'package:nucatch/helpers/pass_play_handicap.dart';
 import 'package:nucatch/design/screens/nu_local_duel_screen.dart';
 import 'package:nucatch/design/widgets/nu_number_ring.dart';
 import 'package:nucatch/helpers/const.dart';
@@ -73,6 +75,10 @@ class NuLocalDuelScreenWired extends StatefulWidget {
 
 class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   Difficulty? _difficulty;
+
+  /// Handicap seconds per player (0 / 5 / 10), restored from prefs.
+  int _p1Handicap = 0;
+  int _p2Handicap = 0;
   CombatBloc? _p1Bloc;
   CombatBloc? _p2Bloc;
 
@@ -92,6 +98,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   @override
   void initState() {
     super.initState();
+    _restoreHandicaps();
     final tutorial = context.read<TutorialCubit>().state;
     if (tutorial.isActive &&
         tutorial.lesson.hostScreen == TutorialHostScreen.localDuelScreen &&
@@ -101,6 +108,32 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       _applyTutorialSeed(tutorial.lesson.combatSeed!);
     }
   }
+
+  Future<void> _restoreHandicaps() async {
+    final p1 = await PassPlayHandicap.load(1);
+    final p2 = await PassPlayHandicap.load(2);
+    // The practice arc seeds its own matches: never carry a saved handicap
+    // into it.
+    if (!mounted ||
+        _difficulty != null ||
+        context.read<TutorialCubit>().state.isActive) {
+      return;
+    }
+    setState(() {
+      _p1Handicap = p1;
+      _p2Handicap = p2;
+    });
+  }
+
+  void _setHandicap(int player, int seconds) {
+    setState(() => player == 1 ? _p1Handicap = seconds : _p2Handicap = seconds);
+    PassPlayHandicap.save(player, seconds);
+  }
+
+  /// "Player 1 (+5 s)" — the in-place tag beside the label, which also
+  /// carries onto the result so the win stays honest.
+  String _labelWithHandicap(AppLocalizations t, String label, int seconds) =>
+      seconds == 0 ? label : '$label (${t.handicapSeconds('$seconds')})';
 
   /// [GameEndReason] has no "my"/"opponent" perspective of its own — mirrors
   /// `combat_bloc.dart`'s private `_stringToGameEndReason(swapPerspective:
@@ -235,6 +268,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       roomService: pair.host,
       audioBloc: audio,
       vibrationBloc: vibration,
+      timeBonusSeconds: _p1Handicap.toDouble(),
     )..add(CombatGameStarted(
         difficulty: difficulty,
         isHost: true,
@@ -244,6 +278,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       roomService: pair.guest,
       audioBloc: audio,
       vibrationBloc: vibration,
+      timeBonusSeconds: _p2Handicap.toDouble(),
     )..add(CombatGameStarted(
         difficulty: difficulty,
         isHost: false,
@@ -396,7 +431,13 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       scoreLabel: t.score,
       turnLabel: t.yourTurn,
       ringValue: ringValue,
-      ringProgress: state.tapTimerPercent / 100,
+      // Against this player's own full budget (base + handicap); the idle
+      // half mirrors the opponent's clock, so it's clamped.
+      ringProgress: state.tapTimerRemaining <= 0.1
+          ? 0.0
+          : (state.tapTimerRemaining /
+                  (state.effectiveTimerDuration + bloc.timeBonusSeconds))
+              .clamp(0.0, 1.0),
       ringFeedback: isPlayerOne ? _p1Feedback : _p2Feedback,
       onDigit: (digit) {
         final option = _digitToOption[int.parse(digit)];
@@ -463,6 +504,25 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
         onHard: () => _start(Difficulty.hard),
         onExtreme: () => _start(Difficulty.extreme),
         onPickRight: () => _start(Difficulty.pickRight),
+        footer: NuHandicapBlock(
+          title: t.handicapTitle,
+          rows: [
+            for (final (player, label, current) in [
+              (1, t.localDuelPlayer1, _p1Handicap),
+              (2, t.localDuelPlayer2, _p2Handicap),
+            ])
+              NuHandicapRow(
+                playerLabel: label,
+                optionLabels: [
+                  for (final s in PassPlayHandicap.options)
+                    s == 0 ? t.handicapNone : t.handicapSeconds('$s'),
+                ],
+                selected: PassPlayHandicap.options.indexOf(current),
+                onSelected: (i) =>
+                    _setHandicap(player, PassPlayHandicap.options[i]),
+              ),
+          ],
+        ),
       );
     }
 
@@ -488,8 +548,10 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
         builder: (context, p1State) => BlocBuilder<CombatBloc, CombatState>(
           bloc: p2Bloc,
           builder: (context, p2State) {
-            final player1Label = t.localDuelPlayer1;
-            final player2Label = t.localDuelPlayer2;
+            final player1Label =
+                _labelWithHandicap(t, t.localDuelPlayer1, _p1Handicap);
+            final player2Label =
+                _labelWithHandicap(t, t.localDuelPlayer2, _p2Handicap);
             final introState = p1State.combatStatus == CombatStatus.intro
                 ? p1State
                 : (p2State.combatStatus == CombatStatus.intro ? p2State : null);

@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
@@ -116,7 +117,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
     final motion = Theme.of(context).extension<NuMotion>()!;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     _syncPulse(reduceMotion);
 
     switch (theme.id) {
@@ -158,7 +159,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     final label =
         theme.labelUppercase ? widget.label.toUpperCase() : widget.label;
     final onFill = retroPixelOnColor(theme, theme.primary);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
 
     return Focus(
       focusNode: widget.focusNode,
@@ -1262,7 +1263,7 @@ class _NuPrimaryButtonState extends State<NuPrimaryButton>
     final iconSize = _iconSizeFor(height);
     final fontSize = height * 0.37;
     final label = widget.caps ? widget.label.toUpperCase() : widget.label;
-    _syncRotate(MediaQuery.disableAnimationsOf(context));
+    _syncRotate(nuReduceMotion(context));
 
     return Focus(
       focusNode: widget.focusNode,

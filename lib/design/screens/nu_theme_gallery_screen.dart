@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/nu_reduce_motion.dart';
 import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
@@ -112,7 +113,7 @@ class _NuThemeGalleryScreenState extends State<NuThemeGalleryScreen> {
   Widget build(BuildContext context) {
     final motion = Theme.of(context).extension<NuMotion>()!;
     final sizes = NuSizes.resolve(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = nuReduceMotion(context);
     final previewId = _previewId;
 
     return PopScope(

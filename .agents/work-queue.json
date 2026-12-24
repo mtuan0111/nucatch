@@ -103,8 +103,11 @@
       "planPath": "docs/marketing-ideas/reports/2026-12-18-01-theme-gallery.md",
       "ideaId": "2026-12-18-01",
       "ships": "app",
-      "state": "merged",
-      "release": null,
+      "state": "done",
+      "release": {
+        "version": "2.8.28",
+        "build": "Android 116 / iOS 115"
+      },
       "history": [
         {
           "at": "2026-12-24",
@@ -120,6 +123,34 @@
           "at": "2026-12-24",
           "event": "android-deployed",
           "note": "2.8.28 (116) uploaded to Google Play production. iOS 2.8.28 (115) NOT deployed: check_release says 2.8.26 is already waiting for review (one version in review at a time). Waiting for 2.8.26 release/reject; item left open."
+        },
+        {
+          "at": "2026-12-24",
+          "event": "done",
+          "note": "Shipped in the 2.8.28 block (cumulative with 2026-12-24-01)."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24-batch",
+      "type": "idea",
+      "title": "Batch 2026-12-24: Sprint, Keypad Layout, Calm Motion, Score Count-Up, Fair Duel, Your Progress, Quick Reactions, Step-Up Nudge",
+      "branch": "feature_batch_2026_12_24",
+      "planPath": "docs/marketing-ideas/reports/",
+      "ideaId": "2026-12-24-02,03,04,05,07,08,09,10",
+      "ships": "app",
+      "state": "merged",
+      "release": null,
+      "history": [
+        {
+          "at": "2026-12-24",
+          "event": "branched",
+          "note": "One integration branch, one commit per idea, by the user's explicit request (deviation from branch-per-change). 06 and 11 blocked."
+        },
+        {
+          "at": "2026-12-24",
+          "event": "merged",
+          "note": "Full suite: only the 2 known golden failures (nu_home_screen_test, nu_leader_row_test). Release 2.8.29 (Android 117 / iOS 116) drafted."
         }
       ]
     }

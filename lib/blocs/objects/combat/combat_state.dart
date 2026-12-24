@@ -46,6 +46,12 @@ class CombatState extends TurnState {
   /// phone, or left the app). See [OpponentPause].
   final OpponentPause opponentPause;
 
+  /// The opponent's latest quick reaction (an index into the fixed list) and a
+  /// counter that changes on every one, so the UI can react to a repeat of the
+  /// same reaction. -1 / 0 until one arrives.
+  final int opponentReactionId;
+  final int opponentReactionSeq;
+
   const CombatState({
     // Combat-specific parameters
     this.isHost = false,
@@ -69,6 +75,8 @@ class CombatState extends TurnState {
     this.correctEquationDisplay,
     this.wantsChangeDifficulty = false,
     this.opponentPause = OpponentPause.none,
+    this.opponentReactionId = -1,
+    this.opponentReactionSeq = 0,
     // TurnState parameters
     super.level = 0,
     super.timesCorrect = 0,
@@ -98,6 +106,8 @@ class CombatState extends TurnState {
     super.pickRightShowCorrect,
     super.isTutorial,
     super.tutorialGeneration,
+    super.sprintRemainingMs,
+    super.previousSprintBest,
   });
 
   @override
@@ -127,6 +137,8 @@ class CombatState extends TurnState {
     bool clearCorrectEquationDisplay = false,
     bool? wantsChangeDifficulty,
     OpponentPause? opponentPause,
+    int? opponentReactionId,
+    int? opponentReactionSeq,
     // TurnState parameters
     int? level,
     int? timesCorrect,
@@ -156,6 +168,8 @@ class CombatState extends TurnState {
     bool? pickRightShowCorrect,
     bool? isTutorial,
     int? tutorialGeneration,
+    int? sprintRemainingMs,
+    int? previousSprintBest,
   }) {
     return CombatState(
       // Combat-specific
@@ -185,6 +199,8 @@ class CombatState extends TurnState {
       wantsChangeDifficulty:
           wantsChangeDifficulty ?? this.wantsChangeDifficulty,
       opponentPause: opponentPause ?? this.opponentPause,
+      opponentReactionId: opponentReactionId ?? this.opponentReactionId,
+      opponentReactionSeq: opponentReactionSeq ?? this.opponentReactionSeq,
       // TurnState
       level: level ?? this.level,
       timesCorrect: timesCorrect ?? this.timesCorrect,
@@ -214,6 +230,8 @@ class CombatState extends TurnState {
       pickRightShowCorrect: pickRightShowCorrect ?? this.pickRightShowCorrect,
       isTutorial: isTutorial ?? this.isTutorial,
       tutorialGeneration: tutorialGeneration ?? this.tutorialGeneration,
+      sprintRemainingMs: sprintRemainingMs ?? this.sprintRemainingMs,
+      previousSprintBest: previousSprintBest ?? this.previousSprintBest,
     );
   }
 
@@ -287,6 +305,7 @@ enum CombatMessageType {
   opponentDisconnected, // Opponent disconnected
   pauseUpdate, // My mid-round pause started/ended (folded, closed, left app)
   tapTimerSync, // My authoritative tap-timer remaining time, while it's my turn
+  reaction, // A quick reaction (fixed id, never free text); old clients ignore it
 }
 
 /// Where the opponent's mid-round pause is, from this device's view. Both

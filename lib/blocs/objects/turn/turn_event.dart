@@ -119,6 +119,12 @@ class TapTimerTick extends TurnEvent {
 
 class TapTimerTimeout extends TurnEvent {}
 
+/// 60-Second Sprint run-clock tick (milliseconds left).
+class SprintTick extends TurnEvent {
+  final int remainingMs;
+  SprintTick(this.remainingMs);
+}
+
 class TapTimerPause extends TurnEvent {
   final TimerPauseReason reason;
 

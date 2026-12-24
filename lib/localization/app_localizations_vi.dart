@@ -1175,4 +1175,97 @@ class AppLocalizationsVi extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return 'Giao diện $theme, chưa chọn';
   }
+
+  @override
+  String get reduceMotion => 'Giảm chuyển động';
+
+  @override
+  String get reduceMotionHint => 'Hiệu ứng, nền và chuyển cảnh dịu hơn';
+
+  @override
+  String get keypadLayout => 'Bàn phím';
+
+  @override
+  String get keypadLayoutPhone => 'Điện thoại (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'Máy tính (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'Đổi chỗ xáo trộn & tạm dừng';
+
+  @override
+  String get stepNudgeReady => 'Sẵn sàng thử';
+
+  @override
+  String get stepNudgeWarmUp => 'Khởi động ở đây';
+
+  @override
+  String get progressTitle => 'Tiến bộ của bạn';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return 'Chơi $count ván $mode để xem xu hướng của bạn.';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return 'Trung bình 5 ván gần nhất: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return 'Trung bình 5 ván gần nhất: $avg (tăng $delta so với 5 ván trước)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return 'Trung bình 5 ván gần nhất: $avg (giảm $delta so với 5 ván trước)';
+  }
+
+  @override
+  String get handicapTitle => 'Chấp thời gian';
+
+  @override
+  String get handicapNone => 'Không';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds giây';
+  }
+
+  @override
+  String get sprintTitle => 'Chạy nước rút · 60 giây';
+
+  @override
+  String get sprintDescription => 'Bạn giải được bao nhiêu câu trong một phút?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'Tốt nhất: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'Thời gian';
+
+  @override
+  String get reactNice => 'Hay!';
+
+  @override
+  String get reactWow => 'Wow';
+
+  @override
+  String get reactClose => 'Sát nút';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'Phản ứng';
+
+  @override
+  String get reactMute => 'Tắt phản ứng';
+
+  @override
+  String get reactUnmute => 'Hiện phản ứng';
 }

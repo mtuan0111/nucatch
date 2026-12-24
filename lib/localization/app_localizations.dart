@@ -2125,6 +2125,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{theme} theme, not selected'**
   String themeCardNotSelected(String theme);
+
+  /// No description provided for @reduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get reduceMotion;
+
+  /// No description provided for @reduceMotionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Calmer bursts, backgrounds and transitions'**
+  String get reduceMotionHint;
+
+  /// No description provided for @keypadLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad'**
+  String get keypadLayout;
+
+  /// No description provided for @keypadLayoutPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (1-2-3)'**
+  String get keypadLayoutPhone;
+
+  /// No description provided for @keypadLayoutCalculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator (7-8-9)'**
+  String get keypadLayoutCalculator;
+
+  /// No description provided for @keypadSwapKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap shuffle & pause'**
+  String get keypadSwapKeys;
+
+  /// No description provided for @stepNudgeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for this'**
+  String get stepNudgeReady;
+
+  /// No description provided for @stepNudgeWarmUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm up here'**
+  String get stepNudgeWarmUp;
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get progressTitle;
+
+  /// No description provided for @progressNeedRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {count} games at {mode} to see your trend.'**
+  String progressNeedRuns(String count, String mode);
+
+  /// No description provided for @progressAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of your last 5: {avg}'**
+  String progressAverage(String avg);
+
+  /// No description provided for @progressAverageUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of your last 5: {avg} (up {delta} from the 5 before)'**
+  String progressAverageUp(String avg, String delta);
+
+  /// No description provided for @progressAverageDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of your last 5: {avg} (down {delta} from the 5 before)'**
+  String progressAverageDown(String avg, String delta);
+
+  /// No description provided for @handicapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Handicap'**
+  String get handicapTitle;
+
+  /// No description provided for @handicapNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get handicapNone;
+
+  /// No description provided for @handicapSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'+{seconds} s'**
+  String handicapSeconds(String seconds);
+
+  /// No description provided for @sprintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint · 60 s'**
+  String get sprintTitle;
+
+  /// No description provided for @sprintDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How many can you solve in one minute?'**
+  String get sprintDescription;
+
+  /// No description provided for @sprintBestLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {n}'**
+  String sprintBestLine(String n);
+
+  /// No description provided for @sprintTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get sprintTimeLabel;
+
+  /// No description provided for @reactNice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice!'**
+  String get reactNice;
+
+  /// No description provided for @reactWow.
+  ///
+  /// In en, this message translates to:
+  /// **'Wow'**
+  String get reactWow;
+
+  /// No description provided for @reactClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close one'**
+  String get reactClose;
+
+  /// No description provided for @reactGg.
+  ///
+  /// In en, this message translates to:
+  /// **'GG'**
+  String get reactGg;
+
+  /// No description provided for @reactOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'React'**
+  String get reactOpen;
+
+  /// No description provided for @reactMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute reactions'**
+  String get reactMute;
+
+  /// No description provided for @reactUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Show reactions'**
+  String get reactUnmute;
 }
 
 class _AppLocalizationsDelegate

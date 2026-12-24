@@ -83,72 +83,86 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
           for (final entry in languages.entries) entry.value: entry.key,
         };
 
-        return BlocBuilder<NuThemeCubit, NuThemeId>(
-          builder: (context, currentTheme) {
-            final currentThemeLabel = nuThemeLabel(t, currentTheme);
+        return ListenableBuilder(
+          listenable: Listenable.merge([
+            NuReduceMotion.inApp,
+            NuKeypadPrefs.digitOrder,
+            NuKeypadPrefs.mirrored,
+          ]),
+          builder: (context, _) => BlocBuilder<NuThemeCubit, NuThemeId>(
+            builder: (context, currentTheme) {
+              final currentThemeLabel = nuThemeLabel(t, currentTheme);
 
-            return NuSettingsScreen(
-              onBack: () => context.read<MenuBloc>().add(ShowMenu()),
-              usernameController: _usernameController,
-              onUsernameChanged: (value) => context
-                  .read<UserBloc>()
-                  .add(UsernameChanged(newUsername: value)),
-              fontSize: settingState.fontSize,
-              onFontSizeChanged: (v) =>
-                  settingBloc.add(ChangedFontSize(fontSize: v)),
-              volume: settingState.vol,
-              onVolumeChanged: (v) => settingBloc.add(ChangedVol(vol: v)),
-              isVibrate: settingState.isVibrate,
-              onVibrateChanged: (v) =>
-                  settingBloc.add(ChangedIsVibrate(isVibrate: v)),
-              numberOfTopBoard: settingState.numberOfTopBoard,
-              onNumberOfTopBoardChanged: _changeNumberOfTopBoard,
-              onlyShowMyRecorded: settingState.onlyShowMyRecorded,
-              onOnlyShowMyRecordedChanged: (v) => settingBloc
-                  .add(ChangedOnlyShowMyRecorded(onlyShowMyRecorded: v)),
-              localeLabel: currentLabel,
-              localeOptions: languages.values.toList(),
-              onLocaleLabelChanged: (label) {
-                final code = labelToCode[label];
-                if (code != null) settingBloc.add(ChangedLocale(locale: code));
-              },
-              currentThemeId: currentTheme,
-              currentThemeLabel: currentThemeLabel,
-              onOpenThemeGallery: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const NuThemeGalleryScreenWired(),
-                ),
-              ),
-              extraFields: [
-                if (kEnableAccountSignIn)
-                  BlocBuilder<UserBloc, UserState>(
-                    builder: (context, userState) => NuPanel(
-                      icon: Icons.shield_outlined,
-                      label: lang(context).accountSectionTitle,
-                      child: AccountSettingRow(userState: userState),
-                    ),
+              return NuSettingsScreen(
+                onBack: () => context.read<MenuBloc>().add(ShowMenu()),
+                usernameController: _usernameController,
+                onUsernameChanged: (value) => context
+                    .read<UserBloc>()
+                    .add(UsernameChanged(newUsername: value)),
+                fontSize: settingState.fontSize,
+                onFontSizeChanged: (v) =>
+                    settingBloc.add(ChangedFontSize(fontSize: v)),
+                volume: settingState.vol,
+                onVolumeChanged: (v) => settingBloc.add(ChangedVol(vol: v)),
+                isVibrate: settingState.isVibrate,
+                onVibrateChanged: (v) =>
+                    settingBloc.add(ChangedIsVibrate(isVibrate: v)),
+                reduceMotion: NuReduceMotion.inApp.value,
+                keypadOrder: NuKeypadPrefs.digitOrder.value,
+                onKeypadOrderChanged: NuKeypadPrefs.setDigitOrder,
+                keypadMirrored: NuKeypadPrefs.mirrored.value,
+                onKeypadMirroredChanged: NuKeypadPrefs.setMirrored,
+                onReduceMotionChanged: NuReduceMotion.set,
+                numberOfTopBoard: settingState.numberOfTopBoard,
+                onNumberOfTopBoardChanged: _changeNumberOfTopBoard,
+                onlyShowMyRecorded: settingState.onlyShowMyRecorded,
+                onOnlyShowMyRecordedChanged: (v) => settingBloc
+                    .add(ChangedOnlyShowMyRecorded(onlyShowMyRecorded: v)),
+                localeLabel: currentLabel,
+                localeOptions: languages.values.toList(),
+                onLocaleLabelChanged: (label) {
+                  final code = labelToCode[label];
+                  if (code != null)
+                    settingBloc.add(ChangedLocale(locale: code));
+                },
+                currentThemeId: currentTheme,
+                currentThemeLabel: currentThemeLabel,
+                onOpenThemeGallery: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const NuThemeGalleryScreenWired(),
                   ),
-                NuRestartTourField(onPressed: _restartTour),
-                if (kDebugMode)
-                  NuPanel(
-                    icon: Icons.palette_outlined,
-                    label: 'Design Preview (debug)',
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: NuSecondaryButton(
-                        label: 'Preview',
-                        icon: Icons.visibility_outlined,
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const NuPreviewMenuScreen(),
+                ),
+                extraFields: [
+                  if (kEnableAccountSignIn)
+                    BlocBuilder<UserBloc, UserState>(
+                      builder: (context, userState) => NuPanel(
+                        icon: Icons.shield_outlined,
+                        label: lang(context).accountSectionTitle,
+                        child: AccountSettingRow(userState: userState),
+                      ),
+                    ),
+                  NuRestartTourField(onPressed: _restartTour),
+                  if (kDebugMode)
+                    NuPanel(
+                      icon: Icons.palette_outlined,
+                      label: 'Design Preview (debug)',
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: NuSecondaryButton(
+                          label: 'Preview',
+                          icon: Icons.visibility_outlined,
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const NuPreviewMenuScreen(),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         );
       },
     );

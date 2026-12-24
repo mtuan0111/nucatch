@@ -13,7 +13,9 @@ import 'package:nucatch/blocs/objects/turn/turn_event.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_arc_progress.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/const.dart' show lang;
 import 'package:nucatch/helpers/preferences_key.dart';
+import 'package:nucatch/helpers/step_up_nudge.dart';
 import 'package:nucatch/helpers/tutorial_script.dart' show TutorialArc;
 
 /// Wires the Teal Glow redesign's [NuDifficultyScreen] to this app's real
@@ -61,6 +63,8 @@ const _variantByDifficulty = {
 
 class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
   NuChoiceCardVariant? _lastPlayed;
+  StepNudge? _nudge;
+  int? _sprintBest;
 
   TurnBloc get _turnBloc => context.read<TurnBloc>();
   PlayerNavCubit get _playerNavCubit => context.read<PlayerNavCubit>();
@@ -69,8 +73,25 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
   void initState() {
     super.initState();
     _loadLastPlayed();
+    _loadNudge();
+    _loadSprintBest();
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _maybeAutoStartInstant());
+  }
+
+  /// Step-Up Nudge — Solo only: never in Combat's host difficulty pick and
+  /// never while a practice runs (the tutorial sees a plain screen).
+  Future<void> _loadNudge() async {
+    if (_playerNavCubit.currentPlayMode != PlayMode.solo) return;
+    if (context.read<TutorialCubit>().state.isActive) return;
+    final nudge = await loadStepNudge();
+    if (nudge != null && mounted) setState(() => _nudge = nudge);
+  }
+
+  Future<void> _loadSprintBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    final best = prefs.getInt(TurnBloc.sprintBestKey);
+    if (best != null && best > 0 && mounted) setState(() => _sprintBest = best);
   }
 
   Future<void> _loadLastPlayed() async {
@@ -174,6 +195,20 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
     return NuDifficultyScreen(
       onBack: _onBack,
       lastPlayed: _lastPlayed,
+      nudgeVariant:
+          _nudge == null ? null : _variantByDifficulty[_nudge!.target],
+      nudgeLabel: switch (_nudge?.kind) {
+        StepNudgeKind.ready => lang(context).stepNudgeReady,
+        StepNudgeKind.warmUp => lang(context).stepNudgeWarmUp,
+        null => null,
+      },
+      // Sprint is Solo-only: never offered in Combat's host difficulty pick.
+      onSprint: _playerNavCubit.currentPlayMode == PlayMode.solo
+          ? () => _play(Difficulty.sprint)
+          : null,
+      sprintBest: _sprintBest == null
+          ? null
+          : lang(context).sprintBestLine('$_sprintBest'),
       onEasy: () => _play(Difficulty.easy),
       onMedium: () => _play(Difficulty.medium),
       onHard: () => _play(Difficulty.hard),

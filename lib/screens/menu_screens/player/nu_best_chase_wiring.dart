@@ -25,6 +25,8 @@ import 'package:nucatch/localization/app_localizations.dart';
 int predictedAwardFor(TurnState state) {
   final model = state.difficultyModel;
   if (model == null) return 0;
+  // Sprint scores one point per answer, whatever the combo.
+  if (state.isSprint) return 1;
   return (model.pointEachTurn * state.comboMultiplier).round();
 }
 

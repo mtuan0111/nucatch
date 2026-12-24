@@ -1172,4 +1172,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String themeCardNotSelected(String theme) {
     return '$theme theme, not selected';
   }
+
+  @override
+  String get reduceMotion => 'Reduce motion';
+
+  @override
+  String get reduceMotionHint => 'Calmer bursts, backgrounds and transitions';
+
+  @override
+  String get keypadLayout => 'Keypad';
+
+  @override
+  String get keypadLayoutPhone => 'Phone (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'Calculator (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'Swap shuffle & pause';
+
+  @override
+  String get stepNudgeReady => 'Ready for this';
+
+  @override
+  String get stepNudgeWarmUp => 'Warm up here';
+
+  @override
+  String get progressTitle => 'Your progress';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return 'Play $count games at $mode to see your trend.';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return 'Average of your last 5: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return 'Average of your last 5: $avg (up $delta from the 5 before)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return 'Average of your last 5: $avg (down $delta from the 5 before)';
+  }
+
+  @override
+  String get handicapTitle => 'Handicap';
+
+  @override
+  String get handicapNone => 'None';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get sprintTitle => 'Sprint · 60 s';
+
+  @override
+  String get sprintDescription => 'How many can you solve in one minute?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'Best: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'Time';
+
+  @override
+  String get reactNice => 'Nice!';
+
+  @override
+  String get reactWow => 'Wow';
+
+  @override
+  String get reactClose => 'Close one';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'React';
+
+  @override
+  String get reactMute => 'Mute reactions';
+
+  @override
+  String get reactUnmute => 'Show reactions';
 }

@@ -7,6 +7,7 @@ import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
     show Difficulty, PlayMode;
 import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/turn/turn_event.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
@@ -80,12 +81,18 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
         final runDifficulty = turnState.difficultyModel?.difficulty;
         final previousBest = runDifficulty == null
             ? null
-            : bestForDifficulty(
-                recordedState.listModel
-                    ?.where((r) => finishedId == null || r.turnId != finishedId)
-                    .toList(),
-                runDifficulty,
-              );
+            : runDifficulty == Difficulty.sprint
+                // Sprint keeps a local-only best (never on the leaderboard).
+                ? ((turnState.previousSprintBest ?? 0) > 0
+                    ? turnState.previousSprintBest
+                    : null)
+                : bestForDifficulty(
+                    recordedState.listModel
+                        ?.where(
+                            (r) => finishedId == null || r.turnId != finishedId)
+                        .toList(),
+                    runDifficulty,
+                  );
         final isNewBest =
             previousBest != null && turnState.point > previousBest;
         // No previous best at this difficulty: no chip (today's null
@@ -116,6 +123,12 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
             children: [
               NuGameOverScreen(
                 score: '${turnState.point}',
+                // Counts up in place — except during the in-game tutorial,
+                // whose summary spotlight must never point at a moving number.
+                scoreValue: context.read<TutorialCubit>().state.isActive
+                    ? null
+                    : turnState.point,
+                previousBest: previousBest,
                 bestScore: best != null ? '$best' : null,
                 isNewBest: isNewBest,
                 bestCombo: turnState.bestCombo,
