@@ -1179,4 +1179,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String handicapSeconds(String seconds) {
     return '+$seconds秒';
   }
+
+  @override
+  String get sprintTitle => 'スプリント · 60秒';
+
+  @override
+  String get sprintDescription => '1分で何問解ける?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'ベスト: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => '時間';
 }

@@ -874,5 +874,9 @@
   "progressAverageDown": "最近5局平均:{avg}(比之前5局低{delta})",
   "handicapTitle": "让时",
   "handicapNone": "无",
-  "handicapSeconds": "+{seconds}秒"
+  "handicapSeconds": "+{seconds}秒",
+  "sprintTitle": "冲刺 · 60秒",
+  "sprintDescription": "一分钟你能答对几题?",
+  "sprintBestLine": "最佳:{n}",
+  "sprintTimeLabel": "时间"
 }

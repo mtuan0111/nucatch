@@ -1233,4 +1233,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String handicapSeconds(String seconds) {
     return '+$seconds giây';
   }
+
+  @override
+  String get sprintTitle => 'Chạy nước rút · 60 giây';
+
+  @override
+  String get sprintDescription => 'Bạn giải được bao nhiêu câu trong một phút?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'Tốt nhất: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'Thời gian';
 }

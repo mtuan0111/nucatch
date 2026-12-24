@@ -1238,4 +1238,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String handicapSeconds(String seconds) {
     return '+$seconds s';
   }
+
+  @override
+  String get sprintTitle => 'Sprint · 60 s';
+
+  @override
+  String get sprintDescription => 'Combien en résolvez-vous en une minute ?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'Record : $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'Temps';
 }

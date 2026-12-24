@@ -17,6 +17,7 @@ Widget _wrap(Widget child) => MaterialApp(
     );
 
 void main() {
+  sprintCardTests();
   Future<void> pump(WidgetTester tester, Size size, Widget w) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -59,5 +60,28 @@ void main() {
     final chips = tester.widgetList<NuChip>(find.byType(NuChip)).toList();
     expect(chips.where((c) => c.label == 'Warm up here'), hasLength(1));
     expect(tester.takeException(), isNull);
+  });
+}
+
+void sprintCardTests() {
+  testWidgets('Sprint card shows only when onSprint is given', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var tapped = 0;
+    await tester.pumpWidget(_wrap(NuDifficultyScreen(
+      onSprint: () => tapped++,
+      sprintBest: 'Best: 23',
+    )));
+    await tester.pump();
+    expect(find.text('Best: 23'), findsOneWidget);
+    await tester.tap(find.text('Best: 23'));
+    expect(tapped, 1);
+
+    await tester.pumpWidget(_wrap(const NuDifficultyScreen()));
+    await tester.pump();
+    expect(find.text('Best: 23'), findsNothing);
   });
 }

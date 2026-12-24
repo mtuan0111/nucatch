@@ -81,12 +81,18 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
         final runDifficulty = turnState.difficultyModel?.difficulty;
         final previousBest = runDifficulty == null
             ? null
-            : bestForDifficulty(
-                recordedState.listModel
-                    ?.where((r) => finishedId == null || r.turnId != finishedId)
-                    .toList(),
-                runDifficulty,
-              );
+            : runDifficulty == Difficulty.sprint
+                // Sprint keeps a local-only best (never on the leaderboard).
+                ? ((turnState.previousSprintBest ?? 0) > 0
+                    ? turnState.previousSprintBest
+                    : null)
+                : bestForDifficulty(
+                    recordedState.listModel
+                        ?.where(
+                            (r) => finishedId == null || r.turnId != finishedId)
+                        .toList(),
+                    runDifficulty,
+                  );
         final isNewBest =
             previousBest != null && turnState.point > previousBest;
         // No previous best at this difficulty: no chip (today's null

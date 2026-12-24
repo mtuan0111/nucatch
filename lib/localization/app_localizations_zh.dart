@@ -1164,4 +1164,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String handicapSeconds(String seconds) {
     return '+$seconds秒';
   }
+
+  @override
+  String get sprintTitle => '冲刺 · 60秒';
+
+  @override
+  String get sprintDescription => '一分钟你能答对几题?';
+
+  @override
+  String sprintBestLine(String n) {
+    return '最佳:$n';
+  }
+
+  @override
+  String get sprintTimeLabel => '时间';
 }

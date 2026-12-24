@@ -25,6 +25,11 @@ class NuDifficultyScreen extends StatelessWidget {
   final VoidCallback? onExtreme;
   final VoidCallback? onPickRight;
 
+  /// 60-Second Sprint card under Pick Right; null hides it (Combat host
+  /// flow, Pass & Play). [sprintBest] is the already-formatted best line.
+  final VoidCallback? onSprint;
+  final String? sprintBest;
+
   /// Which difficulty was last played, if any — shows the "Last played"
   /// badge/chip for that difficulty.
   final NuChoiceCardVariant? lastPlayed;
@@ -47,6 +52,8 @@ class NuDifficultyScreen extends StatelessWidget {
     this.onHard,
     this.onExtreme,
     this.onPickRight,
+    this.onSprint,
+    this.sprintBest,
     this.lastPlayed,
     this.nudgeVariant,
     this.nudgeLabel,
@@ -144,6 +151,16 @@ class NuDifficultyScreen extends StatelessWidget {
                   description: t.pickRightDesc,
                   onPressed: onPickRight,
                 ),
+                if (onSprint != null) ...[
+                  const SizedBox(height: 8), // --nu-space-2
+                  NuChoiceCard(
+                    variant: NuChoiceCardVariant.pickRight,
+                    icon: Icons.timer_outlined,
+                    title: t.sprintTitle,
+                    description: sprintBest ?? t.sprintDescription,
+                    onPressed: onSprint,
+                  ),
+                ],
                 if (footer != null) ...[
                   const SizedBox(height: 16), // --nu-space-4
                   footer!,
@@ -232,6 +249,16 @@ class NuDifficultyScreen extends StatelessWidget {
                   description: t.pickRightDesc,
                   onPressed: onPickRight,
                 ),
+                if (onSprint != null) ...[
+                  const SizedBox(height: 8), // --nu-space-2
+                  NuChoiceCard(
+                    variant: NuChoiceCardVariant.pickRight,
+                    icon: Icons.timer_outlined,
+                    title: t.sprintTitle,
+                    description: sprintBest ?? t.sprintDescription,
+                    onPressed: onSprint,
+                  ),
+                ],
                 if (footer != null) ...[
                   const SizedBox(height: 16), // --nu-space-4
                   footer!,

@@ -877,5 +877,9 @@
   "progressAverageDown": "直近5回の平均: {avg}(その前の5回より{delta}ダウン)",
   "handicapTitle": "ハンデ",
   "handicapNone": "なし",
-  "handicapSeconds": "+{seconds}秒"
+  "handicapSeconds": "+{seconds}秒",
+  "sprintTitle": "スプリント · 60秒",
+  "sprintDescription": "1分で何問解ける?",
+  "sprintBestLine": "ベスト: {n}",
+  "sprintTimeLabel": "時間"
 }

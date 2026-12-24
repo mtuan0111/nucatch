@@ -1017,5 +1017,9 @@
   "progressAverageDown": "Trung bình 5 ván gần nhất: {avg} (giảm {delta} so với 5 ván trước)",
   "handicapTitle": "Chấp thời gian",
   "handicapNone": "Không",
-  "handicapSeconds": "+{seconds} giây"
+  "handicapSeconds": "+{seconds} giây",
+  "sprintTitle": "Chạy nước rút · 60 giây",
+  "sprintDescription": "Bạn giải được bao nhiêu câu trong một phút?",
+  "sprintBestLine": "Tốt nhất: {n}",
+  "sprintTimeLabel": "Thời gian"
 }

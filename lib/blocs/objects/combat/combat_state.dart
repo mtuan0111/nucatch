@@ -98,6 +98,8 @@ class CombatState extends TurnState {
     super.pickRightShowCorrect,
     super.isTutorial,
     super.tutorialGeneration,
+    super.sprintRemainingMs,
+    super.previousSprintBest,
   });
 
   @override
@@ -156,6 +158,8 @@ class CombatState extends TurnState {
     bool? pickRightShowCorrect,
     bool? isTutorial,
     int? tutorialGeneration,
+    int? sprintRemainingMs,
+    int? previousSprintBest,
   }) {
     return CombatState(
       // Combat-specific
@@ -214,6 +218,8 @@ class CombatState extends TurnState {
       pickRightShowCorrect: pickRightShowCorrect ?? this.pickRightShowCorrect,
       isTutorial: isTutorial ?? this.isTutorial,
       tutorialGeneration: tutorialGeneration ?? this.tutorialGeneration,
+      sprintRemainingMs: sprintRemainingMs ?? this.sprintRemainingMs,
+      previousSprintBest: previousSprintBest ?? this.previousSprintBest,
     );
   }
 

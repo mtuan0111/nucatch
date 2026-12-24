@@ -64,6 +64,7 @@ const _variantByDifficulty = {
 class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
   NuChoiceCardVariant? _lastPlayed;
   StepNudge? _nudge;
+  int? _sprintBest;
 
   TurnBloc get _turnBloc => context.read<TurnBloc>();
   PlayerNavCubit get _playerNavCubit => context.read<PlayerNavCubit>();
@@ -73,6 +74,7 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
     super.initState();
     _loadLastPlayed();
     _loadNudge();
+    _loadSprintBest();
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _maybeAutoStartInstant());
   }
@@ -84,6 +86,12 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
     if (context.read<TutorialCubit>().state.isActive) return;
     final nudge = await loadStepNudge();
     if (nudge != null && mounted) setState(() => _nudge = nudge);
+  }
+
+  Future<void> _loadSprintBest() async {
+    final prefs = await SharedPreferences.getInstance();
+    final best = prefs.getInt(TurnBloc.sprintBestKey);
+    if (best != null && best > 0 && mounted) setState(() => _sprintBest = best);
   }
 
   Future<void> _loadLastPlayed() async {
@@ -194,6 +202,13 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
         StepNudgeKind.warmUp => lang(context).stepNudgeWarmUp,
         null => null,
       },
+      // Sprint is Solo-only: never offered in Combat's host difficulty pick.
+      onSprint: _playerNavCubit.currentPlayMode == PlayMode.solo
+          ? () => _play(Difficulty.sprint)
+          : null,
+      sprintBest: _sprintBest == null
+          ? null
+          : lang(context).sprintBestLine('$_sprintBest'),
       onEasy: () => _play(Difficulty.easy),
       onMedium: () => _play(Difficulty.medium),
       onHard: () => _play(Difficulty.hard),

@@ -874,5 +874,9 @@
   "progressAverageDown": "Rata-rata 5 terakhirmu: {avg} (turun {delta} dari 5 sebelumnya)",
   "handicapTitle": "Handikap",
   "handicapNone": "Tidak ada",
-  "handicapSeconds": "+{seconds} dtk"
+  "handicapSeconds": "+{seconds} dtk",
+  "sprintTitle": "Sprint · 60 dtk",
+  "sprintDescription": "Berapa banyak yang bisa kamu selesaikan dalam satu menit?",
+  "sprintBestLine": "Terbaik: {n}",
+  "sprintTimeLabel": "Waktu"
 }

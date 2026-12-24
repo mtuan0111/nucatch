@@ -874,5 +874,9 @@
   "progressAverageDown": "आपके पिछले 5 का औसत: {avg} (पिछले 5 से {delta} कम)",
   "handicapTitle": "हैंडीकैप",
   "handicapNone": "कोई नहीं",
-  "handicapSeconds": "+{seconds} सेकंड"
+  "handicapSeconds": "+{seconds} सेकंड",
+  "sprintTitle": "स्प्रिंट · 60 सेकंड",
+  "sprintDescription": "एक मिनट में आप कितने हल कर सकते हैं?",
+  "sprintBestLine": "सर्वश्रेष्ठ: {n}",
+  "sprintTimeLabel": "समय"
 }

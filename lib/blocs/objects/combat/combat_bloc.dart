@@ -1167,6 +1167,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
 
     switch (state.difficultyModel?.difficulty ?? Difficulty.easy) {
       case Difficulty.medium:
+      case Difficulty.sprint: // Never played in Combat; safe fallback.
         Map<String, String> result =
             Helper().randomCalculatorWithPlusMinus(state.level);
         expectString = result['expect']!;

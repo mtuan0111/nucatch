@@ -1233,4 +1233,19 @@ class AppLocalizationsId extends AppLocalizations {
   String handicapSeconds(String seconds) {
     return '+$seconds dtk';
   }
+
+  @override
+  String get sprintTitle => 'Sprint · 60 dtk';
+
+  @override
+  String get sprintDescription =>
+      'Berapa banyak yang bisa kamu selesaikan dalam satu menit?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'Terbaik: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'Waktu';
 }

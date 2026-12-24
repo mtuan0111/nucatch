@@ -2221,6 +2221,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+{seconds} s'**
   String handicapSeconds(String seconds);
+
+  /// No description provided for @sprintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint · 60 s'**
+  String get sprintTitle;
+
+  /// No description provided for @sprintDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How many can you solve in one minute?'**
+  String get sprintDescription;
+
+  /// No description provided for @sprintBestLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {n}'**
+  String sprintBestLine(String n);
+
+  /// No description provided for @sprintTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get sprintTimeLabel;
 }
 
 class _AppLocalizationsDelegate

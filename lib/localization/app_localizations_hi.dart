@@ -1232,4 +1232,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String handicapSeconds(String seconds) {
     return '+$seconds सेकंड';
   }
+
+  @override
+  String get sprintTitle => 'स्प्रिंट · 60 सेकंड';
+
+  @override
+  String get sprintDescription => 'एक मिनट में आप कितने हल कर सकते हैं?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'सर्वश्रेष्ठ: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'समय';
 }

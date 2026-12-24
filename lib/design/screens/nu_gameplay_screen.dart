@@ -57,6 +57,9 @@ const Duration _kNumberExplode = Duration(milliseconds: 350);
 
 class NuGameplayScreen extends StatefulWidget {
   final String level;
+
+  /// Overrides the HUD's "Level" caption (Sprint shows "Time" there).
+  final String? levelLabel;
   final String score;
 
   /// Progress fill for [NuHud], 0..1 — the real adapter feeds it the same
@@ -167,6 +170,7 @@ class NuGameplayScreen extends StatefulWidget {
   const NuGameplayScreen({
     super.key,
     required this.level,
+    this.levelLabel,
     required this.score,
     this.hudProgress,
     this.stars,
@@ -518,7 +522,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     final hud = NuHud(
       level: widget.level,
       score: widget.score,
-      levelLabel: t.level,
+      levelLabel: widget.levelLabel ?? t.level,
       scoreLabel: t.score,
       progress: widget.hudProgress,
       stars: widget.stars,

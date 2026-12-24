@@ -1588,5 +1588,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sprintTitle": "Sprint · 60 s",
+  "sprintDescription": "How many can you solve in one minute?",
+  "sprintBestLine": "Best: {n}",
+  "@sprintBestLine": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "sprintTimeLabel": "Time"
 }

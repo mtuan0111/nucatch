@@ -1217,4 +1217,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String handicapSeconds(String seconds) {
     return '+$seconds วิ';
   }
+
+  @override
+  String get sprintTitle => 'สปรินต์ · 60 วิ';
+
+  @override
+  String get sprintDescription => 'คุณแก้ได้กี่ข้อภายในหนึ่งนาที?';
+
+  @override
+  String sprintBestLine(String n) {
+    return 'ดีที่สุด: $n';
+  }
+
+  @override
+  String get sprintTimeLabel => 'เวลา';
 }

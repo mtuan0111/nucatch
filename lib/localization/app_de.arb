@@ -874,5 +874,9 @@
   "progressAverageDown": "Durchschnitt deiner letzten 5: {avg} (−{delta} gegenüber den 5 davor)",
   "handicapTitle": "Handicap",
   "handicapNone": "Keins",
-  "handicapSeconds": "+{seconds} s"
+  "handicapSeconds": "+{seconds} s",
+  "sprintTitle": "Sprint · 60 s",
+  "sprintDescription": "Wie viele schaffst du in einer Minute?",
+  "sprintBestLine": "Bestwert: {n}",
+  "sprintTimeLabel": "Zeit"
 }

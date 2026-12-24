@@ -78,6 +78,13 @@ class TurnState {
   /// slower-maturing side effect from the tap that triggered it.
   final int tutorialGeneration;
 
+  /// 60-Second Sprint: milliseconds left on the run clock (0 outside Sprint).
+  final int sprintRemainingMs;
+
+  /// 60-Second Sprint: the saved best before this run, for Game Over's Best
+  /// chip (null = no earlier Sprint run).
+  final int? previousSprintBest;
+
   const TurnState({
     this.level = 0,
     this.timesCorrect = 0,
@@ -108,6 +115,8 @@ class TurnState {
     this.pickRightShowCorrect = false,
     this.isTutorial = false,
     this.tutorialGeneration = 0,
+    this.sprintRemainingMs = 0,
+    this.previousSprintBest,
   });
 
   TurnState copyWith({
@@ -140,6 +149,8 @@ class TurnState {
     bool? pickRightShowCorrect,
     bool? isTutorial,
     int? tutorialGeneration,
+    int? sprintRemainingMs,
+    int? previousSprintBest,
   }) {
     return TurnState(
       level: level ?? this.level,
@@ -173,8 +184,12 @@ class TurnState {
       pickRightShowCorrect: pickRightShowCorrect ?? this.pickRightShowCorrect,
       isTutorial: isTutorial ?? this.isTutorial,
       tutorialGeneration: tutorialGeneration ?? this.tutorialGeneration,
+      sprintRemainingMs: sprintRemainingMs ?? this.sprintRemainingMs,
+      previousSprintBest: previousSprintBest ?? this.previousSprintBest,
     );
   }
+
+  bool get isSprint => difficultyModel?.difficulty == Difficulty.sprint;
 
   String get levelAndTimeCorrect {
     return "$level - ${timesCorrect + 1}";

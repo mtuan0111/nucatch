@@ -874,5 +874,9 @@
   "progressAverageDown": "Moyenne de vos 5 dernières : {avg} (−{delta} par rapport aux 5 précédentes)",
   "handicapTitle": "Handicap",
   "handicapNone": "Aucun",
-  "handicapSeconds": "+{seconds} s"
+  "handicapSeconds": "+{seconds} s",
+  "sprintTitle": "Sprint · 60 s",
+  "sprintDescription": "Combien en résolvez-vous en une minute ?",
+  "sprintBestLine": "Record : {n}",
+  "sprintTimeLabel": "Temps"
 }

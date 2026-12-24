@@ -658,6 +658,8 @@ class Helper {
         return lang(context).difficultyExtremeDescription;
       case Difficulty.pickRight:
         return lang(context).pickRightDescription;
+      case Difficulty.sprint:
+        return lang(context).sprintDescription;
       default:
         return lang(context).difficultyEasyDescription;
     }
@@ -676,6 +678,8 @@ class Helper {
         return lang(context).difficultyExtremeTitle;
       case Difficulty.pickRight:
         return lang(context).pickRightTitle;
+      case Difficulty.sprint:
+        return lang(context).sprintTitle;
       default:
         return lang(context).difficultyEasyTitle;
     }
