@@ -1192,4 +1192,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get keypadSwapKeys => 'शफ़ल और पॉज़ बदलें';
+
+  @override
+  String get stepNudgeReady => 'इसके लिए तैयार';
+
+  @override
+  String get stepNudgeWarmUp => 'यहाँ वार्म-अप करें';
 }

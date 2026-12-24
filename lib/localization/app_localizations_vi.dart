@@ -1193,4 +1193,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get keypadSwapKeys => 'Đổi chỗ xáo trộn & tạm dừng';
+
+  @override
+  String get stepNudgeReady => 'Sẵn sàng thử';
+
+  @override
+  String get stepNudgeWarmUp => 'Khởi động ở đây';
 }

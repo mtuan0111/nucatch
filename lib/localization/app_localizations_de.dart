@@ -1200,4 +1200,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keypadSwapKeys => 'Mischen & Pause tauschen';
+
+  @override
+  String get stepNudgeReady => 'Bereit dafür';
+
+  @override
+  String get stepNudgeWarmUp => 'Hier aufwärmen';
 }

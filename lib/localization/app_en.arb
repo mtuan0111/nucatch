@@ -1534,5 +1534,7 @@
   "keypadLayout": "Keypad",
   "keypadLayoutPhone": "Phone (1-2-3)",
   "keypadLayoutCalculator": "Calculator (7-8-9)",
-  "keypadSwapKeys": "Swap shuffle & pause"
+  "keypadSwapKeys": "Swap shuffle & pause",
+  "stepNudgeReady": "Ready for this",
+  "stepNudgeWarmUp": "Warm up here"
 }

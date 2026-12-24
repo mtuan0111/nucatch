@@ -1124,4 +1124,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get keypadSwapKeys => '交换换题与暂停键';
+
+  @override
+  String get stepNudgeReady => '可以挑战了';
+
+  @override
+  String get stepNudgeWarmUp => '先在这里热身';
 }

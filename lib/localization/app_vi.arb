@@ -1007,5 +1007,7 @@
   "keypadLayout": "Bàn phím",
   "keypadLayoutPhone": "Điện thoại (1-2-3)",
   "keypadLayoutCalculator": "Máy tính (7-8-9)",
-  "keypadSwapKeys": "Đổi chỗ xáo trộn & tạm dừng"
+  "keypadSwapKeys": "Đổi chỗ xáo trộn & tạm dừng",
+  "stepNudgeReady": "Sẵn sàng thử",
+  "stepNudgeWarmUp": "Khởi động ở đây"
 }

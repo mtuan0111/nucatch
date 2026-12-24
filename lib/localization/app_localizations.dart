@@ -2161,6 +2161,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swap shuffle & pause'**
   String get keypadSwapKeys;
+
+  /// No description provided for @stepNudgeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for this'**
+  String get stepNudgeReady;
+
+  /// No description provided for @stepNudgeWarmUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm up here'**
+  String get stepNudgeWarmUp;
 }
 
 class _AppLocalizationsDelegate

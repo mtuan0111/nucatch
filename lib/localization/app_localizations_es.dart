@@ -1199,4 +1199,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get keypadSwapKeys => 'Intercambiar mezclar y pausa';
+
+  @override
+  String get stepNudgeReady => 'Listo para este';
+
+  @override
+  String get stepNudgeWarmUp => 'Calienta aquí';
 }

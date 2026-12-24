@@ -864,5 +864,7 @@
   "keypadLayout": "Tastenfeld",
   "keypadLayoutPhone": "Telefon (1-2-3)",
   "keypadLayoutCalculator": "Taschenrechner (7-8-9)",
-  "keypadSwapKeys": "Mischen & Pause tauschen"
+  "keypadSwapKeys": "Mischen & Pause tauschen",
+  "stepNudgeReady": "Bereit dafür",
+  "stepNudgeWarmUp": "Hier aufwärmen"
 }

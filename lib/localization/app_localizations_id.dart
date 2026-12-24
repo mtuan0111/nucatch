@@ -1193,4 +1193,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get keypadSwapKeys => 'Tukar acak & jeda';
+
+  @override
+  String get stepNudgeReady => 'Siap untuk ini';
+
+  @override
+  String get stepNudgeWarmUp => 'Pemanasan di sini';
 }

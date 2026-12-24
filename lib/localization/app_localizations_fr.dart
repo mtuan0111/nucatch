@@ -1198,4 +1198,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get keypadSwapKeys => 'Inverser mélange et pause';
+
+  @override
+  String get stepNudgeReady => 'Prêt pour celui-ci';
+
+  @override
+  String get stepNudgeWarmUp => 'Échauffez-vous ici';
 }

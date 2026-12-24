@@ -29,6 +29,13 @@ class NuDifficultyScreen extends StatelessWidget {
   /// badge/chip for that difficulty.
   final NuChoiceCardVariant? lastPlayed;
 
+  /// Step-Up Nudge: the card that carries one small chip ("Ready for this" /
+  /// "Warm up here") and its text. The chip takes the card's badge slot, so
+  /// it replaces that card's "Last played" badge while it is shown. Null
+  /// shows nothing.
+  final NuChoiceCardVariant? nudgeVariant;
+  final String? nudgeLabel;
+
   const NuDifficultyScreen({
     super.key,
     this.onBack,
@@ -38,6 +45,8 @@ class NuDifficultyScreen extends StatelessWidget {
     this.onExtreme,
     this.onPickRight,
     this.lastPlayed,
+    this.nudgeVariant,
+    this.nudgeLabel,
   });
 
   @override
@@ -74,6 +83,13 @@ class NuDifficultyScreen extends StatelessWidget {
     );
   }
 
+  /// The card's badge: the nudge chip when this card carries it, otherwise
+  /// "Last played" for the last-played card.
+  String? _badgeFor(NuChoiceCardVariant variant, AppLocalizations t) {
+    if (nudgeLabel != null && nudgeVariant == variant) return nudgeLabel;
+    return lastPlayed == variant ? t.lastPlayedLabel : null;
+  }
+
   Widget _buildPortrait(
       BuildContext context, AppLocalizations t, NuSizes sizes) {
     return Center(
@@ -89,9 +105,7 @@ class NuDifficultyScreen extends StatelessWidget {
                   variant: NuChoiceCardVariant.easy,
                   title: t.easy,
                   index: 1,
-                  badge: lastPlayed == NuChoiceCardVariant.easy
-                      ? t.lastPlayedLabel
-                      : null,
+                  badge: _badgeFor(NuChoiceCardVariant.easy, t),
                   onPressed: onEasy,
                 ),
                 const SizedBox(height: 16), // --nu-space-4
@@ -99,9 +113,7 @@ class NuDifficultyScreen extends StatelessWidget {
                   variant: NuChoiceCardVariant.medium,
                   title: t.medium,
                   index: 2,
-                  badge: lastPlayed == NuChoiceCardVariant.medium
-                      ? t.lastPlayedLabel
-                      : null,
+                  badge: _badgeFor(NuChoiceCardVariant.medium, t),
                   onPressed: onMedium,
                 ),
                 const SizedBox(height: 16), // --nu-space-4
@@ -109,9 +121,7 @@ class NuDifficultyScreen extends StatelessWidget {
                   variant: NuChoiceCardVariant.hard,
                   title: t.hard,
                   index: 3,
-                  badge: lastPlayed == NuChoiceCardVariant.hard
-                      ? t.lastPlayedLabel
-                      : null,
+                  badge: _badgeFor(NuChoiceCardVariant.hard, t),
                   onPressed: onHard,
                 ),
                 const SizedBox(height: 16), // --nu-space-4
@@ -119,9 +129,7 @@ class NuDifficultyScreen extends StatelessWidget {
                   variant: NuChoiceCardVariant.extreme,
                   title: t.extreme,
                   index: 4,
-                  badge: lastPlayed == NuChoiceCardVariant.extreme
-                      ? t.lastPlayedLabel
-                      : null,
+                  badge: _badgeFor(NuChoiceCardVariant.extreme, t),
                   onPressed: onExtreme,
                 ),
                 const SizedBox(height: 8), // --nu-space-2
@@ -143,6 +151,14 @@ class NuDifficultyScreen extends StatelessWidget {
   Widget _buildLandscape(
       BuildContext context, AppLocalizations t, NuSizes sizes) {
     final lastPlayedTitle = switch (lastPlayed) {
+      NuChoiceCardVariant.easy => t.easy,
+      NuChoiceCardVariant.medium => t.medium,
+      NuChoiceCardVariant.hard => t.hard,
+      NuChoiceCardVariant.extreme => t.extreme,
+      _ => null,
+    };
+
+    final nudgeTitle = switch (nudgeVariant) {
       NuChoiceCardVariant.easy => t.easy,
       NuChoiceCardVariant.medium => t.medium,
       NuChoiceCardVariant.hard => t.hard,
@@ -181,7 +197,16 @@ class NuDifficultyScreen extends StatelessWidget {
                     ],
                   ],
                 ),
-                if (lastPlayedTitle != null) ...[
+                if (nudgeLabel != null && nudgeTitle != null) ...[
+                  const SizedBox(height: 16), // --nu-space-4
+                  Center(
+                    child: NuChip(
+                      label: nudgeLabel,
+                      value: nudgeTitle,
+                      tone: NuChipTone.info,
+                    ),
+                  ),
+                ] else if (lastPlayedTitle != null) ...[
                   const SizedBox(height: 16), // --nu-space-4
                   Center(
                     child: NuChip(

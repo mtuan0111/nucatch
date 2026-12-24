@@ -12,6 +12,7 @@ import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/run_history.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 import 'package:nucatch/services/turn_services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -876,6 +877,14 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     }
 
     debugPrint('✅ Starting save for score: ${state.recordedItem!.point}');
+
+    // Local-only run history (trend + step-up nudge); never leaves the device.
+    final recorded = state.recordedItem!;
+    unawaited(RunHistory.add(RunEntry(
+      point: recorded.point,
+      difficulty: recorded.difficulty,
+      at: recorded.recordedTime,
+    )));
 
     emitter(
       state.copyWith(

@@ -1177,4 +1177,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get keypadSwapKeys => 'สลับปุ่มสุ่มกับหยุดชั่วคราว';
+
+  @override
+  String get stepNudgeReady => 'พร้อมสำหรับระดับนี้';
+
+  @override
+  String get stepNudgeWarmUp => 'วอร์มอัพที่นี่';
 }

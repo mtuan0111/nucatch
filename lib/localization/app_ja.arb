@@ -867,5 +867,7 @@
   "keypadLayout": "キーパッド",
   "keypadLayoutPhone": "電話 (1-2-3)",
   "keypadLayoutCalculator": "電卓 (7-8-9)",
-  "keypadSwapKeys": "シャッフルと一時停止を入れ替え"
+  "keypadSwapKeys": "シャッフルと一時停止を入れ替え",
+  "stepNudgeReady": "挑戦の準備OK",
+  "stepNudgeWarmUp": "ここでウォームアップ"
 }

@@ -1139,4 +1139,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get keypadSwapKeys => 'シャッフルと一時停止を入れ替え';
+
+  @override
+  String get stepNudgeReady => '挑戦の準備OK';
+
+  @override
+  String get stepNudgeWarmUp => 'ここでウォームアップ';
 }

@@ -864,5 +864,7 @@
   "keypadLayout": "कीपैड",
   "keypadLayoutPhone": "फ़ोन (1-2-3)",
   "keypadLayoutCalculator": "कैलकुलेटर (7-8-9)",
-  "keypadSwapKeys": "शफ़ल और पॉज़ बदलें"
+  "keypadSwapKeys": "शफ़ल और पॉज़ बदलें",
+  "stepNudgeReady": "इसके लिए तैयार",
+  "stepNudgeWarmUp": "यहाँ वार्म-अप करें"
 }

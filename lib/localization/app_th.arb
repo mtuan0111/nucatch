@@ -864,5 +864,7 @@
   "keypadLayout": "แป้นตัวเลข",
   "keypadLayoutPhone": "โทรศัพท์ (1-2-3)",
   "keypadLayoutCalculator": "เครื่องคิดเลข (7-8-9)",
-  "keypadSwapKeys": "สลับปุ่มสุ่มกับหยุดชั่วคราว"
+  "keypadSwapKeys": "สลับปุ่มสุ่มกับหยุดชั่วคราว",
+  "stepNudgeReady": "พร้อมสำหรับระดับนี้",
+  "stepNudgeWarmUp": "วอร์มอัพที่นี่"
 }

@@ -864,5 +864,7 @@
   "keypadLayout": "Papan tombol",
   "keypadLayoutPhone": "Ponsel (1-2-3)",
   "keypadLayoutCalculator": "Kalkulator (7-8-9)",
-  "keypadSwapKeys": "Tukar acak & jeda"
+  "keypadSwapKeys": "Tukar acak & jeda",
+  "stepNudgeReady": "Siap untuk ini",
+  "stepNudgeWarmUp": "Pemanasan di sini"
 }
