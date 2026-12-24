@@ -87,6 +87,11 @@
           "at": "2026-12-24",
           "event": "note",
           "note": "check_release facts today: Android 115 is not on any track (Play production is 114 / 2.8.25); iOS 2.8.27 not uploaded, 2.8.26 is WAITING_FOR_REVIEW. State stays merged; store release folded into the user's next release decision."
+        },
+        {
+          "at": "2026-12-24",
+          "event": "android-deployed",
+          "note": "2.8.28 (116) uploaded to Google Play production. iOS 2.8.28 (115) NOT deployed: check_release says 2.8.26 is already waiting for review (one version in review at a time). Waiting for 2.8.26 release/reject; item left open."
         }
       ]
     },
@@ -110,6 +115,11 @@
           "at": "2026-12-24",
           "event": "merged",
           "note": "Committed 3da484e on feature_theme_gallery, merged --no-ff to master as aae9555, branch deleted. QA: full suite +1004/-2 (2 pre-existing golden drifts in nu_home_screen_test and nu_leader_row_test, untouched by branch); build gate passed (debug APK + unsigned iOS). Not pushed. Release NOT drafted: stopped at pre-deploy gate because 2.8.27 (Android 115 / iOS 114) is in neither store and iOS 2.8.26 is WAITING_FOR_REVIEW; numbering decision returned to the user."
+        },
+        {
+          "at": "2026-12-24",
+          "event": "android-deployed",
+          "note": "2.8.28 (116) uploaded to Google Play production. iOS 2.8.28 (115) NOT deployed: check_release says 2.8.26 is already waiting for review (one version in review at a time). Waiting for 2.8.26 release/reject; item left open."
         }
       ]
     }
