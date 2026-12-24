@@ -98,13 +98,18 @@
       "planPath": "docs/marketing-ideas/reports/2026-12-18-01-theme-gallery.md",
       "ideaId": "2026-12-18-01",
       "ships": "app",
-      "state": "branched",
+      "state": "merged",
       "release": null,
       "history": [
         {
           "at": "2026-12-24",
           "event": "branched",
           "note": "Opened feature_theme_gallery off master at 0a9e77a while 2026-12-24-01's release is still pending (merged, not in stores), by the caller's explicit direction relaying the user. Release step must stop at the pre-deploy gate for the user's numbering/release decision."
+        },
+        {
+          "at": "2026-12-24",
+          "event": "merged",
+          "note": "Committed 3da484e on feature_theme_gallery, merged --no-ff to master as aae9555, branch deleted. QA: full suite +1004/-2 (2 pre-existing golden drifts in nu_home_screen_test and nu_leader_row_test, untouched by branch); build gate passed (debug APK + unsigned iOS). Not pushed. Release NOT drafted: stopped at pre-deploy gate because 2.8.27 (Android 115 / iOS 114) is in neither store and iOS 2.8.26 is WAITING_FOR_REVIEW; numbering decision returned to the user."
         }
       ]
     }
