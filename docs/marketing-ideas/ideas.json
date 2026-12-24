@@ -451,13 +451,16 @@
     "id": "2026-12-18-01",
     "date": "2026-12-18",
     "title": "Theme Gallery — see every look before you pick it (visual live-preview theme picker in Settings)",
-    "status": "approve",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-18-01-theme-gallery.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T00:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.28",
+      "build": "Android 116 / iOS 115"
+    },
     "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=497-2029",
     "history": [
       {
@@ -669,13 +672,16 @@
     "id": "2026-12-24-02",
     "date": "2026-12-24",
     "title": "60-Second Sprint — as many correct answers as you can in one minute",
-    "status": "approved",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-02-sixty-second-sprint.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T16:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.29",
+      "build": "Android 117 / iOS 116"
+    },
     "origin": "user-requested",
     "figmaDraftUrl": null,
     "history": [
@@ -695,13 +701,16 @@
     "id": "2026-12-24-03",
     "date": "2026-12-24",
     "title": "Keypad Layout & Hand Swap — calculator or phone order, and shuffle/pause on the side you prefer",
-    "status": "approved",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-03-keypad-layout-hand-swap.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T16:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.29",
+      "build": "Android 117 / iOS 116"
+    },
     "origin": "user-requested",
     "figmaDraftUrl": null,
     "history": [
@@ -721,13 +730,16 @@
     "id": "2026-12-24-04",
     "date": "2026-12-24",
     "title": "Calm Motion — an in-app \"Reduce motion\" switch that every Nu animation already respects",
-    "status": "approved",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-04-in-app-reduce-motion.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T16:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.29",
+      "build": "Android 117 / iOS 116"
+    },
     "origin": "user-requested",
     "figmaDraftUrl": null,
     "history": [
@@ -747,13 +759,16 @@
     "id": "2026-12-24-05",
     "date": "2026-12-24",
     "title": "Score Count-Up — the Game Over score counts up in place, and the Best chip answers it",
-    "status": "approved",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-05-game-over-score-count-up.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T16:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.29",
+      "build": "Android 117 / iOS 116"
+    },
     "origin": "user-requested",
     "figmaDraftUrl": null,
     "history": [
@@ -804,13 +819,16 @@
     "id": "2026-12-24-07",
     "date": "2026-12-24",
     "title": "Fair Duel — a per-player handicap in Pass & Play so a parent and a kid can both win",
-    "status": "approved",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-07-pass-and-play-handicap.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T16:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.29",
+      "build": "Android 117 / iOS 116"
+    },
     "origin": "user-requested",
     "figmaDraftUrl": null,
     "history": [
@@ -830,13 +848,16 @@
     "id": "2026-12-24-08",
     "date": "2026-12-24",
     "title": "Your Progress — a personal score trend line on Top Score, per difficulty",
-    "status": "approved",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-08-your-progress-trend.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T16:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.29",
+      "build": "Android 117 / iOS 116"
+    },
     "origin": "user-requested",
     "figmaDraftUrl": null,
     "history": [
@@ -856,13 +877,16 @@
     "id": "2026-12-24-09",
     "date": "2026-12-24",
     "title": "Quick Reactions — send a one-tap reaction to your Combat opponent between turns",
-    "status": "approved",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-09-combat-quick-reactions.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T16:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.29",
+      "build": "Android 117 / iOS 116"
+    },
     "origin": "user-requested",
     "figmaDraftUrl": null,
     "history": [
@@ -882,13 +906,16 @@
     "id": "2026-12-24-10",
     "date": "2026-12-24",
     "title": "Step-Up Nudge — the Difficulty screen tells you when you're ready for the next level",
-    "status": "approved",
+    "status": "done",
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-24-10-step-up-nudge.md",
     "feedback": "",
     "inProgress": false,
     "approvedAt": "2026-12-24T16:00:00+07:00",
-    "release": null,
+    "release": {
+      "version": "2.8.29",
+      "build": "Android 117 / iOS 116"
+    },
     "origin": "user-requested",
     "figmaDraftUrl": null,
     "history": [
