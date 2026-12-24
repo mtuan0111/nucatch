@@ -1165,4 +1165,16 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get reduceMotionHint =>
       'เอฟเฟกต์ พื้นหลัง และการเปลี่ยนฉากที่นิ่งขึ้น';
+
+  @override
+  String get keypadLayout => 'แป้นตัวเลข';
+
+  @override
+  String get keypadLayoutPhone => 'โทรศัพท์ (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'เครื่องคิดเลข (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'สลับปุ่มสุ่มกับหยุดชั่วคราว';
 }

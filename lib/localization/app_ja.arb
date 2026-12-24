@@ -863,5 +863,9 @@
   "themeCardSelected": "{theme}テーマ、選択中",
   "themeCardNotSelected": "{theme}テーマ、未選択",
   "reduceMotion": "動きを減らす",
-  "reduceMotionHint": "エフェクト・背景・遷移を控えめに"
+  "reduceMotionHint": "エフェクト・背景・遷移を控えめに",
+  "keypadLayout": "キーパッド",
+  "keypadLayoutPhone": "電話 (1-2-3)",
+  "keypadLayoutCalculator": "電卓 (7-8-9)",
+  "keypadSwapKeys": "シャッフルと一時停止を入れ替え"
 }

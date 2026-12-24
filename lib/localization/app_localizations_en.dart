@@ -1178,4 +1178,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reduceMotionHint => 'Calmer bursts, backgrounds and transitions';
+
+  @override
+  String get keypadLayout => 'Keypad';
+
+  @override
+  String get keypadLayoutPhone => 'Phone (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'Calculator (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'Swap shuffle & pause';
 }

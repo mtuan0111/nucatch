@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
@@ -17,6 +18,48 @@ const _neonKeyFill = Color(0xFF140A2E);
 
 /// `design/canvas/NuKeypad.dc.html` `layout` prop.
 enum NuKeypadLayout { grid, left, right }
+
+/// Digit order of [NuKeypad]'s grid: `phone` is 1-2-3 on the top row (the
+/// default), `calculator` is 7-8-9 on top. Only where a key sits changes —
+/// each key still sends its own digit.
+enum NuKeypadDigitOrder { phone, calculator }
+
+/// The player's keypad comfort settings (Settings > Keypad), read by every
+/// [NuKeypad] that is not given an explicit `digitOrder` / `mirrored`. A
+/// process-wide notifier for the same reason as `NuReduceMotion.inApp`:
+/// the keypad is built by four screens and a change applies from the next
+/// build — keys never rearrange mid-screen. Defaults are today's layout.
+class NuKeypadPrefs {
+  NuKeypadPrefs._();
+
+  static const orderKey = 'nu_keypad_calculator';
+  static const mirroredKey = 'nu_keypad_mirrored';
+
+  static final ValueNotifier<NuKeypadDigitOrder> digitOrder =
+      ValueNotifier(NuKeypadDigitOrder.phone);
+
+  /// True swaps the shuffle key and the pause/submit key.
+  static final ValueNotifier<bool> mirrored = ValueNotifier(false);
+
+  static void load(SharedPreferences prefs) {
+    digitOrder.value = (prefs.getBool(orderKey) ?? false)
+        ? NuKeypadDigitOrder.calculator
+        : NuKeypadDigitOrder.phone;
+    mirrored.value = prefs.getBool(mirroredKey) ?? false;
+  }
+
+  static Future<void> setDigitOrder(NuKeypadDigitOrder order) async {
+    digitOrder.value = order;
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(orderKey, order == NuKeypadDigitOrder.calculator);
+  }
+
+  static Future<void> setMirrored(bool value) async {
+    mirrored.value = value;
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(mirroredKey, value);
+  }
+}
 
 /// `design/canvas/NuKeypad.dc.html` `fn` prop — the keypad's utility key:
 /// `shuffle` or `menu` (a back-to-menu icon).
@@ -953,6 +996,11 @@ class NuKeypad extends StatelessWidget {
   final VoidCallback? onAction;
   final bool dimmed;
 
+  /// Overrides [NuKeypadPrefs.digitOrder] / [NuKeypadPrefs.mirrored] (tests,
+  /// previews). Null follows the player's setting.
+  final NuKeypadDigitOrder? digitOrder;
+  final bool? mirrored;
+
   /// Optional tour-spotlight [Key]s — `digitKeys[d]` for digit `d`
   /// (`TourKeys.keypadKeys[KeyboardOption.X]`), [fnKeyKey] for the
   /// shuffle/menu key (`TourKeys.resetKey`), [actionKeyKey] for the
@@ -972,6 +1020,8 @@ class NuKeypad extends StatelessWidget {
     this.onFn,
     this.onAction,
     this.dimmed = false,
+    this.digitOrder,
+    this.mirrored,
     this.digitKeys,
     this.fnKeyKey,
     this.actionKeyKey,
@@ -1009,52 +1059,65 @@ class NuKeypad extends StatelessWidget {
       onPressed: dimmed ? null : onAction,
     );
 
+    final calculator = (digitOrder ?? NuKeypadPrefs.digitOrder.value) ==
+        NuKeypadDigitOrder.calculator;
+    final swap = mirrored ?? NuKeypadPrefs.mirrored.value;
+    // Bottom row slots: the shuffle/menu key and the pause/submit key trade
+    // places when mirrored.
+    final bottomLeft = swap ? actionKey : fnKey;
+    final bottomRight = swap ? fnKey : actionKey;
+    // Digit rows top to bottom: phone 123/456/789, calculator 789/456/123.
+    final rowsOfDigits = calculator
+        ? const [
+            [7, 8, 9],
+            [4, 5, 6],
+            [1, 2, 3],
+          ]
+        : const [
+            [1, 2, 3],
+            [4, 5, 6],
+            [7, 8, 9],
+          ];
+
     final List<Widget> keys;
     final int columns;
     final String ariaLabel;
     switch (layout) {
       case NuKeypadLayout.left:
+        // Left cluster = the first two digit columns; its bottom row is
+        // [bottom-left key, 0].
         keys = [
-          digitKey(1),
-          digitKey(2),
-          digitKey(4),
-          digitKey(5),
-          digitKey(7),
-          digitKey(8),
-          fnKey,
+          for (final row in rowsOfDigits) ...[
+            digitKey(row[0]),
+            digitKey(row[1]),
+          ],
+          swap ? actionKey : fnKey,
           digitKey(0),
         ];
         columns = 2;
         ariaLabel = 'Keypad left';
         break;
       case NuKeypadLayout.right:
+        // Right cluster = the last two digit columns (middle column repeats
+        // on both halves); its bottom row is [0, bottom-right key].
         keys = [
-          digitKey(2, applyKey: false),
-          digitKey(3),
-          digitKey(5, applyKey: false),
-          digitKey(6),
-          digitKey(8, applyKey: false),
-          digitKey(9),
+          for (final row in rowsOfDigits) ...[
+            digitKey(row[1], applyKey: false),
+            digitKey(row[2]),
+          ],
           digitKey(0, applyKey: false),
-          actionKey,
+          swap ? fnKey : actionKey,
         ];
         columns = 2;
         ariaLabel = 'Keypad right';
         break;
       case NuKeypadLayout.grid:
         keys = [
-          digitKey(1),
-          digitKey(2),
-          digitKey(3),
-          digitKey(4),
-          digitKey(5),
-          digitKey(6),
-          digitKey(7),
-          digitKey(8),
-          digitKey(9),
-          fnKey,
+          for (final row in rowsOfDigits)
+            for (final d in row) digitKey(d),
+          bottomLeft,
           digitKey(0),
-          actionKey,
+          bottomRight,
         ];
         columns = 3;
         ariaLabel = 'Keypad';

@@ -1530,5 +1530,9 @@
     }
   },
   "reduceMotion": "Reduce motion",
-  "reduceMotionHint": "Calmer bursts, backgrounds and transitions"
+  "reduceMotionHint": "Calmer bursts, backgrounds and transitions",
+  "keypadLayout": "Keypad",
+  "keypadLayoutPhone": "Phone (1-2-3)",
+  "keypadLayoutCalculator": "Calculator (7-8-9)",
+  "keypadSwapKeys": "Swap shuffle & pause"
 }

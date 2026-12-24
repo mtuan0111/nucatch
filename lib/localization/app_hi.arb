@@ -860,5 +860,9 @@
   "themeCardSelected": "{theme} थीम, चयनित",
   "themeCardNotSelected": "{theme} थीम, चयनित नहीं",
   "reduceMotion": "एनिमेशन कम करें",
-  "reduceMotionHint": "शांत इफ़ेक्ट, बैकग्राउंड और ट्रांज़िशन"
+  "reduceMotionHint": "शांत इफ़ेक्ट, बैकग्राउंड और ट्रांज़िशन",
+  "keypadLayout": "कीपैड",
+  "keypadLayoutPhone": "फ़ोन (1-2-3)",
+  "keypadLayoutCalculator": "कैलकुलेटर (7-8-9)",
+  "keypadSwapKeys": "शफ़ल और पॉज़ बदलें"
 }

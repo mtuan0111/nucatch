@@ -860,5 +860,9 @@
   "themeCardSelected": "ธีม {theme} เลือกอยู่",
   "themeCardNotSelected": "ธีม {theme} ไม่ได้เลือก",
   "reduceMotion": "ลดการเคลื่อนไหว",
-  "reduceMotionHint": "เอฟเฟกต์ พื้นหลัง และการเปลี่ยนฉากที่นิ่งขึ้น"
+  "reduceMotionHint": "เอฟเฟกต์ พื้นหลัง และการเปลี่ยนฉากที่นิ่งขึ้น",
+  "keypadLayout": "แป้นตัวเลข",
+  "keypadLayoutPhone": "โทรศัพท์ (1-2-3)",
+  "keypadLayoutCalculator": "เครื่องคิดเลข (7-8-9)",
+  "keypadSwapKeys": "สลับปุ่มสุ่มกับหยุดชั่วคราว"
 }

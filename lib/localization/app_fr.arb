@@ -860,5 +860,9 @@
   "themeCardSelected": "Thème {theme}, sélectionné",
   "themeCardNotSelected": "Thème {theme}, non sélectionné",
   "reduceMotion": "Réduire les animations",
-  "reduceMotionHint": "Effets, fonds et transitions plus calmes"
+  "reduceMotionHint": "Effets, fonds et transitions plus calmes",
+  "keypadLayout": "Clavier",
+  "keypadLayoutPhone": "Téléphone (1-2-3)",
+  "keypadLayoutCalculator": "Calculatrice (7-8-9)",
+  "keypadSwapKeys": "Inverser mélange et pause"
 }

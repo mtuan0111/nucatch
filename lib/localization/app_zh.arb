@@ -860,5 +860,9 @@
   "themeCardSelected": "{theme}主题，已选择",
   "themeCardNotSelected": "{theme}主题，未选择",
   "reduceMotion": "减少动画",
-  "reduceMotionHint": "更平静的特效、背景与转场"
+  "reduceMotionHint": "更平静的特效、背景与转场",
+  "keypadLayout": "键盘",
+  "keypadLayoutPhone": "手机 (1-2-3)",
+  "keypadLayoutCalculator": "计算器 (7-8-9)",
+  "keypadSwapKeys": "交换换题与暂停键"
 }

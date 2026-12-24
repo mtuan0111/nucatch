@@ -1181,4 +1181,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reduceMotionHint => 'Hiệu ứng, nền và chuyển cảnh dịu hơn';
+
+  @override
+  String get keypadLayout => 'Bàn phím';
+
+  @override
+  String get keypadLayoutPhone => 'Điện thoại (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'Máy tính (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'Đổi chỗ xáo trộn & tạm dừng';
 }

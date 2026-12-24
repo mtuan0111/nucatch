@@ -860,5 +860,9 @@
   "themeCardSelected": "Design {theme}, ausgewählt",
   "themeCardNotSelected": "Design {theme}, nicht ausgewählt",
   "reduceMotion": "Bewegung reduzieren",
-  "reduceMotionHint": "Ruhigere Effekte, Hintergründe und Übergänge"
+  "reduceMotionHint": "Ruhigere Effekte, Hintergründe und Übergänge",
+  "keypadLayout": "Tastenfeld",
+  "keypadLayoutPhone": "Telefon (1-2-3)",
+  "keypadLayoutCalculator": "Taschenrechner (7-8-9)",
+  "keypadSwapKeys": "Mischen & Pause tauschen"
 }

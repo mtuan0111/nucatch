@@ -1180,4 +1180,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reduceMotionHint => 'शांत इफ़ेक्ट, बैकग्राउंड और ट्रांज़िशन';
+
+  @override
+  String get keypadLayout => 'कीपैड';
+
+  @override
+  String get keypadLayoutPhone => 'फ़ोन (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'कैलकुलेटर (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'शफ़ल और पॉज़ बदलें';
 }

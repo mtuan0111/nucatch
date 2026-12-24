@@ -1127,4 +1127,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reduceMotionHint => 'エフェクト・背景・遷移を控えめに';
+
+  @override
+  String get keypadLayout => 'キーパッド';
+
+  @override
+  String get keypadLayoutPhone => '電話 (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => '電卓 (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'シャッフルと一時停止を入れ替え';
 }

@@ -83,10 +83,13 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
           for (final entry in languages.entries) entry.value: entry.key,
         };
 
-        return ValueListenableBuilder<bool>(
-          valueListenable: NuReduceMotion.inApp,
-          builder: (context, reduceMotion, _) =>
-              BlocBuilder<NuThemeCubit, NuThemeId>(
+        return ListenableBuilder(
+          listenable: Listenable.merge([
+            NuReduceMotion.inApp,
+            NuKeypadPrefs.digitOrder,
+            NuKeypadPrefs.mirrored,
+          ]),
+          builder: (context, _) => BlocBuilder<NuThemeCubit, NuThemeId>(
             builder: (context, currentTheme) {
               final currentThemeLabel = nuThemeLabel(t, currentTheme);
 
@@ -104,7 +107,11 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                 isVibrate: settingState.isVibrate,
                 onVibrateChanged: (v) =>
                     settingBloc.add(ChangedIsVibrate(isVibrate: v)),
-                reduceMotion: reduceMotion,
+                reduceMotion: NuReduceMotion.inApp.value,
+                keypadOrder: NuKeypadPrefs.digitOrder.value,
+                onKeypadOrderChanged: NuKeypadPrefs.setDigitOrder,
+                keypadMirrored: NuKeypadPrefs.mirrored.value,
+                onKeypadMirroredChanged: NuKeypadPrefs.setMirrored,
                 onReduceMotionChanged: NuReduceMotion.set,
                 numberOfTopBoard: settingState.numberOfTopBoard,
                 onNumberOfTopBoardChanged: _changeNumberOfTopBoard,

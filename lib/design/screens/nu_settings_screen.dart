@@ -10,6 +10,7 @@ import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_dropdown.dart';
+import '../widgets/nu_keypad.dart';
 import '../widgets/nu_panel.dart';
 import '../widgets/nu_pressable.dart';
 import '../widgets/nu_screen_header.dart';
@@ -59,6 +60,13 @@ class NuSettingsScreen extends StatelessWidget {
   final bool reduceMotion;
   final ValueChanged<bool>? onReduceMotionChanged;
 
+  /// Keypad comfort (Settings > Keypad): digit order and shuffle/pause swap.
+  /// Values live in [NuKeypadPrefs]; the wired adapter passes them in.
+  final NuKeypadDigitOrder keypadOrder;
+  final ValueChanged<NuKeypadDigitOrder>? onKeypadOrderChanged;
+  final bool keypadMirrored;
+  final ValueChanged<bool>? onKeypadMirroredChanged;
+
   final int numberOfTopBoard;
   final ValueChanged<int>? onNumberOfTopBoardChanged;
 
@@ -96,6 +104,10 @@ class NuSettingsScreen extends StatelessWidget {
     this.onVibrateChanged,
     this.reduceMotion = false,
     this.onReduceMotionChanged,
+    this.keypadOrder = NuKeypadDigitOrder.phone,
+    this.onKeypadOrderChanged,
+    this.keypadMirrored = false,
+    this.onKeypadMirroredChanged,
     this.numberOfTopBoard = 20,
     this.onNumberOfTopBoardChanged,
     this.onlyShowMyRecorded = false,
@@ -168,6 +180,34 @@ class NuSettingsScreen extends StatelessWidget {
         child: Align(
           alignment: Alignment.centerRight,
           child: NuToggle(value: isVibrate, onChanged: onVibrateChanged),
+        ),
+      ),
+      NuPanel(
+        icon: Icons.dialpad,
+        label: t.keypadLayout,
+        child: NuDropdown(
+          value: keypadOrder == NuKeypadDigitOrder.calculator
+              ? t.keypadLayoutCalculator
+              : t.keypadLayoutPhone,
+          options: [t.keypadLayoutPhone, t.keypadLayoutCalculator],
+          onChanged: onKeypadOrderChanged == null
+              ? null
+              : (label) => onKeypadOrderChanged!(
+                    label == t.keypadLayoutCalculator
+                        ? NuKeypadDigitOrder.calculator
+                        : NuKeypadDigitOrder.phone,
+                  ),
+        ),
+      ),
+      NuPanel(
+        icon: Icons.swap_horiz,
+        label: t.keypadSwapKeys,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: NuToggle(
+            value: keypadMirrored,
+            onChanged: onKeypadMirroredChanged,
+          ),
         ),
       ),
       NuPanel(

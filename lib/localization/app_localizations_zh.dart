@@ -1112,4 +1112,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reduceMotionHint => '更平静的特效、背景与转场';
+
+  @override
+  String get keypadLayout => '键盘';
+
+  @override
+  String get keypadLayoutPhone => '手机 (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => '计算器 (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => '交换换题与暂停键';
 }

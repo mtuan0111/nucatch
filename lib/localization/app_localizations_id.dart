@@ -1181,4 +1181,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reduceMotionHint => 'Efek, latar, dan transisi yang lebih tenang';
+
+  @override
+  String get keypadLayout => 'Papan tombol';
+
+  @override
+  String get keypadLayoutPhone => 'Ponsel (1-2-3)';
+
+  @override
+  String get keypadLayoutCalculator => 'Kalkulator (7-8-9)';
+
+  @override
+  String get keypadSwapKeys => 'Tukar acak & jeda';
 }

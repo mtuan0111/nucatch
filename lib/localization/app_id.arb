@@ -860,5 +860,9 @@
   "themeCardSelected": "Tema {theme}, dipilih",
   "themeCardNotSelected": "Tema {theme}, tidak dipilih",
   "reduceMotion": "Kurangi gerakan",
-  "reduceMotionHint": "Efek, latar, dan transisi yang lebih tenang"
+  "reduceMotionHint": "Efek, latar, dan transisi yang lebih tenang",
+  "keypadLayout": "Papan tombol",
+  "keypadLayoutPhone": "Ponsel (1-2-3)",
+  "keypadLayoutCalculator": "Kalkulator (7-8-9)",
+  "keypadSwapKeys": "Tukar acak & jeda"
 }

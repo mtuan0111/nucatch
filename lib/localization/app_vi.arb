@@ -1003,5 +1003,9 @@
   "themeCardSelected": "Giao diện {theme}, đã chọn",
   "themeCardNotSelected": "Giao diện {theme}, chưa chọn",
   "reduceMotion": "Giảm chuyển động",
-  "reduceMotionHint": "Hiệu ứng, nền và chuyển cảnh dịu hơn"
+  "reduceMotionHint": "Hiệu ứng, nền và chuyển cảnh dịu hơn",
+  "keypadLayout": "Bàn phím",
+  "keypadLayoutPhone": "Điện thoại (1-2-3)",
+  "keypadLayoutCalculator": "Máy tính (7-8-9)",
+  "keypadSwapKeys": "Đổi chỗ xáo trộn & tạm dừng"
 }

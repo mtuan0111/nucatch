@@ -2137,6 +2137,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calmer bursts, backgrounds and transitions'**
   String get reduceMotionHint;
+
+  /// No description provided for @keypadLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad'**
+  String get keypadLayout;
+
+  /// No description provided for @keypadLayoutPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (1-2-3)'**
+  String get keypadLayoutPhone;
+
+  /// No description provided for @keypadLayoutCalculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator (7-8-9)'**
+  String get keypadLayoutCalculator;
+
+  /// No description provided for @keypadSwapKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap shuffle & pause'**
+  String get keypadSwapKeys;
 }
 
 class _AppLocalizationsDelegate
