@@ -5,62 +5,97 @@
     
     
       
-      <testcase classname="fastlane.lanes" name="00: default_platform" time="0.000183">
+      <testcase classname="fastlane.lanes" name="00: default_platform" time="0.000235">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="01: Switch to android play_json_key lane" time="7.2e-05">
+      <testcase classname="fastlane.lanes" name="01: Switch to android play_json_key lane" time="0.000159">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="02: validate_play_store_json_key" time="0.198635">
+      <testcase classname="fastlane.lanes" name="02: validate_play_store_json_key" time="0.183002">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="03: Switch to android release_preflight lane" time="0.000213">
+      <testcase classname="fastlane.lanes" name="03: Switch to android release_preflight lane" time="0.000205">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="04: Switch to android play_json_key lane" time="0.000109">
+      <testcase classname="fastlane.lanes" name="04: Switch to android play_json_key lane" time="7.5e-05">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="05: validate_play_store_json_key" time="0.187618">
+      <testcase classname="fastlane.lanes" name="05: validate_play_store_json_key" time="0.171736">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="06: Switch to android play_track_codes lane" time="9.2e-05">
+      <testcase classname="fastlane.lanes" name="06: Switch to android play_track_codes lane" time="0.000112">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="07: google_play_track_version_codes" time="1.794543">
+      <testcase classname="fastlane.lanes" name="07: google_play_track_version_codes" time="1.712079">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="08: google_play_track_version_codes" time="1.853209">
+      <testcase classname="fastlane.lanes" name="08: google_play_track_version_codes" time="1.767346">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="09: google_play_track_version_codes" time="1.71443">
+      <testcase classname="fastlane.lanes" name="09: google_play_track_version_codes" time="1.695761">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="10: google_play_track_version_codes" time="1.826591">
+      <testcase classname="fastlane.lanes" name="10: google_play_track_version_codes" time="1.787155">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="11: google_play_track_release_names" time="1.699146">
+      <testcase classname="fastlane.lanes" name="11: google_play_track_release_names" time="1.833024">
+        
+      </testcase>
+    
+      
+      <testcase classname="fastlane.lanes" name="12: Switch to android build_release_aab lane" time="0.000439">
+        
+      </testcase>
+    
+      
+      <testcase classname="fastlane.lanes" name="13: Switch to android check_signing lane" time="0.00023">
+        
+      </testcase>
+    
+      
+      <testcase classname="fastlane.lanes" name="14: Switch to android upload_aab_to_play lane" time="0.000332">
+        
+      </testcase>
+    
+      
+      <testcase classname="fastlane.lanes" name="15: Switch to android play_json_key lane" time="9.2e-05">
+        
+      </testcase>
+    
+      
+      <testcase classname="fastlane.lanes" name="16: validate_play_store_json_key" time="0.148211">
+        
+      </testcase>
+    
+      
+      <testcase classname="fastlane.lanes" name="17: Switch to android write_play_changelogs lane" time="0.000135">
+        
+      </testcase>
+    
+      
+      <testcase classname="fastlane.lanes" name="18: supply" time="71.195307">
         
       </testcase>
     

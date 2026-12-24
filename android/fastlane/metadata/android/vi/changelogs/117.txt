@@ -1,0 +1,2 @@
+• Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần.
+• Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện.
