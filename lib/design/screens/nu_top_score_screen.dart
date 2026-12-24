@@ -70,6 +70,11 @@ class NuTopScoreScreen extends StatelessWidget {
   final String? errorMessage;
   final void Function(int index)? onRowTap;
 
+  /// "Your Progress" card, shown under the controls (portrait and wide
+  /// landscape; hidden on compact landscape where there's no room). Null
+  /// shows nothing.
+  final Widget? progress;
+
   const NuTopScoreScreen({
     super.key,
     this.onBack,
@@ -81,6 +86,7 @@ class NuTopScoreScreen extends StatelessWidget {
     this.isLoading = false,
     this.errorMessage,
     this.onRowTap,
+    this.progress,
   });
 
   @override
@@ -155,6 +161,10 @@ class NuTopScoreScreen extends StatelessWidget {
           children: [
             _controls(context, t, true),
             const SizedBox(height: 16), // --nu-space-4
+            if (progress != null) ...[
+              progress!,
+              const SizedBox(height: 16), // --nu-space-4
+            ],
             Expanded(child: _list(context, t, sizes, twoColumn: false)),
           ],
         ),
@@ -169,6 +179,10 @@ class NuTopScoreScreen extends StatelessWidget {
       children: [
         _controls(context, t, layout != NuLayout.landCompact),
         const SizedBox(height: 16), // --nu-space-4
+        if (progress != null && layout != NuLayout.landCompact) ...[
+          progress!,
+          const SizedBox(height: 16), // --nu-space-4
+        ],
         Expanded(child: _list(context, t, sizes, twoColumn: true)),
       ],
     );

@@ -1009,5 +1009,10 @@
   "keypadLayoutCalculator": "Máy tính (7-8-9)",
   "keypadSwapKeys": "Đổi chỗ xáo trộn & tạm dừng",
   "stepNudgeReady": "Sẵn sàng thử",
-  "stepNudgeWarmUp": "Khởi động ở đây"
+  "stepNudgeWarmUp": "Khởi động ở đây",
+  "progressTitle": "Tiến bộ của bạn",
+  "progressNeedRuns": "Chơi {count} ván {mode} để xem xu hướng của bạn.",
+  "progressAverage": "Trung bình 5 ván gần nhất: {avg}",
+  "progressAverageUp": "Trung bình 5 ván gần nhất: {avg} (tăng {delta} so với 5 ván trước)",
+  "progressAverageDown": "Trung bình 5 ván gần nhất: {avg} (giảm {delta} so với 5 ván trước)"
 }

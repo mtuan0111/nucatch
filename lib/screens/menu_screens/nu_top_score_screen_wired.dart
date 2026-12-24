@@ -11,7 +11,11 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/extension.dart';
+import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
+    show Difficulty;
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/progress_trend.dart';
+import 'package:nucatch/helpers/run_history.dart';
 import 'package:nucatch/helpers/top_score_nav_types.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/models/turn_record_model.dart';
@@ -43,6 +47,8 @@ const _periods = [RankingPeriod.daily, RankingPeriod.weekly, RankingPeriod.all];
 
 class _NuTopScoreScreenWiredState extends State<NuTopScoreScreenWired> {
   int _periodIndex = 1;
+  List<RunEntry> _runs = const [];
+  Difficulty _trendDifficulty = Difficulty.easy;
 
   String? get _currentUserId =>
       AuthServices().currentUser?.uid ?? AuthServices().offlineUserId;
@@ -50,11 +56,62 @@ class _NuTopScoreScreenWiredState extends State<NuTopScoreScreenWired> {
   @override
   void initState() {
     super.initState();
+    _loadRuns();
     final onlyMine = context.read<SettingBloc>().state.onlyShowMyRecorded;
     context.read<TurnRecordedListBloc>().add(LoadDataByPeriod(
           period: _periods[_periodIndex],
           userId: onlyMine ? _currentUserId : null,
         ));
+  }
+
+  Future<void> _loadRuns() async {
+    final runs = await RunHistory.load();
+    if (!mounted) return;
+    setState(() {
+      _runs = runs;
+      _trendDifficulty = mostPlayedDifficulty(runs);
+    });
+  }
+
+  static const _trendDifficulties = [
+    Difficulty.easy,
+    Difficulty.medium,
+    Difficulty.hard,
+    Difficulty.extreme,
+  ];
+
+  /// "Your progress" — only in the "only my records" view, and only once at
+  /// least one run is stored on this device.
+  Widget? _progressCard(BuildContext context, AppLocalizations t) {
+    if (_runs.isEmpty) return null;
+    final trend = computeProgressTrend(_runs, _trendDifficulty);
+    final mode = Helper.getTitleFromDifficulty(context, _trendDifficulty);
+    String? summary;
+    if (trend.hasTrend) {
+      final avg = trend.lastAverage!.round().toString();
+      final delta = trend.delta;
+      summary = delta == null || delta == 0
+          ? t.progressAverage(avg)
+          : delta > 0
+              ? t.progressAverageUp(avg, '$delta')
+              : t.progressAverageDown(avg, '${-delta}');
+    }
+    return NuProgressCard(
+      title: t.progressTitle,
+      labels: [
+        for (final d in _trendDifficulties)
+          Helper.getTitleFromDifficulty(context, d),
+      ],
+      selected: _trendDifficulties.indexOf(_trendDifficulty).clamp(0, 3),
+      onSelected: (i) =>
+          setState(() => _trendDifficulty = _trendDifficulties[i]),
+      scores: trend.scores,
+      average: trend.average,
+      emptyText: trend.hasTrend
+          ? null
+          : t.progressNeedRuns('${ProgressTrend.minRuns}', mode),
+      summary: summary,
+    );
   }
 
   void _reload({int? periodIndex, bool? onlyMine}) {
@@ -91,6 +148,9 @@ class _NuTopScoreScreenWiredState extends State<NuTopScoreScreenWired> {
                 _reload(onlyMine: value);
               },
               isLoading: recordedState.isLoading,
+              progress: settingState.onlyShowMyRecorded
+                  ? _progressCard(context, t)
+                  : null,
               onRowTap: (models == null || models.isEmpty)
                   ? null
                   : (index) =>

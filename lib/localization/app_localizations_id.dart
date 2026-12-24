@@ -1199,4 +1199,27 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get stepNudgeWarmUp => 'Pemanasan di sini';
+
+  @override
+  String get progressTitle => 'Kemajuanmu';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return 'Mainkan $count permainan di $mode untuk melihat tren kamu.';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return 'Rata-rata 5 terakhirmu: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return 'Rata-rata 5 terakhirmu: $avg (naik $delta dari 5 sebelumnya)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return 'Rata-rata 5 terakhirmu: $avg (turun $delta dari 5 sebelumnya)';
+  }
 }

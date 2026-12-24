@@ -866,5 +866,10 @@
   "keypadLayoutCalculator": "Calculadora (7-8-9)",
   "keypadSwapKeys": "Intercambiar mezclar y pausa",
   "stepNudgeReady": "Listo para este",
-  "stepNudgeWarmUp": "Calienta aquí"
+  "stepNudgeWarmUp": "Calienta aquí",
+  "progressTitle": "Tu progreso",
+  "progressNeedRuns": "Juega {count} partidas en {mode} para ver tu tendencia.",
+  "progressAverage": "Promedio de tus últimas 5: {avg}",
+  "progressAverageUp": "Promedio de tus últimas 5: {avg} (+{delta} respecto a las 5 anteriores)",
+  "progressAverageDown": "Promedio de tus últimas 5: {avg} (−{delta} respecto a las 5 anteriores)"
 }

@@ -1183,4 +1183,27 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get stepNudgeWarmUp => 'วอร์มอัพที่นี่';
+
+  @override
+  String get progressTitle => 'ความก้าวหน้าของคุณ';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return 'เล่น $mode ให้ครบ $count เกมเพื่อดูแนวโน้มของคุณ';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return 'ค่าเฉลี่ย 5 เกมล่าสุด: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return 'ค่าเฉลี่ย 5 เกมล่าสุด: $avg (เพิ่มขึ้น $delta จาก 5 เกมก่อนหน้า)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return 'ค่าเฉลี่ย 5 เกมล่าสุด: $avg (ลดลง $delta จาก 5 เกมก่อนหน้า)';
+  }
 }

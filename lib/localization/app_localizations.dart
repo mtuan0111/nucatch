@@ -2173,6 +2173,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warm up here'**
   String get stepNudgeWarmUp;
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get progressTitle;
+
+  /// No description provided for @progressNeedRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {count} games at {mode} to see your trend.'**
+  String progressNeedRuns(String count, String mode);
+
+  /// No description provided for @progressAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of your last 5: {avg}'**
+  String progressAverage(String avg);
+
+  /// No description provided for @progressAverageUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of your last 5: {avg} (up {delta} from the 5 before)'**
+  String progressAverageUp(String avg, String delta);
+
+  /// No description provided for @progressAverageDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of your last 5: {avg} (down {delta} from the 5 before)'**
+  String progressAverageDown(String avg, String delta);
 }
 
 class _AppLocalizationsDelegate

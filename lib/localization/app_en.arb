@@ -1536,5 +1536,47 @@
   "keypadLayoutCalculator": "Calculator (7-8-9)",
   "keypadSwapKeys": "Swap shuffle & pause",
   "stepNudgeReady": "Ready for this",
-  "stepNudgeWarmUp": "Warm up here"
+  "stepNudgeWarmUp": "Warm up here",
+  "progressTitle": "Your progress",
+  "progressNeedRuns": "Play {count} games at {mode} to see your trend.",
+  "@progressNeedRuns": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "progressAverage": "Average of your last 5: {avg}",
+  "@progressAverage": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "progressAverageUp": "Average of your last 5: {avg} (up {delta} from the 5 before)",
+  "@progressAverageUp": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "progressAverageDown": "Average of your last 5: {avg} (down {delta} from the 5 before)",
+  "@progressAverageDown": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  }
 }

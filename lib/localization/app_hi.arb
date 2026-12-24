@@ -866,5 +866,10 @@
   "keypadLayoutCalculator": "कैलकुलेटर (7-8-9)",
   "keypadSwapKeys": "शफ़ल और पॉज़ बदलें",
   "stepNudgeReady": "इसके लिए तैयार",
-  "stepNudgeWarmUp": "यहाँ वार्म-अप करें"
+  "stepNudgeWarmUp": "यहाँ वार्म-अप करें",
+  "progressTitle": "आपकी प्रगति",
+  "progressNeedRuns": "अपना ट्रेंड देखने के लिए {mode} में {count} गेम खेलें।",
+  "progressAverage": "आपके पिछले 5 का औसत: {avg}",
+  "progressAverageUp": "आपके पिछले 5 का औसत: {avg} (पिछले 5 से {delta} अधिक)",
+  "progressAverageDown": "आपके पिछले 5 का औसत: {avg} (पिछले 5 से {delta} कम)"
 }

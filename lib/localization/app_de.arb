@@ -866,5 +866,10 @@
   "keypadLayoutCalculator": "Taschenrechner (7-8-9)",
   "keypadSwapKeys": "Mischen & Pause tauschen",
   "stepNudgeReady": "Bereit dafür",
-  "stepNudgeWarmUp": "Hier aufwärmen"
+  "stepNudgeWarmUp": "Hier aufwärmen",
+  "progressTitle": "Dein Fortschritt",
+  "progressNeedRuns": "Spiele {count} Partien im Modus {mode}, um deinen Verlauf zu sehen.",
+  "progressAverage": "Durchschnitt deiner letzten 5: {avg}",
+  "progressAverageUp": "Durchschnitt deiner letzten 5: {avg} (+{delta} gegenüber den 5 davor)",
+  "progressAverageDown": "Durchschnitt deiner letzten 5: {avg} (−{delta} gegenüber den 5 davor)"
 }

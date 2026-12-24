@@ -869,5 +869,10 @@
   "keypadLayoutCalculator": "電卓 (7-8-9)",
   "keypadSwapKeys": "シャッフルと一時停止を入れ替え",
   "stepNudgeReady": "挑戦の準備OK",
-  "stepNudgeWarmUp": "ここでウォームアップ"
+  "stepNudgeWarmUp": "ここでウォームアップ",
+  "progressTitle": "あなたの成長",
+  "progressNeedRuns": "{mode}で{count}回プレイすると推移が表示されます。",
+  "progressAverage": "直近5回の平均: {avg}",
+  "progressAverageUp": "直近5回の平均: {avg}(その前の5回より{delta}アップ)",
+  "progressAverageDown": "直近5回の平均: {avg}(その前の5回より{delta}ダウン)"
 }

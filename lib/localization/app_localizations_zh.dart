@@ -1130,4 +1130,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stepNudgeWarmUp => '先在这里热身';
+
+  @override
+  String get progressTitle => '你的进步';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return '在$mode玩满$count局即可查看你的趋势。';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return '最近5局平均:$avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return '最近5局平均:$avg(比之前5局高$delta)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return '最近5局平均:$avg(比之前5局低$delta)';
+  }
 }

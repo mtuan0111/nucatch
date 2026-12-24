@@ -1199,4 +1199,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get stepNudgeWarmUp => 'Khởi động ở đây';
+
+  @override
+  String get progressTitle => 'Tiến bộ của bạn';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return 'Chơi $count ván $mode để xem xu hướng của bạn.';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return 'Trung bình 5 ván gần nhất: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return 'Trung bình 5 ván gần nhất: $avg (tăng $delta so với 5 ván trước)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return 'Trung bình 5 ván gần nhất: $avg (giảm $delta so với 5 ván trước)';
+  }
 }

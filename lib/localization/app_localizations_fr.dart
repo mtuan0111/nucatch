@@ -1204,4 +1204,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stepNudgeWarmUp => 'Échauffez-vous ici';
+
+  @override
+  String get progressTitle => 'Votre progression';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return 'Jouez $count parties en $mode pour voir votre tendance.';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return 'Moyenne de vos 5 dernières : $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return 'Moyenne de vos 5 dernières : $avg (+$delta par rapport aux 5 précédentes)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return 'Moyenne de vos 5 dernières : $avg (−$delta par rapport aux 5 précédentes)';
+  }
 }

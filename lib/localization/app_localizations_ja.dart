@@ -1145,4 +1145,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get stepNudgeWarmUp => 'ここでウォームアップ';
+
+  @override
+  String get progressTitle => 'あなたの成長';
+
+  @override
+  String progressNeedRuns(String count, String mode) {
+    return '$modeで$count回プレイすると推移が表示されます。';
+  }
+
+  @override
+  String progressAverage(String avg) {
+    return '直近5回の平均: $avg';
+  }
+
+  @override
+  String progressAverageUp(String avg, String delta) {
+    return '直近5回の平均: $avg(その前の5回より$deltaアップ)';
+  }
+
+  @override
+  String progressAverageDown(String avg, String delta) {
+    return '直近5回の平均: $avg(その前の5回より$deltaダウン)';
+  }
 }

@@ -78,3 +78,5 @@ export 'widgets/nu_theme_swatch_dots.dart';
 export 'widgets/nu_toast.dart';
 export 'widgets/nu_toggle.dart';
 export 'widgets/nu_vs_mark.dart';
+export 'widgets/nu_progress_card.dart';
+export 'widgets/nu_trend_line.dart';
