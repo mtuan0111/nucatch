@@ -1014,5 +1014,8 @@
   "progressNeedRuns": "Chơi {count} ván {mode} để xem xu hướng của bạn.",
   "progressAverage": "Trung bình 5 ván gần nhất: {avg}",
   "progressAverageUp": "Trung bình 5 ván gần nhất: {avg} (tăng {delta} so với 5 ván trước)",
-  "progressAverageDown": "Trung bình 5 ván gần nhất: {avg} (giảm {delta} so với 5 ván trước)"
+  "progressAverageDown": "Trung bình 5 ván gần nhất: {avg} (giảm {delta} so với 5 ván trước)",
+  "handicapTitle": "Chấp thời gian",
+  "handicapNone": "Không",
+  "handicapSeconds": "+{seconds} giây"
 }

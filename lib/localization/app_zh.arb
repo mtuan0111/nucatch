@@ -871,5 +871,8 @@
   "progressNeedRuns": "在{mode}玩满{count}局即可查看你的趋势。",
   "progressAverage": "最近5局平均:{avg}",
   "progressAverageUp": "最近5局平均:{avg}(比之前5局高{delta})",
-  "progressAverageDown": "最近5局平均:{avg}(比之前5局低{delta})"
+  "progressAverageDown": "最近5局平均:{avg}(比之前5局低{delta})",
+  "handicapTitle": "让时",
+  "handicapNone": "无",
+  "handicapSeconds": "+{seconds}秒"
 }

@@ -871,5 +871,8 @@
   "progressNeedRuns": "Jouez {count} parties en {mode} pour voir votre tendance.",
   "progressAverage": "Moyenne de vos 5 dernières : {avg}",
   "progressAverageUp": "Moyenne de vos 5 dernières : {avg} (+{delta} par rapport aux 5 précédentes)",
-  "progressAverageDown": "Moyenne de vos 5 dernières : {avg} (−{delta} par rapport aux 5 précédentes)"
+  "progressAverageDown": "Moyenne de vos 5 dernières : {avg} (−{delta} par rapport aux 5 précédentes)",
+  "handicapTitle": "Handicap",
+  "handicapNone": "Aucun",
+  "handicapSeconds": "+{seconds} s"
 }

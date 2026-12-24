@@ -1153,4 +1153,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String progressAverageDown(String avg, String delta) {
     return '最近5局平均:$avg(比之前5局低$delta)';
   }
+
+  @override
+  String get handicapTitle => '让时';
+
+  @override
+  String get handicapNone => '无';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds秒';
+  }
 }

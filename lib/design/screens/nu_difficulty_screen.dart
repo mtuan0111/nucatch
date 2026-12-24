@@ -36,6 +36,9 @@ class NuDifficultyScreen extends StatelessWidget {
   final NuChoiceCardVariant? nudgeVariant;
   final String? nudgeLabel;
 
+  /// Optional extra content under the cards (Pass & Play's handicap chips).
+  final Widget? footer;
+
   const NuDifficultyScreen({
     super.key,
     this.onBack,
@@ -47,6 +50,7 @@ class NuDifficultyScreen extends StatelessWidget {
     this.lastPlayed,
     this.nudgeVariant,
     this.nudgeLabel,
+    this.footer,
   });
 
   @override
@@ -140,6 +144,10 @@ class NuDifficultyScreen extends StatelessWidget {
                   description: t.pickRightDesc,
                   onPressed: onPickRight,
                 ),
+                if (footer != null) ...[
+                  const SizedBox(height: 16), // --nu-space-4
+                  footer!,
+                ],
               ],
             ),
           ),
@@ -224,6 +232,10 @@ class NuDifficultyScreen extends StatelessWidget {
                   description: t.pickRightDesc,
                   onPressed: onPickRight,
                 ),
+                if (footer != null) ...[
+                  const SizedBox(height: 16), // --nu-space-4
+                  footer!,
+                ],
               ],
             ),
           ),

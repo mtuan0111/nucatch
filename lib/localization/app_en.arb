@@ -1578,5 +1578,15 @@
         "type": "String"
       }
     }
+  },
+  "handicapTitle": "Handicap",
+  "handicapNone": "None",
+  "handicapSeconds": "+{seconds} s",
+  "@handicapSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
   }
 }

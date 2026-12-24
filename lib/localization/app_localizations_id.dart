@@ -1222,4 +1222,15 @@ class AppLocalizationsId extends AppLocalizations {
   String progressAverageDown(String avg, String delta) {
     return 'Rata-rata 5 terakhirmu: $avg (turun $delta dari 5 sebelumnya)';
   }
+
+  @override
+  String get handicapTitle => 'Handikap';
+
+  @override
+  String get handicapNone => 'Tidak ada';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds dtk';
+  }
 }

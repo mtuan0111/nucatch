@@ -2203,6 +2203,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Average of your last 5: {avg} (down {delta} from the 5 before)'**
   String progressAverageDown(String avg, String delta);
+
+  /// No description provided for @handicapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Handicap'**
+  String get handicapTitle;
+
+  /// No description provided for @handicapNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get handicapNone;
+
+  /// No description provided for @handicapSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'+{seconds} s'**
+  String handicapSeconds(String seconds);
 }
 
 class _AppLocalizationsDelegate

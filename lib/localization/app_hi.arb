@@ -871,5 +871,8 @@
   "progressNeedRuns": "अपना ट्रेंड देखने के लिए {mode} में {count} गेम खेलें।",
   "progressAverage": "आपके पिछले 5 का औसत: {avg}",
   "progressAverageUp": "आपके पिछले 5 का औसत: {avg} (पिछले 5 से {delta} अधिक)",
-  "progressAverageDown": "आपके पिछले 5 का औसत: {avg} (पिछले 5 से {delta} कम)"
+  "progressAverageDown": "आपके पिछले 5 का औसत: {avg} (पिछले 5 से {delta} कम)",
+  "handicapTitle": "हैंडीकैप",
+  "handicapNone": "कोई नहीं",
+  "handicapSeconds": "+{seconds} सेकंड"
 }

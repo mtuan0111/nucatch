@@ -80,3 +80,4 @@ export 'widgets/nu_toggle.dart';
 export 'widgets/nu_vs_mark.dart';
 export 'widgets/nu_progress_card.dart';
 export 'widgets/nu_trend_line.dart';
+export 'widgets/nu_handicap_row.dart';

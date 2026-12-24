@@ -871,5 +871,8 @@
   "progressNeedRuns": "เล่น {mode} ให้ครบ {count} เกมเพื่อดูแนวโน้มของคุณ",
   "progressAverage": "ค่าเฉลี่ย 5 เกมล่าสุด: {avg}",
   "progressAverageUp": "ค่าเฉลี่ย 5 เกมล่าสุด: {avg} (เพิ่มขึ้น {delta} จาก 5 เกมก่อนหน้า)",
-  "progressAverageDown": "ค่าเฉลี่ย 5 เกมล่าสุด: {avg} (ลดลง {delta} จาก 5 เกมก่อนหน้า)"
+  "progressAverageDown": "ค่าเฉลี่ย 5 เกมล่าสุด: {avg} (ลดลง {delta} จาก 5 เกมก่อนหน้า)",
+  "handicapTitle": "แต้มต่อ",
+  "handicapNone": "ไม่มี",
+  "handicapSeconds": "+{seconds} วิ"
 }

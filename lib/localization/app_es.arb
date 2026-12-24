@@ -871,5 +871,8 @@
   "progressNeedRuns": "Juega {count} partidas en {mode} para ver tu tendencia.",
   "progressAverage": "Promedio de tus últimas 5: {avg}",
   "progressAverageUp": "Promedio de tus últimas 5: {avg} (+{delta} respecto a las 5 anteriores)",
-  "progressAverageDown": "Promedio de tus últimas 5: {avg} (−{delta} respecto a las 5 anteriores)"
+  "progressAverageDown": "Promedio de tus últimas 5: {avg} (−{delta} respecto a las 5 anteriores)",
+  "handicapTitle": "Ventaja",
+  "handicapNone": "Ninguna",
+  "handicapSeconds": "+{seconds} s"
 }

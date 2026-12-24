@@ -1206,4 +1206,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String progressAverageDown(String avg, String delta) {
     return 'ค่าเฉลี่ย 5 เกมล่าสุด: $avg (ลดลง $delta จาก 5 เกมก่อนหน้า)';
   }
+
+  @override
+  String get handicapTitle => 'แต้มต่อ';
+
+  @override
+  String get handicapNone => 'ไม่มี';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds วิ';
+  }
 }

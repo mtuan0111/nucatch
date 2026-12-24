@@ -1221,4 +1221,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String progressAverageDown(String avg, String delta) {
     return 'आपके पिछले 5 का औसत: $avg (पिछले 5 से $delta कम)';
   }
+
+  @override
+  String get handicapTitle => 'हैंडीकैप';
+
+  @override
+  String get handicapNone => 'कोई नहीं';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds सेकंड';
+  }
 }

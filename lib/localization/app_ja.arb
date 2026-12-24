@@ -874,5 +874,8 @@
   "progressNeedRuns": "{mode}で{count}回プレイすると推移が表示されます。",
   "progressAverage": "直近5回の平均: {avg}",
   "progressAverageUp": "直近5回の平均: {avg}(その前の5回より{delta}アップ)",
-  "progressAverageDown": "直近5回の平均: {avg}(その前の5回より{delta}ダウン)"
+  "progressAverageDown": "直近5回の平均: {avg}(その前の5回より{delta}ダウン)",
+  "handicapTitle": "ハンデ",
+  "handicapNone": "なし",
+  "handicapSeconds": "+{seconds}秒"
 }

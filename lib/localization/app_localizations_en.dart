@@ -1219,4 +1219,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String progressAverageDown(String avg, String delta) {
     return 'Average of your last 5: $avg (down $delta from the 5 before)';
   }
+
+  @override
+  String get handicapTitle => 'Handicap';
+
+  @override
+  String get handicapNone => 'None';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds s';
+  }
 }

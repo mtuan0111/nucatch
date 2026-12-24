@@ -48,10 +48,17 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
   // Expose room service for UI screens
   CombatBleService get roomService => _roomService;
 
+  /// Extra seconds added to this player's own per-turn timer (Pass & Play's
+  /// handicap). Only the active player's bloc runs the countdown, so it
+  /// lengthens that player's turns only; the opponent's bloc just mirrors
+  /// the values it receives. Always 0 for BLE/Firestore Combat.
+  final double timeBonusSeconds;
+
   CombatBloc({
     required CombatBleService roomService,
     required AudioBloc audioBloc,
     required VibrationBloc vibrationBloc,
+    this.timeBonusSeconds = 0,
   })  : _roomService = roomService,
         _audioBloc = audioBloc,
         _vibrationBloc = vibrationBloc,
@@ -1339,9 +1346,10 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     final isPickRight =
         state.difficultyModel?.difficulty == Difficulty.pickRight;
     double remainingTime = startingSeconds ??
-        (isPickRight
-            ? kCombatPickRightTimerPerTurn.toDouble()
-            : tapTimerDuration);
+        ((isPickRight
+                ? kCombatPickRightTimerPerTurn.toDouble()
+                : tapTimerDuration) +
+            timeBonusSeconds);
 
     // Only ever called on the active player's device now (see
     // _onCombatTurnStarted/_onCombatTurnReceived) — broadcast immediately so

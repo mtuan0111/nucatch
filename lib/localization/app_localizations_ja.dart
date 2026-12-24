@@ -1168,4 +1168,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String progressAverageDown(String avg, String delta) {
     return '直近5回の平均: $avg(その前の5回より$deltaダウン)';
   }
+
+  @override
+  String get handicapTitle => 'ハンデ';
+
+  @override
+  String get handicapNone => 'なし';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds秒';
+  }
 }

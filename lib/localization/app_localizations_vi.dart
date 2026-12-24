@@ -1222,4 +1222,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String progressAverageDown(String avg, String delta) {
     return 'Trung bình 5 ván gần nhất: $avg (giảm $delta so với 5 ván trước)';
   }
+
+  @override
+  String get handicapTitle => 'Chấp thời gian';
+
+  @override
+  String get handicapNone => 'Không';
+
+  @override
+  String handicapSeconds(String seconds) {
+    return '+$seconds giây';
+  }
 }

@@ -871,5 +871,8 @@
   "progressNeedRuns": "Mainkan {count} permainan di {mode} untuk melihat tren kamu.",
   "progressAverage": "Rata-rata 5 terakhirmu: {avg}",
   "progressAverageUp": "Rata-rata 5 terakhirmu: {avg} (naik {delta} dari 5 sebelumnya)",
-  "progressAverageDown": "Rata-rata 5 terakhirmu: {avg} (turun {delta} dari 5 sebelumnya)"
+  "progressAverageDown": "Rata-rata 5 terakhirmu: {avg} (turun {delta} dari 5 sebelumnya)",
+  "handicapTitle": "Handikap",
+  "handicapNone": "Tidak ada",
+  "handicapSeconds": "+{seconds} dtk"
 }
