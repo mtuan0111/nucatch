@@ -39,8 +39,11 @@
       "planPath": null,
       "ideaId": null,
       "ships": "app",
-      "state": "merged",
-      "release": null,
+      "state": "done",
+      "release": {
+        "version": "Android 2.8.25 / iOS 2.8.26",
+        "build": "Android 114 / iOS 113"
+      },
       "history": [
         {
           "at": "2026-12-22",
@@ -51,6 +54,11 @@
           "at": "2026-12-22",
           "event": "merged",
           "note": "Committed 9e9f9a6, merged --no-ff as 18c6de6, branch deleted. analyze clean (info-only deprecations), nu_level_up_beat_test 18/18 pass. Not pushed. Release 2.8.25 (114/112) drafted, awaiting user confirmation."
+        },
+        {
+          "at": "2026-12-24",
+          "event": "done",
+          "note": "Reconciled from store state (read-only check_release): Android 2.8.25 (114) already completed on Play production; iOS 2.8.26 (113) WAITING_FOR_REVIEW on App Store. CHANGELOG block 23/12/2026, commits f48f1c0 + b3f706e. Android/iOS version strings differ (iOS 2.8.26 re-cut; Android stayed 2.8.25). Not pushed."
         }
       ]
     }
