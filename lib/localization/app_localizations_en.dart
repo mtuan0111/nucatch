@@ -1244,4 +1244,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sprintTimeLabel => 'Time';
+
+  @override
+  String get reactNice => 'Nice!';
+
+  @override
+  String get reactWow => 'Wow';
+
+  @override
+  String get reactClose => 'Close one';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'React';
+
+  @override
+  String get reactMute => 'Mute reactions';
+
+  @override
+  String get reactUnmute => 'Show reactions';
 }

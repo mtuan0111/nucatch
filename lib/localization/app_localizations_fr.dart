@@ -1252,4 +1252,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sprintTimeLabel => 'Temps';
+
+  @override
+  String get reactNice => 'Bien joué !';
+
+  @override
+  String get reactWow => 'Waouh';
+
+  @override
+  String get reactClose => 'De justesse';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'Réagir';
+
+  @override
+  String get reactMute => 'Couper les réactions';
+
+  @override
+  String get reactUnmute => 'Afficher les réactions';
 }

@@ -1021,5 +1021,12 @@
   "sprintTitle": "Chạy nước rút · 60 giây",
   "sprintDescription": "Bạn giải được bao nhiêu câu trong một phút?",
   "sprintBestLine": "Tốt nhất: {n}",
-  "sprintTimeLabel": "Thời gian"
+  "sprintTimeLabel": "Thời gian",
+  "reactNice": "Hay!",
+  "reactWow": "Wow",
+  "reactClose": "Sát nút",
+  "reactGg": "GG",
+  "reactOpen": "Phản ứng",
+  "reactMute": "Tắt phản ứng",
+  "reactUnmute": "Hiện phản ứng"
 }

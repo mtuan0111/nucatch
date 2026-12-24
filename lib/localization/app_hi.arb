@@ -878,5 +878,12 @@
   "sprintTitle": "स्प्रिंट · 60 सेकंड",
   "sprintDescription": "एक मिनट में आप कितने हल कर सकते हैं?",
   "sprintBestLine": "सर्वश्रेष्ठ: {n}",
-  "sprintTimeLabel": "समय"
+  "sprintTimeLabel": "समय",
+  "reactNice": "बढ़िया!",
+  "reactWow": "वाह",
+  "reactClose": "बाल-बाल",
+  "reactGg": "GG",
+  "reactOpen": "प्रतिक्रिया",
+  "reactMute": "प्रतिक्रियाएँ बंद करें",
+  "reactUnmute": "प्रतिक्रियाएँ दिखाएँ"
 }

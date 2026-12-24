@@ -878,5 +878,12 @@
   "sprintTitle": "สปรินต์ · 60 วิ",
   "sprintDescription": "คุณแก้ได้กี่ข้อภายในหนึ่งนาที?",
   "sprintBestLine": "ดีที่สุด: {n}",
-  "sprintTimeLabel": "เวลา"
+  "sprintTimeLabel": "เวลา",
+  "reactNice": "เยี่ยม!",
+  "reactWow": "ว้าว",
+  "reactClose": "เฉียดมาก",
+  "reactGg": "GG",
+  "reactOpen": "ตอบสนอง",
+  "reactMute": "ปิดเสียงการตอบสนอง",
+  "reactUnmute": "แสดงการตอบสนอง"
 }

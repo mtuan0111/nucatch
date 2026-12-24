@@ -1247,4 +1247,25 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sprintTimeLabel => 'Thời gian';
+
+  @override
+  String get reactNice => 'Hay!';
+
+  @override
+  String get reactWow => 'Wow';
+
+  @override
+  String get reactClose => 'Sát nút';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'Phản ứng';
+
+  @override
+  String get reactMute => 'Tắt phản ứng';
+
+  @override
+  String get reactUnmute => 'Hiện phản ứng';
 }

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
 import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
@@ -106,6 +109,49 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
 
   bool _menuOpen = false;
 
+  // Quick reactions: a received reaction joins the opponent's name for a beat;
+  // incoming ones can be muted (kept across matches).
+  static const _reactionMutedKey = 'combat_reactions_muted';
+  static const _reactionShown = Duration(milliseconds: 1200);
+  int? _shownReaction;
+  Timer? _reactionTimer;
+  bool _reactionsMuted = false;
+
+  Future<void> _loadReactionMute() async {
+    final prefs = await SharedPreferences.getInstance();
+    final muted = prefs.getBool(_reactionMutedKey) ?? false;
+    if (muted && mounted) setState(() => _reactionsMuted = true);
+  }
+
+  Future<void> _toggleReactionMute() async {
+    setState(() {
+      _reactionsMuted = !_reactionsMuted;
+      if (_reactionsMuted) _shownReaction = null;
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_reactionMutedKey, _reactionsMuted);
+  }
+
+  void _onReactionReceived(CombatState state) {
+    if (_reactionsMuted || state.opponentReactionId < 0) return;
+    setState(() => _shownReaction = state.opponentReactionId);
+    _reactionTimer?.cancel();
+    _reactionTimer = Timer(_reactionShown, () {
+      if (mounted) setState(() => _shownReaction = null);
+    });
+  }
+
+  String _reactionLabel(int id) {
+    final t = lang(context);
+    return [t.reactNice, t.reactWow, t.reactClose, t.reactGg][id];
+  }
+
+  @override
+  void dispose() {
+    _reactionTimer?.cancel();
+    super.dispose();
+  }
+
   int? _prevPoint;
   int? _prevLife;
   NuRingFeedback _feedback = NuRingFeedback.none;
@@ -144,6 +190,7 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
   void initState() {
     super.initState();
     _guardedCombatBloc; // resolve while the element is active
+    _loadReactionMute();
     _tutorialDriver = CombatTutorialDriver(combatBloc: _guardedCombatBloc);
 
     final tutorial = context.read<TutorialCubit>().state;
@@ -232,6 +279,11 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
             listener: (context, state) => _handleCombatFeedback(state),
           ),
           BlocListener<CombatBloc, CombatState>(
+            listenWhen: (p, c) =>
+                p.opponentReactionSeq != c.opponentReactionSeq,
+            listener: (context, state) => _onReactionReceived(state),
+          ),
+          BlocListener<CombatBloc, CombatState>(
             listenWhen: (previous, current) =>
                 _matchJustEnded(previous, current),
             listener: (context, state) =>
@@ -273,6 +325,31 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                       opponentStars:
                           state.opponentLives < 0 ? 0 : state.opponentLives,
                       yourTurn: state.isMyTurn,
+                      opponentReaction: _shownReaction == null
+                          ? null
+                          : _reactionLabel(_shownReaction!),
+                      // Not in the practice; only on the opponent's turn (an
+                      // empty slot otherwise, so nothing shifts).
+                      reactionBar: context.read<TutorialCubit>().state.isActive
+                          ? null
+                          : (state.isMyTurn
+                              ? const SizedBox.shrink()
+                              : NuReactionBar(
+                                  reactionLabels: [
+                                    for (var i = 0;
+                                        i < kCombatReactionCount;
+                                        i++)
+                                      _reactionLabel(i),
+                                  ],
+                                  openLabel: lang(context).reactOpen,
+                                  muteLabel: lang(context).reactMute,
+                                  unmuteLabel: lang(context).reactUnmute,
+                                  muted: _reactionsMuted,
+                                  cooldown: kReactionCooldown,
+                                  onPick: (id) => combatBloc
+                                      .add(CombatReactionSent(id: id)),
+                                  onMuteToggle: _toggleReactionMute,
+                                )),
                       youTimerFraction: state.isMyTurn ? countdownProgress : 0,
                       opponentTimerFraction:
                           state.isMyTurn ? 0 : countdownProgress,

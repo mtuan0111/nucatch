@@ -1248,4 +1248,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sprintTimeLabel => 'Waktu';
+
+  @override
+  String get reactNice => 'Keren!';
+
+  @override
+  String get reactWow => 'Wow';
+
+  @override
+  String get reactClose => 'Nyaris';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'Reaksi';
+
+  @override
+  String get reactMute => 'Bisukan reaksi';
+
+  @override
+  String get reactUnmute => 'Tampilkan reaksi';
 }

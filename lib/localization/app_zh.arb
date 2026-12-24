@@ -878,5 +878,12 @@
   "sprintTitle": "冲刺 · 60秒",
   "sprintDescription": "一分钟你能答对几题?",
   "sprintBestLine": "最佳:{n}",
-  "sprintTimeLabel": "时间"
+  "sprintTimeLabel": "时间",
+  "reactNice": "漂亮!",
+  "reactWow": "哇",
+  "reactClose": "好险",
+  "reactGg": "GG",
+  "reactOpen": "表情",
+  "reactMute": "关闭表情",
+  "reactUnmute": "显示表情"
 }

@@ -1246,4 +1246,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sprintTimeLabel => 'समय';
+
+  @override
+  String get reactNice => 'बढ़िया!';
+
+  @override
+  String get reactWow => 'वाह';
+
+  @override
+  String get reactClose => 'बाल-बाल';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'प्रतिक्रिया';
+
+  @override
+  String get reactMute => 'प्रतिक्रियाएँ बंद करें';
+
+  @override
+  String get reactUnmute => 'प्रतिक्रियाएँ दिखाएँ';
 }

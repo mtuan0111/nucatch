@@ -878,5 +878,12 @@
   "sprintTitle": "Sprint · 60 s",
   "sprintDescription": "Wie viele schaffst du in einer Minute?",
   "sprintBestLine": "Bestwert: {n}",
-  "sprintTimeLabel": "Zeit"
+  "sprintTimeLabel": "Zeit",
+  "reactNice": "Stark!",
+  "reactWow": "Wow",
+  "reactClose": "Knapp",
+  "reactGg": "GG",
+  "reactOpen": "Reagieren",
+  "reactMute": "Reaktionen stumm",
+  "reactUnmute": "Reaktionen zeigen"
 }

@@ -878,5 +878,12 @@
   "sprintTitle": "Sprint · 60 s",
   "sprintDescription": "¿Cuántas resuelves en un minuto?",
   "sprintBestLine": "Mejor: {n}",
-  "sprintTimeLabel": "Tiempo"
+  "sprintTimeLabel": "Tiempo",
+  "reactNice": "¡Bien!",
+  "reactWow": "Guau",
+  "reactClose": "Por poco",
+  "reactGg": "GG",
+  "reactOpen": "Reaccionar",
+  "reactMute": "Silenciar reacciones",
+  "reactUnmute": "Mostrar reacciones"
 }

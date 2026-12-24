@@ -881,5 +881,12 @@
   "sprintTitle": "スプリント · 60秒",
   "sprintDescription": "1分で何問解ける?",
   "sprintBestLine": "ベスト: {n}",
-  "sprintTimeLabel": "時間"
+  "sprintTimeLabel": "時間",
+  "reactNice": "ナイス!",
+  "reactWow": "すごい",
+  "reactClose": "惜しい",
+  "reactGg": "GG",
+  "reactOpen": "リアクション",
+  "reactMute": "リアクションをオフ",
+  "reactUnmute": "リアクションを表示"
 }

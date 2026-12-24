@@ -1178,4 +1178,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sprintTimeLabel => '时间';
+
+  @override
+  String get reactNice => '漂亮!';
+
+  @override
+  String get reactWow => '哇';
+
+  @override
+  String get reactClose => '好险';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => '表情';
+
+  @override
+  String get reactMute => '关闭表情';
+
+  @override
+  String get reactUnmute => '显示表情';
 }

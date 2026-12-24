@@ -1231,4 +1231,25 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sprintTimeLabel => 'เวลา';
+
+  @override
+  String get reactNice => 'เยี่ยม!';
+
+  @override
+  String get reactWow => 'ว้าว';
+
+  @override
+  String get reactClose => 'เฉียดมาก';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'ตอบสนอง';
+
+  @override
+  String get reactMute => 'ปิดเสียงการตอบสนอง';
+
+  @override
+  String get reactUnmute => 'แสดงการตอบสนอง';
 }

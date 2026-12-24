@@ -1599,5 +1599,12 @@
       }
     }
   },
-  "sprintTimeLabel": "Time"
+  "sprintTimeLabel": "Time",
+  "reactNice": "Nice!",
+  "reactWow": "Wow",
+  "reactClose": "Close one",
+  "reactGg": "GG",
+  "reactOpen": "React",
+  "reactMute": "Mute reactions",
+  "reactUnmute": "Show reactions"
 }

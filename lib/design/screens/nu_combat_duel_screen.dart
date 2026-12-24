@@ -104,6 +104,12 @@ class NuCombatDuelScreen extends StatelessWidget {
   /// `opponentPanel`'s and `opponentLifePanel`'s spotlight).
   final Key? turnBadgeKey;
   final Key? opponentPanelKey;
+
+  /// Quick reactions: a bar shown in a fixed slot under the panel (null =
+  /// none, e.g. Pass & Play / tutorial), and the short reaction word that
+  /// briefly joins the opponent's name in place.
+  final Widget? reactionBar;
+  final String? opponentReaction;
   final Map<int, Key>? digitKeys;
   final Key? fnKeyKey;
   final List<Key>? optionKeys;
@@ -141,6 +147,8 @@ class NuCombatDuelScreen extends StatelessWidget {
     this.onMainMenu,
     this.turnBadgeKey,
     this.opponentPanelKey,
+    this.reactionBar,
+    this.opponentReaction,
     this.digitKeys,
     this.fnKeyKey,
     this.optionKeys,
@@ -201,6 +209,14 @@ class NuCombatDuelScreen extends StatelessWidget {
     );
   }
 
+  /// The opponent's reaction word joins their name in place, whichever
+  /// panel is showing ("You" on your own turn), so it never moves anything.
+  String _withReaction(AppLocalizations t, String label) {
+    final r = opponentReaction;
+    if (r == null) return label;
+    return '${t.opponent} · $r';
+  }
+
   Widget _panelsBlock(AppLocalizations t, NuSizes sizes, NuTheme theme) {
     // FittedBox(scaleDown) never grows past a panel's natural size, so
     // raising the height past 156 (NuPlayerPanel's own documented natural
@@ -212,7 +228,7 @@ class NuCombatDuelScreen extends StatelessWidget {
         ? NuPlayerPanel(
             key: turnBadgeKey,
             side: NuPlayerSide.you,
-            label: t.you,
+            label: _withReaction(t, t.you),
             level: youLevel,
             score: youScore,
             stars: youStars,
@@ -225,7 +241,7 @@ class NuCombatDuelScreen extends StatelessWidget {
         : NuPlayerPanel(
             key: opponentPanelKey,
             side: NuPlayerSide.opponent,
-            label: t.opponent,
+            label: _withReaction(t, t.opponent),
             level: opponentLevel,
             score: opponentScore,
             stars: opponentStars,
@@ -250,6 +266,13 @@ class NuCombatDuelScreen extends StatelessWidget {
             child: activePanel,
           ),
         ),
+        if (reactionBar != null)
+          // Fixed-height slot: the bar shows only on the opponent's turn
+          // (the caller passes an empty box otherwise), so nothing shifts.
+          SizedBox(
+            height: 44,
+            child: FittedBox(fit: BoxFit.scaleDown, child: reactionBar),
+          ),
       ],
     );
   }

@@ -878,5 +878,12 @@
   "sprintTitle": "Sprint · 60 dtk",
   "sprintDescription": "Berapa banyak yang bisa kamu selesaikan dalam satu menit?",
   "sprintBestLine": "Terbaik: {n}",
-  "sprintTimeLabel": "Waktu"
+  "sprintTimeLabel": "Waktu",
+  "reactNice": "Keren!",
+  "reactWow": "Wow",
+  "reactClose": "Nyaris",
+  "reactGg": "GG",
+  "reactOpen": "Reaksi",
+  "reactMute": "Bisukan reaksi",
+  "reactUnmute": "Tampilkan reaksi"
 }

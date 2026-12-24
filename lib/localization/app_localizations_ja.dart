@@ -1193,4 +1193,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sprintTimeLabel => '時間';
+
+  @override
+  String get reactNice => 'ナイス!';
+
+  @override
+  String get reactWow => 'すごい';
+
+  @override
+  String get reactClose => '惜しい';
+
+  @override
+  String get reactGg => 'GG';
+
+  @override
+  String get reactOpen => 'リアクション';
+
+  @override
+  String get reactMute => 'リアクションをオフ';
+
+  @override
+  String get reactUnmute => 'リアクションを表示';
 }

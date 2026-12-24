@@ -2245,6 +2245,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time'**
   String get sprintTimeLabel;
+
+  /// No description provided for @reactNice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice!'**
+  String get reactNice;
+
+  /// No description provided for @reactWow.
+  ///
+  /// In en, this message translates to:
+  /// **'Wow'**
+  String get reactWow;
+
+  /// No description provided for @reactClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close one'**
+  String get reactClose;
+
+  /// No description provided for @reactGg.
+  ///
+  /// In en, this message translates to:
+  /// **'GG'**
+  String get reactGg;
+
+  /// No description provided for @reactOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'React'**
+  String get reactOpen;
+
+  /// No description provided for @reactMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute reactions'**
+  String get reactMute;
+
+  /// No description provided for @reactUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Show reactions'**
+  String get reactUnmute;
 }
 
 class _AppLocalizationsDelegate

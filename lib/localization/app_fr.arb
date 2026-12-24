@@ -878,5 +878,12 @@
   "sprintTitle": "Sprint · 60 s",
   "sprintDescription": "Combien en résolvez-vous en une minute ?",
   "sprintBestLine": "Record : {n}",
-  "sprintTimeLabel": "Temps"
+  "sprintTimeLabel": "Temps",
+  "reactNice": "Bien joué !",
+  "reactWow": "Waouh",
+  "reactClose": "De justesse",
+  "reactGg": "GG",
+  "reactOpen": "Réagir",
+  "reactMute": "Couper les réactions",
+  "reactUnmute": "Afficher les réactions"
 }

@@ -13,6 +13,11 @@ import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/helper.dart';
 import 'package:nucatch/services/combat_ble_service.dart';
 
+/// Quick reactions: a fixed, positive-only set sent as an index so each side
+/// reads it in its own language (nice, wow, close one, gg).
+const int kCombatReactionCount = 4;
+const Duration kReactionCooldown = Duration(seconds: 3);
+
 class CombatBloc extends Bloc<CombatEvent, CombatState> {
   final CombatBleService _roomService;
   final AudioBloc _audioBloc;
@@ -88,6 +93,8 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     on<CombatLocalPauseChanged>(_onCombatLocalPauseChanged);
     on<CombatOpponentPauseReceived>(_onCombatOpponentPauseReceived);
     on<CombatOpponentTapTimerSync>(_onCombatOpponentTapTimerSync);
+    on<CombatReactionSent>(_onReactionSent);
+    on<CombatReactionReceived>(_onReactionReceived);
     on<CombatOpponentAwayTooLong>(_onCombatOpponentAwayTooLong);
     on<CombatOpponentResumeFinished>(_onCombatOpponentResumeFinished);
     on<CombatClaimWinAfterAway>(_onCombatClaimWinAfterAway);
@@ -278,6 +285,12 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
               paused: data['paused'] as bool? ?? false,
               seq: (data['seq'] as num?)?.toInt() ?? 0,
             ));
+            break;
+          case CombatMessageType.reaction:
+            final id = (data['id'] as num?)?.toInt();
+            if (id != null && id >= 0 && id < kCombatReactionCount) {
+              add(CombatReactionReceived(id: id));
+            }
             break;
           case CombatMessageType.tapTimerSync:
             add(CombatOpponentTapTimerSync(
@@ -1659,6 +1672,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     CombatMessageType.opponentDisconnected: 'opponent_disconnected',
     CombatMessageType.pauseUpdate: 'pause_update',
     CombatMessageType.tapTimerSync: 'tap_timer_sync',
+    CombatMessageType.reaction: 'reaction',
   };
 
   static const Map<String, CombatMessageType> _stringToMessageTypeMap = {
@@ -1673,6 +1687,7 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     'opponent_disconnected': CombatMessageType.opponentDisconnected,
     'pause_update': CombatMessageType.pauseUpdate,
     'tap_timer_sync': CombatMessageType.tapTimerSync,
+    'reaction': CombatMessageType.reaction,
   };
 
   // Helper function to convert GameEndReason enum to string for message transmission
@@ -1689,6 +1704,36 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
   // Helper function to convert string to CombatMessageType enum
   CombatMessageType? _stringToMessageType(String type) {
     return _stringToMessageTypeMap[type];
+  }
+
+  /// One reaction per [kReactionCooldown] per player; the picker also
+  /// disables itself, this is the backstop.
+  DateTime? _lastReactionSentAt;
+
+  Future<void> _onReactionSent(
+    CombatReactionSent event,
+    Emitter<CombatState> emit,
+  ) async {
+    if (isClosed || event.id < 0 || event.id >= kCombatReactionCount) return;
+    final now = DateTime.now();
+    final last = _lastReactionSentAt;
+    if (last != null && now.difference(last) < kReactionCooldown) return;
+    _lastReactionSentAt = now;
+    await _sendMessage({
+      'type': _messageTypeToString(CombatMessageType.reaction),
+      'id': event.id,
+    });
+  }
+
+  void _onReactionReceived(
+    CombatReactionReceived event,
+    Emitter<CombatState> emit,
+  ) {
+    if (isClosed) return;
+    emit(state.copyWith(
+      opponentReactionId: event.id,
+      opponentReactionSeq: state.opponentReactionSeq + 1,
+    ));
   }
 
   void _onCombatTapTimerPause(
