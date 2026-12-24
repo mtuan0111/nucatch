@@ -70,13 +70,18 @@
       "planPath": "docs/marketing-ideas/reports/2026-12-24-01-just-in-time-practice.md",
       "ideaId": "2026-12-24-01",
       "ships": "app",
-      "state": "branched",
+      "state": "merged",
       "release": null,
       "history": [
         {
           "at": "2026-12-24",
           "event": "branched",
           "note": "Opened feature_just_in_time_practice off master dfd0829 (clean tree)."
+        },
+        {
+          "at": "2026-12-24",
+          "event": "merged",
+          "note": "User confirmed merge. Committed 40a48af, merged --no-ff as 8ac3461, branch deleted. Release 2.8.27 (Android 115 / iOS 114) bookkeeping written; user states they submitted the builds manually, not yet store-verified. Not pushed, not closed."
         }
       ]
     }

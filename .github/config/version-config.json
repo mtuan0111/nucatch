@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.25.1",
-            "versionCode": 114,
+            "versionName": "2.8.27.1",
+            "versionCode": 115,
             "releaseNotes": {
-                "en-US": "When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.",
-                "vi-VN": "Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số."
+                "en-US": "Each practice now teaches itself the first time you open that mode: Regular right after the menu tour, then Pick Right and Combat the first time you play them, instead of 27 steps up front.",
+                "vi-VN": "Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu."
             }
         },
         "prod": {
-            "versionName": "2.8.25",
-            "versionCode": 114,
+            "versionName": "2.8.27",
+            "versionCode": 115,
             "releaseNotes": {
-                "en-US": "When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.",
-                "vi-VN": "Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số."
+                "en-US": "Each practice now teaches itself the first time you open that mode: Regular right after the menu tour, then Pick Right and Combat the first time you play them, instead of 27 steps up front.",
+                "vi-VN": "Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.26",
-            "buildNumber": "113.1",
+            "versionName": "2.8.27",
+            "buildNumber": "114.1",
             "releaseNotes": {
-                "en-US": "When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.",
-                "vi-VN": "Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số."
+                "en-US": "Each practice now teaches itself the first time you open that mode: Regular right after the menu tour, then Pick Right and Combat the first time you play them, instead of 27 steps up front.",
+                "vi-VN": "Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu."
             }
         },
         "prod": {
-            "versionName": "2.8.26",
-            "buildNumber": "113",
+            "versionName": "2.8.27",
+            "buildNumber": "114",
             "releaseNotes": {
-                "en-US": "When you level up, your new life star now pops in right on the HUD the moment it appears, with no extra +1 chip or flying animation.",
-                "vi-VN": "Khi lên cấp, ngôi sao mạng mới giờ xuất hiện ngay trên HUD đúng lúc nó được thêm, không còn chip +1 hay hiệu ứng bay từ vòng số."
+                "en-US": "Each practice now teaches itself the first time you open that mode: Regular right after the menu tour, then Pick Right and Combat the first time you play them, instead of 27 steps up front.",
+                "vi-VN": "Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-23T12:00:00+07:00",
+        "lastUpdated": "2026-12-24T12:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

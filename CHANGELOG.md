@@ -1,3 +1,54 @@
+## Released on: 24/12/2026 (1)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 115          | 1                 | 2.8.27  |
+| iOS      | 114          | 1                 | 2.8.27  |
+
+### Release note:
+- **Just-in-Time Practice**: a new player no longer walks through 27 tour steps before the first game. Regular practice follows the menu tour; Pick Right, Combat and Pass & Play practice start the first time each mode is opened (`lib/blocs/objects/tutorial/tutorial_cubit.dart`, `tutorial_arc_progress.dart`, `lib/helpers/tutorial_script.dart`, navs and wired screens). Idea 2026-12-24-01.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.27 - 115 / 2.8.27 - 114 _ Just-in-Time Practice: each mode's practice now runs the first time you open it instead of all 27 steps up front `
+
+#### Brief for Store's new update:
+
+_ Each practice now teaches itself the first time you open that mode: Regular right after the menu tour, then Pick Right and Combat the first time you play them, instead of 27 steps up front.
+_ Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.27.1 --build-number=115 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.27 --build-number=114.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.27 --build-number=115 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.27 --build-number=114 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.27.1 build_number:115)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.27 build_number:114.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.27 build_number:115 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.27 build_number:114 submit:true update_screenshots:false)`
+
+---
+
 ## Released on: 23/12/2026 (1)
 ### Version:
 | Platform | Build Number | Test Build Number | Version |
