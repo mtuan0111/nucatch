@@ -1208,6 +1208,18 @@ abstract class AppLocalizations {
   /// **'Finish'**
   String get tourFinish;
 
+  /// Last card of the Regular / Pick Right practice: starts a real round of that mode
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get tourPlay;
+
+  /// Last card of the Combat / Pass & Play practice: returns to the Combat Mode screen
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tourDone;
+
   /// Restart tour option in settings
   ///
   /// In en, this message translates to:
@@ -1355,7 +1367,7 @@ abstract class AppLocalizations {
   /// In-game tutorial: regular mode wrap-up description
   ///
   /// In en, this message translates to:
-  /// **'Now let\'s try Pick Right mode — a different way to play.'**
+  /// **'You\'ve got the basics.\nTap **Play** for a real round — good luck!'**
   String get tourRuleRegularWrapUpDesc;
 
   /// In-game tutorial: pick right welcome title
@@ -1445,7 +1457,7 @@ abstract class AppLocalizations {
   /// In-game tutorial: pick right wrap-up description
   ///
   /// In en, this message translates to:
-  /// **'Now let\'s try Combat Mode — where you play against a real opponent.'**
+  /// **'Tap **Play** for a real Pick Right round — good luck!'**
   String get tourRulePickRightWrapUpDesc;
 
   /// In-game tutorial: combat welcome title
@@ -1559,13 +1571,13 @@ abstract class AppLocalizations {
   /// In-game tutorial: combat wrap-up title
   ///
   /// In en, this message translates to:
-  /// **'Tutorial Complete!'**
+  /// **'That\'s Combat!'**
   String get tourRuleCombatWrapUpTitle;
 
   /// In-game tutorial: combat wrap-up description
   ///
   /// In en, this message translates to:
-  /// **'That\'s everything — Solo, Pick Right, and Combat. Good luck out there!'**
+  /// **'To duel for real, one of you taps **Create Room** and the other **Join Room**. Good luck out there!'**
   String get tourRuleCombatWrapUpDesc;
 
   /// In-game tutorial: local duel welcome title
@@ -1613,13 +1625,13 @@ abstract class AppLocalizations {
   /// In-game tutorial: local duel wrap-up title
   ///
   /// In en, this message translates to:
-  /// **'Tutorial Complete!'**
+  /// **'That\'s Pass & Play!'**
   String get tourRuleLocalDuelWrapUpTitle;
 
   /// In-game tutorial: local duel wrap-up description
   ///
   /// In en, this message translates to:
-  /// **'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!'**
+  /// **'Grab a friend and share the screen. Good luck out there!'**
   String get tourRuleLocalDuelWrapUpDesc;
 
   /// Greeting message on the main menu

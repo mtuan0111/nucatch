@@ -347,6 +347,11 @@ class TutorialScript {
       spotlight: TutorialSpotlight.opponentPanel,
       interaction: TutorialInteraction.watch,
       hasResultBeat: true,
+      // By the result beat the turn has come back to you, and the duel
+      // screen only shows the active player's panel — the opponent's is
+      // gone. Point at yours (with its "Your turn" chip), which is what
+      // the result copy says anyway.
+      resultSpotlight: TutorialSpotlight.statusBadge,
       opponentScript: CombatTutorialScript.opponentTypesAndSucceeds,
     ),
     TutorialLessonData(
@@ -447,6 +452,20 @@ class TutorialScript {
   ];
 
   static int get length => lessons.length;
+
+  /// Index into [lessons] of [arc]'s first lesson. Each arc is its own
+  /// practice, started on its own (`TutorialCubit.startArc`) — arcs are
+  /// stored back to back here but never run into one another.
+  static int firstIndexOf(TutorialArc arc) =>
+      lessons.indexWhere((l) => l.arc == arc);
+
+  /// Index into [lessons] of [arc]'s last lesson (its wrap-up).
+  static int lastIndexOf(TutorialArc arc) =>
+      lessons.lastIndexWhere((l) => l.arc == arc);
+
+  /// Number of lessons in [arc].
+  static int lengthOf(TutorialArc arc) =>
+      lastIndexOf(arc) - firstIndexOf(arc) + 1;
 
   static TutorialLessonData at(int index) {
     if (index < 0) return lessons.first;

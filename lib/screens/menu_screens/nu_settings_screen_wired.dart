@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart'
     as tlre;
 import 'package:nucatch/design/nu_design.dart';
@@ -57,7 +58,10 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
         .add(tlre.ChangeNumberOfTopBoard(numberOfTopBoard: value));
   }
 
+  /// Replays the menu tour + the Regular practice now; Pick Right, Combat
+  /// and Pass & Play are taught again the next time each mode is opened.
   void _restartTour() {
+    context.read<TutorialCubit>().resetArcProgress();
     final tourBloc = context.read<TourBloc>();
     tourBloc.add(TourReset());
     tourBloc.add(TourStarted());

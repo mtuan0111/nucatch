@@ -624,6 +624,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get tourFinish => 'Selesai';
 
   @override
+  String get tourPlay => 'Main';
+
+  @override
+  String get tourDone => 'Selesai';
+
+  @override
   String get tourRestartFromSettings => 'Ulangi Tur';
 
   @override
@@ -710,7 +716,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourRuleRegularWrapUpDesc =>
-      'Sekarang mari kita coba mode Pilih Benar — cara bermain yang berbeda.';
+      'Kamu sudah paham dasarnya.\nKetuk **Main** untuk ronde sungguhan — semoga berhasil!';
 
   @override
   String get tourRulePickRightWelcomeTitle => 'Mode Pilih Benar';
@@ -764,7 +770,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tourRulePickRightWrapUpDesc =>
-      'Sekarang mari kita coba Mode Pertarungan — di mana kamu bermain melawan lawan sungguhan.';
+      'Ketuk **Main** untuk ronde Pilih Benar sungguhan — semoga berhasil!';
 
   @override
   String get tourRuleCombatWelcomeTitle => 'Selamat Datang di Pertarungan';
@@ -832,11 +838,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Anda Menang! Menghabiskan nyawa lawanmu akan mengakhiri pertandingan untuk kemenanganmu.';
 
   @override
-  String get tourRuleCombatWrapUpTitle => 'Tutorial Selesai!';
+  String get tourRuleCombatWrapUpTitle => 'Itu Mode Pertarungan!';
 
   @override
   String get tourRuleCombatWrapUpDesc =>
-      'Itu saja semuanya — Mode Solo, Pilih Benar, dan Pertarungan. Semoga berhasil!';
+      'Untuk duel sungguhan, satu orang mengetuk **Buat Ruangan** dan yang lain **Gabung Ruangan**. Semoga berhasil!';
 
   @override
   String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
@@ -864,11 +870,11 @@ class AppLocalizationsId extends AppLocalizations {
       'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
 
   @override
-  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+  String get tourRuleLocalDuelWrapUpTitle => 'Itu Oper & Main!';
 
   @override
   String get tourRuleLocalDuelWrapUpDesc =>
-      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+      'Ajak teman dan berbagi layar. Semoga berhasil!';
 
   @override
   String get menuGreeting => 'Uji ingatan dan kemampuan matematikamu hari ini!';

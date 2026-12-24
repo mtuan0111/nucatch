@@ -49,11 +49,11 @@ class _PlayerNavState extends State<PlayerNav> {
     return BlocListener<TutorialCubit, TutorialState>(
       listenWhen: (previous, current) {
         if (!current.isActive) return false;
-        // Regular arc's very first lesson (entered from GlobalTourWrapper,
-        // one navigation hop before this widget's own state settles) and
-        // the pickRight arc's wrap-up-into-next-lesson hand-off (from
-        // gameOverScreen back to playScreen) both need PlayerNavState to be
-        // (re-)pointed at solo PlayingState.
+        // An arc's first play-screen lesson — Regular's (entered from
+        // GlobalTourWrapper, one navigation hop before this widget's own
+        // state settles) or Pick Right's (started just in time from the
+        // difficulty screen) — needs PlayerNavState pointed at solo
+        // PlayingState.
         //
         // Also when a play-screen lesson is set up again while GameOverScreen
         // is showing: Previous from a lesson whose real timeout just ended
@@ -66,14 +66,13 @@ class _PlayerNavState extends State<PlayerNav> {
                 previous.lesson.hostScreen != TutorialHostScreen.playScreen ||
                 (previous.seedToken != current.seedToken &&
                     context.read<PlayerNavCubit>().state is GameOverState));
-        // Cross-arc hand-off into Combat, skipping Setup/Host/SetDifficulty
-        // — localDuel shares the same hand-off (it also lives under
-        // `CombatNav`, skipping straight to its own screen instead).
+        // A Combat / Pass & Play arc starting (just in time, from the
+        // Combat Mode screen, so this is normally already the combat
+        // branch): make sure `CombatNav` is mounted — its own entry gates
+        // then skip Host/Join/SetDifficulty straight to the practice duel.
         final enteringCombat = (current.lesson.arc == TutorialArc.combat ||
                 current.lesson.arc == TutorialArc.localDuel) &&
-            (!previous.isActive ||
-                (previous.lesson.arc != TutorialArc.combat &&
-                    previous.lesson.arc != TutorialArc.localDuel));
+            !previous.isActive;
         return enteringPlayScreen || enteringCombat;
       },
       listener: (context, state) {

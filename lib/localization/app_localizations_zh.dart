@@ -596,6 +596,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourFinish => '完成';
 
   @override
+  String get tourPlay => '开始游戏';
+
+  @override
+  String get tourDone => '完成';
+
+  @override
   String get tourRestartFromSettings => '重置导览';
 
   @override
@@ -671,7 +677,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourRuleRegularWrapUpTitle => '这就是经典模式！';
 
   @override
-  String get tourRuleRegularWrapUpDesc => '现在让我们尝试选出正确答案模式 — 一种不同的玩法。';
+  String get tourRuleRegularWrapUpDesc =>
+      '你已经掌握了基础。\n点击**开始游戏**，来一局真正的比赛吧，祝你好运！';
 
   @override
   String get tourRulePickRightWelcomeTitle => '选出正确答案';
@@ -717,7 +724,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourRulePickRightWrapUpTitle => '这就是选出正确答案！';
 
   @override
-  String get tourRulePickRightWrapUpDesc => '现在让我们尝试对战模式 — 在这里你要与真实的对手较量。';
+  String get tourRulePickRightWrapUpDesc => '点击**开始游戏**，来一局真正的选出正确答案吧，祝你好运！';
 
   @override
   String get tourRuleCombatWelcomeTitle => '欢迎来到对战';
@@ -776,10 +783,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tourRuleCombatWinResult => '你赢了！让你的对手耗尽所有的命，你就能赢得比赛。';
 
   @override
-  String get tourRuleCombatWrapUpTitle => '教程完成！';
+  String get tourRuleCombatWrapUpTitle => '这就是对战模式！';
 
   @override
-  String get tourRuleCombatWrapUpDesc => '这就是全部内容 — 单人模式、选出正确答案和对战。祝你好运！';
+  String get tourRuleCombatWrapUpDesc =>
+      '想要真正对战，一人点击**创建房间**，另一人点击**加入房间**。祝你好运！';
 
   @override
   String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
@@ -807,11 +815,10 @@ class AppLocalizationsZh extends AppLocalizations {
       'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
 
   @override
-  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+  String get tourRuleLocalDuelWrapUpTitle => '这就是传递对战！';
 
   @override
-  String get tourRuleLocalDuelWrapUpDesc =>
-      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+  String get tourRuleLocalDuelWrapUpDesc => '叫上朋友，共用一块屏幕。祝你好运！';
 
   @override
   String get menuGreeting => '今天就来测试你的记忆力和数学能力吧！';

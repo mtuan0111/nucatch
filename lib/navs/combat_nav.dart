@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/combat/combat_nav_state.dart';
 import 'package:skeleton_core/skeleton_core.dart';
-import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
 import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
 import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
@@ -74,10 +73,12 @@ class _CombatNavState extends State<CombatNav> {
       },
       child: MultiBlocListener(
         listeners: [
-          // Combat-arc entry gate: skip Setup/Host/Join/SetDifficulty
-          // entirely and land straight on a scripted "already paired"
-          // playing state — see the plan's architecture decision on why the
-          // combat arc never visits the real BLE pairing screens.
+          // Combat-arc entry gate: the arc starts just in time on the
+          // Combat Mode screen (`nu_combat_mode_screen_wired.dart`) — skip
+          // Host/Join/SetDifficulty entirely and land straight on a scripted
+          // "already paired" playing state — see the plan's architecture
+          // decision on why the combat arc never visits the real BLE
+          // pairing screens.
           BlocListener<TutorialCubit, TutorialState>(
             listenWhen: (previous, current) =>
                 current.isActive &&
@@ -88,7 +89,8 @@ class _CombatNavState extends State<CombatNav> {
               context.read<CombatNavCubit>().showPlaying();
             },
           ),
-          // localDuel-arc entry gate: same idea as combat's own gate above,
+          // localDuel-arc entry gate (the arc starts just in time on the
+          // first Pass & Play tap): same idea as combat's own gate above,
           // landing straight on the same-device "Pass & Play" screen
           // instead — it never visits the real difficulty picker either
           // (`nu_local_duel_screen_wired.dart` seeds both halves directly).
@@ -122,19 +124,28 @@ class _CombatNavState extends State<CombatNav> {
               context.read<CombatNavCubit>().showPlaying();
             },
           ),
-          // Teardown once the tutorial ends. Lives here (on CombatNav, not
-          // CombatPlayScreen) because the combat arc's last lesson
-          // (CombatWrapUp) is hosted on the sibling CombatGameEndScreen —
-          // this listener needs to survive that screen swap.
+          // Teardown once a Combat / Pass & Play arc ends. Lives here (on
+          // CombatNav, not the duel screen) because the combat arc's last
+          // lesson (CombatWrapUp) is hosted on the sibling You Win screen —
+          // this listener needs to survive that screen swap. Both arcs
+          // start just in time from the Combat Mode screen, so Done (or
+          // Skip) lands back on it: resetting CombatNavCubit leaves only
+          // that base page.
           BlocListener<TutorialCubit, TutorialState>(
             listenWhen: (previous, current) =>
-                previous.isActive && !current.isActive,
+                previous.isActive &&
+                !current.isActive &&
+                (current.arc == TutorialArc.combat ||
+                    current.arc == TutorialArc.localDuel),
             listener: (context, state) {
               context.read<CombatBloc>().add(CombatBlocReset());
               context.read<CombatNavCubit>().reset();
-              context.read<PlayerNavCubit>().showSelectPlayMode();
-              if (!state.backedOutToMenuTour) {
-                context.read<TourBloc>().add(TourCompleted());
+              // Never while the onboarding tour runs in practice (a
+              // just-in-time arc only starts once it's over), but don't
+              // leave it hanging if it somehow is.
+              final tourBloc = context.read<TourBloc>();
+              if (tourBloc.state.isTourActive && !state.backedOutToMenuTour) {
+                tourBloc.add(TourCompleted());
               }
             },
           ),

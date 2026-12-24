@@ -844,6 +844,14 @@
   "@tourFinish": {
     "description": "Finish tour button"
   },
+  "tourPlay": "Play",
+  "@tourPlay": {
+    "description": "Last card of the Regular / Pick Right practice: starts a real round of that mode"
+  },
+  "tourDone": "Done",
+  "@tourDone": {
+    "description": "Last card of the Combat / Pass & Play practice: returns to the Combat Mode screen"
+  },
   "tourRestartFromSettings": "Restart Tour",
   "@tourRestartFromSettings": {
     "description": "Restart tour option in settings"
@@ -940,7 +948,7 @@
   "@tourRuleRegularWrapUpTitle": {
     "description": "In-game tutorial: regular mode wrap-up title"
   },
-  "tourRuleRegularWrapUpDesc": "Now let's try Pick Right mode — a different way to play.",
+  "tourRuleRegularWrapUpDesc": "You've got the basics.\nTap **Play** for a real round — good luck!",
   "@tourRuleRegularWrapUpDesc": {
     "description": "In-game tutorial: regular mode wrap-up description"
   },
@@ -1000,7 +1008,7 @@
   "@tourRulePickRightWrapUpTitle": {
     "description": "In-game tutorial: pick right wrap-up title"
   },
-  "tourRulePickRightWrapUpDesc": "Now let's try Combat Mode — where you play against a real opponent.",
+  "tourRulePickRightWrapUpDesc": "Tap **Play** for a real Pick Right round — good luck!",
   "@tourRulePickRightWrapUpDesc": {
     "description": "In-game tutorial: pick right wrap-up description"
   },
@@ -1076,11 +1084,11 @@
   "@tourRuleCombatWinResult": {
     "description": "In-game tutorial: combat win result beat"
   },
-  "tourRuleCombatWrapUpTitle": "Tutorial Complete!",
+  "tourRuleCombatWrapUpTitle": "That's Combat!",
   "@tourRuleCombatWrapUpTitle": {
     "description": "In-game tutorial: combat wrap-up title"
   },
-  "tourRuleCombatWrapUpDesc": "That's everything — Solo, Pick Right, and Combat. Good luck out there!",
+  "tourRuleCombatWrapUpDesc": "To duel for real, one of you taps **Create Room** and the other **Join Room**. Good luck out there!",
   "@tourRuleCombatWrapUpDesc": {
     "description": "In-game tutorial: combat wrap-up description"
   },
@@ -1112,11 +1120,11 @@
   "@tourRuleLocalDuelRematchDesc": {
     "description": "In-game tutorial: local duel rematch description"
   },
-  "tourRuleLocalDuelWrapUpTitle": "Tutorial Complete!",
+  "tourRuleLocalDuelWrapUpTitle": "That's Pass & Play!",
   "@tourRuleLocalDuelWrapUpTitle": {
     "description": "In-game tutorial: local duel wrap-up title"
   },
-  "tourRuleLocalDuelWrapUpDesc": "That's Pass & Play — grab a friend and share the screen. Good luck out there!",
+  "tourRuleLocalDuelWrapUpDesc": "Grab a friend and share the screen. Good luck out there!",
   "@tourRuleLocalDuelWrapUpDesc": {
     "description": "In-game tutorial: local duel wrap-up description"
   },

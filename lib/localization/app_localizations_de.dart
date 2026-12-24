@@ -629,6 +629,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tourFinish => 'Fertig';
 
   @override
+  String get tourPlay => 'Spielen';
+
+  @override
+  String get tourDone => 'Fertig';
+
+  @override
   String get tourRestartFromSettings => 'Tour Neustarten';
 
   @override
@@ -715,7 +721,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tourRuleRegularWrapUpDesc =>
-      'Probieren wir nun den Modus Richtig Wählen aus — eine andere Art zu spielen.';
+      'Du kennst jetzt die Grundlagen.\nTippe auf **Spielen** für eine echte Runde — viel Glück!';
 
   @override
   String get tourRulePickRightWelcomeTitle => 'Richtig Wählen';
@@ -769,7 +775,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tourRulePickRightWrapUpDesc =>
-      'Probieren wir nun den Kampf-Modus aus — hier spielst du gegen einen echten Gegner.';
+      'Tippe auf **Spielen** für eine echte Runde Richtig Wählen — viel Glück!';
 
   @override
   String get tourRuleCombatWelcomeTitle => 'Willkommen zum Kampf';
@@ -837,11 +843,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du gewinnst! Wenn dein Gegner keine Leben mehr hat, endet das Match zu deinen Gunsten.';
 
   @override
-  String get tourRuleCombatWrapUpTitle => 'Tutorial beendet!';
+  String get tourRuleCombatWrapUpTitle => 'Das ist der Kampf-Modus!';
 
   @override
   String get tourRuleCombatWrapUpDesc =>
-      'Das ist alles — Solo-Modus, Richtig Wählen und Kampf-Modus. Viel Glück da draußen!';
+      'Für ein echtes Duell tippt einer auf **Raum erstellen** und der andere auf **Raum beitreten**. Viel Glück da draußen!';
 
   @override
   String get tourRuleLocalDuelWelcomeTitle => 'Pass & Play, Same Device';
@@ -869,11 +875,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'When a match ends, each player sees their own result. Tap \"Ready\" when you want a rematch — the next match starts once you\'re both ready.';
 
   @override
-  String get tourRuleLocalDuelWrapUpTitle => 'Tutorial Complete!';
+  String get tourRuleLocalDuelWrapUpTitle => 'Das ist Weitergeben & Spielen!';
 
   @override
   String get tourRuleLocalDuelWrapUpDesc =>
-      'That\'s Pass & Play — grab a friend and share the screen. Good luck out there!';
+      'Schnapp dir einen Freund und teilt euch den Bildschirm. Viel Glück da draußen!';
 
   @override
   String get menuGreeting =>

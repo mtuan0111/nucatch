@@ -10,6 +10,7 @@ import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_difficulty_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_game_over_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_gameplay_screen_wired.dart';
@@ -40,6 +41,42 @@ class SoloNav extends StatelessWidget {
     );
   }
 
+  /// The practice arc's last card ("Play") — and, for Pick Right, Skip
+  /// too, since the player just chose that mode — goes straight into a real
+  /// round of the mode it taught; Skip during the Regular practice returns
+  /// to the main menu as before. `TourCompleted` only while the onboarding
+  /// tour is still running (the Regular practice it started); an arc
+  /// started just in time runs after the tour is long complete.
+  void _onPracticeEnded(BuildContext context, TutorialState state) {
+    final turnBloc = context.read<TurnBloc>();
+    if (state.backedOutToMenuTour) {
+      turnBloc.add(Renew());
+      return;
+    }
+
+    if (state.arc == TutorialArc.pickRight || !state.skipped) {
+      final playerNavCubit = context.read<PlayerNavCubit>();
+      // Same SetDifficulty -> Start sequence as tapping the mode on the
+      // difficulty screen; Start rebuilds the turn from scratch (dropping
+      // the practice's seeded state) and plays the real 3-2-1 intro.
+      turnBloc.add(SetDifficulty(
+        difficulty: state.arc == TutorialArc.pickRight
+            ? Difficulty.pickRight
+            : Difficulty.easy,
+        onChanged: () {
+          turnBloc.add(Start());
+          playerNavCubit.showPlay(playMode: PlayMode.solo);
+        },
+      ));
+    } else {
+      turnBloc.add(Renew());
+      context.read<MenuBloc>().add(ShowMenu());
+    }
+
+    final tourBloc = context.read<TourBloc>();
+    if (tourBloc.state.isTourActive) tourBloc.add(TourCompleted());
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
@@ -67,20 +104,18 @@ class SoloNav extends StatelessWidget {
             }
           },
         ),
-        // Tear the tutorial down once it ends while hosted anywhere in the
-        // Play branch — lives here (not per-gameplay-screen) because
-        // SoloNav stays mounted across the Regular/Pick Right screen swap
+        // Tear a Solo practice arc (Regular / Pick Right) down once it ends
+        // — lives here (not per-gameplay-screen) because SoloNav stays
+        // mounted across the Regular/Pick Right screen swap
         // `_gameplayScreen` does, same reasoning `combat_nav.dart`'s own
         // teardown listener already uses.
         BlocListener<TutorialCubit, TutorialState>(
           listenWhen: (previous, current) =>
-              previous.isActive && !current.isActive,
-          listener: (context, state) {
-            context.read<TurnBloc>().add(Renew());
-            if (state.backedOutToMenuTour) return;
-            context.read<MenuBloc>().add(ShowMenu());
-            context.read<TourBloc>().add(TourCompleted());
-          },
+              previous.isActive &&
+              !current.isActive &&
+              (current.arc == TutorialArc.regular ||
+                  current.arc == TutorialArc.pickRight),
+          listener: _onPracticeEnded,
         ),
       ],
       child: BlocBuilder<PlayerNavCubit, PlayerNavState>(

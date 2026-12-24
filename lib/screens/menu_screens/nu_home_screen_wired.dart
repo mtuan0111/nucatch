@@ -8,6 +8,7 @@ import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/preferences_key.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
@@ -126,7 +127,12 @@ class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
           onSettings: () => _select(MenuOption.setting),
           onAbout: () => _select(MenuOption.about),
           onExit: () => _select(MenuOption.exit),
-          onRestartTour: () => context.read<TourBloc>().add(TourStarted()),
+          // Same as Settings > Restart tour: every practice arc is taught
+          // again (Regular with the tour, the rest when first reopened).
+          onRestartTour: () {
+            context.read<TutorialCubit>().resetArcProgress();
+            context.read<TourBloc>().add(TourStarted());
+          },
           onLanguage: _pickLanguage,
           instantStartKey: TourKeys.menuOptionKeys[MenuOption.instantStart],
           startKey: TourKeys.menuOptionKeys[MenuOption.start],

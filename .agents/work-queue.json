@@ -61,6 +61,24 @@
           "note": "Reconciled from store state (read-only check_release): Android 2.8.25 (114) already completed on Play production; iOS 2.8.26 (113) WAITING_FOR_REVIEW on App Store. CHANGELOG block 23/12/2026, commits f48f1c0 + b3f706e. Android/iOS version strings differ (iOS 2.8.26 re-cut; Android stayed 2.8.25). Not pushed."
         }
       ]
+    },
+    {
+      "id": "2026-12-24-01",
+      "type": "idea",
+      "title": "Just-in-Time Practice — learn each mode the first time you open it",
+      "branch": "feature_just_in_time_practice",
+      "planPath": "docs/marketing-ideas/reports/2026-12-24-01-just-in-time-practice.md",
+      "ideaId": "2026-12-24-01",
+      "ships": "app",
+      "state": "branched",
+      "release": null,
+      "history": [
+        {
+          "at": "2026-12-24",
+          "event": "branched",
+          "note": "Opened feature_just_in_time_practice off master dfd0829 (clean tree)."
+        }
+      ]
     }
   ]
 }
