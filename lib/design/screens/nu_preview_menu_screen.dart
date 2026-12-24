@@ -13,10 +13,12 @@ import '../../blocs/objects/turn/turn_bloc.dart';
 import '../../blocs/objects/turn/turn_event.dart';
 import '../../blocs/objects/turn/turn_state.dart';
 import '../../helpers/const.dart' show kBleAppPrefix;
+import '../../localization/app_localizations.dart';
 import '../../models/turn_record_model.dart';
 import '../../screens/menu_screens/nu_about_screen_wired.dart';
 import '../../screens/menu_screens/nu_home_screen_wired.dart';
 import '../../screens/menu_screens/nu_settings_screen_wired.dart';
+import '../../screens/menu_screens/nu_theme_gallery_screen_wired.dart';
 import '../../screens/menu_screens/nu_top_score_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
 import '../../screens/menu_screens/player/nu_combat_mode_screen_wired.dart';
@@ -42,8 +44,8 @@ import '../nu_design.dart';
 /// `Nu*` buttons/cards/links render visibly dimmed when their `onPressed`
 /// is null, so this keeps every control looking "alive" without touching
 /// any real app/game state. The "(live)" entries are the exceptions —
-/// [NuHomeScreenWired], [NuSettingsScreenWired], [NuAboutScreenWired],
-/// [NuSelectPlayModeScreenWired], [NuDifficultyScreenWired],
+/// [NuHomeScreenWired], [NuSettingsScreenWired], [NuThemeGalleryScreenWired],
+/// [NuAboutScreenWired], [NuSelectPlayModeScreenWired], [NuDifficultyScreenWired],
 /// [NuGameplayScreenWired], [NuPickRightGameplayScreenWired],
 /// [NuGameOverScreenWired],
 /// [NuTopScoreScreenWired], [NuCombatModeScreenWired],
@@ -86,6 +88,21 @@ class NuPreviewMenuScreen extends StatelessWidget {
       ('Home (live)', () => const NuHomeScreenWired()),
       ('Settings', () => const NuSettingsScreen()),
       ('Settings (live)', () => const NuSettingsScreenWired()),
+      (
+        'Theme Gallery',
+        () => NuThemeGalleryScreen(
+              currentThemeId: NuThemeId.tealGlow,
+              themeLabels: {
+                for (final id in NuThemeId.values)
+                  id: nuThemeLabel(AppLocalizations.of(context)!, id),
+              },
+              activeSeasonThemeId: NuThemeId.christmasNewYear,
+              activeSeasonEnd: DateTime(2027, 1, 1),
+              onBack: pop,
+              onApply: (_) {},
+            ),
+      ),
+      ('Theme Gallery (live)', () => const NuThemeGalleryScreenWired()),
       ('About', () => const NuAboutScreen()),
       ('About (live)', () => const NuAboutScreenWired()),
       (

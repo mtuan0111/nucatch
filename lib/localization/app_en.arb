@@ -1469,5 +1469,64 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "themeChristmasNewYear": "Christmas & New Year",
+  "@themeChristmasNewYear": {
+    "description": "Theme name: Christmas & New Year seasonal theme"
+  },
+  "themeLunarNewYear": "Lunar New Year",
+  "@themeLunarNewYear": {
+    "description": "Theme name: Lunar New Year seasonal theme"
+  },
+  "themeGalleryTitle": "Themes",
+  "@themeGalleryTitle": {
+    "description": "Theme gallery screen title"
+  },
+  "themeGallerySeasonal": "Seasonal",
+  "@themeGallerySeasonal": {
+    "description": "Theme gallery: label of the seasonal themes group"
+  },
+  "themeStatusInSeason": "In season",
+  "@themeStatusInSeason": {
+    "description": "Theme gallery: chip on a seasonal theme whose event window is open today"
+  },
+  "themeApply": "Apply",
+  "@themeApply": {
+    "description": "Theme gallery preview: button that switches the app to the previewed theme"
+  },
+  "themeGalleryBack": "Back",
+  "@themeGalleryBack": {
+    "description": "Theme gallery preview: link that returns to the grid"
+  },
+  "themeSeasonBanner": "{season} is on until {date}. Pick any look you like; your choice stays until the next season.",
+  "@themeSeasonBanner": {
+    "description": "Theme gallery banner while a seasonal event window is open",
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "MMMd"
+      }
+    }
+  },
+  "themeCardSelected": "{theme} theme, selected",
+  "@themeCardSelected": {
+    "description": "Accessibility label of a theme card that is the current theme",
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      }
+    }
+  },
+  "themeCardNotSelected": "{theme} theme, not selected",
+  "@themeCardNotSelected": {
+    "description": "Accessibility label of a theme card that is not the current theme",
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      }
+    }
   }
 }

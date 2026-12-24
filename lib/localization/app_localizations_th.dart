@@ -1119,4 +1119,43 @@ class AppLocalizationsTh extends AppLocalizations {
 
     return 'นำสถิติของคุณอยู่ $pointsString';
   }
+
+  @override
+  String get themeChristmasNewYear => 'คริสต์มาสและปีใหม่';
+
+  @override
+  String get themeLunarNewYear => 'ตรุษจีน';
+
+  @override
+  String get themeGalleryTitle => 'ธีม';
+
+  @override
+  String get themeGallerySeasonal => 'ตามฤดูกาล';
+
+  @override
+  String get themeStatusInSeason => 'ช่วงนี้';
+
+  @override
+  String get themeApply => 'ใช้ธีมนี้';
+
+  @override
+  String get themeGalleryBack => 'กลับ';
+
+  @override
+  String themeSeasonBanner(String season, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$season มีถึงวันที่ $dateString เลือกธีมที่ชอบได้เลย ธีมที่คุณเลือกจะอยู่จนถึงฤดูกาลถัดไป';
+  }
+
+  @override
+  String themeCardSelected(String theme) {
+    return 'ธีม $theme เลือกอยู่';
+  }
+
+  @override
+  String themeCardNotSelected(String theme) {
+    return 'ธีม $theme ไม่ได้เลือก';
+  }
 }

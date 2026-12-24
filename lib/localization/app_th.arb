@@ -848,5 +848,15 @@
   "bestRunAhead": "+{points}",
   "newBestLabel": "สถิติใหม่",
   "bestRunSemantics": "ดีที่สุด {score} {percent} เปอร์เซ็นต์",
-  "bestRunAheadSemantics": "นำสถิติของคุณอยู่ {points}"
+  "bestRunAheadSemantics": "นำสถิติของคุณอยู่ {points}",
+  "themeChristmasNewYear": "คริสต์มาสและปีใหม่",
+  "themeLunarNewYear": "ตรุษจีน",
+  "themeGalleryTitle": "ธีม",
+  "themeGallerySeasonal": "ตามฤดูกาล",
+  "themeStatusInSeason": "ช่วงนี้",
+  "themeApply": "ใช้ธีมนี้",
+  "themeGalleryBack": "กลับ",
+  "themeSeasonBanner": "{season} มีถึงวันที่ {date} เลือกธีมที่ชอบได้เลย ธีมที่คุณเลือกจะอยู่จนถึงฤดูกาลถัดไป",
+  "themeCardSelected": "ธีม {theme} เลือกอยู่",
+  "themeCardNotSelected": "ธีม {theme} ไม่ได้เลือก"
 }

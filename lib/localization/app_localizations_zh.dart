@@ -1067,4 +1067,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
     return '领先你的最佳成绩 $pointsString';
   }
+
+  @override
+  String get themeChristmasNewYear => '圣诞与新年';
+
+  @override
+  String get themeLunarNewYear => '农历新年';
+
+  @override
+  String get themeGalleryTitle => '主题';
+
+  @override
+  String get themeGallerySeasonal => '季节限定';
+
+  @override
+  String get themeStatusInSeason => '进行中';
+
+  @override
+  String get themeApply => '应用';
+
+  @override
+  String get themeGalleryBack => '返回';
+
+  @override
+  String themeSeasonBanner(String season, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$season将持续到$dateString。可随意选择任意主题；你的选择会保留到下一个季节。';
+  }
+
+  @override
+  String themeCardSelected(String theme) {
+    return '$theme主题，已选择';
+  }
+
+  @override
+  String themeCardNotSelected(String theme) {
+    return '$theme主题，未选择';
+  }
 }

@@ -1082,4 +1082,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
     return '自己ベストを$pointsString上回っています';
   }
+
+  @override
+  String get themeChristmasNewYear => 'クリスマス＆新年';
+
+  @override
+  String get themeLunarNewYear => '旧正月';
+
+  @override
+  String get themeGalleryTitle => 'テーマ';
+
+  @override
+  String get themeGallerySeasonal => '季節限定';
+
+  @override
+  String get themeStatusInSeason => '開催中';
+
+  @override
+  String get themeApply => '適用';
+
+  @override
+  String get themeGalleryBack => '戻る';
+
+  @override
+  String themeSeasonBanner(String season, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$seasonは$dateStringまで開催中です。好きなテーマを選べます。選んだテーマは次のシーズンまで保たれます。';
+  }
+
+  @override
+  String themeCardSelected(String theme) {
+    return '$themeテーマ、選択中';
+  }
+
+  @override
+  String themeCardNotSelected(String theme) {
+    return '$themeテーマ、未選択';
+  }
 }
