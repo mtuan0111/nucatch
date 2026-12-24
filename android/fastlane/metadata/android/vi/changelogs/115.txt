@@ -1,1 +1,0 @@
-• Mỗi phần luyện tập giờ xuất hiện đúng lần đầu bạn mở chế độ đó: Regular ngay sau phần hướng dẫn menu, rồi Pick Right và Combat ở lần chơi đầu tiên, thay vì 27 bước ngay từ đầu.
