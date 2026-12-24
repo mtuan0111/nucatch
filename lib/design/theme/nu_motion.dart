@@ -33,6 +33,10 @@ class NuMotion extends ThemeExtension<NuMotion> {
   /// counted after their lead-in. No theme overrides it yet.
   final Duration levelUpBeat;
 
+  /// Game Over score count-up — the score rolling 0 -> final in its own place
+  /// (`2026-12-24-05`). No theme overrides it yet.
+  final Duration scoreCountUp;
+
   /// Primary CTA idle loop — pulse/shine/bloom-breathe while `pulse: true`
   /// (object catalog O3, e.g. Teal Glow's 2000ms pulse, Neon Arcade's 1600ms
   /// bloom breathe).
@@ -48,6 +52,11 @@ class NuMotion extends ThemeExtension<NuMotion> {
   final Curve numberCurve;
   final Curve screenCurve;
   final Curve ctaPulseCurve;
+
+  /// Settle curve for a screen's own entrance and for count-ups
+  /// (nu.css `--md-sys-motion-easing-emphasized-decelerate`). Never
+  /// overshoots, so it is safe to drive an opacity or a number.
+  final Curve settleCurve;
 
   /// True for themes whose motion is stepped rather than eased (Retro
   /// Pixel's `StepCurve`, Doodle's boil) — see rule R12/R13.
@@ -66,6 +75,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
     required this.reward,
     this.screen = const Duration(milliseconds: 350),
     this.levelUpBeat = const Duration(milliseconds: 900),
+    this.scoreCountUp = const Duration(milliseconds: 700),
     required this.ctaPulse,
     required this.ambient,
     required this.enterCurve,
@@ -73,6 +83,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
     required this.numberCurve,
     this.screenCurve = Curves.easeInOut,
     this.ctaPulseCurve = Curves.easeInOut,
+    this.settleCurve = const Cubic(0.05, 0.7, 0.1, 1),
     this.stepped = false,
     this.ambientParticles = 0,
   });
@@ -87,6 +98,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
     Duration? reward,
     Duration? screen,
     Duration? levelUpBeat,
+    Duration? scoreCountUp,
     Duration? ctaPulse,
     Duration? ambient,
     Curve? enterCurve,
@@ -94,6 +106,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
     Curve? numberCurve,
     Curve? screenCurve,
     Curve? ctaPulseCurve,
+    Curve? settleCurve,
     bool? stepped,
     int? ambientParticles,
   }) {
@@ -106,6 +119,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
       reward: reward ?? this.reward,
       screen: screen ?? this.screen,
       levelUpBeat: levelUpBeat ?? this.levelUpBeat,
+      scoreCountUp: scoreCountUp ?? this.scoreCountUp,
       ctaPulse: ctaPulse ?? this.ctaPulse,
       ambient: ambient ?? this.ambient,
       enterCurve: enterCurve ?? this.enterCurve,
@@ -113,6 +127,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
       numberCurve: numberCurve ?? this.numberCurve,
       screenCurve: screenCurve ?? this.screenCurve,
       ctaPulseCurve: ctaPulseCurve ?? this.ctaPulseCurve,
+      settleCurve: settleCurve ?? this.settleCurve,
       stepped: stepped ?? this.stepped,
       ambientParticles: ambientParticles ?? this.ambientParticles,
     );
@@ -131,6 +146,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
       reward: _lerpDuration(reward, other.reward, t),
       screen: _lerpDuration(screen, other.screen, t),
       levelUpBeat: _lerpDuration(levelUpBeat, other.levelUpBeat, t),
+      scoreCountUp: _lerpDuration(scoreCountUp, other.scoreCountUp, t),
       ctaPulse: _lerpDuration(ctaPulse, other.ctaPulse, t),
       ambient: _lerpDuration(ambient, other.ambient, t),
       enterCurve: snapToOther ? other.enterCurve : enterCurve,
@@ -138,6 +154,7 @@ class NuMotion extends ThemeExtension<NuMotion> {
       numberCurve: snapToOther ? other.numberCurve : numberCurve,
       screenCurve: snapToOther ? other.screenCurve : screenCurve,
       ctaPulseCurve: snapToOther ? other.ctaPulseCurve : ctaPulseCurve,
+      settleCurve: snapToOther ? other.settleCurve : settleCurve,
       stepped: snapToOther ? other.stepped : stepped,
       ambientParticles: snapToOther ? other.ambientParticles : ambientParticles,
     );
