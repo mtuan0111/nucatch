@@ -161,6 +161,24 @@
           "note": "Android 2.8.29 (117) passed validate_only and was uploaded to Play production. iOS 2.8.29 (116) NOT deployed: check_release says App Store Connect can't take it because 2.8.26 is WAITING_FOR_REVIEW (App Store live 2.8.23). Numbers unchanged; retry iOS when the user says. Not pushed."
         }
       ]
+    },
+    {
+      "id": "2026-12-25-batch",
+      "type": "idea",
+      "title": "Batch 2026-12-25: friendlier-app ideas",
+      "branch": "feature_batch_2026_12_25",
+      "planPath": "docs/marketing-ideas/reports/",
+      "ideaId": "2026-12-25-01..11",
+      "ships": "app",
+      "state": "branched",
+      "release": null,
+      "history": [
+        {
+          "at": "2026-12-25",
+          "event": "branched",
+          "note": "One integration branch off master 814acb7, one commit per idea, by the user's explicit request (deviation from branch-per-change). The 2026-12-24-batch item is blocked only on iOS (Android 2.8.29/117 is on Play production; iOS 116 could not upload because 2.8.26 was WAITING_FOR_REVIEW) — a store-side wait on the previous release, not code in flight; per the user, proceed with this batch and fold that iOS release into this batch's release."
+        }
+      ]
     }
   ]
 }

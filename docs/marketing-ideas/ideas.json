@@ -961,5 +961,325 @@
         "note": "Deferred in the batch run: needs a new iOS WidgetKit extension target, App Group, bundle id and provisioning profile, which cannot be created or validated from this repo; do the release-lane spike first. Re-approve once the input exists."
       }
     ]
+  },
+  {
+    "id": "2026-12-25-01",
+    "date": "2026-12-25",
+    "title": "Personal Pace — your average answer speed on Solo Game Over, compared with your usual",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-01-personal-pace.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=628-1984",
+    "history": [
+      {
+        "at": "2026-12-25T05:00:00+07:00",
+        "event": "created",
+        "note": "Existing-screen improvement + small measurement mechanic. Verified: TurnBloc times nothing per answer (the tap timer is a per-tap countdown that resets on every key), and Solo Game Over shows Score/Best/Best combo only, so the app never shows the reaction speed it trains. Proposal: one bloc Stopwatch from input-open (_onShowExpect -> playing; Pick Right choices tappable) to the correct final digit/pick, stopped while any TimerPauseHolds hold is active, correct answers only, not in tutorial, Combat untouched, Sprint included. Last 10 runs' pace per difficulty kept in SharedPreferences only (never TurnRecordedModel/Firestore/SQLite). Comparison = median ms-per-digit of previous runs (fair across levels), shown after 3+ runs, 5% 'about your usual' band. Game Over gets ONE tertiary 'Pace' NuChip under Best combo ('1.4 s / answer') + one muted line ('0.2 s faster than your usual'), appearing with the panel's existing enter animation; nothing added to the in-round HUD ('felt, not read'). ~5 ARB keys x 10 locales. Fills the speed field Your Progress (2026-12-24-08) deferred. Figma draft on Drafts page, section '2026-12-25 — Personal Pace' (628:1984; frames A 628:1986, B 628:2051, C 628:2116; numerically checked, not visually; no Pick Right Game Over frame exists so C reuses the Regular layout). Also considered: Combat series score, fold-aware Nu gameplay layout, intro 3-2-1 GO polish, three-term expressions at Hard/Extreme."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-02",
+    "date": "2026-12-25",
+    "title": "Kind Miss — a wrong answer says \"So close! The answer was 42\", calmly, in place",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-02-kind-miss.md",
+    "feedback": "",
+    "inProgress": true,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort S. Verified: wrong input already shakes (NuAnswerInput O7 jitter, NuNumberRing shake); answer only shown on Game Over. Proposal: the answer line itself turns into one muted 'So close! The answer was N' line, wording by closeness, no red flash; Calm Motion still applies. Coordinate with Pick Right Reveal Polish (2026-12-17-01) and Not Just Color (2026-12-25-06)."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T13:20:00+07:00",
+        "event": "plan-revised",
+        "note": "Code check: a wrong digit in Regular keeps the same expression live (life lost, digit not accepted), so revealing the answer then would give it away. Revised: wrong digit -> calm 'Not that one - keep going' line, no answer; turn lost (timeout) and Sprint miss -> 'So close! It was N' / 'The answer was N' in the answer slot for the existing gap; Pick Right unchanged (already highlights the correct card). This line is the single miss slot Not Just Color builds on. Report updated (Review revision section). Implementation order: 1st."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-03",
+    "date": "2026-12-25",
+    "title": "Hint Lamp — on Easy/Medium, one tap shows the first digit, for a small point cost",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-03-hint-lamp.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort M. Lamp chip in the HUD on Easy/Medium only (not Hard/Extreme/Sprint/Pick Right/Combat/tutorial); fills the first digit in place, once per turn, point cost applied to that answer. Open: combo reset on hinted answer, exact cost. Touches TurnBloc scoring."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T13:20:00+07:00",
+        "event": "plan-revised",
+        "note": "Open questions decided: Regular Easy/Medium only; usable once per expression, only before any digit is typed and only for 2+ digit answers; hinted answer scores half (min 1); combo neither grows nor breaks; no timer change; excluded from Personal Pace. Small NuIconButton in place on the existing answer/HUD row. Report updated."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-04",
+    "date": "2026-12-25",
+    "title": "Pick Up Where You Left Off — label Home's Instant Start with the last mode and difficulty",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-04-continue-last-mode.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort S. Verified MOSTLY EXISTS: Home's Instant Start already resumes the saved difficulty (Difficulty includes pickRight and sprint) and shows it as 'level'. Remaining delta: 'Continue · <mode>' wording and localizing the level name (currently _capitalize(name), English-only). Recommend merging into another Home change or dropping."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T13:20:00+07:00",
+        "event": "plan-revised",
+        "note": "Merged into Warm Empty States (2026-12-25-10). Code check: NuHomeScreen never renders the 'level' param (its Best/Level chip row is commented out), so Home gives no hint of what Instant Start plays. Remaining delta = one muted 'Continue - <mode>' caption under Instant Start, localized via Helper.getTitleFromDifficulty (replaces English-only _capitalize). Ships in 2026-12-25-10's commit; closed together with it."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-05",
+    "date": "2026-12-25",
+    "title": "Plain-Words Difficulty Cards — each card says what to expect",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-05-plain-words-difficulty.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort S. One subtitle line per difficulty card ('Warm-up · 2-digit sums · 12 s'), numbers taken from the real difficulty config via ARB placeholders. Keep to one line: the screen already has Step-Up Nudge (2026-12-24-10) and may get Mastery Medals (2026-12-14-01)."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-06",
+    "date": "2026-12-25",
+    "title": "Not Just Color — right/wrong also shown by an icon, motion and sound, plus a colorblind-safe option",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-06-not-just-color.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort M. Check/cross icon in place on the answer line and picked card, distinct motion + sound; Settings switch swapping success/error tokens via NuTheme overrides (same pattern as Calm Motion). Must reach every feedback widget and theme. Coordinate with Kind Miss (2026-12-25-02)."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T13:20:00+07:00",
+        "event": "plan-revised",
+        "note": "Built after Kind Miss, on its single in-place miss line (adds a cross icon inside it; check icon on correct; check/cross glyphs on Pick Right cards). No new sounds needed (correct/wrong audio already differ). Colour-safe switch = new NuTheme base fields (blue/orange defaults) applied via copyWith in themeBuilder, persisted like Calm Motion. Report updated. Implementation order: 2nd."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-07",
+    "date": "2026-12-25",
+    "title": "Friendly Connection Help — calm, in-place fixes when Combat cannot connect",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-07-friendly-connection-help.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort M. Verified: host/join wired screens request BLE permissions and report problems via NuToast. Proposal: one in-place NuPanel card for Bluetooth off / permission denied / bad code with one action (Open Settings / Try again / Play Pass & Play instead), re-checked on resume. Opening system settings may need a new dependency (flag). Coordinate with Combat Lobby in Place (2026-12-23-01)."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T13:20:00+07:00",
+        "event": "plan-revised",
+        "note": "Code check: requestPermissions() result is ignored on Host/Join; errors are hardcoded English toasts with raw exceptions; Join has no typed room code (bad-code case dropped); permission_handler already a dependency (openAppSettings, no new package). Three cases (Bluetooth off / permission needed / couldn't connect) as one in-place NuPanel in the waiting area with one action + 'Play Pass & Play instead' link; all error copy localized. Also owns the warm waiting-lobby line moved from 2026-12-25-10. Report updated."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-08",
+    "date": "2026-12-25",
+    "title": "Player Badge — a nickname and one of 12 avatar glyphs, shown where players appear",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-08-player-badge.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort L. Nickname + glyph stored locally, shown on Home, Top Score rows and the Combat avatar circle (NuPlayerPanel currently uses fixed gradients). 'Existing leaderboard fields' is unverified: likely needs TurnRecordedModel/Firestore and BLE/room payload changes, plus nickname moderation for the online board."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T13:20:00+07:00",
+        "event": "plan-revised",
+        "note": "Scope cut to local-only. Code check: TurnRecordedModel.playedUsername is filled from PreferencesKey.USERNAME and written to Firestore, so a nickname there would reach the online board unmoderated. Badge (nickname <=12 chars + 1 of 12 Material glyphs) stored under NEW prefs keys only; shown in Settings (picker), Home (small chip) and the local player's own Combat panel label. Never sent over Firestore/SQLite/BLE/rooms. Showing badges to others is deferred (needs moderation + payload change). Report updated."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-09",
+    "date": "2026-12-25",
+    "title": "Breather Nudge — a gentle stretch suggestion after about 20 minutes of play",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-09-breather-nudge.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort S. In-memory active-play counter (paused time excluded); after ~20 min, once per session, one small card on Game Over only (never mid-round), 'Keep going' primary. No persistence."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-10",
+    "date": "2026-12-25",
+    "title": "Warm Empty States — a friendly line and one \"Play a round\" button wherever there is nothing yet",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-10-warm-empty-states.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort S. Empty Top Score: one muted line + 'Play a round' (reuse Instant Start path). Your Progress already has NuProgressCard.emptyText; review wording only. First-time Combat lobby: one explanatory line, coordinate with Combat Lobby in Place (2026-12-23-01)."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T13:20:00+07:00",
+        "event": "plan-revised",
+        "note": "Top Score already has an empty state ('No scores yet'); warmed in place + optional 'Play a round' NuPrimaryButton on the Instant Start path. Your Progress: wording only. Combat lobby line moved to Friendly Connection Help (2026-12-25-07), which owns that area. Absorbs 2026-12-25-04 (Home 'Continue - <mode>' caption). Report updated."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-25-11",
+    "date": "2026-12-25",
+    "title": "Small Wins — one-time toasts for a player's firsts",
+    "status": "approve",
+    "priority": 2,
+    "docPath": "docs/marketing-ideas/reports/2026-12-25-11-small-wins.md",
+    "feedback": "",
+    "inProgress": false,
+    "approvedAt": "2026-12-25T13:00:00+07:00",
+    "release": null,
+    "origin": "user-requested",
+    "figmaDraftUrl": null,
+    "history": [
+      {
+        "at": "2026-12-25T12:00:00+07:00",
+        "event": "created",
+        "note": "USER-REQUESTED batch of 10 'friendlier app' ideas; Figma skipped. Effort S-M. ~6-8 firsts, each a SharedPreferences flag, shown once via NuToast on Game Over / You Win (never mid-round). Max one toast per screen and skip when the screen already celebrates (NEW BEST, Level-Up, Combo Words, You Win). Optionally seed flags from existing records so veterans are not flooded."
+      },
+      {
+        "at": "2026-12-25T13:00:00+07:00",
+        "event": "approved",
+        "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      }
+    ]
   }
 ]
