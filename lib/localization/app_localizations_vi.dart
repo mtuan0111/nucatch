@@ -1325,9 +1325,31 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Chơi thêm $n ván $difficulty để xem tốc độ thường lệ của bạn',
-      one: 'Chơi thêm 1 ván $difficulty để xem tốc độ thường lệ của bạn',
+      other:
+          'Chơi thêm $n lượt ở chế độ $difficulty để xem tốc độ thường lệ của bạn',
+      one:
+          'Chơi thêm 1 lượt ở chế độ $difficulty để xem tốc độ thường lệ của bạn',
     );
     return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return 'Nhập con số · $seconds giây mỗi lượt';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'Cộng và trừ · $seconds giây';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'Nhân và chia · $seconds giây';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'Kết hợp tất cả · $seconds giây';
   }
 }

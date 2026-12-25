@@ -899,5 +899,9 @@
   "paceFaster": "{s} s plus rapide que d'habitude",
   "paceSlower": "{s} s plus lent que d'habitude",
   "paceAboutUsual": "Comme d'habitude",
-  "paceNeedMore": "{n, plural, =1{Joue encore 1 partie en {difficulty} pour voir ton rythme habituel} other{Joue encore {n} parties en {difficulty} pour voir ton rythme habituel}}"
+  "paceNeedMore": "{n, plural, =1{Joue encore 1 manche en {difficulty} pour voir ton rythme habituel} other{Joue encore {n} manches en {difficulty} pour voir ton rythme habituel}}",
+  "difficultyCardEasy": "Tapez le nombre · {seconds} s par tour",
+  "difficultyCardMedium": "Plus et moins · {seconds} s",
+  "difficultyCardHard": "Fois et divisé · {seconds} s",
+  "difficultyCardExtreme": "Un peu de tout · {seconds} s"
 }

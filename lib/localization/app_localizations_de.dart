@@ -1333,9 +1333,30 @@ class AppLocalizationsDe extends AppLocalizations {
       n,
       locale: localeName,
       other:
-          'Noch $n Spiele in $difficulty, dann siehst du dein übliches Tempo',
-      one: 'Noch 1 Spiel in $difficulty, dann siehst du dein übliches Tempo',
+          'Noch $n Runden im Modus $difficulty, dann siehst du dein übliches Tempo',
+      one:
+          'Noch 1 Runde im Modus $difficulty, dann siehst du dein übliches Tempo',
     );
     return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return 'Zahl eintippen · $seconds s pro Zug';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'Plus & Minus · $seconds s';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'Mal & geteilt · $seconds s';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'Alles gemischt · $seconds s';
   }
 }

@@ -1324,9 +1324,29 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'अपनी सामान्य गति देखने के लिए $difficulty में $n और गेम खेलो',
-      one: 'अपनी सामान्य गति देखने के लिए $difficulty में 1 और गेम खेलो',
+      other: 'अपनी सामान्य गति देखने के लिए $difficulty के $n और राउंड खेलो',
+      one: 'अपनी सामान्य गति देखने के लिए $difficulty का 1 और राउंड खेलो',
     );
     return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return 'संख्या टाइप करें · हर बारी $seconds सेकंड';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'जोड़ और घटाव · $seconds सेकंड';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'गुणा और भाग · $seconds सेकंड';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'सबका मिश्रण · $seconds सेकंड';
   }
 }

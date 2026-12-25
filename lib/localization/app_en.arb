@@ -1695,7 +1695,7 @@
   "@paceAboutUsual": {
     "description": "Personal Pace: muted note under the Pace chip when this run was within about 5% of the player's usual"
   },
-  "paceNeedMore": "{n, plural, =1{Play 1 more {difficulty} game to see your usual} other{Play {n} more {difficulty} games to see your usual}}",
+  "paceNeedMore": "{n, plural, =1{Play 1 more round of {difficulty} to see your usual} other{Play {n} more rounds of {difficulty} to see your usual}}",
   "@paceNeedMore": {
     "description": "Personal Pace: muted note under the Pace chip until 3 earlier runs exist at this difficulty; difficulty is the localized difficulty name",
     "placeholders": {
@@ -1706,6 +1706,46 @@
       "difficulty": {
         "type": "String",
         "example": "Medium Mode"
+      }
+    }
+  },
+  "difficultyCardEasy": "Type the number · {seconds}s a turn",
+  "@difficultyCardEasy": {
+    "description": "Difficulty screen: one short plain-words line on the Easy card - what you do and the per-turn time limit in seconds",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "difficultyCardMedium": "Plus & minus · {seconds}s",
+  "@difficultyCardMedium": {
+    "description": "Difficulty screen: one short plain-words line on the Medium card - addition/subtraction sums and the per-turn time limit",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "difficultyCardHard": "Times & divide · {seconds}s",
+  "@difficultyCardHard": {
+    "description": "Difficulty screen: one short plain-words line on the Hard card - multiplication/division sums and the per-turn time limit",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "difficultyCardExtreme": "A mix of everything · {seconds}s",
+  "@difficultyCardExtreme": {
+    "description": "Difficulty screen: one short plain-words line on the Extreme card - a random mix of plain numbers, plus/minus and times/divide, and the per-turn time limit",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
       }
     }
   }

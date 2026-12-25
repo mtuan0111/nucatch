@@ -899,5 +899,9 @@
   "paceFaster": "{s} s schneller als sonst",
   "paceSlower": "{s} s langsamer als sonst",
   "paceAboutUsual": "Etwa wie sonst",
-  "paceNeedMore": "{n, plural, =1{Noch 1 Spiel in {difficulty}, dann siehst du dein übliches Tempo} other{Noch {n} Spiele in {difficulty}, dann siehst du dein übliches Tempo}}"
+  "paceNeedMore": "{n, plural, =1{Noch 1 Runde im Modus {difficulty}, dann siehst du dein übliches Tempo} other{Noch {n} Runden im Modus {difficulty}, dann siehst du dein übliches Tempo}}",
+  "difficultyCardEasy": "Zahl eintippen · {seconds} s pro Zug",
+  "difficultyCardMedium": "Plus & Minus · {seconds} s",
+  "difficultyCardHard": "Mal & geteilt · {seconds} s",
+  "difficultyCardExtreme": "Alles gemischt · {seconds} s"
 }

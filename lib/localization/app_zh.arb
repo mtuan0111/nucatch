@@ -899,5 +899,9 @@
   "paceFaster": "比平时快 {s} 秒",
   "paceSlower": "比平时慢 {s} 秒",
   "paceAboutUsual": "和平时差不多",
-  "paceNeedMore": "{n, plural, =1{再玩 1 局{difficulty}即可查看你的平时速度} other{再玩 {n} 局{difficulty}即可查看你的平时速度}}"
+  "paceNeedMore": "{n, plural, =1{再玩 1 轮{difficulty}即可查看你的平时速度} other{再玩 {n} 轮{difficulty}即可查看你的平时速度}}",
+  "difficultyCardEasy": "输入数字 · 每回合 {seconds} 秒",
+  "difficultyCardMedium": "加减法 · {seconds} 秒",
+  "difficultyCardHard": "乘除法 · {seconds} 秒",
+  "difficultyCardExtreme": "全部混合 · {seconds} 秒"
 }

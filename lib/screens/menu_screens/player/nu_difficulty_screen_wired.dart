@@ -5,7 +5,7 @@ import 'package:skeleton_core/skeleton_core.dart';
 import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
-    show Difficulty, PlayMode, SetDifficultyState;
+    show Difficulty, DifficultyModel, PlayMode, SetDifficultyState;
 import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
 import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
@@ -13,7 +13,7 @@ import 'package:nucatch/blocs/objects/turn/turn_event.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_arc_progress.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/nu_design.dart';
-import 'package:nucatch/helpers/const.dart' show lang;
+import 'package:nucatch/helpers/const.dart' show lang, tapTimerDuration;
 import 'package:nucatch/helpers/preferences_key.dart';
 import 'package:nucatch/helpers/step_up_nudge.dart';
 import 'package:nucatch/helpers/tutorial_script.dart' show TutorialArc;
@@ -53,6 +53,15 @@ class NuDifficultyScreenWired extends StatefulWidget {
   State<NuDifficultyScreenWired> createState() =>
       _NuDifficultyScreenWiredState();
 }
+
+/// Plain-Words Difficulty Cards: the per-turn time limit (whole seconds) a
+/// card promises — the same number the bloc will count down from. Solo's
+/// `TurnBloc` starts from [DifficultyModel.timeLimitPerTurn]; Combat's
+/// `CombatBloc` ignores it and uses the fixed [tapTimerDuration] budget
+/// (`CombatState.effectiveTimerDuration`).
+int turnSecondsFor(Difficulty difficulty, bool isCombat) => isCombat
+    ? tapTimerDuration.round()
+    : DifficultyModel.getModel(difficulty).timeLimitPerTurn;
 
 const _variantByDifficulty = {
   Difficulty.easy: NuChoiceCardVariant.easy,
@@ -192,7 +201,17 @@ class _NuDifficultyScreenWiredState extends State<NuDifficultyScreenWired> {
 
   @override
   Widget build(BuildContext context) {
+    final t = lang(context);
+    final isCombat = _playerNavCubit.currentPlayMode == PlayMode.combat;
     return NuDifficultyScreen(
+      easyDescription:
+          t.difficultyCardEasy(turnSecondsFor(Difficulty.easy, isCombat)),
+      mediumDescription:
+          t.difficultyCardMedium(turnSecondsFor(Difficulty.medium, isCombat)),
+      hardDescription:
+          t.difficultyCardHard(turnSecondsFor(Difficulty.hard, isCombat)),
+      extremeDescription:
+          t.difficultyCardExtreme(turnSecondsFor(Difficulty.extreme, isCombat)),
       onBack: _onBack,
       lastPlayed: _lastPlayed,
       nudgeVariant:

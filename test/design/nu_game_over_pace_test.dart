@@ -232,7 +232,7 @@ void main() {
               verdict: PaceVerdict.needMoreRuns, previousRuns: 1),
         ),
       );
-      expect(two, 'Play 2 more Medium Mode games to see your usual');
+      expect(two, 'Play 2 more rounds of Medium Mode to see your usual');
       final (_, one) = await _format(
         tester,
         _run(
@@ -241,7 +241,7 @@ void main() {
         ),
         difficulty: Difficulty.hard,
       );
-      expect(one, 'Play 1 more Hard Mode game to see your usual');
+      expect(one, 'Play 1 more round of Hard Mode to see your usual');
       // Never the raw enum name.
       expect(one, isNot(contains('hard ')));
     });

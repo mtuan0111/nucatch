@@ -2369,8 +2369,32 @@ abstract class AppLocalizations {
   /// Personal Pace: muted note under the Pace chip until 3 earlier runs exist at this difficulty; difficulty is the localized difficulty name
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, =1{Play 1 more {difficulty} game to see your usual} other{Play {n} more {difficulty} games to see your usual}}'**
+  /// **'{n, plural, =1{Play 1 more round of {difficulty} to see your usual} other{Play {n} more rounds of {difficulty} to see your usual}}'**
   String paceNeedMore(int n, String difficulty);
+
+  /// Difficulty screen: one short plain-words line on the Easy card - what you do and the per-turn time limit in seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Type the number · {seconds}s a turn'**
+  String difficultyCardEasy(int seconds);
+
+  /// Difficulty screen: one short plain-words line on the Medium card - addition/subtraction sums and the per-turn time limit
+  ///
+  /// In en, this message translates to:
+  /// **'Plus & minus · {seconds}s'**
+  String difficultyCardMedium(int seconds);
+
+  /// Difficulty screen: one short plain-words line on the Hard card - multiplication/division sums and the per-turn time limit
+  ///
+  /// In en, this message translates to:
+  /// **'Times & divide · {seconds}s'**
+  String difficultyCardHard(int seconds);
+
+  /// Difficulty screen: one short plain-words line on the Extreme card - a random mix of plain numbers, plus/minus and times/divide, and the per-turn time limit
+  ///
+  /// In en, this message translates to:
+  /// **'A mix of everything · {seconds}s'**
+  String difficultyCardExtreme(int seconds);
 }
 
 class _AppLocalizationsDelegate

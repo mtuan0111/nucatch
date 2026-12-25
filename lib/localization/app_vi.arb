@@ -1042,5 +1042,9 @@
   "paceFaster": "Nhanh hơn thường lệ {s} giây",
   "paceSlower": "Chậm hơn thường lệ {s} giây",
   "paceAboutUsual": "Như thường lệ",
-  "paceNeedMore": "{n, plural, =1{Chơi thêm 1 ván {difficulty} để xem tốc độ thường lệ của bạn} other{Chơi thêm {n} ván {difficulty} để xem tốc độ thường lệ của bạn}}"
+  "paceNeedMore": "{n, plural, =1{Chơi thêm 1 lượt ở chế độ {difficulty} để xem tốc độ thường lệ của bạn} other{Chơi thêm {n} lượt ở chế độ {difficulty} để xem tốc độ thường lệ của bạn}}",
+  "difficultyCardEasy": "Nhập con số · {seconds} giây mỗi lượt",
+  "difficultyCardMedium": "Cộng và trừ · {seconds} giây",
+  "difficultyCardHard": "Nhân và chia · {seconds} giây",
+  "difficultyCardExtreme": "Kết hợp tất cả · {seconds} giây"
 }

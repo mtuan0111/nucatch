@@ -899,5 +899,9 @@
   "paceFaster": "तुम्हारी सामान्य गति से {s} सेकंड तेज़",
   "paceSlower": "तुम्हारी सामान्य गति से {s} सेकंड धीमा",
   "paceAboutUsual": "लगभग तुम्हारी सामान्य गति",
-  "paceNeedMore": "{n, plural, =1{अपनी सामान्य गति देखने के लिए {difficulty} में 1 और गेम खेलो} other{अपनी सामान्य गति देखने के लिए {difficulty} में {n} और गेम खेलो}}"
+  "paceNeedMore": "{n, plural, =1{अपनी सामान्य गति देखने के लिए {difficulty} का 1 और राउंड खेलो} other{अपनी सामान्य गति देखने के लिए {difficulty} के {n} और राउंड खेलो}}",
+  "difficultyCardEasy": "संख्या टाइप करें · हर बारी {seconds} सेकंड",
+  "difficultyCardMedium": "जोड़ और घटाव · {seconds} सेकंड",
+  "difficultyCardHard": "गुणा और भाग · {seconds} सेकंड",
+  "difficultyCardExtreme": "सबका मिश्रण · {seconds} सेकंड"
 }

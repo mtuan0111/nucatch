@@ -1271,9 +1271,29 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'あと$n回$difficultyをプレイすると、いつものペースが表示されます',
-      one: 'あと1回$difficultyをプレイすると、いつものペースが表示されます',
+      other: '$difficultyをあと$nラウンドプレイすると、いつものペースが表示されます',
+      one: '$difficultyをあと1ラウンドプレイすると、いつものペースが表示されます',
     );
     return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return '数字を入力 · 1ターン$seconds秒';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'たし算・ひき算 · $seconds秒';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'かけ算・わり算 · $seconds秒';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'ぜんぶミックス · $seconds秒';
   }
 }

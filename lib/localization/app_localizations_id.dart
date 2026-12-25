@@ -1327,9 +1327,30 @@ class AppLocalizationsId extends AppLocalizations {
       n,
       locale: localeName,
       other:
-          'Mainkan $n game lagi di $difficulty untuk melihat kecepatan biasamu',
-      one: 'Mainkan 1 game lagi di $difficulty untuk melihat kecepatan biasamu',
+          'Mainkan $n ronde lagi di $difficulty untuk melihat kecepatan biasamu',
+      one:
+          'Mainkan 1 ronde lagi di $difficulty untuk melihat kecepatan biasamu',
     );
     return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return 'Ketik angkanya · $seconds dtk per giliran';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'Tambah & kurang · $seconds dtk';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'Kali & bagi · $seconds dtk';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'Campuran semuanya · $seconds dtk';
   }
 }

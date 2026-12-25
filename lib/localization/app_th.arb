@@ -899,5 +899,9 @@
   "paceFaster": "เร็วกว่าปกติ {s} วิ",
   "paceSlower": "ช้ากว่าปกติ {s} วิ",
   "paceAboutUsual": "ใกล้เคียงกับปกติ",
-  "paceNeedMore": "{n, plural, =1{เล่น {difficulty} อีก 1 เกมเพื่อดูความเร็วปกติของคุณ} other{เล่น {difficulty} อีก {n} เกมเพื่อดูความเร็วปกติของคุณ}}"
+  "paceNeedMore": "{n, plural, =1{เล่น{difficulty}อีก 1 รอบเพื่อดูความเร็วปกติของคุณ} other{เล่น{difficulty}อีก {n} รอบเพื่อดูความเร็วปกติของคุณ}}",
+  "difficultyCardEasy": "พิมพ์ตัวเลข · ตาละ {seconds} วิ",
+  "difficultyCardMedium": "บวกและลบ · {seconds} วิ",
+  "difficultyCardHard": "คูณและหาร · {seconds} วิ",
+  "difficultyCardExtreme": "รวมทุกแบบ · {seconds} วิ"
 }

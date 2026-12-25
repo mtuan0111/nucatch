@@ -899,5 +899,9 @@
   "paceFaster": "{s} dtk lebih cepat dari biasanya",
   "paceSlower": "{s} dtk lebih lambat dari biasanya",
   "paceAboutUsual": "Seperti biasanya",
-  "paceNeedMore": "{n, plural, =1{Mainkan 1 game lagi di {difficulty} untuk melihat kecepatan biasamu} other{Mainkan {n} game lagi di {difficulty} untuk melihat kecepatan biasamu}}"
+  "paceNeedMore": "{n, plural, =1{Mainkan 1 ronde lagi di {difficulty} untuk melihat kecepatan biasamu} other{Mainkan {n} ronde lagi di {difficulty} untuk melihat kecepatan biasamu}}",
+  "difficultyCardEasy": "Ketik angkanya · {seconds} dtk per giliran",
+  "difficultyCardMedium": "Tambah & kurang · {seconds} dtk",
+  "difficultyCardHard": "Kali & bagi · {seconds} dtk",
+  "difficultyCardExtreme": "Campuran semuanya · {seconds} dtk"
 }

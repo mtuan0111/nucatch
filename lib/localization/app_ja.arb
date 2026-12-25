@@ -902,5 +902,9 @@
   "paceFaster": "いつもより{s}秒速い",
   "paceSlower": "いつもより{s}秒遅い",
   "paceAboutUsual": "いつもどおり",
-  "paceNeedMore": "{n, plural, =1{あと1回{difficulty}をプレイすると、いつものペースが表示されます} other{あと{n}回{difficulty}をプレイすると、いつものペースが表示されます}}"
+  "paceNeedMore": "{n, plural, =1{{difficulty}をあと1ラウンドプレイすると、いつものペースが表示されます} other{{difficulty}をあと{n}ラウンドプレイすると、いつものペースが表示されます}}",
+  "difficultyCardEasy": "数字を入力 · 1ターン{seconds}秒",
+  "difficultyCardMedium": "たし算・ひき算 · {seconds}秒",
+  "difficultyCardHard": "かけ算・わり算 · {seconds}秒",
+  "difficultyCardExtreme": "ぜんぶミックス · {seconds}秒"
 }

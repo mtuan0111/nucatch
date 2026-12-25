@@ -1256,9 +1256,29 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '再玩 $n 局$difficulty即可查看你的平时速度',
-      one: '再玩 1 局$difficulty即可查看你的平时速度',
+      other: '再玩 $n 轮$difficulty即可查看你的平时速度',
+      one: '再玩 1 轮$difficulty即可查看你的平时速度',
     );
     return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return '输入数字 · 每回合 $seconds 秒';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return '加减法 · $seconds 秒';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return '乘除法 · $seconds 秒';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return '全部混合 · $seconds 秒';
   }
 }
