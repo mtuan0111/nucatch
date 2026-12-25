@@ -1265,4 +1265,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reactUnmute => 'Show reactions';
+
+  @override
+  String get missKeepGoing => 'Not that one — keep going';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'So close! It was $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'The answer was $answer';
+  }
 }

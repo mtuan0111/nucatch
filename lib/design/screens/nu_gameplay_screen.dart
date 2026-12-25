@@ -80,6 +80,11 @@ class NuGameplayScreen extends StatefulWidget {
   final double ringProgress;
   final NuRingFeedback ringFeedback;
 
+  /// Kind Miss (idea 2026-12-25-02) — forwarded to [NuNumberRing.missNote]:
+  /// a calm muted line shown in the ring's centre instead of [ringValue].
+  /// Regular only; `null` (the default) keeps today's ring exactly.
+  final String? missNote;
+
   /// Momentum Combo scoring tier 0..3 — only drives the ring pulse's peak
   /// scale now ([_comboPulseScale]); the HUD combo meter was removed by
   /// Combo Word Bursts (idea 2026-12-14-02 §7). `lib/design/` never derives
@@ -177,6 +182,7 @@ class NuGameplayScreen extends StatefulWidget {
     this.ringValue = '',
     required this.ringProgress,
     this.ringFeedback = NuRingFeedback.none,
+    this.missNote,
     this.comboTier = 0,
     this.comboPulseToken = 0,
     this.comboBurstToken = 0,
@@ -631,6 +637,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
             size: sizes.ringSize,
             feedback: widget.ringFeedback,
             explodeDuration: _kNumberExplode,
+            missNote: widget.missNote,
           ),
           // const SizedBox(height: 12), // --nu-space-3
           // Text(

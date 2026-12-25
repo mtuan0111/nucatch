@@ -885,5 +885,8 @@
   "reactGg": "GG",
   "reactOpen": "Réagir",
   "reactMute": "Couper les réactions",
-  "reactUnmute": "Afficher les réactions"
+  "reactUnmute": "Afficher les réactions",
+  "missKeepGoing": "Pas celui-là — continue",
+  "missSoCloseAnswer": "Presque ! C'était {answer}",
+  "missAnswerWas": "La réponse était {answer}"
 }

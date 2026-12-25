@@ -888,5 +888,8 @@
   "reactGg": "GG",
   "reactOpen": "リアクション",
   "reactMute": "リアクションをオフ",
-  "reactUnmute": "リアクションを表示"
+  "reactUnmute": "リアクションを表示",
+  "missKeepGoing": "それじゃないよ、そのまま続けて",
+  "missSoCloseAnswer": "おしい！答えは{answer}",
+  "missAnswerWas": "答えは{answer}"
 }

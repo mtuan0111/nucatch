@@ -885,5 +885,8 @@
   "reactGg": "GG",
   "reactOpen": "Reagieren",
   "reactMute": "Reaktionen stumm",
-  "reactUnmute": "Reaktionen zeigen"
+  "reactUnmute": "Reaktionen zeigen",
+  "missKeepGoing": "Nicht diese Ziffer – mach weiter",
+  "missSoCloseAnswer": "Knapp! Es war {answer}",
+  "missAnswerWas": "Die Antwort war {answer}"
 }

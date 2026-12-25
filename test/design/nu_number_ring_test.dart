@@ -4,11 +4,12 @@ import 'package:nucatch/design/nu_design.dart';
 
 class _Harness extends StatelessWidget {
   final Widget child;
-  const _Harness({required this.child});
+  final NuThemeId themeId;
+  const _Harness({required this.child, this.themeId = NuThemeId.tealGlow});
 
   @override
   Widget build(BuildContext context) {
-    final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
+    final bundle = NuThemeRegistry.of(themeId);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: bundle.toThemeData(),
@@ -83,6 +84,83 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 200));
     expect(tester.takeException(), isNull);
+  });
+
+  group('Kind Miss missNote', () {
+    // Every theme with its own C17 builder (Christmas / Lunar bridge to Teal
+    // Glow's) — the note is one shared helper, so it must show everywhere.
+    for (final id in NuThemeId.values) {
+      testWidgets('${id.name}: shows the note instead of the digits',
+          (tester) async {
+        await tester.pumpWidget(_Harness(
+          themeId: id,
+          child: const Center(
+            child: NuNumberRing(
+              value: '34',
+              progress: 0.5,
+              size: 180,
+              missNote: 'So close! It was 1234',
+            ),
+          ),
+        ));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('So close! It was 1234'), findsOneWidget);
+        expect(find.text('34'), findsNothing);
+        expect(find.bySemanticsLabel('So close! It was 1234'), findsOneWidget);
+      });
+    }
+
+    testWidgets('null keeps the digits and the number label', (tester) async {
+      await tester.pumpWidget(const _Harness(
+        child: NuNumberRing(value: '34', progress: 0.5, size: 200),
+      ));
+      await tester.pump();
+      expect(find.text('34'), findsOneWidget);
+      expect(find.bySemanticsLabel('Number 34'), findsOneWidget);
+    });
+
+    testWidgets('a long localized note fits inside the ring', (tester) async {
+      const note = 'Nicht diese Ziffer – mach weiter, Nicht diese Ziffer';
+      await tester.pumpWidget(const _Harness(
+        child: Center(
+          child: NuNumberRing(
+            value: '',
+            progress: 0.5,
+            size: 180,
+            missNote: note,
+          ),
+        ),
+      ));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      final ring = tester.getRect(find.byType(NuNumberRing));
+      final text = tester.getRect(find.text(note));
+      expect(text.width, lessThanOrEqualTo(ring.width * 0.7 + 0.5));
+      expect(ring.contains(text.topLeft), isTrue);
+      expect(ring.contains(text.bottomRight), isTrue);
+    });
+
+    testWidgets('note swaps back to the digits without throwing',
+        (tester) async {
+      await tester.pumpWidget(const _Harness(
+        child: NuNumberRing(
+          value: '12',
+          progress: 0.5,
+          size: 200,
+          missNote: 'Not that one — keep going',
+          feedback: NuRingFeedback.wrong,
+        ),
+      ));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpWidget(const _Harness(
+        child: NuNumberRing(value: '12', progress: 0.5, size: 200),
+      ));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('Not that one — keep going'), findsNothing);
+    });
   });
 
   group('goldens', () {

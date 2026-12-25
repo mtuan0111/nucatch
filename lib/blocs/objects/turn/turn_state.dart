@@ -14,6 +14,21 @@ enum TurnStatus {
   gameOver,
 }
 
+/// Kind Miss (idea 2026-12-25-02) — the last miss the answer line should
+/// acknowledge, set by `TurnBloc` and cleared when the next expression
+/// starts. Never set in the tutorial, on Pick Right, or by a game-over miss.
+enum TurnMiss {
+  none,
+
+  /// A wrong digit cost a life but the same expression stays live: the line
+  /// shows a calm "keep going" for one beat, never the answer.
+  wrongDigit,
+
+  /// The turn was lost (timeout, or a Sprint miss): the line shows the
+  /// answer ([TurnState.missAnswer]) during the existing gap.
+  turnLost,
+}
+
 class TurnState {
   final int level;
   final int timesCorrect;
@@ -85,6 +100,17 @@ class TurnState {
   /// chip (null = no earlier Sprint run).
   final int? previousSprintBest;
 
+  /// Kind Miss — see [TurnMiss]. [missAnswer] is the expected answer of a
+  /// [TurnMiss.turnLost] (null for [TurnMiss.wrongDigit]); [missWasClose] is
+  /// true when at least half its digits had been typed.
+  final TurnMiss lastMiss;
+  final String? missAnswer;
+  final bool missWasClose;
+
+  /// Bumped on every Kind Miss set, so a delayed clear only clears the miss
+  /// it was scheduled for.
+  final int missSeq;
+
   const TurnState({
     this.level = 0,
     this.timesCorrect = 0,
@@ -117,6 +143,10 @@ class TurnState {
     this.tutorialGeneration = 0,
     this.sprintRemainingMs = 0,
     this.previousSprintBest,
+    this.lastMiss = TurnMiss.none,
+    this.missAnswer,
+    this.missWasClose = false,
+    this.missSeq = 0,
   });
 
   TurnState copyWith({
@@ -151,6 +181,13 @@ class TurnState {
     int? tutorialGeneration,
     int? sprintRemainingMs,
     int? previousSprintBest,
+    TurnMiss? lastMiss,
+    String? missAnswer,
+    bool? missWasClose,
+    int? missSeq,
+
+    /// Resets [lastMiss]/[missAnswer]/[missWasClose] (keeps [missSeq]).
+    bool clearMiss = false,
   }) {
     return TurnState(
       level: level ?? this.level,
@@ -186,6 +223,10 @@ class TurnState {
       tutorialGeneration: tutorialGeneration ?? this.tutorialGeneration,
       sprintRemainingMs: sprintRemainingMs ?? this.sprintRemainingMs,
       previousSprintBest: previousSprintBest ?? this.previousSprintBest,
+      lastMiss: clearMiss ? TurnMiss.none : (lastMiss ?? this.lastMiss),
+      missAnswer: clearMiss ? null : (missAnswer ?? this.missAnswer),
+      missWasClose: clearMiss ? false : (missWasClose ?? this.missWasClose),
+      missSeq: missSeq ?? this.missSeq,
     );
   }
 

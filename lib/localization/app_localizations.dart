@@ -2287,6 +2287,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show reactions'**
   String get reactUnmute;
+
+  /// Kind Miss: calm one-beat line in the number ring after a wrong digit (the same expression stays live, so never the answer)
+  ///
+  /// In en, this message translates to:
+  /// **'Not that one — keep going'**
+  String get missKeepGoing;
+
+  /// Kind Miss: shown in the number ring when a turn is lost after at least half the digits were typed
+  ///
+  /// In en, this message translates to:
+  /// **'So close! It was {answer}'**
+  String missSoCloseAnswer(String answer);
+
+  /// Kind Miss: shown in the number ring when a turn is lost (timeout or Sprint miss)
+  ///
+  /// In en, this message translates to:
+  /// **'The answer was {answer}'**
+  String missAnswerWas(String answer);
 }
 
 class _AppLocalizationsDelegate

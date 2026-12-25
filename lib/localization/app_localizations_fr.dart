@@ -1273,4 +1273,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reactUnmute => 'Afficher les réactions';
+
+  @override
+  String get missKeepGoing => 'Pas celui-là — continue';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'Presque ! C\'était $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'La réponse était $answer';
+  }
 }

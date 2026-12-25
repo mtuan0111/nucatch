@@ -314,6 +314,23 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
     });
   }
 
+  /// Kind Miss (idea 2026-12-25-02): the localized line the ring shows in
+  /// place of the typed digits after a miss — only in the typing phase
+  /// (never over the memorize-phase expression) and never in the tutorial.
+  String? _missNote(AppLocalizations t, TurnState turnState) {
+    if (turnState.isTutorial || turnState.isShowExpect) return null;
+    final answer = turnState.missAnswer ?? '';
+    return switch (turnState.lastMiss) {
+      TurnMiss.none => null,
+      TurnMiss.wrongDigit => t.missKeepGoing,
+      TurnMiss.turnLost => answer.isEmpty
+          ? null
+          : turnState.missWasClose
+              ? t.missSoCloseAnswer(answer)
+              : t.missAnswerWas(answer),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final turnBloc = context.read<TurnBloc>();
@@ -364,6 +381,8 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                             : turnState.typing,
                         ringProgress: countdownProgress,
                         ringFeedback: _feedback,
+                        missNote:
+                            _missNote(AppLocalizations.of(context)!, turnState),
                         comboTier: turnState.isSprint ? 0 : turnState.comboTier,
                         comboPulseToken: _comboPulseToken,
                         comboBurstToken: _comboBurstToken,

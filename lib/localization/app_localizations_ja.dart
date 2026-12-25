@@ -1214,4 +1214,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reactUnmute => 'リアクションを表示';
+
+  @override
+  String get missKeepGoing => 'それじゃないよ、そのまま続けて';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'おしい！答えは$answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return '答えは$answer';
+  }
 }

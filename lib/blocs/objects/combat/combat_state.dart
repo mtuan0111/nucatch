@@ -108,6 +108,11 @@ class CombatState extends TurnState {
     super.tutorialGeneration,
     super.sprintRemainingMs,
     super.previousSprintBest,
+    // Kind Miss (TurnState, Solo only — Combat never sets these).
+    super.lastMiss,
+    super.missAnswer,
+    super.missWasClose,
+    super.missSeq,
   });
 
   @override
@@ -170,6 +175,13 @@ class CombatState extends TurnState {
     int? tutorialGeneration,
     int? sprintRemainingMs,
     int? previousSprintBest,
+    // Kind Miss: inherited from TurnState's copyWith; Combat never sets
+    // them, only carries them through.
+    TurnMiss? lastMiss,
+    String? missAnswer,
+    bool? missWasClose,
+    int? missSeq,
+    bool clearMiss = false,
   }) {
     return CombatState(
       // Combat-specific
@@ -232,6 +244,10 @@ class CombatState extends TurnState {
       tutorialGeneration: tutorialGeneration ?? this.tutorialGeneration,
       sprintRemainingMs: sprintRemainingMs ?? this.sprintRemainingMs,
       previousSprintBest: previousSprintBest ?? this.previousSprintBest,
+      lastMiss: clearMiss ? TurnMiss.none : (lastMiss ?? this.lastMiss),
+      missAnswer: clearMiss ? null : (missAnswer ?? this.missAnswer),
+      missWasClose: clearMiss ? false : (missWasClose ?? this.missWasClose),
+      missSeq: missSeq ?? this.missSeq,
     );
   }
 

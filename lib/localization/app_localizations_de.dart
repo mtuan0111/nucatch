@@ -1275,4 +1275,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reactUnmute => 'Reaktionen zeigen';
+
+  @override
+  String get missKeepGoing => 'Nicht diese Ziffer – mach weiter';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'Knapp! Es war $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'Die Antwort war $answer';
+  }
 }

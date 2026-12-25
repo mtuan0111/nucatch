@@ -1269,4 +1269,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reactUnmute => 'Tampilkan reaksi';
+
+  @override
+  String get missKeepGoing => 'Bukan yang itu — lanjutkan';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'Hampir! Jawabannya $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'Jawabannya adalah $answer';
+  }
 }

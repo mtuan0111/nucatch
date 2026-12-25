@@ -225,12 +225,19 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
         emitter,
       );
     } else {
+      // Kind Miss: decide from the pre-tap values — `_onMarkWrongTap` only
+      // queues `LifeLost`, so `lifeRemaining` may not have dropped yet.
+      final livesBefore = state.lifeRemaining;
+      final missExpect = state.expect!;
+      final missTyping = state.typing;
       await _onMarkWrongTap(
         emitter,
       );
       if (state.isSprint) {
         // A miss just moves on to the next number.
         if (isClosed || state.status == TurnStatus.gameOver) return;
+        // Kind Miss: show the answer during the existing gap.
+        _emitTurnLostMiss(emitter, missExpect, missTyping);
         await Future.delayed(
             const Duration(milliseconds: kAnimationDurationSlow));
         if (isClosed || state.status == TurnStatus.gameOver) return;
@@ -238,6 +245,17 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
         return;
       }
       if (!state.isAbleToContinue) {
+        return;
+      }
+      // Kind Miss: a wrong digit that leaves the player alive gets one calm
+      // "keep going" beat (never the answer — the expression stays live).
+      // The last life goes straight to Game Over, unchanged. A turn-lost
+      // note already showing the answer is never replaced.
+      if (livesBefore > 1 &&
+          !state.isTutorial &&
+          state.lastMiss != TurnMiss.turnLost) {
+        await _showWrongDigitMiss(emitter);
+        // Never fall through to the finish check after the beat.
         return;
       }
     }
@@ -340,6 +358,8 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       state.copyWith(
         status: TurnStatus.playing,
         expect: "",
+        // Kind Miss: the next expression starts with a clean answer line.
+        clearMiss: true,
       ),
     );
 
@@ -785,7 +805,48 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
     emitter(
       state.copyWith(
-          typing: "${state.typing}${keyboardArray[keyValue].toString()}"),
+        typing: "${state.typing}${keyboardArray[keyValue].toString()}",
+        // Kind Miss: typing resumes, so a "keep going" note gives way to the
+        // digits. A turn-lost note (answer shown) is left for `SetLevel`.
+        clearMiss: state.lastMiss == TurnMiss.wrongDigit,
+      ),
+    );
+  }
+
+  /// Kind Miss (idea 2026-12-25-02): one beat of "keep going" after a wrong
+  /// digit, cleared after [kAnimationDurationSlow] unless a later miss has
+  /// replaced it (guarded by [TurnState.missSeq]).
+  Future<void> _showWrongDigitMiss(Emitter<TurnState> emitter) async {
+    final seq = state.missSeq + 1;
+    emitter(
+      state
+          .copyWith(clearMiss: true)
+          .copyWith(lastMiss: TurnMiss.wrongDigit, missSeq: seq),
+    );
+    await Future.delayed(const Duration(milliseconds: kAnimationDurationSlow));
+    if (isClosed) return;
+    if (state.missSeq == seq && state.lastMiss == TurnMiss.wrongDigit) {
+      emitter(state.copyWith(clearMiss: true));
+    }
+  }
+
+  /// Kind Miss: a lost turn (timeout or Sprint miss) shows [expect] on the
+  /// answer line during the existing gap before the next number. "Close"
+  /// when at least half the digits were typed (typing is always a correct
+  /// prefix). Never in the tutorial.
+  void _emitTurnLostMiss(
+    Emitter<TurnState> emitter,
+    String expect,
+    String typing,
+  ) {
+    if (state.isTutorial || expect.isEmpty) return;
+    emitter(
+      state.copyWith(
+        lastMiss: TurnMiss.turnLost,
+        missAnswer: expect,
+        missWasClose: typing.length * 2 >= expect.length,
+        missSeq: state.missSeq + 1,
+      ),
     );
   }
 
@@ -1169,6 +1230,10 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     if (state.isLoading) return;
     if (!state.isAbleToTap) return;
 
+    // Kind Miss: capture before anything clears them.
+    final missExpect = state.expect ?? '';
+    final missTyping = state.typing;
+
     _stopTapTimer();
 
     // Momentum Combo Meter: a turn timeout breaks the streak (bestCombo
@@ -1185,8 +1250,11 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     // when !isAbleToContinue. Adding it here caused a double-End -> double SaveRecorded.
     if (state.isAbleToContinue) {
       _audioBloc.add(PlayWrongAudio());
+      // Kind Miss: show the answer during the existing gap (same pacing).
+      _emitTurnLostMiss(emitter, missExpect, missTyping);
       await Future.delayed(
           const Duration(milliseconds: kAnimationDurationSlow));
+      if (isClosed) return;
       add(SetLevel(level: state.level));
     }
   }

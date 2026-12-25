@@ -1199,4 +1199,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reactUnmute => '显示表情';
+
+  @override
+  String get missKeepGoing => '不是这个，继续加油';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return '差一点！答案是 $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return '答案是 $answer';
+  }
 }

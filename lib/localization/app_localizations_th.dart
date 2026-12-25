@@ -1252,4 +1252,17 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get reactUnmute => 'แสดงการตอบสนอง';
+
+  @override
+  String get missKeepGoing => 'ไม่ใช่ตัวนั้น — ไปต่อเลย';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'เกือบแล้ว! คำตอบคือ $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'คำตอบคือ $answer';
+  }
 }

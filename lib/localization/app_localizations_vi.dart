@@ -1268,4 +1268,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reactUnmute => 'Hiện phản ứng';
+
+  @override
+  String get missKeepGoing => 'Không phải số đó — cứ tiếp tục nhé';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'Suýt nữa! Đáp án là $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'Đáp án là $answer';
+  }
 }

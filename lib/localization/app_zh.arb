@@ -885,5 +885,8 @@
   "reactGg": "GG",
   "reactOpen": "表情",
   "reactMute": "关闭表情",
-  "reactUnmute": "显示表情"
+  "reactUnmute": "显示表情",
+  "missKeepGoing": "不是这个，继续加油",
+  "missSoCloseAnswer": "差一点！答案是 {answer}",
+  "missAnswerWas": "答案是 {answer}"
 }

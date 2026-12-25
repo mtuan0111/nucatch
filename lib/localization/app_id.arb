@@ -885,5 +885,8 @@
   "reactGg": "GG",
   "reactOpen": "Reaksi",
   "reactMute": "Bisukan reaksi",
-  "reactUnmute": "Tampilkan reaksi"
+  "reactUnmute": "Tampilkan reaksi",
+  "missKeepGoing": "Bukan yang itu — lanjutkan",
+  "missSoCloseAnswer": "Hampir! Jawabannya {answer}",
+  "missAnswerWas": "Jawabannya adalah {answer}"
 }

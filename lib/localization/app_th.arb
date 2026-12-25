@@ -885,5 +885,8 @@
   "reactGg": "GG",
   "reactOpen": "ตอบสนอง",
   "reactMute": "ปิดเสียงการตอบสนอง",
-  "reactUnmute": "แสดงการตอบสนอง"
+  "reactUnmute": "แสดงการตอบสนอง",
+  "missKeepGoing": "ไม่ใช่ตัวนั้น — ไปต่อเลย",
+  "missSoCloseAnswer": "เกือบแล้ว! คำตอบคือ {answer}",
+  "missAnswerWas": "คำตอบคือ {answer}"
 }

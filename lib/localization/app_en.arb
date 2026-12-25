@@ -1606,5 +1606,29 @@
   "reactGg": "GG",
   "reactOpen": "React",
   "reactMute": "Mute reactions",
-  "reactUnmute": "Show reactions"
+  "reactUnmute": "Show reactions",
+  "missKeepGoing": "Not that one — keep going",
+  "@missKeepGoing": {
+    "description": "Kind Miss: calm one-beat line in the number ring after a wrong digit (the same expression stays live, so never the answer)"
+  },
+  "missSoCloseAnswer": "So close! It was {answer}",
+  "@missSoCloseAnswer": {
+    "description": "Kind Miss: shown in the number ring when a turn is lost after at least half the digits were typed",
+    "placeholders": {
+      "answer": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "missAnswerWas": "The answer was {answer}",
+  "@missAnswerWas": {
+    "description": "Kind Miss: shown in the number ring when a turn is lost (timeout or Sprint miss)",
+    "placeholders": {
+      "answer": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  }
 }

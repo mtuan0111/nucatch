@@ -1267,4 +1267,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reactUnmute => 'प्रतिक्रियाएँ दिखाएँ';
+
+  @override
+  String get missKeepGoing => 'यह नहीं — चलते रहो';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'बहुत करीब! जवाब $answer था';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'जवाब $answer था';
+  }
 }
