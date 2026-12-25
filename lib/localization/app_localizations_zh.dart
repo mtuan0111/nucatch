@@ -1313,4 +1313,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get breatherTakeBreak => '休息一下';
+
+  @override
+  String get smallWinFirstRun => '完成了第一轮，开局不错！';
+
+  @override
+  String get smallWinFirstMedium => '首次完成中等模式，更进一步！';
+
+  @override
+  String get smallWinFirstHard => '首次完成困难模式，好大胆！';
+
+  @override
+  String get smallWinFirstExtreme => '首次完成极限模式，太厉害了！';
+
+  @override
+  String get smallWinFirstSprint => '首次完成冲刺，手真快！';
+
+  @override
+  String get smallWinFirstCombo => '首次连对5题，节奏真棒！';
 }

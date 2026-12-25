@@ -1390,4 +1390,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get breatherTakeBreak => 'Istirahat dulu';
+
+  @override
+  String get smallWinFirstRun => 'Ronde pertamamu selesai. Awal yang bagus!';
+
+  @override
+  String get smallWinFirstMedium => 'Ronde Sedang pertama. Naik level!';
+
+  @override
+  String get smallWinFirstHard => 'Ronde Sulit pertama. Berani sekali!';
+
+  @override
+  String get smallWinFirstExtreme => 'Ronde Ekstrem pertama. Mengesankan!';
+
+  @override
+  String get smallWinFirstSprint =>
+      'Sprint pertama selesai. Tangan yang cepat!';
+
+  @override
+  String get smallWinFirstCombo =>
+      'Pertama kali 5 berturut-turut. Ritme yang hebat!';
 }

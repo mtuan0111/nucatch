@@ -913,5 +913,11 @@
   "connectionHelpPlayPassAndPlay": "改玩传递对战",
   "combatHostWaitingHint": "请附近的朋友在手机上打开“对战 > 加入”。",
   "breatherNudgeLine": "这段时间玩得真棒！要不要起来伸展一分钟？",
-  "breatherTakeBreak": "休息一下"
+  "breatherTakeBreak": "休息一下",
+  "smallWinFirstRun": "完成了第一轮，开局不错！",
+  "smallWinFirstMedium": "首次完成中等模式，更进一步！",
+  "smallWinFirstHard": "首次完成困难模式，好大胆！",
+  "smallWinFirstExtreme": "首次完成极限模式，太厉害了！",
+  "smallWinFirstSprint": "首次完成冲刺，手真快！",
+  "smallWinFirstCombo": "首次连对5题，节奏真棒！"
 }

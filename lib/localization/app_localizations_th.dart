@@ -1370,4 +1370,22 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get breatherTakeBreak => 'พักสักหน่อย';
+
+  @override
+  String get smallWinFirstRun => 'จบรอบแรกแล้ว เริ่มต้นได้ดี!';
+
+  @override
+  String get smallWinFirstMedium => 'รอบปานกลางครั้งแรก ก้าวขึ้นอีกขั้น!';
+
+  @override
+  String get smallWinFirstHard => 'รอบยากครั้งแรก กล้ามาก!';
+
+  @override
+  String get smallWinFirstExtreme => 'รอบสุดโหดครั้งแรก น่าประทับใจ!';
+
+  @override
+  String get smallWinFirstSprint => 'จบสปรินต์ครั้งแรก มือไวมาก!';
+
+  @override
+  String get smallWinFirstCombo => 'ถูกติดกัน 5 ข้อเป็นครั้งแรก จังหวะดีมาก!';
 }

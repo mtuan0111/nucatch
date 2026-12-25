@@ -1386,4 +1386,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get breatherTakeBreak => 'थोड़ा ब्रेक लें';
+
+  @override
+  String get smallWinFirstRun => 'आपका पहला राउंड पूरा हुआ। बढ़िया शुरुआत!';
+
+  @override
+  String get smallWinFirstMedium => 'मध्यम का पहला राउंड। आगे बढ़ रहे हैं!';
+
+  @override
+  String get smallWinFirstHard => 'कठिन का पहला राउंड। हिम्मत वाला कदम!';
+
+  @override
+  String get smallWinFirstExtreme => 'अत्यधिक का पहला राउंड। कमाल है!';
+
+  @override
+  String get smallWinFirstSprint => 'पहला स्प्रिंट पूरा। तेज़ हाथ!';
+
+  @override
+  String get smallWinFirstCombo => 'पहली बार लगातार 5। बढ़िया लय!';
 }

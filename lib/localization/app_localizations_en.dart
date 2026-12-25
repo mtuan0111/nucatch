@@ -1383,4 +1383,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get breatherTakeBreak => 'Take a break';
+
+  @override
+  String get smallWinFirstRun => 'Your first run is done. Nice start!';
+
+  @override
+  String get smallWinFirstMedium => 'First Medium run. Stepping up!';
+
+  @override
+  String get smallWinFirstHard => 'First Hard run. Bold move!';
+
+  @override
+  String get smallWinFirstExtreme => 'First Extreme run. Impressive!';
+
+  @override
+  String get smallWinFirstSprint => 'First Sprint finished. Quick hands!';
+
+  @override
+  String get smallWinFirstCombo => 'First 5 in a row. Great rhythm!';
 }

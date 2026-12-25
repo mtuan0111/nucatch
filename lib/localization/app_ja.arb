@@ -916,5 +916,11 @@
   "connectionHelpPlayPassAndPlay": "かわりにパス＆プレイで遊ぶ",
   "combatHostWaitingHint": "近くの友だちに、スマホで「対戦 > 参加」を開いてもらいましょう。",
   "breatherNudgeLine": "いいセッションでした！1分ほどストレッチしてみては？",
-  "breatherTakeBreak": "ひと休みする"
+  "breatherTakeBreak": "ひと休みする",
+  "smallWinFirstRun": "初めてのラウンド完了。いいスタート！",
+  "smallWinFirstMedium": "初めての「ふつう」ラウンド。ステップアップ！",
+  "smallWinFirstHard": "初めての「むずかしい」ラウンド。大胆！",
+  "smallWinFirstExtreme": "初めての「究極」ラウンド。おみごと！",
+  "smallWinFirstSprint": "初めてのスプリント完走。素早い手さばき！",
+  "smallWinFirstCombo": "初めての5連続正解。いいリズム！"
 }

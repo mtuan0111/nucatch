@@ -913,5 +913,11 @@
   "connectionHelpPlayPassAndPlay": "เล่นแบบผ่านเครื่องแล้วเล่นแทน",
   "combatHostWaitingHint": "ชวนเพื่อนที่อยู่ใกล้ๆ เปิด ต่อสู้ > เข้าร่วม บนโทรศัพท์ของเขา",
   "breatherNudgeLine": "เล่นได้เยี่ยมเลย! ลองยืดเส้นยืดสายสักนาทีไหม?",
-  "breatherTakeBreak": "พักสักหน่อย"
+  "breatherTakeBreak": "พักสักหน่อย",
+  "smallWinFirstRun": "จบรอบแรกแล้ว เริ่มต้นได้ดี!",
+  "smallWinFirstMedium": "รอบปานกลางครั้งแรก ก้าวขึ้นอีกขั้น!",
+  "smallWinFirstHard": "รอบยากครั้งแรก กล้ามาก!",
+  "smallWinFirstExtreme": "รอบสุดโหดครั้งแรก น่าประทับใจ!",
+  "smallWinFirstSprint": "จบสปรินต์ครั้งแรก มือไวมาก!",
+  "smallWinFirstCombo": "ถูกติดกัน 5 ข้อเป็นครั้งแรก จังหวะดีมาก!"
 }

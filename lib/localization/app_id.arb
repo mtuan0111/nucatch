@@ -913,5 +913,11 @@
   "connectionHelpPlayPassAndPlay": "Main Oper & Main saja",
   "combatHostWaitingHint": "Minta teman di dekatmu membuka Pertarungan > Gabung di ponselnya.",
   "breatherNudgeLine": "Sesi yang seru! Mungkin peregangan sebentar satu menit?",
-  "breatherTakeBreak": "Istirahat dulu"
+  "breatherTakeBreak": "Istirahat dulu",
+  "smallWinFirstRun": "Ronde pertamamu selesai. Awal yang bagus!",
+  "smallWinFirstMedium": "Ronde Sedang pertama. Naik level!",
+  "smallWinFirstHard": "Ronde Sulit pertama. Berani sekali!",
+  "smallWinFirstExtreme": "Ronde Ekstrem pertama. Mengesankan!",
+  "smallWinFirstSprint": "Sprint pertama selesai. Tangan yang cepat!",
+  "smallWinFirstCombo": "Pertama kali 5 berturut-turut. Ritme yang hebat!"
 }

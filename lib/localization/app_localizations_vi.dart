@@ -1389,4 +1389,25 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get breatherTakeBreak => 'Nghỉ một lát';
+
+  @override
+  String get smallWinFirstRun =>
+      'Bạn đã xong lượt chơi đầu tiên. Khởi đầu tốt!';
+
+  @override
+  String get smallWinFirstMedium => 'Lượt Trung bình đầu tiên. Tiến lên nào!';
+
+  @override
+  String get smallWinFirstHard => 'Lượt Khó đầu tiên. Thật táo bạo!';
+
+  @override
+  String get smallWinFirstExtreme => 'Lượt Cực kỳ khó đầu tiên. Ấn tượng!';
+
+  @override
+  String get smallWinFirstSprint =>
+      'Xong lượt Chạy nước rút đầu tiên. Tay nhanh thật!';
+
+  @override
+  String get smallWinFirstCombo =>
+      'Lần đầu đúng 5 câu liên tiếp. Nhịp tuyệt vời!';
 }

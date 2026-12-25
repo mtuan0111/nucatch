@@ -1330,4 +1330,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get breatherTakeBreak => 'ひと休みする';
+
+  @override
+  String get smallWinFirstRun => '初めてのラウンド完了。いいスタート！';
+
+  @override
+  String get smallWinFirstMedium => '初めての「ふつう」ラウンド。ステップアップ！';
+
+  @override
+  String get smallWinFirstHard => '初めての「むずかしい」ラウンド。大胆！';
+
+  @override
+  String get smallWinFirstExtreme => '初めての「究極」ラウンド。おみごと！';
+
+  @override
+  String get smallWinFirstSprint => '初めてのスプリント完走。素早い手さばき！';
+
+  @override
+  String get smallWinFirstCombo => '初めての5連続正解。いいリズム！';
 }

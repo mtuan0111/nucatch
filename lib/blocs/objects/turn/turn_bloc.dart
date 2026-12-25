@@ -15,6 +15,7 @@ import 'package:nucatch/helpers/helper.dart';
 import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/helpers/run_history.dart';
 import 'package:nucatch/helpers/session_play_time.dart';
+import 'package:nucatch/helpers/small_wins.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 import 'package:nucatch/services/turn_services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,7 +53,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
   static const int kSprintMs = 60000;
 
   /// SharedPreferences key of the local-only Sprint best.
-  static const String sprintBestKey = 'sprint_best_v1';
+  static const String sprintBestKey = NucatchPreferencesKey.SPRINT_BEST;
 
   /// Reasons currently holding the tap timer; `state.isTimerPaused` mirrors
   /// [TimerPauseHolds.isPaused]. Cleared whenever a brand-new game or turn
@@ -1306,6 +1307,11 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     }
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    // Small Wins: the one-off veteran seeding reads local records of EARLIER
+    // runs only, so it runs before this run's Sprint best, pace and run
+    // history are written below. Never throws.
+    await SmallWins.seedIfNeeded(prefs);
 
     // 60-Second Sprint: the best is local only. Keep the earlier best for
     // Game Over's chip, then store this run's if it beats it.

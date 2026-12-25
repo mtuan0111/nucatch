@@ -2455,6 +2455,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take a break'**
   String get breatherTakeBreak;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first finished Solo run (any mode, any score)
+  ///
+  /// In en, this message translates to:
+  /// **'Your first run is done. Nice start!'**
+  String get smallWinFirstRun;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first Medium run; 'Medium' matches difficultyMediumTitle
+  ///
+  /// In en, this message translates to:
+  /// **'First Medium run. Stepping up!'**
+  String get smallWinFirstMedium;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first Hard run; 'Hard' matches difficultyHardTitle
+  ///
+  /// In en, this message translates to:
+  /// **'First Hard run. Bold move!'**
+  String get smallWinFirstHard;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first Extreme run; 'Extreme' matches difficultyExtremeTitle
+  ///
+  /// In en, this message translates to:
+  /// **'First Extreme run. Impressive!'**
+  String get smallWinFirstExtreme;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first finished 60-second Sprint run; 'Sprint' matches sprintTitle
+  ///
+  /// In en, this message translates to:
+  /// **'First Sprint finished. Quick hands!'**
+  String get smallWinFirstSprint;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first run with 5 correct answers in a row
+  ///
+  /// In en, this message translates to:
+  /// **'First 5 in a row. Great rhythm!'**
+  String get smallWinFirstCombo;
 }
 
 class _AppLocalizationsDelegate

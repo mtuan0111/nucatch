@@ -1247,7 +1247,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-09-breather-nudge.md",
     "feedback": "",
-    "inProgress": true,
+    "inProgress": false,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1267,6 +1267,11 @@
         "at": "2026-12-25T20:00:00+07:00",
         "event": "usage-paused",
         "note": "project-manager run (Breather Nudge + Small Wins) stopped on the 5-hour usage limit. Branch still at 5610506: Breather Nudge implementation sits uncommitted in the tree; Small Wins not started. inProgress kept; resumed when the coordinator asked to continue."
+      },
+      {
+        "at": "2026-12-25T21:00:00+07:00",
+        "event": "committed",
+        "note": "Resumed via project-manager (partial work kept after review). Commit 459770b on feature_batch_2026_12_25. In-memory SessionPlayTime (20 min, consumeBreather() true once per process); TurnBloc banks active run time once at run end (pauses subtracted, tutorial/abandoned runs excluded); Solo Game Over shows one muted line + plain 'Take a break' NuLinkButton (ShowMenu) under the actions, Play Again stays primary. Changes on review: zh line reworded (not 'this round'); wired screen also checks TutorialCubit inactive. Small Wins hook: _NuGameOverScreenWiredState._showBreather. 2 keys x 10 locales. QA 134/134 across 15 files (new files 6+11+11); debug APK + iOS no-codesign pass. Follow-up: on-device look in compact landscape."
       }
     ]
   },
@@ -1314,7 +1319,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-11-small-wins.md",
     "feedback": "",
-    "inProgress": false,
+    "inProgress": true,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1329,6 +1334,11 @@
         "at": "2026-12-25T13:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T21:05:00+07:00",
+        "event": "dispatch-started",
+        "note": "Batch order: after Breather Nudge (459770b). inProgress lock moved here before handing the report to project-manager. Plan per the report's Review revision: 6 firsts, at most one NuToast on Solo Game Over, skipped on NEW BEST or when Breather shows (_showBreather), veterans seeded from local records."
       }
     ]
   }

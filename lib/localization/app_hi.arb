@@ -913,5 +913,11 @@
   "connectionHelpPlayPassAndPlay": "इसके बजाय पास एंड प्ले खेलें",
   "combatHostWaitingHint": "पास के किसी दोस्त से कहें कि वह अपने फ़ोन पर कॉम्बैट > ज्वाइन खोले।",
   "breatherNudgeLine": "बढ़िया सेशन! क्यों न एक मिनट स्ट्रेच कर लें?",
-  "breatherTakeBreak": "थोड़ा ब्रेक लें"
+  "breatherTakeBreak": "थोड़ा ब्रेक लें",
+  "smallWinFirstRun": "आपका पहला राउंड पूरा हुआ। बढ़िया शुरुआत!",
+  "smallWinFirstMedium": "मध्यम का पहला राउंड। आगे बढ़ रहे हैं!",
+  "smallWinFirstHard": "कठिन का पहला राउंड। हिम्मत वाला कदम!",
+  "smallWinFirstExtreme": "अत्यधिक का पहला राउंड। कमाल है!",
+  "smallWinFirstSprint": "पहला स्प्रिंट पूरा। तेज़ हाथ!",
+  "smallWinFirstCombo": "पहली बार लगातार 5। बढ़िया लय!"
 }

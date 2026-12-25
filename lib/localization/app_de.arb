@@ -913,5 +913,11 @@
   "connectionHelpPlayPassAndPlay": "Stattdessen Weitergeben & Spielen",
   "combatHostWaitingHint": "Bitte jemanden in der Nähe, auf dem Handy Kampf > Beitreten zu öffnen.",
   "breatherNudgeLine": "Starke Session! Vielleicht kurz eine Minute strecken?",
-  "breatherTakeBreak": "Pause machen"
+  "breatherTakeBreak": "Pause machen",
+  "smallWinFirstRun": "Deine erste Runde ist geschafft. Guter Start!",
+  "smallWinFirstMedium": "Erste Runde auf Mittel. Es geht aufwärts!",
+  "smallWinFirstHard": "Erste Runde auf Schwer. Mutig!",
+  "smallWinFirstExtreme": "Erste Runde auf Extrem. Beeindruckend!",
+  "smallWinFirstSprint": "Erster Sprint geschafft. Flinke Finger!",
+  "smallWinFirstCombo": "Zum ersten Mal 5 in Folge. Toller Rhythmus!"
 }

@@ -1397,4 +1397,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get breatherTakeBreak => 'Pause machen';
+
+  @override
+  String get smallWinFirstRun =>
+      'Deine erste Runde ist geschafft. Guter Start!';
+
+  @override
+  String get smallWinFirstMedium => 'Erste Runde auf Mittel. Es geht aufwärts!';
+
+  @override
+  String get smallWinFirstHard => 'Erste Runde auf Schwer. Mutig!';
+
+  @override
+  String get smallWinFirstExtreme => 'Erste Runde auf Extrem. Beeindruckend!';
+
+  @override
+  String get smallWinFirstSprint => 'Erster Sprint geschafft. Flinke Finger!';
+
+  @override
+  String get smallWinFirstCombo =>
+      'Zum ersten Mal 5 in Folge. Toller Rhythmus!';
 }

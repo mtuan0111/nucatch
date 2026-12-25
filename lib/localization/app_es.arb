@@ -913,5 +913,11 @@
   "connectionHelpPlayPassAndPlay": "Jugar a Pasar y Jugar en su lugar",
   "combatHostWaitingHint": "Pide a un amigo cercano que abra Combate > Unirse en su teléfono.",
   "breatherNudgeLine": "¡Buena sesión! ¿Y si estiras un minuto?",
-  "breatherTakeBreak": "Tomar un descanso"
+  "breatherTakeBreak": "Tomar un descanso",
+  "smallWinFirstRun": "Tu primera ronda, completada. ¡Buen comienzo!",
+  "smallWinFirstMedium": "Primera ronda en Medio. ¡Vas subiendo!",
+  "smallWinFirstHard": "Primera ronda en Difícil. ¡Qué valor!",
+  "smallWinFirstExtreme": "Primera ronda en Extremo. ¡Impresionante!",
+  "smallWinFirstSprint": "Primer Sprint terminado. ¡Qué rapidez!",
+  "smallWinFirstCombo": "Primera vez con 5 seguidas. ¡Gran ritmo!"
 }
