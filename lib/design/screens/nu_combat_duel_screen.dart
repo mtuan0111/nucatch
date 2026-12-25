@@ -43,6 +43,11 @@ import '../widgets/nu_toggle.dart';
 /// as every other `Nu*` screen; the real app wires a separate adapter
 /// around this (not in `lib/design/`).
 class NuCombatDuelScreen extends StatelessWidget {
+  /// The local player's own panel name. Null/empty falls back to the
+  /// localized "You" — the online adapter passes the local-only Player
+  /// Badge nickname here when one is set. The opponent's label never
+  /// changes (nothing about the badge is sent over the wire).
+  final String? youLabel;
   final String youLevel;
   final String youScore;
   final int youStars;
@@ -116,6 +121,7 @@ class NuCombatDuelScreen extends StatelessWidget {
 
   const NuCombatDuelScreen({
     super.key,
+    this.youLabel,
     this.youLevel = '4 · 1/3',
     this.youScore = '6',
     this.youStars = 2,
@@ -228,7 +234,10 @@ class NuCombatDuelScreen extends StatelessWidget {
         ? NuPlayerPanel(
             key: turnBadgeKey,
             side: NuPlayerSide.you,
-            label: _withReaction(t, t.you),
+            label: _withReaction(
+              t,
+              (youLabel == null || youLabel!.isEmpty) ? t.you : youLabel!,
+            ),
             level: youLevel,
             score: youScore,
             stars: youStars,

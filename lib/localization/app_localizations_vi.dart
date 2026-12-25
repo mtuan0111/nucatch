@@ -1416,4 +1416,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get hintLampUsedLabel => 'Đã dùng gợi ý cho số này';
+
+  @override
+  String get playerBadgeRowTitle => 'Huy hiệu người chơi';
+
+  @override
+  String get playerBadgeRowNotSet => 'Chưa đặt';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'Chọn biệt danh và một biểu tượng. Chúng chỉ lưu trên thiết bị này.';
+
+  @override
+  String get playerBadgeNameHint => 'Biệt danh';
+
+  @override
+  String get playerBadgeSave => 'Lưu';
+
+  @override
+  String get playerBadgeClear => 'Xóa';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'Biểu tượng $number';
+  }
 }

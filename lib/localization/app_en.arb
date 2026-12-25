@@ -1826,5 +1826,39 @@
   "hintLampUsedLabel": "Hint used for this number",
   "@hintLampUsedLabel": {
     "description": "Hint Lamp: screen-reader label of the dimmed lightbulb button after the hint was used on the current number (re-enables on the next number)"
+  },
+  "playerBadgeRowTitle": "Player badge",
+  "@playerBadgeRowTitle": {
+    "description": "Player Badge: Settings row title for the local-only nickname + symbol badge"
+  },
+  "playerBadgeRowNotSet": "Not set",
+  "@playerBadgeRowNotSet": {
+    "description": "Player Badge: Settings row value when no badge is set"
+  },
+  "playerBadgeEditorTitle": "Pick a nickname and a symbol. They stay on this device.",
+  "@playerBadgeEditorTitle": {
+    "description": "Player Badge: one-line explanation at the top of the in-place badge editor in Settings; stresses the badge never leaves the device"
+  },
+  "playerBadgeNameHint": "Nickname",
+  "@playerBadgeNameHint": {
+    "description": "Player Badge: placeholder of the nickname text field (max 12 characters)"
+  },
+  "playerBadgeSave": "Save",
+  "@playerBadgeSave": {
+    "description": "Player Badge: button that saves the nickname + symbol"
+  },
+  "playerBadgeClear": "Clear",
+  "@playerBadgeClear": {
+    "description": "Player Badge: button that removes the badge"
+  },
+  "playerBadgeGlyphLabel": "Symbol {number}",
+  "@playerBadgeGlyphLabel": {
+    "description": "Player Badge: screen-reader label of one of the 12 symbol tiles, numbered 1-12",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   }
 }

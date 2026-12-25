@@ -1064,5 +1064,12 @@
   "smallWinFirstSprint": "Xong lượt Chạy nước rút đầu tiên. Tay nhanh thật!",
   "smallWinFirstCombo": "Lần đầu đúng 5 câu liên tiếp. Nhịp tuyệt vời!",
   "hintLampLabel": "Hiện chữ số đầu tiên (nửa số điểm)",
-  "hintLampUsedLabel": "Đã dùng gợi ý cho số này"
+  "hintLampUsedLabel": "Đã dùng gợi ý cho số này",
+  "playerBadgeRowTitle": "Huy hiệu người chơi",
+  "playerBadgeRowNotSet": "Chưa đặt",
+  "playerBadgeEditorTitle": "Chọn biệt danh và một biểu tượng. Chúng chỉ lưu trên thiết bị này.",
+  "playerBadgeNameHint": "Biệt danh",
+  "playerBadgeSave": "Lưu",
+  "playerBadgeClear": "Xóa",
+  "playerBadgeGlyphLabel": "Biểu tượng {number}"
 }

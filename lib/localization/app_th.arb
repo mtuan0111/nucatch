@@ -921,5 +921,12 @@
   "smallWinFirstSprint": "จบสปรินต์ครั้งแรก มือไวมาก!",
   "smallWinFirstCombo": "ถูกติดกัน 5 ข้อเป็นครั้งแรก จังหวะดีมาก!",
   "hintLampLabel": "แสดงตัวเลขหลักแรก (ได้คะแนนครึ่งเดียว)",
-  "hintLampUsedLabel": "ใช้คำใบ้กับตัวเลขนี้แล้ว"
+  "hintLampUsedLabel": "ใช้คำใบ้กับตัวเลขนี้แล้ว",
+  "playerBadgeRowTitle": "ป้ายผู้เล่น",
+  "playerBadgeRowNotSet": "ยังไม่ได้ตั้ง",
+  "playerBadgeEditorTitle": "เลือกชื่อเล่นและสัญลักษณ์ ข้อมูลจะอยู่ในเครื่องนี้เท่านั้น",
+  "playerBadgeNameHint": "ชื่อเล่น",
+  "playerBadgeSave": "บันทึก",
+  "playerBadgeClear": "ล้าง",
+  "playerBadgeGlyphLabel": "สัญลักษณ์ {number}"
 }

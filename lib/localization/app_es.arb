@@ -921,5 +921,12 @@
   "smallWinFirstSprint": "Primer Sprint terminado. ¡Qué rapidez!",
   "smallWinFirstCombo": "Primera vez con 5 seguidas. ¡Gran ritmo!",
   "hintLampLabel": "Mostrar la primera cifra (mitad de puntos)",
-  "hintLampUsedLabel": "Pista usada en este número"
+  "hintLampUsedLabel": "Pista usada en este número",
+  "playerBadgeRowTitle": "Insignia de jugador",
+  "playerBadgeRowNotSet": "Sin definir",
+  "playerBadgeEditorTitle": "Elige un apodo y un símbolo. Se quedan en este dispositivo.",
+  "playerBadgeNameHint": "Apodo",
+  "playerBadgeSave": "Guardar",
+  "playerBadgeClear": "Borrar",
+  "playerBadgeGlyphLabel": "Símbolo {number}"
 }

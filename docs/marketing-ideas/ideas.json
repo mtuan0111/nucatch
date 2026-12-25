@@ -1041,7 +1041,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-03-hint-lamp.md",
     "feedback": "",
-    "inProgress": true,
+    "inProgress": false,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1066,6 +1066,11 @@
         "at": "2026-12-25T22:05:00+07:00",
         "event": "dispatch-started",
         "note": "Batch order: after Small Wins (ed6cbc7). inProgress lock moved here before handing the report to project-manager."
+      },
+      {
+        "at": "2026-12-25T23:00:00+07:00",
+        "event": "committed",
+        "note": "Commit 6a10184 on feature_batch_2026_12_25. HintLampUsed event; TurnState.hintUsed (+ CombatState passthrough, getters false in Combat); Regular Easy/Medium only, before any digit, 2+ digit answers, once per number, off in tutorial. Fills the first digit; hinted answer scores max(1, points incl. combo multiplier / 2); combo neither grows nor breaks; excluded from Pace (countsTowardPace: false). 36dp lightbulb NuIconButton 8dp after the HUD on the same row. 2 keys x 10 locales. 58 new tests pass; test/blocs+screens+design 1156 pass / 2 known goldens; debug APK + iOS no-codesign pass. Not done: hinted digit not muted (needs NuNumberRing param across ~9 theme branches) - follow-up. Product note: Easy/Medium base points are 1/2, so a hinted answer nearly always scores 1."
       }
     ]
   },
@@ -1221,7 +1226,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-08-player-badge.md",
     "feedback": "",
-    "inProgress": false,
+    "inProgress": true,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1241,6 +1246,11 @@
         "at": "2026-12-25T13:20:00+07:00",
         "event": "plan-revised",
         "note": "Scope cut to local-only. Code check: TurnRecordedModel.playedUsername is filled from PreferencesKey.USERNAME and written to Firestore, so a nickname there would reach the online board unmoderated. Badge (nickname <=12 chars + 1 of 12 Material glyphs) stored under NEW prefs keys only; shown in Settings (picker), Home (small chip) and the local player's own Combat panel label. Never sent over Firestore/SQLite/BLE/rooms. Showing badges to others is deferred (needs moderation + payload change). Report updated."
+      },
+      {
+        "at": "2026-12-25T23:05:00+07:00",
+        "event": "dispatch-started",
+        "note": "Batch order: last idea, after Hint Lamp (6a10184). inProgress lock moved here before handing the report to project-manager. Local-only scope."
       }
     ]
   },

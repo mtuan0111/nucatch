@@ -1410,4 +1410,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get hintLampUsedLabel => 'इस संख्या के लिए संकेत इस्तेमाल हो गया';
+
+  @override
+  String get playerBadgeRowTitle => 'खिलाड़ी बैज';
+
+  @override
+  String get playerBadgeRowNotSet => 'सेट नहीं है';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'एक उपनाम और एक चिह्न चुनें। ये इसी डिवाइस पर रहते हैं।';
+
+  @override
+  String get playerBadgeNameHint => 'उपनाम';
+
+  @override
+  String get playerBadgeSave => 'सेव करें';
+
+  @override
+  String get playerBadgeClear => 'हटाएँ';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'चिह्न $number';
+  }
 }

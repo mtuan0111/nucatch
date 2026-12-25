@@ -1337,4 +1337,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hintLampUsedLabel => '本题已使用提示';
+
+  @override
+  String get playerBadgeRowTitle => '玩家徽章';
+
+  @override
+  String get playerBadgeRowNotSet => '未设置';
+
+  @override
+  String get playerBadgeEditorTitle => '选择一个昵称和一个图标，仅保存在本设备上。';
+
+  @override
+  String get playerBadgeNameHint => '昵称';
+
+  @override
+  String get playerBadgeSave => '保存';
+
+  @override
+  String get playerBadgeClear => '清除';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return '图标 $number';
+  }
 }

@@ -12,6 +12,7 @@ import '../widgets/nu_background.dart';
 import '../widgets/nu_dropdown.dart';
 import '../widgets/nu_keypad.dart';
 import '../widgets/nu_panel.dart';
+import '../widgets/nu_player_badge_field.dart';
 import '../widgets/nu_pressable.dart';
 import '../widgets/nu_screen_header.dart';
 import '../widgets/nu_secondary_button.dart';
@@ -45,6 +46,17 @@ class NuSettingsScreen extends StatelessWidget {
   /// the cursor/IME composing state resets on every keystroke.
   final TextEditingController? usernameController;
   final ValueChanged<String>? onUsernameChanged;
+
+  /// Player Badge (local only, idea 2026-12-25-08): the saved nickname /
+  /// glyph index and the fixed glyph set. The "Player badge" row is built
+  /// only when [playerBadgeGlyphs] is non-empty, so callers that don't wire
+  /// it (the design preview) render exactly as before.
+  final String? playerBadgeName;
+  final int? playerBadgeGlyph;
+  final List<IconData> playerBadgeGlyphs;
+  final int playerBadgeMaxNameLength;
+  final void Function(String name, int glyph)? onPlayerBadgeSave;
+  final VoidCallback? onPlayerBadgeClear;
 
   final int fontSize;
   final ValueChanged<int>? onFontSizeChanged;
@@ -102,6 +114,12 @@ class NuSettingsScreen extends StatelessWidget {
     this.onBack,
     this.usernameController,
     this.onUsernameChanged,
+    this.playerBadgeName,
+    this.playerBadgeGlyph,
+    this.playerBadgeGlyphs = const [],
+    this.playerBadgeMaxNameLength = 12,
+    this.onPlayerBadgeSave,
+    this.onPlayerBadgeClear,
     this.fontSize = 5,
     this.onFontSizeChanged,
     this.volume = 5,
@@ -144,6 +162,19 @@ class NuSettingsScreen extends StatelessWidget {
           controller: usernameController,
         ),
       ),
+      if (playerBadgeGlyphs.isNotEmpty)
+        NuPanel(
+          icon: Icons.badge_outlined,
+          label: t.playerBadgeRowTitle,
+          child: NuPlayerBadgeField(
+            name: playerBadgeName,
+            glyph: playerBadgeGlyph,
+            glyphs: playerBadgeGlyphs,
+            maxNameLength: playerBadgeMaxNameLength,
+            onSave: onPlayerBadgeSave,
+            onClear: onPlayerBadgeClear,
+          ),
+        ),
       NuPanel(
         icon: Icons.format_size,
         label: t.fontSize,

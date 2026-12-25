@@ -57,6 +57,7 @@ export 'widgets/nu_logo.dart';
 export 'widgets/nu_number_display.dart';
 export 'widgets/nu_number_ring.dart';
 export 'widgets/nu_panel.dart';
+export 'widgets/nu_player_badge_field.dart';
 export 'widgets/nu_player_panel.dart';
 export 'widgets/nu_primary_button.dart';
 export 'widgets/nu_progress_bar.dart';

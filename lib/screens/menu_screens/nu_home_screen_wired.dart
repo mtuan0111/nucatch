@@ -5,6 +5,7 @@ import 'package:skeleton_core/skeleton_core.dart';
 
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
     show Difficulty;
+import 'package:nucatch/blocs/objects/player_badge/player_badge_cubit.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
@@ -118,7 +119,12 @@ class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
         final savedMode = _savedDifficulty != null
             ? Helper.getTitleFromDifficulty(context, _savedDifficulty)
             : null;
+        // Player Badge (local only): one chip under the welcome line, only
+        // while a badge is set.
+        final badge = context.watch<PlayerBadgeCubit>().state;
         return NuHomeScreen(
+          badgeName: badge.isSet ? badge.name : null,
+          badgeIcon: badge.isSet ? badge.icon : null,
           bestScore: best != null ? '$best' : null,
           level: savedMode,
           continueMode: savedMode,

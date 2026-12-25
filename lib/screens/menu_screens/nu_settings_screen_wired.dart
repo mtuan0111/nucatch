@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
+import 'package:nucatch/blocs/objects/player_badge/player_badge_cubit.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart'
@@ -92,6 +93,10 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
           builder: (context, _) => BlocBuilder<NuThemeCubit, NuThemeId>(
             builder: (context, currentTheme) {
               final currentThemeLabel = nuThemeLabel(t, currentTheme);
+              // Player Badge — local only; never touches UserBloc's
+              // leaderboard username above.
+              final badge = context.watch<PlayerBadgeCubit>().state;
+              final badgeCubit = context.read<PlayerBadgeCubit>();
 
               return NuSettingsScreen(
                 onBack: () => context.read<MenuBloc>().add(ShowMenu()),
@@ -99,6 +104,13 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                 onUsernameChanged: (value) => context
                     .read<UserBloc>()
                     .add(UsernameChanged(newUsername: value)),
+                playerBadgeName: badge.name,
+                playerBadgeGlyph: badge.glyph,
+                playerBadgeGlyphs: PlayerBadgeGlyphs.icons,
+                playerBadgeMaxNameLength: PlayerBadgeCubit.maxNameLength,
+                onPlayerBadgeSave: (name, glyph) =>
+                    badgeCubit.save(name, glyph),
+                onPlayerBadgeClear: badgeCubit.clear,
                 fontSize: settingState.fontSize,
                 onFontSizeChanged: (v) =>
                     settingBloc.add(ChangedFontSize(fontSize: v)),

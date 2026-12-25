@@ -13,6 +13,7 @@ import 'package:skeleton_core/skeleton_core.dart'
     hide UpdateCheckerWrapper, MenuNav, TopScoreNav;
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
+import 'package:nucatch/blocs/objects/player_badge/player_badge_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_arc_progress.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/localization/app_localizations.dart';
@@ -162,6 +163,15 @@ Future<void> main() async {
         create: (context) {
           final cubit = NuColourSafeCubit();
           unawaited(cubit.initialize(_globalPrefs));
+          return cubit;
+        },
+      ),
+      // Player Badge (local only): read by Settings, Home and the online
+      // Combat duel's own "you" panel. Loads its own SharedPreferences.
+      BlocProvider(
+        create: (context) {
+          final cubit = PlayerBadgeCubit();
+          unawaited(cubit.load());
           return cubit;
         },
       ),

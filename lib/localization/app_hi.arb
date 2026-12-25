@@ -921,5 +921,12 @@
   "smallWinFirstSprint": "पहला स्प्रिंट पूरा। तेज़ हाथ!",
   "smallWinFirstCombo": "पहली बार लगातार 5। बढ़िया लय!",
   "hintLampLabel": "पहला अंक दिखाएँ (आधे पॉइंट)",
-  "hintLampUsedLabel": "इस संख्या के लिए संकेत इस्तेमाल हो गया"
+  "hintLampUsedLabel": "इस संख्या के लिए संकेत इस्तेमाल हो गया",
+  "playerBadgeRowTitle": "खिलाड़ी बैज",
+  "playerBadgeRowNotSet": "सेट नहीं है",
+  "playerBadgeEditorTitle": "एक उपनाम और एक चिह्न चुनें। ये इसी डिवाइस पर रहते हैं।",
+  "playerBadgeNameHint": "उपनाम",
+  "playerBadgeSave": "सेव करें",
+  "playerBadgeClear": "हटाएँ",
+  "playerBadgeGlyphLabel": "चिह्न {number}"
 }

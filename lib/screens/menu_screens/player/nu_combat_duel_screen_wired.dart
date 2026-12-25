@@ -11,6 +11,7 @@ import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
 import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/combat/combat_state.dart';
 import 'package:nucatch/blocs/objects/combat/combat_tutorial_driver.dart';
+import 'package:nucatch/blocs/objects/player_badge/player_badge_cubit.dart';
 import 'package:nucatch/blocs/objects/timer_pause.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
@@ -313,9 +314,14 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                     state.isAbleToTap &&
                     state.lifeRemaining > 1;
 
+                // Player Badge (local only): your own panel shows your
+                // nickname; the opponent's label stays generic.
+                final badge = context.watch<PlayerBadgeCubit>().state;
+
                 return Stack(
                   children: [
                     NuCombatDuelScreen(
+                      youLabel: badge.isSet ? badge.name : null,
                       youLevel:
                           '${state.levelAndTimeCorrect} / ${state.difficultyModel?.numberTurnEachLevel ?? ''}',
                       youScore: '${state.point}',

@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show TextInputFormatter;
 
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -18,12 +19,18 @@ class NuTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final bool enabled;
 
+  /// Optional input formatters (e.g. a `LengthLimitingTextInputFormatter`
+  /// for the Settings player-badge nickname); passed straight to every
+  /// theme's inner [TextField].
+  final List<TextInputFormatter>? inputFormatters;
+
   const NuTextField({
     super.key,
     this.controller,
     this.placeholder,
     this.onChanged,
     this.enabled = true,
+    this.inputFormatters,
   });
 
   @override
@@ -35,6 +42,7 @@ class NuTextField extends StatelessWidget {
           controller: controller,
           placeholder: placeholder,
           onChanged: onChanged,
+          inputFormatters: inputFormatters,
           enabled: enabled,
           theme: theme,
         );
@@ -84,6 +92,7 @@ class NuTextField extends StatelessWidget {
             controller: controller,
             enabled: enabled,
             onChanged: onChanged,
+            inputFormatters: inputFormatters,
             style: theme.body.copyWith(color: theme.primary),
             cursorColor: theme.primary,
             cursorWidth: 3,
@@ -120,6 +129,7 @@ class NuTextField extends StatelessWidget {
             controller: controller,
             enabled: enabled,
             onChanged: onChanged,
+            inputFormatters: inputFormatters,
             style: theme.body.copyWith(color: theme.onSurface),
             cursorColor: theme.primary,
             decoration: InputDecoration(
@@ -154,6 +164,7 @@ class NuTextField extends StatelessWidget {
               controller: controller,
               enabled: enabled,
               onChanged: onChanged,
+              inputFormatters: inputFormatters,
               style: theme.body.copyWith(color: theme.onSurface),
               cursorColor: theme.primary,
               decoration: InputDecoration(
@@ -190,6 +201,7 @@ class NuTextField extends StatelessWidget {
             controller: controller,
             enabled: enabled,
             onChanged: onChanged,
+            inputFormatters: inputFormatters,
             style: theme.body.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -231,6 +243,7 @@ class NuTextField extends StatelessWidget {
             controller: controller,
             enabled: enabled,
             onChanged: onChanged,
+            inputFormatters: inputFormatters,
             style: theme.body.copyWith(color: theme.onSurfaceVariant),
             cursorColor: theme.primary,
             decoration: InputDecoration(
@@ -285,6 +298,7 @@ class NuTextField extends StatelessWidget {
             controller: controller,
             enabled: enabled,
             onChanged: onChanged,
+            inputFormatters: inputFormatters,
             style: theme.body
                 .copyWith(color: theme.onSurface, fontWeight: FontWeight.w600),
             cursorColor: theme.primary,
@@ -322,6 +336,7 @@ class NuTextField extends StatelessWidget {
             controller: controller,
             enabled: enabled,
             onChanged: onChanged,
+            inputFormatters: inputFormatters,
             style: theme.body.copyWith(
               fontFamily: 'monospace',
               fontSize: 13,
@@ -353,6 +368,7 @@ class _CosmicTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final bool enabled;
   final NuTheme theme;
+  final List<TextInputFormatter>? inputFormatters;
 
   const _CosmicTextField({
     required this.controller,
@@ -360,6 +376,7 @@ class _CosmicTextField extends StatefulWidget {
     required this.onChanged,
     required this.enabled,
     required this.theme,
+    required this.inputFormatters,
   });
 
   @override
@@ -413,6 +430,7 @@ class _CosmicTextFieldState extends State<_CosmicTextField> {
                     controller: widget.controller,
                     enabled: widget.enabled,
                     onChanged: widget.onChanged,
+                    inputFormatters: widget.inputFormatters,
                     style: theme.body.copyWith(color: theme.onSurfaceVariant),
                     cursorColor: theme.primary,
                     decoration: InputDecoration(

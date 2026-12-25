@@ -1354,4 +1354,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hintLampUsedLabel => 'この数字のヒントは使用済み';
+
+  @override
+  String get playerBadgeRowTitle => 'プレイヤーバッジ';
+
+  @override
+  String get playerBadgeRowNotSet => '未設定';
+
+  @override
+  String get playerBadgeEditorTitle => 'ニックネームとシンボルを選んでね。この端末だけに保存されます。';
+
+  @override
+  String get playerBadgeNameHint => 'ニックネーム';
+
+  @override
+  String get playerBadgeSave => '保存';
+
+  @override
+  String get playerBadgeClear => 'クリア';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'シンボル $number';
+  }
 }

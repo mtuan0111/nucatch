@@ -1394,4 +1394,28 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get hintLampUsedLabel => 'ใช้คำใบ้กับตัวเลขนี้แล้ว';
+
+  @override
+  String get playerBadgeRowTitle => 'ป้ายผู้เล่น';
+
+  @override
+  String get playerBadgeRowNotSet => 'ยังไม่ได้ตั้ง';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'เลือกชื่อเล่นและสัญลักษณ์ ข้อมูลจะอยู่ในเครื่องนี้เท่านั้น';
+
+  @override
+  String get playerBadgeNameHint => 'ชื่อเล่น';
+
+  @override
+  String get playerBadgeSave => 'บันทึก';
+
+  @override
+  String get playerBadgeClear => 'ล้าง';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'สัญลักษณ์ $number';
+  }
 }

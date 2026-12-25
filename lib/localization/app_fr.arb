@@ -921,5 +921,12 @@
   "smallWinFirstSprint": "Premier Sprint terminé. Quelle vitesse !",
   "smallWinFirstCombo": "Première série de 5 d'affilée. Super rythme !",
   "hintLampLabel": "Afficher le premier chiffre (moitié des points)",
-  "hintLampUsedLabel": "Indice utilisé pour ce nombre"
+  "hintLampUsedLabel": "Indice utilisé pour ce nombre",
+  "playerBadgeRowTitle": "Badge du joueur",
+  "playerBadgeRowNotSet": "Non défini",
+  "playerBadgeEditorTitle": "Choisis un pseudo et un symbole. Ils restent sur cet appareil.",
+  "playerBadgeNameHint": "Pseudo",
+  "playerBadgeSave": "Enregistrer",
+  "playerBadgeClear": "Effacer",
+  "playerBadgeGlyphLabel": "Symbole {number}"
 }

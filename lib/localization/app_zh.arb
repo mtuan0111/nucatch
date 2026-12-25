@@ -921,5 +921,12 @@
   "smallWinFirstSprint": "首次完成冲刺，手真快！",
   "smallWinFirstCombo": "首次连对5题，节奏真棒！",
   "hintLampLabel": "显示第一位数字（得分减半）",
-  "hintLampUsedLabel": "本题已使用提示"
+  "hintLampUsedLabel": "本题已使用提示",
+  "playerBadgeRowTitle": "玩家徽章",
+  "playerBadgeRowNotSet": "未设置",
+  "playerBadgeEditorTitle": "选择一个昵称和一个图标，仅保存在本设备上。",
+  "playerBadgeNameHint": "昵称",
+  "playerBadgeSave": "保存",
+  "playerBadgeClear": "清除",
+  "playerBadgeGlyphLabel": "图标 {number}"
 }

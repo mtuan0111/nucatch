@@ -1416,4 +1416,28 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hintLampUsedLabel => 'Petunjuk sudah dipakai untuk angka ini';
+
+  @override
+  String get playerBadgeRowTitle => 'Lencana pemain';
+
+  @override
+  String get playerBadgeRowNotSet => 'Belum diatur';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'Pilih nama panggilan dan simbol. Keduanya hanya tersimpan di perangkat ini.';
+
+  @override
+  String get playerBadgeNameHint => 'Nama panggilan';
+
+  @override
+  String get playerBadgeSave => 'Simpan';
+
+  @override
+  String get playerBadgeClear => 'Hapus';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'Simbol $number';
+  }
 }

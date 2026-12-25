@@ -2503,6 +2503,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hint used for this number'**
   String get hintLampUsedLabel;
+
+  /// Player Badge: Settings row title for the local-only nickname + symbol badge
+  ///
+  /// In en, this message translates to:
+  /// **'Player badge'**
+  String get playerBadgeRowTitle;
+
+  /// Player Badge: Settings row value when no badge is set
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get playerBadgeRowNotSet;
+
+  /// Player Badge: one-line explanation at the top of the in-place badge editor in Settings; stresses the badge never leaves the device
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a nickname and a symbol. They stay on this device.'**
+  String get playerBadgeEditorTitle;
+
+  /// Player Badge: placeholder of the nickname text field (max 12 characters)
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get playerBadgeNameHint;
+
+  /// Player Badge: button that saves the nickname + symbol
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get playerBadgeSave;
+
+  /// Player Badge: button that removes the badge
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get playerBadgeClear;
+
+  /// Player Badge: screen-reader label of one of the 12 symbol tiles, numbered 1-12
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol {number}'**
+  String playerBadgeGlyphLabel(int number);
 }
 
 class _AppLocalizationsDelegate

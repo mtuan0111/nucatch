@@ -1419,4 +1419,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hintLampUsedLabel => 'Pista usada en este número';
+
+  @override
+  String get playerBadgeRowTitle => 'Insignia de jugador';
+
+  @override
+  String get playerBadgeRowNotSet => 'Sin definir';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'Elige un apodo y un símbolo. Se quedan en este dispositivo.';
+
+  @override
+  String get playerBadgeNameHint => 'Apodo';
+
+  @override
+  String get playerBadgeSave => 'Guardar';
+
+  @override
+  String get playerBadgeClear => 'Borrar';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'Símbolo $number';
+  }
 }

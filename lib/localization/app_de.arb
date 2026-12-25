@@ -921,5 +921,12 @@
   "smallWinFirstSprint": "Erster Sprint geschafft. Flinke Finger!",
   "smallWinFirstCombo": "Zum ersten Mal 5 in Folge. Toller Rhythmus!",
   "hintLampLabel": "Erste Ziffer zeigen (halbe Punkte)",
-  "hintLampUsedLabel": "Hinweis für diese Zahl genutzt"
+  "hintLampUsedLabel": "Hinweis für diese Zahl genutzt",
+  "playerBadgeRowTitle": "Spielerabzeichen",
+  "playerBadgeRowNotSet": "Nicht festgelegt",
+  "playerBadgeEditorTitle": "Wähle einen Spitznamen und ein Symbol. Beides bleibt auf diesem Gerät.",
+  "playerBadgeNameHint": "Spitzname",
+  "playerBadgeSave": "Speichern",
+  "playerBadgeClear": "Löschen",
+  "playerBadgeGlyphLabel": "Symbol {number}"
 }

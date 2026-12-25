@@ -1421,4 +1421,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get hintLampUsedLabel => 'Indice utilisé pour ce nombre';
+
+  @override
+  String get playerBadgeRowTitle => 'Badge du joueur';
+
+  @override
+  String get playerBadgeRowNotSet => 'Non défini';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'Choisis un pseudo et un symbole. Ils restent sur cet appareil.';
+
+  @override
+  String get playerBadgeNameHint => 'Pseudo';
+
+  @override
+  String get playerBadgeSave => 'Enregistrer';
+
+  @override
+  String get playerBadgeClear => 'Effacer';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'Symbole $number';
+  }
 }

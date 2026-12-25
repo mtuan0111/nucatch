@@ -921,5 +921,12 @@
   "smallWinFirstSprint": "Sprint pertama selesai. Tangan yang cepat!",
   "smallWinFirstCombo": "Pertama kali 5 berturut-turut. Ritme yang hebat!",
   "hintLampLabel": "Tampilkan digit pertama (setengah poin)",
-  "hintLampUsedLabel": "Petunjuk sudah dipakai untuk angka ini"
+  "hintLampUsedLabel": "Petunjuk sudah dipakai untuk angka ini",
+  "playerBadgeRowTitle": "Lencana pemain",
+  "playerBadgeRowNotSet": "Belum diatur",
+  "playerBadgeEditorTitle": "Pilih nama panggilan dan simbol. Keduanya hanya tersimpan di perangkat ini.",
+  "playerBadgeNameHint": "Nama panggilan",
+  "playerBadgeSave": "Simpan",
+  "playerBadgeClear": "Hapus",
+  "playerBadgeGlyphLabel": "Simbol {number}"
 }

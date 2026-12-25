@@ -19,4 +19,12 @@ class NucatchPreferencesKey {
   /// The local-only 60-Second Sprint best (`TurnBloc.sprintBestKey`). Kept
   /// here so helpers can read it without importing the bloc.
   static const SPRINT_BEST = "sprint_best_v1";
+
+  /// Player Badge (`PlayerBadgeCubit`) — LOCAL ONLY. The nickname (trimmed,
+  /// at most 12 characters) and the glyph index (0..11). Deliberately
+  /// separate from `PreferencesKey.USERNAME`, which feeds the online
+  /// leaderboard: the badge is never written there, nor into any record,
+  /// BLE or room payload.
+  static const PLAYER_BADGE_NAME = "player_badge_name_v1";
+  static const PLAYER_BADGE_GLYPH = "player_badge_glyph_v1";
 }

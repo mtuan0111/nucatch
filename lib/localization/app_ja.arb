@@ -924,5 +924,12 @@
   "smallWinFirstSprint": "初めてのスプリント完走。素早い手さばき！",
   "smallWinFirstCombo": "初めての5連続正解。いいリズム！",
   "hintLampLabel": "最初の数字を表示（得点は半分）",
-  "hintLampUsedLabel": "この数字のヒントは使用済み"
+  "hintLampUsedLabel": "この数字のヒントは使用済み",
+  "playerBadgeRowTitle": "プレイヤーバッジ",
+  "playerBadgeRowNotSet": "未設定",
+  "playerBadgeEditorTitle": "ニックネームとシンボルを選んでね。この端末だけに保存されます。",
+  "playerBadgeNameHint": "ニックネーム",
+  "playerBadgeSave": "保存",
+  "playerBadgeClear": "クリア",
+  "playerBadgeGlyphLabel": "シンボル {number}"
 }
