@@ -2407,6 +2407,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue · {mode}'**
   String continueWith(String mode);
+
+  /// Combat Host/Join Room: calm help card shown in place of the waiting/discovery area when the Bluetooth permission was not granted
+  ///
+  /// In en, this message translates to:
+  /// **'NuCatch needs Bluetooth permission to find nearby players.'**
+  String get connectionHelpPermissionMessage;
+
+  /// Combat Host/Join Room: calm help card shown when Bluetooth setup, discovery, connecting or getting ready failed (also covers Bluetooth being off)
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t connect. Check that Bluetooth is on, then try again.'**
+  String get connectionHelpCouldNotConnectMessage;
+
+  /// Combat Host/Join Room help card: primary button when the Bluetooth permission was permanently denied - opens the app system settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get connectionHelpOpenSettings;
+
+  /// Combat Host/Join Room help card: primary button - runs the Bluetooth setup again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get connectionHelpTryAgain;
+
+  /// Combat Host/Join Room help card: quiet link that opens same-device Pass & Play instead of a Bluetooth match
+  ///
+  /// In en, this message translates to:
+  /// **'Play Pass & Play instead'**
+  String get connectionHelpPlayPassAndPlay;
+
+  /// Combat Host Room: muted line under the room code while waiting for a guest - tells the player how a friend joins (Combat Mode screen, then Join Room)
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a friend to open Combat > Join on a phone nearby.'**
+  String get combatHostWaitingHint;
 }
 
 class _AppLocalizationsDelegate

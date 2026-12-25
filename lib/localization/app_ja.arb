@@ -908,5 +908,11 @@
   "difficultyCardHard": "かけ算・わり算 · {seconds}秒",
   "difficultyCardExtreme": "ぜんぶミックス · {seconds}秒",
   "playARound": "1回プレイする",
-  "continueWith": "つづける · {mode}"
+  "continueWith": "つづける · {mode}",
+  "connectionHelpPermissionMessage": "近くのプレイヤーを探すには、Bluetoothの許可が必要です。",
+  "connectionHelpCouldNotConnectMessage": "接続できませんでした。Bluetoothがオンになっているか確認して、もう一度お試しください。",
+  "connectionHelpOpenSettings": "設定を開く",
+  "connectionHelpTryAgain": "もう一度試す",
+  "connectionHelpPlayPassAndPlay": "かわりにパス＆プレイで遊ぶ",
+  "combatHostWaitingHint": "近くの友だちに、スマホで「対戦 > 参加」を開いてもらいましょう。"
 }

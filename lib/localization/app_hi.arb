@@ -905,5 +905,11 @@
   "difficultyCardHard": "गुणा और भाग · {seconds} सेकंड",
   "difficultyCardExtreme": "सबका मिश्रण · {seconds} सेकंड",
   "playARound": "एक राउंड खेलें",
-  "continueWith": "जारी रखें · {mode}"
+  "continueWith": "जारी रखें · {mode}",
+  "connectionHelpPermissionMessage": "आस-पास के खिलाड़ियों को खोजने के लिए NuCatch को ब्लूटूथ अनुमति चाहिए।",
+  "connectionHelpCouldNotConnectMessage": "कनेक्ट नहीं हो पाया। देखें कि ब्लूटूथ चालू है, फिर दोबारा कोशिश करें।",
+  "connectionHelpOpenSettings": "सेटिंग्स खोलें",
+  "connectionHelpTryAgain": "फिर से कोशिश करें",
+  "connectionHelpPlayPassAndPlay": "इसके बजाय पास एंड प्ले खेलें",
+  "combatHostWaitingHint": "पास के किसी दोस्त से कहें कि वह अपने फ़ोन पर कॉम्बैट > ज्वाइन खोले।"
 }

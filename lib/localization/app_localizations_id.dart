@@ -1362,4 +1362,25 @@ class AppLocalizationsId extends AppLocalizations {
   String continueWith(String mode) {
     return 'Lanjutkan · $mode';
   }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'NuCatch perlu izin Bluetooth untuk menemukan pemain di dekatmu.';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'Belum bisa terhubung. Pastikan Bluetooth menyala, lalu coba lagi.';
+
+  @override
+  String get connectionHelpOpenSettings => 'Buka Pengaturan';
+
+  @override
+  String get connectionHelpTryAgain => 'Coba lagi';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'Main Oper & Main saja';
+
+  @override
+  String get combatHostWaitingHint =>
+      'Minta teman di dekatmu membuka Pertarungan > Gabung di ponselnya.';
 }

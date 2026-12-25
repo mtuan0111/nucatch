@@ -36,6 +36,11 @@ class NuJoinRoomScreen extends StatelessWidget {
   final VoidCallback? onReady;
   final String? warningText;
 
+  /// Friendly Connection Help: when non-null (typically a
+  /// `NuConnectionHelpCard`), shown in place of the discovery list / ready
+  /// section; the search status and [warningText] above it stay put.
+  final Widget? helpCard;
+
   const NuJoinRoomScreen({
     super.key,
     this.onBack,
@@ -48,6 +53,7 @@ class NuJoinRoomScreen extends StatelessWidget {
     this.hostReady = false,
     this.onReady,
     this.warningText,
+    this.helpCard,
   });
 
   @override
@@ -144,6 +150,20 @@ class NuJoinRoomScreen extends StatelessWidget {
   }
 
   Widget _listOrReady(BuildContext context, AppLocalizations t, NuTheme theme) {
+    if (helpCard != null) {
+      // Scrollable so the card never overflows a short list area (compact
+      // landscape) while still centred when there is room — same shape as
+      // Top Score's empty state.
+      return LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(child: helpCard),
+          ),
+        ),
+      );
+    }
+
     if (joined) {
       return Column(
         mainAxisSize: MainAxisSize.min,

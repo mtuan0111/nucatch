@@ -1361,4 +1361,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String continueWith(String mode) {
     return 'Tiếp tục · $mode';
   }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'NuCatch cần quyền Bluetooth để tìm người chơi ở gần.';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'Chưa kết nối được. Hãy kiểm tra Bluetooth đã bật chưa rồi thử lại.';
+
+  @override
+  String get connectionHelpOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get connectionHelpTryAgain => 'Thử lại';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'Chơi Chuyền Tay Chơi thay thế';
+
+  @override
+  String get combatHostWaitingHint =>
+      'Rủ một người bạn ở gần mở Đối kháng > Tham gia trên điện thoại của họ.';
 }

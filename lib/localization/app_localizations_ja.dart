@@ -1304,4 +1304,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String continueWith(String mode) {
     return 'つづける · $mode';
   }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      '近くのプレイヤーを探すには、Bluetoothの許可が必要です。';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      '接続できませんでした。Bluetoothがオンになっているか確認して、もう一度お試しください。';
+
+  @override
+  String get connectionHelpOpenSettings => '設定を開く';
+
+  @override
+  String get connectionHelpTryAgain => 'もう一度試す';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'かわりにパス＆プレイで遊ぶ';
+
+  @override
+  String get combatHostWaitingHint => '近くの友だちに、スマホで「対戦 > 参加」を開いてもらいましょう。';
 }

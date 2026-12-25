@@ -1342,4 +1342,25 @@ class AppLocalizationsTh extends AppLocalizations {
   String continueWith(String mode) {
     return 'เล่นต่อ · $mode';
   }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'NuCatch ต้องได้รับอนุญาตให้ใช้บลูทูธเพื่อค้นหาผู้เล่นที่อยู่ใกล้ๆ';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'เชื่อมต่อไม่สำเร็จ ลองตรวจดูว่าเปิดบลูทูธอยู่ แล้วลองอีกครั้ง';
+
+  @override
+  String get connectionHelpOpenSettings => 'เปิดการตั้งค่า';
+
+  @override
+  String get connectionHelpTryAgain => 'ลองอีกครั้ง';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'เล่นแบบผ่านเครื่องแล้วเล่นแทน';
+
+  @override
+  String get combatHostWaitingHint =>
+      'ชวนเพื่อนที่อยู่ใกล้ๆ เปิด ต่อสู้ > เข้าร่วม บนโทรศัพท์ของเขา';
 }

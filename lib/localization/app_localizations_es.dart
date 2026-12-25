@@ -1365,4 +1365,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String continueWith(String mode) {
     return 'Continuar · $mode';
   }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'NuCatch necesita permiso de Bluetooth para encontrar jugadores cercanos.';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'No pudimos conectar. Comprueba que el Bluetooth esté activado y vuelve a intentarlo.';
+
+  @override
+  String get connectionHelpOpenSettings => 'Abrir Configuración';
+
+  @override
+  String get connectionHelpTryAgain => 'Intentar de nuevo';
+
+  @override
+  String get connectionHelpPlayPassAndPlay =>
+      'Jugar a Pasar y Jugar en su lugar';
+
+  @override
+  String get combatHostWaitingHint =>
+      'Pide a un amigo cercano que abra Combate > Unirse en su teléfono.';
 }

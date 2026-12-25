@@ -970,7 +970,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-01-personal-pace.md",
     "feedback": "",
-    "inProgress": true,
+    "inProgress": false,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=628-1984",
@@ -989,6 +989,11 @@
         "at": "2026-12-25T16:00:00+07:00",
         "event": "usage-paused",
         "note": "project-manager run stopped on the 5-hour usage limit mid-implementation. Partial work is uncommitted in the tree on feature_batch_2026_12_25 (e.g. lib/helpers/pace_history.dart); branch still at 3920911. inProgress kept; resumed when the coordinator asked to continue."
+      },
+      {
+        "at": "2026-12-25T17:00:00+07:00",
+        "event": "committed",
+        "note": "Resumed and finished via project-manager (partial work kept after review). Commit 41a3627 on feature_batch_2026_12_25. Injectable paceClock in TurnBloc (pause holds, misses, timeouts, shuffles, tutorial and memorise-window taps excluded; Sprint included); pace_history_<difficulty> in SharedPreferences only; median per-digit comparison with a 5% band; one tertiary Pace chip + muted note under Best combo. Hint Lamp hook: _recordPaceAnswer(countsTowardPace). 7 ARB keys x 10 locales. Tests 116/116 (incl. 3 new files); debug APK + iOS no-codesign build passed; analyze no new warnings. Copy follow-up: needMore line reads 'Medium Mode games' (uses the full mode title)."
       }
     ]
   },
@@ -1087,6 +1092,11 @@
         "at": "2026-12-25T13:20:00+07:00",
         "event": "plan-revised",
         "note": "Merged into Warm Empty States (2026-12-25-10). Code check: NuHomeScreen never renders the 'level' param (its Best/Level chip row is commented out), so Home gives no hint of what Instant Start plays. Remaining delta = one muted 'Continue - <mode>' caption under Instant Start, localized via Helper.getTitleFromDifficulty (replaces English-only _capitalize). Ships in 2026-12-25-10's commit; closed together with it."
+      },
+      {
+        "at": "2026-12-25T18:00:00+07:00",
+        "event": "committed",
+        "note": "Merged delta shipped in commit e331e73 (with 2026-12-25-10). Caption reads 'Continue - Medium Mode' / 'Continue - Pick Right' (the same title the player tapped); English-only _capitalize removed."
       }
     ]
   },
@@ -1113,6 +1123,16 @@
         "at": "2026-12-25T13:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T13:20:00+07:00",
+        "event": "plan-revised",
+        "note": "Code check: NuChoiceCard supports description but Easy-Extreme pass none; the long difficulty*Description ARB strings are too long for a card. One short line per card from the real DifficultyModel via ARB placeholders. Report updated."
+      },
+      {
+        "at": "2026-12-25T18:00:00+07:00",
+        "event": "committed",
+        "note": "Commit b8e3cd3 on feature_batch_2026_12_25. Four optional description params on NuDifficultyScreen (portrait + landscape); copy checked against the generators (Easy number, Medium +/-, Hard x/div, Extreme mix). Seconds from config: Solo timeLimitPerTurn is 20 s on all four levels; the Combat host pick shows 60 s (CombatState.effectiveTimerDuration). Also folded in the Personal Pace copy fix ('Play {n} more rounds of {difficulty}...'). 4 keys x 10 locales. Tests 56/56; build gate passed. Open: long locales wrap to 2 lines in landscape tiles (no overflow)."
       }
     ]
   },
@@ -1160,7 +1180,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-07-friendly-connection-help.md",
     "feedback": "",
-    "inProgress": false,
+    "inProgress": true,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1268,6 +1288,11 @@
         "at": "2026-12-25T13:20:00+07:00",
         "event": "plan-revised",
         "note": "Top Score already has an empty state ('No scores yet'); warmed in place + optional 'Play a round' NuPrimaryButton on the Instant Start path. Your Progress: wording only. Combat lobby line moved to Friendly Connection Help (2026-12-25-07), which owns that area. Absorbs 2026-12-25-04 (Home 'Continue - <mode>' caption). Report updated."
+      },
+      {
+        "at": "2026-12-25T18:00:00+07:00",
+        "event": "committed",
+        "note": "Commit e331e73 on feature_batch_2026_12_25 (shared with 2026-12-25-04). Top Score empty state: warmer line + optional 'Play a round' NuPrimaryButton on the Instant Start path (MenuOption.instantStart). Your Progress wording only. Home: muted 'Continue - <mode>' caption under Instant Start on all three layouts, localized via Helper.getTitleFromDifficulty. 4 keys x 10 locales. Tests 77 pass / 1 known Home golden (root cause found: portrait Padding(40) from c90e6c08, golden last regenerated ad5ce88; not date-related). Build gate passed."
       }
     ]
   },

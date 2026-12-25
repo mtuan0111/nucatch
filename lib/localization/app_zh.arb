@@ -905,5 +905,11 @@
   "difficultyCardHard": "乘除法 · {seconds} 秒",
   "difficultyCardExtreme": "全部混合 · {seconds} 秒",
   "playARound": "来一局",
-  "continueWith": "继续 · {mode}"
+  "continueWith": "继续 · {mode}",
+  "connectionHelpPermissionMessage": "NuCatch 需要蓝牙权限才能找到附近的玩家。",
+  "connectionHelpCouldNotConnectMessage": "暂时没能连接。请确认蓝牙已打开，然后再试一次。",
+  "connectionHelpOpenSettings": "打开设置",
+  "connectionHelpTryAgain": "再试一次",
+  "connectionHelpPlayPassAndPlay": "改玩传递对战",
+  "combatHostWaitingHint": "请附近的朋友在手机上打开“对战 > 加入”。"
 }

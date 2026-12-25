@@ -1048,5 +1048,11 @@
   "difficultyCardHard": "Nhân và chia · {seconds} giây",
   "difficultyCardExtreme": "Kết hợp tất cả · {seconds} giây",
   "playARound": "Chơi một ván",
-  "continueWith": "Tiếp tục · {mode}"
+  "continueWith": "Tiếp tục · {mode}",
+  "connectionHelpPermissionMessage": "NuCatch cần quyền Bluetooth để tìm người chơi ở gần.",
+  "connectionHelpCouldNotConnectMessage": "Chưa kết nối được. Hãy kiểm tra Bluetooth đã bật chưa rồi thử lại.",
+  "connectionHelpOpenSettings": "Mở cài đặt",
+  "connectionHelpTryAgain": "Thử lại",
+  "connectionHelpPlayPassAndPlay": "Chơi Chuyền Tay Chơi thay thế",
+  "combatHostWaitingHint": "Rủ một người bạn ở gần mở Đối kháng > Tham gia trên điện thoại của họ."
 }

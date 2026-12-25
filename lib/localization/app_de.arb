@@ -905,5 +905,11 @@
   "difficultyCardHard": "Mal & geteilt · {seconds} s",
   "difficultyCardExtreme": "Alles gemischt · {seconds} s",
   "playARound": "Eine Runde spielen",
-  "continueWith": "Weiter · {mode}"
+  "continueWith": "Weiter · {mode}",
+  "connectionHelpPermissionMessage": "NuCatch braucht die Bluetooth-Berechtigung, um Spieler in der Nähe zu finden.",
+  "connectionHelpCouldNotConnectMessage": "Die Verbindung hat nicht geklappt. Prüfe, ob Bluetooth an ist, und versuche es dann noch einmal.",
+  "connectionHelpOpenSettings": "Einstellungen öffnen",
+  "connectionHelpTryAgain": "Noch einmal versuchen",
+  "connectionHelpPlayPassAndPlay": "Stattdessen Weitergeben & Spielen",
+  "combatHostWaitingHint": "Bitte jemanden in der Nähe, auf dem Handy Kampf > Beitreten zu öffnen."
 }

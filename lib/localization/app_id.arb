@@ -905,5 +905,11 @@
   "difficultyCardHard": "Kali & bagi · {seconds} dtk",
   "difficultyCardExtreme": "Campuran semuanya · {seconds} dtk",
   "playARound": "Main satu ronde",
-  "continueWith": "Lanjutkan · {mode}"
+  "continueWith": "Lanjutkan · {mode}",
+  "connectionHelpPermissionMessage": "NuCatch perlu izin Bluetooth untuk menemukan pemain di dekatmu.",
+  "connectionHelpCouldNotConnectMessage": "Belum bisa terhubung. Pastikan Bluetooth menyala, lalu coba lagi.",
+  "connectionHelpOpenSettings": "Buka Pengaturan",
+  "connectionHelpTryAgain": "Coba lagi",
+  "connectionHelpPlayPassAndPlay": "Main Oper & Main saja",
+  "combatHostWaitingHint": "Minta teman di dekatmu membuka Pertarungan > Gabung di ponselnya."
 }

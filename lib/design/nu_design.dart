@@ -38,6 +38,7 @@ export 'widgets/nu_best_track.dart';
 export 'widgets/nu_chip.dart';
 export 'widgets/nu_choice_card.dart';
 export 'widgets/nu_combo_burst.dart';
+export 'widgets/nu_connection_help_card.dart';
 export 'widgets/nu_emotion_burst.dart';
 export 'widgets/nu_emotion_burst_presets.dart';
 export 'widgets/nu_dialog.dart';

@@ -1358,4 +1358,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String continueWith(String mode) {
     return 'जारी रखें · $mode';
   }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'आस-पास के खिलाड़ियों को खोजने के लिए NuCatch को ब्लूटूथ अनुमति चाहिए।';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'कनेक्ट नहीं हो पाया। देखें कि ब्लूटूथ चालू है, फिर दोबारा कोशिश करें।';
+
+  @override
+  String get connectionHelpOpenSettings => 'सेटिंग्स खोलें';
+
+  @override
+  String get connectionHelpTryAgain => 'फिर से कोशिश करें';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'इसके बजाय पास एंड प्ले खेलें';
+
+  @override
+  String get combatHostWaitingHint =>
+      'पास के किसी दोस्त से कहें कि वह अपने फ़ोन पर कॉम्बैट > ज्वाइन खोले।';
 }

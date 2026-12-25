@@ -3,9 +3,8 @@ import 'package:skeleton_core/skeleton_core.dart';
 
 import 'package:nucatch/blocs/navs/combat/combat_nav_cubit.dart';
 import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
-import 'package:nucatch/blocs/objects/tutorial/tutorial_arc_progress.dart';
-import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/local_duel_entry.dart';
 import 'package:nucatch/helpers/tutorial_script.dart' show TutorialArc;
 
 /// Wires the Teal Glow redesign's [NuCombatModeScreen] to this app's real
@@ -46,22 +45,8 @@ class _NuCombatModeScreenWiredState extends State<NuCombatModeScreenWired> {
     // listeners above this page are already subscribed.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _maybeStartPractice(TutorialArc.combat);
+      maybeStartJustInTimePractice(context, TutorialArc.combat);
     });
-  }
-
-  /// Starts [arc]'s practice if it's due; true when it did.
-  bool _maybeStartPractice(TutorialArc arc) {
-    final tutorialCubit = context.read<TutorialCubit>();
-    if (!shouldStartJustInTimeArc(
-      arc: arc,
-      tutorial: tutorialCubit.state,
-      tour: context.read<TourBloc>().state,
-    )) {
-      return false;
-    }
-    tutorialCubit.startArc(arc);
-    return true;
   }
 
   @override
@@ -70,10 +55,7 @@ class _NuCombatModeScreenWiredState extends State<NuCombatModeScreenWired> {
       onBack: () => context.read<PlayerNavCubit>().showSelectPlayMode(),
       onCreateRoom: () => context.read<CombatNavCubit>().showHostRoom(),
       onJoinRoom: () => context.read<CombatNavCubit>().showJoinRoom(),
-      onLocalDuel: () {
-        if (_maybeStartPractice(TutorialArc.localDuel)) return;
-        context.read<CombatNavCubit>().showLocalDuel();
-      },
+      onLocalDuel: () => startLocalDuelOrPractice(context),
     );
   }
 }

@@ -1762,5 +1762,29 @@
         "example": "Medium Mode"
       }
     }
+  },
+  "connectionHelpPermissionMessage": "NuCatch needs Bluetooth permission to find nearby players.",
+  "@connectionHelpPermissionMessage": {
+    "description": "Combat Host/Join Room: calm help card shown in place of the waiting/discovery area when the Bluetooth permission was not granted"
+  },
+  "connectionHelpCouldNotConnectMessage": "We couldn't connect. Check that Bluetooth is on, then try again.",
+  "@connectionHelpCouldNotConnectMessage": {
+    "description": "Combat Host/Join Room: calm help card shown when Bluetooth setup, discovery, connecting or getting ready failed (also covers Bluetooth being off)"
+  },
+  "connectionHelpOpenSettings": "Open Settings",
+  "@connectionHelpOpenSettings": {
+    "description": "Combat Host/Join Room help card: primary button when the Bluetooth permission was permanently denied - opens the app system settings"
+  },
+  "connectionHelpTryAgain": "Try again",
+  "@connectionHelpTryAgain": {
+    "description": "Combat Host/Join Room help card: primary button - runs the Bluetooth setup again"
+  },
+  "connectionHelpPlayPassAndPlay": "Play Pass & Play instead",
+  "@connectionHelpPlayPassAndPlay": {
+    "description": "Combat Host/Join Room help card: quiet link that opens same-device Pass & Play instead of a Bluetooth match"
+  },
+  "combatHostWaitingHint": "Ask a friend to open Combat > Join on a phone nearby.",
+  "@combatHostWaitingHint": {
+    "description": "Combat Host Room: muted line under the room code while waiting for a guest - tells the player how a friend joins (Combat Mode screen, then Join Room)"
   }
 }

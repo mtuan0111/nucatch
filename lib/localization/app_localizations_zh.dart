@@ -1289,4 +1289,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String continueWith(String mode) {
     return '继续 · $mode';
   }
+
+  @override
+  String get connectionHelpPermissionMessage => 'NuCatch 需要蓝牙权限才能找到附近的玩家。';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage => '暂时没能连接。请确认蓝牙已打开，然后再试一次。';
+
+  @override
+  String get connectionHelpOpenSettings => '打开设置';
+
+  @override
+  String get connectionHelpTryAgain => '再试一次';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => '改玩传递对战';
+
+  @override
+  String get combatHostWaitingHint => '请附近的朋友在手机上打开“对战 > 加入”。';
 }
