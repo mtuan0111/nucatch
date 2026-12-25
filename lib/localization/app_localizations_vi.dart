@@ -1410,4 +1410,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get smallWinFirstCombo =>
       'Lần đầu đúng 5 câu liên tiếp. Nhịp tuyệt vời!';
+
+  @override
+  String get hintLampLabel => 'Hiện chữ số đầu tiên (nửa số điểm)';
+
+  @override
+  String get hintLampUsedLabel => 'Đã dùng gợi ý cho số này';
 }

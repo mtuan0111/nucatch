@@ -919,5 +919,7 @@
   "smallWinFirstHard": "Première manche en Difficile. Audacieux !",
   "smallWinFirstExtreme": "Première manche en Extrême. Impressionnant !",
   "smallWinFirstSprint": "Premier Sprint terminé. Quelle vitesse !",
-  "smallWinFirstCombo": "Première série de 5 d'affilée. Super rythme !"
+  "smallWinFirstCombo": "Première série de 5 d'affilée. Super rythme !",
+  "hintLampLabel": "Afficher le premier chiffre (moitié des points)",
+  "hintLampUsedLabel": "Indice utilisé pour ce nombre"
 }

@@ -119,6 +119,8 @@ class CombatState extends TurnState {
     super.paceAnswers,
     super.paceDigits,
     super.paceComparison,
+    // Hint Lamp (TurnState, Solo only — Combat never sets it).
+    super.hintUsed,
   });
 
   @override
@@ -194,6 +196,9 @@ class CombatState extends TurnState {
     int? paceAnswers,
     int? paceDigits,
     PaceComparison? paceComparison,
+    // Hint Lamp: inherited from TurnState's copyWith; Combat never sets it,
+    // only carries it through.
+    bool? hintUsed,
   }) {
     return CombatState(
       // Combat-specific
@@ -264,8 +269,17 @@ class CombatState extends TurnState {
       paceAnswers: paceAnswers ?? this.paceAnswers,
       paceDigits: paceDigits ?? this.paceDigits,
       paceComparison: paceComparison ?? this.paceComparison,
+      hintUsed: hintUsed ?? this.hintUsed,
     );
   }
+
+  /// Hint Lamp is Solo only: Combat never shows or accepts it, whatever
+  /// its difficulty.
+  @override
+  bool get hintLampAvailable => false;
+
+  @override
+  bool get canUseHint => false;
 
   // Combat-specific computed properties
 

@@ -919,5 +919,7 @@
   "smallWinFirstHard": "Erste Runde auf Schwer. Mutig!",
   "smallWinFirstExtreme": "Erste Runde auf Extrem. Beeindruckend!",
   "smallWinFirstSprint": "Erster Sprint geschafft. Flinke Finger!",
-  "smallWinFirstCombo": "Zum ersten Mal 5 in Folge. Toller Rhythmus!"
+  "smallWinFirstCombo": "Zum ersten Mal 5 in Folge. Toller Rhythmus!",
+  "hintLampLabel": "Erste Ziffer zeigen (halbe Punkte)",
+  "hintLampUsedLabel": "Hinweis für diese Zahl genutzt"
 }

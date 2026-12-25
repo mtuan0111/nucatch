@@ -1404,4 +1404,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get smallWinFirstCombo => 'पहली बार लगातार 5। बढ़िया लय!';
+
+  @override
+  String get hintLampLabel => 'पहला अंक दिखाएँ (आधे पॉइंट)';
+
+  @override
+  String get hintLampUsedLabel => 'इस संख्या के लिए संकेत इस्तेमाल हो गया';
 }

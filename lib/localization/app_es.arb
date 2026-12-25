@@ -919,5 +919,7 @@
   "smallWinFirstHard": "Primera ronda en Difícil. ¡Qué valor!",
   "smallWinFirstExtreme": "Primera ronda en Extremo. ¡Impresionante!",
   "smallWinFirstSprint": "Primer Sprint terminado. ¡Qué rapidez!",
-  "smallWinFirstCombo": "Primera vez con 5 seguidas. ¡Gran ritmo!"
+  "smallWinFirstCombo": "Primera vez con 5 seguidas. ¡Gran ritmo!",
+  "hintLampLabel": "Mostrar la primera cifra (mitad de puntos)",
+  "hintLampUsedLabel": "Pista usada en este número"
 }

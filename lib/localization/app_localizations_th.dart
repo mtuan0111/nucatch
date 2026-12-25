@@ -1388,4 +1388,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get smallWinFirstCombo => 'ถูกติดกัน 5 ข้อเป็นครั้งแรก จังหวะดีมาก!';
+
+  @override
+  String get hintLampLabel => 'แสดงตัวเลขหลักแรก (ได้คะแนนครึ่งเดียว)';
+
+  @override
+  String get hintLampUsedLabel => 'ใช้คำใบ้กับตัวเลขนี้แล้ว';
 }

@@ -358,6 +358,14 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                   // at a clean 0 right at timeout) so they drain in sync
                   // rather than tracking two different progress concepts.
                   final countdownProgress = turnState.tapTimerPercent / 100;
+                  // Hint Lamp (idea 2026-12-25-03): Easy/Medium Regular
+                  // only, never while any tutorial practice is on screen
+                  // (the bloc's `isTutorial` lags the cubit by one seed).
+                  final tutorialActive =
+                      context.select((TutorialCubit c) => c.state.isActive);
+                  final showHintLamp =
+                      turnState.hintLampAvailable && !tutorialActive;
+                  final t = AppLocalizations.of(context)!;
 
                   return Stack(
                     children: [
@@ -395,6 +403,12 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                           isTutorial: turnState.isTutorial,
                         ),
                         newBestToken: _newBestToken,
+                        showHintLamp: showHintLamp,
+                        hintLampEnabled: turnState.canUseHint,
+                        onHintLamp: () => turnBloc.add(HintLampUsed()),
+                        hintLampSemanticLabel: turnState.hintUsed
+                            ? t.hintLampUsedLabel
+                            : t.hintLampLabel,
                         onDigit: (d) =>
                             turnBloc.add(Tap(keyValue: _digitToKey[d]!)),
                         onShuffle: shuffleEnabled

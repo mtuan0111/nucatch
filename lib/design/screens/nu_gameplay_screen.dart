@@ -14,6 +14,7 @@ import '../widgets/nu_emotion_burst_presets.dart';
 import '../widgets/nu_dialog.dart';
 import '../widgets/nu_equation_choices.dart';
 import '../widgets/nu_hud.dart';
+import '../widgets/nu_icon_button.dart';
 import '../widgets/nu_keypad.dart';
 import '../widgets/nu_level_up_beat.dart';
 import '../widgets/nu_new_best_beat.dart';
@@ -126,6 +127,19 @@ class NuGameplayScreen extends StatefulWidget {
   /// "New best" to screen readers. 0 never plays.
   final int newBestToken;
 
+  /// Hint Lamp (idea 2026-12-25-03) — one small lightbulb [NuIconButton]
+  /// at the end of the HUD row (Regular only; ignored when
+  /// [isPickRightMode]). `false` (the default) keeps today's HUD exactly,
+  /// with no reserved slot. [hintLampEnabled] `false` (or a null
+  /// [onHintLamp]) shows it in the button's own disabled styling.
+  final bool showHintLamp;
+  final bool hintLampEnabled;
+  final VoidCallback? onHintLamp;
+
+  /// Screen-reader label of the lamp; defaults to the localized
+  /// `hintLampLabel` (the adapter passes `hintLampUsedLabel` once used).
+  final String? hintLampSemanticLabel;
+
   /// Forwarded to [NuKeypad.onDigit]/`onFn` as-is — `null` renders a
   /// visually disabled key (matches [NuKeypad]'s own convention). The pause
   /// key is always enabled (it only ever opens the local pause dialog).
@@ -191,6 +205,10 @@ class NuGameplayScreen extends StatefulWidget {
     this.levelUpLevel = 1,
     this.bestChase,
     this.newBestToken = 0,
+    this.showHintLamp = false,
+    this.hintLampEnabled = true,
+    this.onHintLamp,
+    this.hintLampSemanticLabel,
     this.onDigit,
     this.onShuffle,
     this.onPause,
@@ -546,6 +564,39 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     );
   }
 
+  /// Regular mode's HUD row: the [_hud] as today, plus the Hint Lamp at the
+  /// end of the same row when [NuGameplayScreen.showHintLamp] (no new row,
+  /// nowhere near the keypad). With a capped HUD the cap grows by exactly
+  /// the lamp's slot, so the HUD keeps today's width and the lamp sits
+  /// right beside it instead of at the far screen edge.
+  Widget _regularHudRow(
+      BuildContext context, AppLocalizations t, NuLayout layout) {
+    final maxWidth = _hudMaxFor(context, layout);
+    if (!widget.showHintLamp) return _hud(context, t, maxWidth);
+    final sizes = NuSizes.resolve(context);
+    const gap = 8.0; // --nu-space-2
+    final row = Row(
+      children: [
+        Expanded(child: _hud(context, t, null)),
+        const SizedBox(width: gap),
+        NuIconButton(
+          icon: Icons.lightbulb_outline,
+          small: true,
+          semanticLabel: widget.hintLampSemanticLabel ?? t.hintLampLabel,
+          onPressed: widget.hintLampEnabled ? widget.onHintLamp : null,
+        ),
+      ],
+    );
+    if (maxWidth == null) return row;
+    return Center(
+      child: ConstrainedBox(
+        constraints:
+            BoxConstraints(maxWidth: maxWidth + gap + sizes.iconButton),
+        child: row,
+      ),
+    );
+  }
+
   /// Regular-mode ring slot (portrait and both landscape layouts): the
   /// ring + cue block, plus a sibling [NuComboBurst] layer centred and scaled
   /// exactly like it (same `FittedBox(scaleDown)` over a `ringSize` box).
@@ -772,7 +823,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _hud(context, t, _hudMaxFor(context, layout)),
+        _regularHudRow(context, t, layout),
         // `FittedBox` (inside the slot) so the ring gives way (rather than
         // overflowing) on a short phone now that the keypad uses the refs'
         // larger keys.
@@ -797,7 +848,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _hud(context, t, _hudMaxFor(context, layout)),
+        _regularHudRow(context, t, layout),
         Expanded(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

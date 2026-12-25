@@ -120,6 +120,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     on<Renew>(_onRenew);
     on<PickRightButtonTap>(_onPickRightButtonTap);
     on<SeedTutorialTurn>(_onSeedTutorialTurn);
+    on<HintLampUsed>(_onHintLampUsed);
   }
 
   @override
@@ -398,21 +399,36 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     // When correct Checking is finish the turn or not
     if (state.isFinishTarget) {
       _stopTapTimer();
-      _recordPaceAnswer(emitter, digits: state.expect!.length);
-
-      // Momentum Combo Meter: bump the streak BEFORE awarding points so the
-      // multiplier read inside `_onAddPoint` reflects this correct answer.
-      // `bestCombo` only ever climbs (never reset by wrong/shuffle/timeout).
-      final newCombo = state.comboCount + 1;
-      // Combo Word Bursts: a milestone streak swaps the default tap for a
-      // tier-scaled pattern (plain `VibrateShort()` otherwise).
-      _vibrateCorrectAnswer(newCombo);
-      emitter(
-        state.copyWith(
-          comboCount: newCombo,
-          bestCombo: newCombo > state.bestCombo ? newCombo : state.bestCombo,
-        ),
+      // Hint Lamp: a hinted answer is never counted towards Personal Pace,
+      // and neither grows nor breaks the combo (half points in
+      // `_onAddPoint`, which still sees `hintUsed` — only `SetLevel` resets
+      // it).
+      final hinted = state.hintUsed;
+      _recordPaceAnswer(
+        emitter,
+        digits: state.expect!.length,
+        countsTowardPace: !hinted,
       );
+
+      if (hinted) {
+        // The plain correct-answer tap, never a combo milestone pattern.
+        _vibrationBloc.add(VibrateShort());
+      } else {
+        // Momentum Combo Meter: bump the streak BEFORE awarding points so
+        // the multiplier read inside `_onAddPoint` reflects this correct
+        // answer. `bestCombo` only ever climbs (never reset by
+        // wrong/shuffle/timeout).
+        final newCombo = state.comboCount + 1;
+        // Combo Word Bursts: a milestone streak swaps the default tap for a
+        // tier-scaled pattern (plain `VibrateShort()` otherwise).
+        _vibrateCorrectAnswer(newCombo);
+        emitter(
+          state.copyWith(
+            comboCount: newCombo,
+            bestCombo: newCombo > state.bestCombo ? newCombo : state.bestCombo,
+          ),
+        );
+      }
 
       await _onAddPoint(AddPoint(), emitter);
       emitter(
@@ -496,6 +512,8 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
         expect: "",
         // Kind Miss: the next expression starts with a clean answer line.
         clearMiss: true,
+        // Hint Lamp: re-enabled for the next expression.
+        hintUsed: false,
       ),
     );
 
@@ -570,10 +588,15 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     // Right's correct branch), so `state.comboMultiplier` already reflects
     // this answer's streak. Points stay integer — round the scaled value.
     // Sprint's score is the number of correct answers: no combo multiplier.
-    final award = state.isSprint
+    final normalAward = state.isSprint
         ? 1
         : (state.difficultyModel!.pointEachTurn * state.comboMultiplier)
             .round();
+    // Hint Lamp: a hinted answer scores half (integer, at least 1). The
+    // combo was left unchanged for it, so the multiplier is the streak's.
+    final award = state.hintUsed
+        ? (normalAward ~/ 2 < 1 ? 1 : normalAward ~/ 2)
+        : normalAward;
     emitter(
       state.copyWith(
         point: state.point + award,
@@ -1507,6 +1530,28 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     _sprintTimer?.cancel();
     emitter(
       const TurnState(),
+    );
+  }
+
+  /// Hint Lamp (idea 2026-12-25-03): fills in the first digit as if it had
+  /// been typed correctly. A no-op unless [TurnState.canUseHint]. Leaves
+  /// the tap timer, the combo and the pace clock alone — the cost (half
+  /// points, no pace count, no combo growth) is applied when the answer
+  /// finishes in [_onTap]/[_onAddPoint]. A "keep going" note gives way to
+  /// the digit, exactly as a typed one does.
+  void _onHintLampUsed(
+    HintLampUsed event,
+    Emitter<TurnState> emitter,
+  ) {
+    if (isClosed || !state.canUseHint) return;
+
+    _audioBloc.add(PlayTapAudio());
+    emitter(
+      state.copyWith(
+        typing: state.expect!.substring(0, 1),
+        hintUsed: true,
+        clearMiss: state.lastMiss == TurnMiss.wrongDigit,
+      ),
     );
   }
 

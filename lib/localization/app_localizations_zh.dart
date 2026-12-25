@@ -1331,4 +1331,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get smallWinFirstCombo => '首次连对5题，节奏真棒！';
+
+  @override
+  String get hintLampLabel => '显示第一位数字（得分减半）';
+
+  @override
+  String get hintLampUsedLabel => '本题已使用提示';
 }

@@ -1062,5 +1062,7 @@
   "smallWinFirstHard": "Lượt Khó đầu tiên. Thật táo bạo!",
   "smallWinFirstExtreme": "Lượt Cực kỳ khó đầu tiên. Ấn tượng!",
   "smallWinFirstSprint": "Xong lượt Chạy nước rút đầu tiên. Tay nhanh thật!",
-  "smallWinFirstCombo": "Lần đầu đúng 5 câu liên tiếp. Nhịp tuyệt vời!"
+  "smallWinFirstCombo": "Lần đầu đúng 5 câu liên tiếp. Nhịp tuyệt vời!",
+  "hintLampLabel": "Hiện chữ số đầu tiên (nửa số điểm)",
+  "hintLampUsedLabel": "Đã dùng gợi ý cho số này"
 }

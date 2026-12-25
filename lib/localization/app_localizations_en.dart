@@ -1401,4 +1401,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smallWinFirstCombo => 'First 5 in a row. Great rhythm!';
+
+  @override
+  String get hintLampLabel => 'Show the first digit (half points)';
+
+  @override
+  String get hintLampUsedLabel => 'Hint used for this number';
 }

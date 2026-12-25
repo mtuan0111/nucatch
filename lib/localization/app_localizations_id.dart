@@ -1410,4 +1410,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get smallWinFirstCombo =>
       'Pertama kali 5 berturut-turut. Ritme yang hebat!';
+
+  @override
+  String get hintLampLabel => 'Tampilkan digit pertama (setengah poin)';
+
+  @override
+  String get hintLampUsedLabel => 'Petunjuk sudah dipakai untuk angka ini';
 }

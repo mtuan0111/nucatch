@@ -1041,7 +1041,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-03-hint-lamp.md",
     "feedback": "",
-    "inProgress": false,
+    "inProgress": true,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1061,6 +1061,11 @@
         "at": "2026-12-25T13:20:00+07:00",
         "event": "plan-revised",
         "note": "Open questions decided: Regular Easy/Medium only; usable once per expression, only before any digit is typed and only for 2+ digit answers; hinted answer scores half (min 1); combo neither grows nor breaks; no timer change; excluded from Personal Pace. Small NuIconButton in place on the existing answer/HUD row. Report updated."
+      },
+      {
+        "at": "2026-12-25T22:05:00+07:00",
+        "event": "dispatch-started",
+        "note": "Batch order: after Small Wins (ed6cbc7). inProgress lock moved here before handing the report to project-manager."
       }
     ]
   },
@@ -1319,7 +1324,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-11-small-wins.md",
     "feedback": "",
-    "inProgress": true,
+    "inProgress": false,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1339,6 +1344,11 @@
         "at": "2026-12-25T21:05:00+07:00",
         "event": "dispatch-started",
         "note": "Batch order: after Breather Nudge (459770b). inProgress lock moved here before handing the report to project-manager. Plan per the report's Review revision: 6 firsts, at most one NuToast on Solo Game Over, skipped on NEW BEST or when Breather shows (_showBreather), veterans seeded from local records."
+      },
+      {
+        "at": "2026-12-25T22:00:00+07:00",
+        "event": "committed",
+        "note": "Commit ed6cbc7 on feature_batch_2026_12_25. lib/helpers/small_wins.dart: 6 firsts (first run, Medium, Hard, Extreme, Sprint, 5+ combo) as small_win_<name> prefs flags; a first is only marked when its toast actually shows (skipped ones come back on the next qualifying Game Over). One NuToast on Solo Game Over after the enter animation; skipped on tutorial, NEW BEST and Breather (_showBreather). One-time veteran seeding in TurnBloc._onEnd from RunHistory, sprint best and pace history (combo never seeded), plus silent marking from loaded records for iOS veterans. PreferencesKey.SPRINT_BEST added (same key string). 6 keys x 10 locales. QA 114/114 across 11 files; debug APK + iOS no-codesign pass. Follow-ups: first-run toast may affect integration flows that tap right after Game Over; veterans may see 'First 5 in a row' once."
       }
     ]
   }

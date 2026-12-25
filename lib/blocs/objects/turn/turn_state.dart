@@ -125,6 +125,13 @@ class TurnState {
   /// answers).
   final PaceComparison? paceComparison;
 
+  /// Hint Lamp (idea 2026-12-25-03) — true once the lamp filled in the
+  /// current expression's first digit. Reset by `TurnBloc` whenever the next
+  /// expression starts (`SetLevel`) or a fresh state is emitted. A hinted
+  /// answer scores half its points (min 1), leaves the combo unchanged and
+  /// is never counted towards Personal Pace.
+  final bool hintUsed;
+
   const TurnState({
     this.level = 0,
     this.timesCorrect = 0,
@@ -165,6 +172,7 @@ class TurnState {
     this.paceAnswers = 0,
     this.paceDigits = 0,
     this.paceComparison,
+    this.hintUsed = false,
   });
 
   TurnState copyWith({
@@ -207,6 +215,7 @@ class TurnState {
     int? paceAnswers,
     int? paceDigits,
     PaceComparison? paceComparison,
+    bool? hintUsed,
 
     /// Resets [lastMiss]/[missAnswer]/[missWasClose] (keeps [missSeq]).
     bool clearMiss = false,
@@ -253,6 +262,7 @@ class TurnState {
       paceAnswers: paceAnswers ?? this.paceAnswers,
       paceDigits: paceDigits ?? this.paceDigits,
       paceComparison: paceComparison ?? this.paceComparison,
+      hintUsed: hintUsed ?? this.hintUsed,
     );
   }
 
@@ -294,6 +304,34 @@ class TurnState {
   ComboWordTier? get comboWordTier => comboWordTierFor(comboCount);
 
   int get currentTypingIndex => typing.length;
+
+  /// Hint Lamp (idea 2026-12-25-03) — whether the lamp is part of this
+  /// game at all: Regular Solo on Easy or Medium, outside the in-game
+  /// tutorial. Hard, Extreme, Sprint and Pick Right each carry their own
+  /// [Difficulty], so they are excluded here. When false the lamp is hidden.
+  bool get hintLampAvailable {
+    final difficulty = difficultyModel?.difficulty;
+    return !isTutorial &&
+        (difficulty == Difficulty.easy || difficulty == Difficulty.medium);
+  }
+
+  /// Hint Lamp — whether a tap would fill in the first digit right now:
+  /// [hintLampAvailable], input open (`playing`, unpaused, not loading),
+  /// not used on this expression yet, nothing typed, a 2+ digit answer and
+  /// not inside a lost turn's answer beat. Shown disabled when
+  /// [hintLampAvailable] but this is false.
+  bool get canUseHint {
+    final answer = expect ?? '';
+    return hintLampAvailable &&
+        status == TurnStatus.playing &&
+        !isTimerPaused &&
+        !isLoading &&
+        !hintUsed &&
+        typing.isEmpty &&
+        answer.length >= 2 &&
+        lastMiss != TurnMiss.turnLost;
+  }
+
   bool get isFinishTarget => (expect?.isNotEmpty ?? false) && expect == typing;
 
   int get getTimeShowTarget => 1000 + level * diffShowLevelMilisecond;

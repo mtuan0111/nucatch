@@ -919,5 +919,7 @@
   "smallWinFirstHard": "รอบยากครั้งแรก กล้ามาก!",
   "smallWinFirstExtreme": "รอบสุดโหดครั้งแรก น่าประทับใจ!",
   "smallWinFirstSprint": "จบสปรินต์ครั้งแรก มือไวมาก!",
-  "smallWinFirstCombo": "ถูกติดกัน 5 ข้อเป็นครั้งแรก จังหวะดีมาก!"
+  "smallWinFirstCombo": "ถูกติดกัน 5 ข้อเป็นครั้งแรก จังหวะดีมาก!",
+  "hintLampLabel": "แสดงตัวเลขหลักแรก (ได้คะแนนครึ่งเดียว)",
+  "hintLampUsedLabel": "ใช้คำใบ้กับตัวเลขนี้แล้ว"
 }

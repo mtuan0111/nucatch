@@ -2491,6 +2491,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'First 5 in a row. Great rhythm!'**
   String get smallWinFirstCombo;
+
+  /// Hint Lamp: screen-reader label of the lightbulb button on the Easy/Medium Regular gameplay HUD; one tap fills in the first digit and the answer scores half its points
+  ///
+  /// In en, this message translates to:
+  /// **'Show the first digit (half points)'**
+  String get hintLampLabel;
+
+  /// Hint Lamp: screen-reader label of the dimmed lightbulb button after the hint was used on the current number (re-enables on the next number)
+  ///
+  /// In en, this message translates to:
+  /// **'Hint used for this number'**
+  String get hintLampUsedLabel;
 }
 
 class _AppLocalizationsDelegate

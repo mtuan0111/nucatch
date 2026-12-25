@@ -1818,5 +1818,13 @@
   "smallWinFirstCombo": "First 5 in a row. Great rhythm!",
   "@smallWinFirstCombo": {
     "description": "Small Wins: one-time toast on Solo Game Over after the player's first run with 5 correct answers in a row"
+  },
+  "hintLampLabel": "Show the first digit (half points)",
+  "@hintLampLabel": {
+    "description": "Hint Lamp: screen-reader label of the lightbulb button on the Easy/Medium Regular gameplay HUD; one tap fills in the first digit and the answer scores half its points"
+  },
+  "hintLampUsedLabel": "Hint used for this number",
+  "@hintLampUsedLabel": {
+    "description": "Hint Lamp: screen-reader label of the dimmed lightbulb button after the hint was used on the current number (re-enables on the next number)"
   }
 }

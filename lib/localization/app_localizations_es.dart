@@ -1413,4 +1413,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get smallWinFirstCombo => 'Primera vez con 5 seguidas. ¡Gran ritmo!';
+
+  @override
+  String get hintLampLabel => 'Mostrar la primera cifra (mitad de puntos)';
+
+  @override
+  String get hintLampUsedLabel => 'Pista usada en este número';
 }

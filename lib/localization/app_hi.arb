@@ -919,5 +919,7 @@
   "smallWinFirstHard": "कठिन का पहला राउंड। हिम्मत वाला कदम!",
   "smallWinFirstExtreme": "अत्यधिक का पहला राउंड। कमाल है!",
   "smallWinFirstSprint": "पहला स्प्रिंट पूरा। तेज़ हाथ!",
-  "smallWinFirstCombo": "पहली बार लगातार 5। बढ़िया लय!"
+  "smallWinFirstCombo": "पहली बार लगातार 5। बढ़िया लय!",
+  "hintLampLabel": "पहला अंक दिखाएँ (आधे पॉइंट)",
+  "hintLampUsedLabel": "इस संख्या के लिए संकेत इस्तेमाल हो गया"
 }

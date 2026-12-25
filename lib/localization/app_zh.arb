@@ -919,5 +919,7 @@
   "smallWinFirstHard": "首次完成困难模式，好大胆！",
   "smallWinFirstExtreme": "首次完成极限模式，太厉害了！",
   "smallWinFirstSprint": "首次完成冲刺，手真快！",
-  "smallWinFirstCombo": "首次连对5题，节奏真棒！"
+  "smallWinFirstCombo": "首次连对5题，节奏真棒！",
+  "hintLampLabel": "显示第一位数字（得分减半）",
+  "hintLampUsedLabel": "本题已使用提示"
 }

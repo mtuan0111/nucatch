@@ -1417,4 +1417,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get smallWinFirstCombo =>
       'Zum ersten Mal 5 in Folge. Toller Rhythmus!';
+
+  @override
+  String get hintLampLabel => 'Erste Ziffer zeigen (halbe Punkte)';
+
+  @override
+  String get hintLampUsedLabel => 'Hinweis für diese Zahl genutzt';
 }

@@ -1415,4 +1415,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get smallWinFirstCombo =>
       'Première série de 5 d\'affilée. Super rythme !';
+
+  @override
+  String get hintLampLabel => 'Afficher le premier chiffre (moitié des points)';
+
+  @override
+  String get hintLampUsedLabel => 'Indice utilisé pour ce nombre';
 }

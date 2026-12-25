@@ -1348,4 +1348,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get smallWinFirstCombo => '初めての5連続正解。いいリズム！';
+
+  @override
+  String get hintLampLabel => '最初の数字を表示（得点は半分）';
+
+  @override
+  String get hintLampUsedLabel => 'この数字のヒントは使用済み';
 }

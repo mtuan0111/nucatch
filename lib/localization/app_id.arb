@@ -919,5 +919,7 @@
   "smallWinFirstHard": "Ronde Sulit pertama. Berani sekali!",
   "smallWinFirstExtreme": "Ronde Ekstrem pertama. Mengesankan!",
   "smallWinFirstSprint": "Sprint pertama selesai. Tangan yang cepat!",
-  "smallWinFirstCombo": "Pertama kali 5 berturut-turut. Ritme yang hebat!"
+  "smallWinFirstCombo": "Pertama kali 5 berturut-turut. Ritme yang hebat!",
+  "hintLampLabel": "Tampilkan digit pertama (setengah poin)",
+  "hintLampUsedLabel": "Petunjuk sudah dipakai untuk angka ini"
 }
