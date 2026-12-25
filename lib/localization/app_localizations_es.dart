@@ -108,7 +108,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pickRightDesc => 'Elige la respuesta correcta';
 
   @override
-  String get noScoresYet => 'Aún no hay puntuaciones';
+  String get noScoresYet =>
+      'Aún no hay puntuaciones: tu primera partida aparecerá aquí.';
 
   @override
   String get lastPlayedLabel => 'Última partida';
@@ -1211,7 +1212,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'Juega $count partidas en $mode para ver tu tendencia.';
+    return 'Juega $count partidas en $mode y tu tendencia aparecerá aquí.';
   }
 
   @override
@@ -1355,5 +1356,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String difficultyCardExtreme(int seconds) {
     return 'Un poco de todo · $seconds s';
+  }
+
+  @override
+  String get playARound => 'Jugar una partida';
+
+  @override
+  String continueWith(String mode) {
+    return 'Continuar · $mode';
   }
 }

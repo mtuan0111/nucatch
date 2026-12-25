@@ -107,7 +107,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pickRightDesc => 'เลือกคำตอบที่ถูกต้อง';
 
   @override
-  String get noScoresYet => 'ยังไม่มีคะแนน';
+  String get noScoresYet => 'ยังไม่มีคะแนน — รอบแรกของคุณจะแสดงที่นี่';
 
   @override
   String get lastPlayedLabel => 'เล่นล่าสุด';
@@ -1189,7 +1189,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'เล่น $mode ให้ครบ $count เกมเพื่อดูแนวโน้มของคุณ';
+    return 'เล่น $mode ให้ครบ $count รอบ แล้วแนวโน้มของคุณจะแสดงที่นี่';
   }
 
   @override
@@ -1333,5 +1333,13 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String difficultyCardExtreme(int seconds) {
     return 'รวมทุกแบบ · $seconds วิ';
+  }
+
+  @override
+  String get playARound => 'เล่นหนึ่งรอบ';
+
+  @override
+  String continueWith(String mode) {
+    return 'เล่นต่อ · $mode';
   }
 }

@@ -309,7 +309,7 @@ abstract class AppLocalizations {
   /// Top score screen: empty state when there are no recorded turns
   ///
   /// In en, this message translates to:
-  /// **'No scores yet'**
+  /// **'No scores yet — your first round will show up here.'**
   String get noScoresYet;
 
   /// Badge shown on the difficulty the player used most recently (smart default)
@@ -2183,7 +2183,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressNeedRuns.
   ///
   /// In en, this message translates to:
-  /// **'Play {count} games at {mode} to see your trend.'**
+  /// **'Play {count} rounds at {mode} and your trend will show up here.'**
   String progressNeedRuns(String count, String mode);
 
   /// No description provided for @progressAverage.
@@ -2395,6 +2395,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A mix of everything · {seconds}s'**
   String difficultyCardExtreme(int seconds);
+
+  /// Top score screen: button on the empty leaderboard state - starts a round the same way as Home's Instant Start (saved difficulty, or Easy on first launch)
+  ///
+  /// In en, this message translates to:
+  /// **'Play a round'**
+  String get playARound;
+
+  /// Home: muted caption under the Instant Start button naming the mode Instant Start will play (the player's saved choice). Hidden on first launch.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · {mode}'**
+  String continueWith(String mode);
 }
 
 class _AppLocalizationsDelegate

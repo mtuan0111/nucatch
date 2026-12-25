@@ -6,6 +6,7 @@ import '../theme/nu_theme.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_glass_panel.dart';
 import '../widgets/nu_leader_row.dart';
+import '../widgets/nu_primary_button.dart';
 import '../widgets/nu_screen_header.dart';
 import '../widgets/nu_tabs.dart';
 import '../widgets/nu_text.dart';
@@ -75,6 +76,11 @@ class NuTopScoreScreen extends StatelessWidget {
   /// shows nothing.
   final Widget? progress;
 
+  /// "Play a round" on the empty-list state (no error, not loading, zero
+  /// [entries]) — the host wires it to the same path as Home's Instant
+  /// Start. Null keeps the text-only empty state.
+  final VoidCallback? onPlayRound;
+
   const NuTopScoreScreen({
     super.key,
     this.onBack,
@@ -87,6 +93,7 @@ class NuTopScoreScreen extends StatelessWidget {
     this.errorMessage,
     this.onRowTap,
     this.progress,
+    this.onPlayRound,
   });
 
   @override
@@ -197,7 +204,11 @@ class NuTopScoreScreen extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
     if (entries.isEmpty) {
-      return _StateMessage(message: t.noScoresYet);
+      return _StateMessage(
+        message: t.noScoresYet,
+        actionLabel: onPlayRound == null ? null : t.playARound,
+        onAction: onPlayRound,
+      );
     }
 
     final rows = <Widget>[
@@ -245,15 +256,68 @@ class NuTopScoreScreen extends StatelessWidget {
   }
 }
 
+/// Same cap as [NuDialog]'s card — keeps the message and its button one
+/// shared width (rule R15) instead of the button stretching across a wide
+/// landscape list area.
+const double _stateMessageMaxWidth = 420;
+
 class _StateMessage extends StatelessWidget {
   final String message;
-  const _StateMessage({required this.message});
+
+  /// Optional single action under [message]; both null shows text only.
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  const _StateMessage({
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: NuGlassPanel(
-        child: NuText(message, variant: NuTextVariant.caption, muted: true),
+    final label = actionLabel;
+    if (label == null) {
+      return Center(
+        child: NuGlassPanel(
+          child: NuText(message, variant: NuTextVariant.caption, muted: true),
+        ),
+      );
+    }
+    // Scrollable so the text + button never overflow a short list area
+    // (compact landscape), while still centred when there is room.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: _stateMessageMaxWidth),
+              child: NuGlassPanel(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    NuText(
+                      message,
+                      variant: NuTextVariant.caption,
+                      muted: true,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12), // --nu-space-3
+                    NuPrimaryButton(
+                      label: label,
+                      icon: Icons.play_arrow,
+                      size: NuButtonSize.compact,
+                      onPressed: onAction,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

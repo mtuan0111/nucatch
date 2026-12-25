@@ -28,12 +28,13 @@ Widget _wrap(Widget child, {Locale locale = const Locale('en')}) {
 // Not pumpAndSettle: Instant Start pulses forever, so settling never
 // completes. A couple of fixed pumps are enough to lay out + animate in,
 // and (empirically) enough for AppLocalizations' delegate to resolve.
-Future<void> _pumpAtSize(WidgetTester tester, Size size, Widget child) async {
+Future<void> _pumpAtSize(WidgetTester tester, Size size, Widget child,
+    {Locale locale = const Locale('en')}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(_wrap(child));
+  await tester.pumpWidget(_wrap(child, locale: locale));
   await tester.pump();
   await tester.pump();
 }
@@ -164,6 +165,94 @@ void main() {
     expect(find.text('Chào mừng!'), findsOneWidget);
     expect(find.text('BẮT ĐẦU NHANH'), findsOneWidget);
     expect(find.text('Phiên bản: 2.8.13'), findsOneWidget);
+  });
+
+  // Continue caption (ideas 2026-12-25-04 / -10): one muted line under
+  // Instant Start naming the saved mode; nothing on first launch.
+  group('continue caption', () {
+    const layouts = {
+      'portrait': Size(390, 844),
+      'landWide': Size(1280, 800),
+      'landCompact': Size(844, 390),
+    };
+    const instantKey = ValueKey('instantStart');
+
+    for (final layout in layouts.entries) {
+      testWidgets('${layout.key}: shown under Instant Start with a saved mode',
+          (tester) async {
+        await _pumpAtSize(
+          tester,
+          layout.value,
+          const NuHomeScreen(
+            continueMode: 'Medium Mode',
+            instantStartKey: instantKey,
+          ),
+        );
+        final caption = find.text('Continue · Medium Mode');
+        expect(caption, findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // Directly under the button, horizontally centred on it.
+        final button = tester.getRect(find.byKey(instantKey));
+        final text = tester.getRect(caption);
+        expect(text.top, greaterThanOrEqualTo(button.bottom));
+        expect(text.top - button.bottom, lessThan(24));
+        expect((text.center.dx - button.center.dx).abs(), lessThan(1));
+
+        // The tour spotlight key still wraps the button alone.
+        expect(
+          find.descendant(of: find.byKey(instantKey), matching: caption),
+          findsNothing,
+        );
+        // Muted caption style from NuTheme.
+        final theme = Theme.of(tester.element(caption)).extension<NuTheme>()!;
+        final style = tester.widget<Text>(caption).style!;
+        expect(style.color, theme.muted);
+        expect(style.fontSize, theme.caption.fontSize);
+      });
+
+      testWidgets('${layout.key}: no caption without a saved mode',
+          (tester) async {
+        await _pumpAtSize(tester, layout.value, const NuHomeScreen());
+        expect(find.textContaining('Continue'), findsNothing);
+      });
+    }
+
+    testWidgets('localized: German and Vietnamese', (tester) async {
+      await _pumpAtSize(
+        tester,
+        const Size(390, 844),
+        const NuHomeScreen(continueMode: 'Mittel'),
+        locale: const Locale('de'),
+      );
+      expect(find.text('Weiter · Mittel'), findsOneWidget);
+
+      await _pumpAtSize(
+        tester,
+        const Size(390, 844),
+        const NuHomeScreen(continueMode: 'Chế độ Trung bình'),
+        locale: const Locale('vi'),
+      );
+      expect(find.text('Tiếp tục · Chế độ Trung bình'), findsOneWidget);
+    });
+
+    for (final locale in const ['de', 'vi', 'hi']) {
+      testWidgets('no overflow in every layout ($locale)', (tester) async {
+        for (final size in [...layouts.values, const Size(360, 640)]) {
+          await _pumpAtSize(
+            tester,
+            size,
+            const NuHomeScreen(
+              version: '2.8.13',
+              // Longer than any real saved-mode title, to stress wrapping.
+              continueMode: 'Sprint · 60 s — Extreme Mode Pick Right',
+            ),
+            locale: Locale(locale),
+          );
+          expect(tester.takeException(), isNull, reason: '$locale @ $size');
+        }
+      });
+    }
   });
 
   group('golden', () {

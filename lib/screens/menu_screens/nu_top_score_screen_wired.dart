@@ -148,6 +148,12 @@ class _NuTopScoreScreenWiredState extends State<NuTopScoreScreenWired> {
                 _reload(onlyMine: value);
               },
               isLoading: recordedState.isLoading,
+              // Empty list -> "Play a round": the same path as Home's
+              // Instant Start (`MenuNav` swaps this TopScore page for the
+              // play page declaratively; saved difficulty, or Easy first).
+              onPlayRound: () => context
+                  .read<MenuBloc>()
+                  .add(SelectOption(option: MenuOption.instantStart)),
               progress: settingState.onlyShowMyRecorded
                   ? _progressCard(context, t)
                   : null,

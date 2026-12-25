@@ -803,7 +803,7 @@
   "hard": "Sulit",
   "extreme": "Ekstrem",
   "pickRightDesc": "Pilih jawaban yang benar",
-  "noScoresYet": "Belum ada skor",
+  "noScoresYet": "Belum ada skor — ronde pertama kamu akan muncul di sini.",
   "lastPlayedLabel": "Terakhir dimainkan",
   "combatLocalDuel": "Oper & Main",
   "combatLocalDuelDescription": "Dua pemain, satu perangkat — bagi layar dan bertanding berdampingan",
@@ -868,7 +868,7 @@
   "stepNudgeReady": "Siap untuk ini",
   "stepNudgeWarmUp": "Pemanasan di sini",
   "progressTitle": "Kemajuanmu",
-  "progressNeedRuns": "Mainkan {count} permainan di {mode} untuk melihat tren kamu.",
+  "progressNeedRuns": "Mainkan {count} ronde di {mode}, lalu tren kamu akan muncul di sini.",
   "progressAverage": "Rata-rata 5 terakhirmu: {avg}",
   "progressAverageUp": "Rata-rata 5 terakhirmu: {avg} (naik {delta} dari 5 sebelumnya)",
   "progressAverageDown": "Rata-rata 5 terakhirmu: {avg} (turun {delta} dari 5 sebelumnya)",
@@ -903,5 +903,7 @@
   "difficultyCardEasy": "Ketik angkanya · {seconds} dtk per giliran",
   "difficultyCardMedium": "Tambah & kurang · {seconds} dtk",
   "difficultyCardHard": "Kali & bagi · {seconds} dtk",
-  "difficultyCardExtreme": "Campuran semuanya · {seconds} dtk"
+  "difficultyCardExtreme": "Campuran semuanya · {seconds} dtk",
+  "playARound": "Main satu ronde",
+  "continueWith": "Lanjutkan · {mode}"
 }

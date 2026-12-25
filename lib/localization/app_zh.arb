@@ -803,7 +803,7 @@
   "hard": "困难",
   "extreme": "极限",
   "pickRightDesc": "选择正确答案",
-  "noScoresYet": "暂无分数记录",
+  "noScoresYet": "暂无分数记录——你的第一局成绩会显示在这里。",
   "lastPlayedLabel": "上次游玩",
   "combatLocalDuel": "传递对战",
   "combatLocalDuelDescription": "两名玩家，一台设备 — 分屏并肩对战",
@@ -868,7 +868,7 @@
   "stepNudgeReady": "可以挑战了",
   "stepNudgeWarmUp": "先在这里热身",
   "progressTitle": "你的进步",
-  "progressNeedRuns": "在{mode}玩满{count}局即可查看你的趋势。",
+  "progressNeedRuns": "在{mode}玩满{count}局，你的趋势就会显示在这里。",
   "progressAverage": "最近5局平均:{avg}",
   "progressAverageUp": "最近5局平均:{avg}(比之前5局高{delta})",
   "progressAverageDown": "最近5局平均:{avg}(比之前5局低{delta})",
@@ -903,5 +903,7 @@
   "difficultyCardEasy": "输入数字 · 每回合 {seconds} 秒",
   "difficultyCardMedium": "加减法 · {seconds} 秒",
   "difficultyCardHard": "乘除法 · {seconds} 秒",
-  "difficultyCardExtreme": "全部混合 · {seconds} 秒"
+  "difficultyCardExtreme": "全部混合 · {seconds} 秒",
+  "playARound": "来一局",
+  "continueWith": "继续 · {mode}"
 }

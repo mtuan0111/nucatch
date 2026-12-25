@@ -107,7 +107,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pickRightDesc => 'सही उत्तर चुनें';
 
   @override
-  String get noScoresYet => 'अभी तक कोई स्कोर नहीं';
+  String get noScoresYet =>
+      'अभी तक कोई स्कोर नहीं — आपका पहला राउंड यहाँ दिखेगा।';
 
   @override
   String get lastPlayedLabel => 'आखिरी बार खेला गया';
@@ -1204,7 +1205,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'अपना ट्रेंड देखने के लिए $mode में $count गेम खेलें।';
+    return '$mode में $count राउंड खेलें, फिर आपका ट्रेंड यहाँ दिखेगा।';
   }
 
   @override
@@ -1348,5 +1349,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String difficultyCardExtreme(int seconds) {
     return 'सबका मिश्रण · $seconds सेकंड';
+  }
+
+  @override
+  String get playARound => 'एक राउंड खेलें';
+
+  @override
+  String continueWith(String mode) {
+    return 'जारी रखें · $mode';
   }
 }

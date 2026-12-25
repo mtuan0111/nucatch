@@ -803,7 +803,7 @@
   "hard": "ยาก",
   "extreme": "โหดสุด",
   "pickRightDesc": "เลือกคำตอบที่ถูกต้อง",
-  "noScoresYet": "ยังไม่มีคะแนน",
+  "noScoresYet": "ยังไม่มีคะแนน — รอบแรกของคุณจะแสดงที่นี่",
   "lastPlayedLabel": "เล่นล่าสุด",
   "combatLocalDuel": "ผ่านเครื่องแล้วเล่น",
   "combatLocalDuelDescription": "สองผู้เล่น เครื่องเดียว — แบ่งหน้าจอแล้วประชันกันแบบเคียงข้าง",
@@ -868,7 +868,7 @@
   "stepNudgeReady": "พร้อมสำหรับระดับนี้",
   "stepNudgeWarmUp": "วอร์มอัพที่นี่",
   "progressTitle": "ความก้าวหน้าของคุณ",
-  "progressNeedRuns": "เล่น {mode} ให้ครบ {count} เกมเพื่อดูแนวโน้มของคุณ",
+  "progressNeedRuns": "เล่น {mode} ให้ครบ {count} รอบ แล้วแนวโน้มของคุณจะแสดงที่นี่",
   "progressAverage": "ค่าเฉลี่ย 5 เกมล่าสุด: {avg}",
   "progressAverageUp": "ค่าเฉลี่ย 5 เกมล่าสุด: {avg} (เพิ่มขึ้น {delta} จาก 5 เกมก่อนหน้า)",
   "progressAverageDown": "ค่าเฉลี่ย 5 เกมล่าสุด: {avg} (ลดลง {delta} จาก 5 เกมก่อนหน้า)",
@@ -903,5 +903,7 @@
   "difficultyCardEasy": "พิมพ์ตัวเลข · ตาละ {seconds} วิ",
   "difficultyCardMedium": "บวกและลบ · {seconds} วิ",
   "difficultyCardHard": "คูณและหาร · {seconds} วิ",
-  "difficultyCardExtreme": "รวมทุกแบบ · {seconds} วิ"
+  "difficultyCardExtreme": "รวมทุกแบบ · {seconds} วิ",
+  "playARound": "เล่นหนึ่งรอบ",
+  "continueWith": "เล่นต่อ · {mode}"
 }

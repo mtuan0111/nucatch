@@ -107,7 +107,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pickRightDesc => '正しい答えを選んでください';
 
   @override
-  String get noScoresYet => 'まだスコアがありません';
+  String get noScoresYet => 'まだスコアがありません。最初のプレイの記録がここに表示されます。';
 
   @override
   String get lastPlayedLabel => '前回プレイ';
@@ -1151,7 +1151,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return '$modeで$count回プレイすると推移が表示されます。';
+    return '$modeで$count回プレイすると、ここに推移が表示されます。';
   }
 
   @override
@@ -1295,5 +1295,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String difficultyCardExtreme(int seconds) {
     return 'ぜんぶミックス · $seconds秒';
+  }
+
+  @override
+  String get playARound => '1回プレイする';
+
+  @override
+  String continueWith(String mode) {
+    return 'つづける · $mode';
   }
 }

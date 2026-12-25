@@ -10,6 +10,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/helpers/helper.dart';
 import 'package:nucatch/helpers/preferences_key.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 
@@ -107,19 +108,20 @@ class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
     if (code != null) settingBloc.add(ChangedLocale(locale: code));
   }
 
-  String _capitalize(String s) =>
-      s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TurnRecordedListBloc, TurnRecordedListState>(
       builder: (context, turnState) {
         final best = turnState.listModel?.firstOrNull?.point;
+        // What Instant Start will play, localized (easy..extreme, Pick
+        // Right, Sprint) — null on first launch, so no caption shows.
+        final savedMode = _savedDifficulty != null
+            ? Helper.getTitleFromDifficulty(context, _savedDifficulty)
+            : null;
         return NuHomeScreen(
           bestScore: best != null ? '$best' : null,
-          level: _savedDifficulty != null
-              ? _capitalize(_savedDifficulty!.name)
-              : null,
+          level: savedMode,
+          continueMode: savedMode,
           version: _version,
           onInstantStart: () => _select(MenuOption.instantStart),
           onStart: () => _select(MenuOption.start),

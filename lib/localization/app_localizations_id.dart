@@ -107,7 +107,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get pickRightDesc => 'Pilih jawaban yang benar';
 
   @override
-  String get noScoresYet => 'Belum ada skor';
+  String get noScoresYet =>
+      'Belum ada skor — ronde pertama kamu akan muncul di sini.';
 
   @override
   String get lastPlayedLabel => 'Terakhir dimainkan';
@@ -1205,7 +1206,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'Mainkan $count permainan di $mode untuk melihat tren kamu.';
+    return 'Mainkan $count ronde di $mode, lalu tren kamu akan muncul di sini.';
   }
 
   @override
@@ -1352,5 +1353,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String difficultyCardExtreme(int seconds) {
     return 'Campuran semuanya · $seconds dtk';
+  }
+
+  @override
+  String get playARound => 'Main satu ronde';
+
+  @override
+  String continueWith(String mode) {
+    return 'Lanjutkan · $mode';
   }
 }

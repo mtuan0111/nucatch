@@ -108,7 +108,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickRightDesc => 'Chọn đáp án đúng';
 
   @override
-  String get noScoresYet => 'Chưa có điểm số nào';
+  String get noScoresYet =>
+      'Chưa có điểm số nào — ván đầu tiên của bạn sẽ hiện ở đây.';
 
   @override
   String get lastPlayedLabel => 'Chơi gần nhất';
@@ -1205,7 +1206,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'Chơi $count ván $mode để xem xu hướng của bạn.';
+    return 'Chơi $count ván $mode và xu hướng của bạn sẽ hiện ở đây.';
   }
 
   @override
@@ -1351,5 +1352,13 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String difficultyCardExtreme(int seconds) {
     return 'Kết hợp tất cả · $seconds giây';
+  }
+
+  @override
+  String get playARound => 'Chơi một ván';
+
+  @override
+  String continueWith(String mode) {
+    return 'Tiếp tục · $mode';
   }
 }

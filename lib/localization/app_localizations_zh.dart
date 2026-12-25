@@ -107,7 +107,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pickRightDesc => '选择正确答案';
 
   @override
-  String get noScoresYet => '暂无分数记录';
+  String get noScoresYet => '暂无分数记录——你的第一局成绩会显示在这里。';
 
   @override
   String get lastPlayedLabel => '上次游玩';
@@ -1136,7 +1136,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return '在$mode玩满$count局即可查看你的趋势。';
+    return '在$mode玩满$count局，你的趋势就会显示在这里。';
   }
 
   @override
@@ -1280,5 +1280,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String difficultyCardExtreme(int seconds) {
     return '全部混合 · $seconds 秒';
+  }
+
+  @override
+  String get playARound => '来一局';
+
+  @override
+  String continueWith(String mode) {
+    return '继续 · $mode';
   }
 }

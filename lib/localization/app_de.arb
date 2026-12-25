@@ -803,7 +803,7 @@
   "hard": "Schwer",
   "extreme": "Extrem",
   "pickRightDesc": "Wähle die richtige Antwort",
-  "noScoresYet": "Noch keine Punktzahlen",
+  "noScoresYet": "Noch keine Punktzahlen – deine erste Runde erscheint hier.",
   "lastPlayedLabel": "Zuletzt gespielt",
   "combatLocalDuel": "Weitergeben & Spielen",
   "combatLocalDuelDescription": "Zwei Spieler, ein Gerät — teilt den Bildschirm und tretet nebeneinander an",
@@ -868,7 +868,7 @@
   "stepNudgeReady": "Bereit dafür",
   "stepNudgeWarmUp": "Hier aufwärmen",
   "progressTitle": "Dein Fortschritt",
-  "progressNeedRuns": "Spiele {count} Partien im Modus {mode}, um deinen Verlauf zu sehen.",
+  "progressNeedRuns": "Spiele {count} Runden im Modus {mode}, dann erscheint hier dein Verlauf.",
   "progressAverage": "Durchschnitt deiner letzten 5: {avg}",
   "progressAverageUp": "Durchschnitt deiner letzten 5: {avg} (+{delta} gegenüber den 5 davor)",
   "progressAverageDown": "Durchschnitt deiner letzten 5: {avg} (−{delta} gegenüber den 5 davor)",
@@ -903,5 +903,7 @@
   "difficultyCardEasy": "Zahl eintippen · {seconds} s pro Zug",
   "difficultyCardMedium": "Plus & Minus · {seconds} s",
   "difficultyCardHard": "Mal & geteilt · {seconds} s",
-  "difficultyCardExtreme": "Alles gemischt · {seconds} s"
+  "difficultyCardExtreme": "Alles gemischt · {seconds} s",
+  "playARound": "Eine Runde spielen",
+  "continueWith": "Weiter · {mode}"
 }

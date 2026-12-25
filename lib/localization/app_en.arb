@@ -134,7 +134,7 @@
   "@pickRightDesc": {
     "description": "Difficulty screen: short description on the Pick Right card"
   },
-  "noScoresYet": "No scores yet",
+  "noScoresYet": "No scores yet — your first round will show up here.",
   "@noScoresYet": {
     "description": "Top score screen: empty state when there are no recorded turns"
   },
@@ -1538,7 +1538,7 @@
   "stepNudgeReady": "Ready for this",
   "stepNudgeWarmUp": "Warm up here",
   "progressTitle": "Your progress",
-  "progressNeedRuns": "Play {count} games at {mode} to see your trend.",
+  "progressNeedRuns": "Play {count} rounds at {mode} and your trend will show up here.",
   "@progressNeedRuns": {
     "placeholders": {
       "count": {
@@ -1746,6 +1746,20 @@
       "seconds": {
         "type": "int",
         "example": "20"
+      }
+    }
+  },
+  "playARound": "Play a round",
+  "@playARound": {
+    "description": "Top score screen: button on the empty leaderboard state - starts a round the same way as Home's Instant Start (saved difficulty, or Easy on first launch)"
+  },
+  "continueWith": "Continue · {mode}",
+  "@continueWith": {
+    "description": "Home: muted caption under the Instant Start button naming the mode Instant Start will play (the player's saved choice). Hidden on first launch.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "example": "Medium Mode"
       }
     }
   }

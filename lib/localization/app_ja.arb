@@ -807,7 +807,7 @@
   "hard": "難しい",
   "extreme": "超難問",
   "pickRightDesc": "正しい答えを選んでください",
-  "noScoresYet": "まだスコアがありません",
+  "noScoresYet": "まだスコアがありません。最初のプレイの記録がここに表示されます。",
   "combatLocalDuel": "パス＆プレイ",
   "combatLocalDuelDescription": "2人のプレイヤーが1台の端末で — 画面を分けて横に並んで対戦しよう",
   "soundOn": "サウンドON",
@@ -871,7 +871,7 @@
   "stepNudgeReady": "挑戦の準備OK",
   "stepNudgeWarmUp": "ここでウォームアップ",
   "progressTitle": "あなたの成長",
-  "progressNeedRuns": "{mode}で{count}回プレイすると推移が表示されます。",
+  "progressNeedRuns": "{mode}で{count}回プレイすると、ここに推移が表示されます。",
   "progressAverage": "直近5回の平均: {avg}",
   "progressAverageUp": "直近5回の平均: {avg}(その前の5回より{delta}アップ)",
   "progressAverageDown": "直近5回の平均: {avg}(その前の5回より{delta}ダウン)",
@@ -906,5 +906,7 @@
   "difficultyCardEasy": "数字を入力 · 1ターン{seconds}秒",
   "difficultyCardMedium": "たし算・ひき算 · {seconds}秒",
   "difficultyCardHard": "かけ算・わり算 · {seconds}秒",
-  "difficultyCardExtreme": "ぜんぶミックス · {seconds}秒"
+  "difficultyCardExtreme": "ぜんぶミックス · {seconds}秒",
+  "playARound": "1回プレイする",
+  "continueWith": "つづける · {mode}"
 }

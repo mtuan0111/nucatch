@@ -131,7 +131,7 @@
   "@pickRightDesc": {
     "description": "Difficulty screen: short description on the Pick Right card"
   },
-  "noScoresYet": "Chưa có điểm số nào",
+  "noScoresYet": "Chưa có điểm số nào — ván đầu tiên của bạn sẽ hiện ở đây.",
   "@noScoresYet": {
     "description": "Top score screen: empty state when there are no recorded turns"
   },
@@ -1011,7 +1011,7 @@
   "stepNudgeReady": "Sẵn sàng thử",
   "stepNudgeWarmUp": "Khởi động ở đây",
   "progressTitle": "Tiến bộ của bạn",
-  "progressNeedRuns": "Chơi {count} ván {mode} để xem xu hướng của bạn.",
+  "progressNeedRuns": "Chơi {count} ván {mode} và xu hướng của bạn sẽ hiện ở đây.",
   "progressAverage": "Trung bình 5 ván gần nhất: {avg}",
   "progressAverageUp": "Trung bình 5 ván gần nhất: {avg} (tăng {delta} so với 5 ván trước)",
   "progressAverageDown": "Trung bình 5 ván gần nhất: {avg} (giảm {delta} so với 5 ván trước)",
@@ -1046,5 +1046,7 @@
   "difficultyCardEasy": "Nhập con số · {seconds} giây mỗi lượt",
   "difficultyCardMedium": "Cộng và trừ · {seconds} giây",
   "difficultyCardHard": "Nhân và chia · {seconds} giây",
-  "difficultyCardExtreme": "Kết hợp tất cả · {seconds} giây"
+  "difficultyCardExtreme": "Kết hợp tất cả · {seconds} giây",
+  "playARound": "Chơi một ván",
+  "continueWith": "Tiếp tục · {mode}"
 }
