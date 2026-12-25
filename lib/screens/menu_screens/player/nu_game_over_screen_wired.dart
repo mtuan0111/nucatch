@@ -18,6 +18,7 @@ import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/best_run.dart';
 import 'package:nucatch/helpers/helper.dart';
 import 'package:nucatch/helpers/pace_history.dart';
+import 'package:nucatch/helpers/session_play_time.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/widgets/tutorial_overlay.dart';
@@ -90,9 +91,28 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
   String? get _currentUserId =>
       AuthServices().currentUser?.uid ?? AuthServices().offlineUserId;
 
+  /// Breather Nudge (idea 2026-12-25-09): whether this Game Over shows the
+  /// "maybe stretch" line. Computed once in [initState] (the one place that
+  /// consumes [SessionPlayTime]'s once-per-process breather), so rebuilds of
+  /// this instance keep showing it and a fresh Game Over never does.
+  ///
+  /// Small Wins hook (idea 2026-12-25-11): this field is the one source of
+  /// truth for "THIS Game Over shows the breather line". The Small Wins
+  /// toast logic (planned for this same State class) must read it and, when
+  /// true, skip its toast (keep the first pending for the next eligible
+  /// screen). Never re-call [SessionPlayTime.consumeBreather] for that — it
+  /// already returned true once and answers false forever after; and
+  /// [SessionPlayTime.breatherConsumed] stays true on every later Game Over,
+  /// so it cannot tell this screen from the next one.
+  late final bool _showBreather;
+
   @override
   void initState() {
     super.initState();
+    // Tutorial Game Overs short-circuit, so they never burn the one-shot.
+    _showBreather = !context.read<TurnBloc>().state.isTutorial &&
+        !context.read<TutorialCubit>().state.isActive &&
+        SessionPlayTime.consumeBreather();
     context.read<TurnRecordedListBloc>().add(
           LoadDataByPeriod(period: RankingPeriod.all, userId: _currentUserId),
         );
@@ -194,6 +214,9 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
                     playerNavCubit.selectPlayMode(PlayMode.solo),
                 onMainMenu: goToMainMenu,
                 summaryKey: TourKeys.gameOverSummaryKey,
+                breatherText: _showBreather ? t.breatherNudgeLine : null,
+                breatherActionLabel: _showBreather ? t.breatherTakeBreak : null,
+                onTakeBreak: _showBreather ? goToMainMenu : null,
               ),
               const TutorialOverlay(),
             ],

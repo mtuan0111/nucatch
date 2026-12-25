@@ -1386,4 +1386,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get combatHostWaitingHint =>
       'Demande à un ami à côté d\'ouvrir Combat > Rejoindre sur son téléphone.';
+
+  @override
+  String get breatherNudgeLine =>
+      'Belle session ! Et si tu t\'étirais une minute ?';
+
+  @override
+  String get breatherTakeBreak => 'Faire une pause';
 }

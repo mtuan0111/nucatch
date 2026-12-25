@@ -1382,4 +1382,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get combatHostWaitingHint =>
       'Rủ một người bạn ở gần mở Đối kháng > Tham gia trên điện thoại của họ.';
+
+  @override
+  String get breatherNudgeLine =>
+      'Phiên chơi tuyệt vời! Thử vươn vai một phút nhé?';
+
+  @override
+  String get breatherTakeBreak => 'Nghỉ một lát';
 }

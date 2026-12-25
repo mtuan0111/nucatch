@@ -911,5 +911,7 @@
   "connectionHelpOpenSettings": "Abrir Configuración",
   "connectionHelpTryAgain": "Intentar de nuevo",
   "connectionHelpPlayPassAndPlay": "Jugar a Pasar y Jugar en su lugar",
-  "combatHostWaitingHint": "Pide a un amigo cercano que abra Combate > Unirse en su teléfono."
+  "combatHostWaitingHint": "Pide a un amigo cercano que abra Combate > Unirse en su teléfono.",
+  "breatherNudgeLine": "¡Buena sesión! ¿Y si estiras un minuto?",
+  "breatherTakeBreak": "Tomar un descanso"
 }

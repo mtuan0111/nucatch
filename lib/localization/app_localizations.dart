@@ -2443,6 +2443,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask a friend to open Combat > Join on a phone nearby.'**
   String get combatHostWaitingHint;
+
+  /// Breather Nudge: one muted line on Solo Game Over, shown once per app session after about 20 minutes of active play - a gentle, optional suggestion to stretch
+  ///
+  /// In en, this message translates to:
+  /// **'Nice session! Maybe stretch for a minute?'**
+  String get breatherNudgeLine;
+
+  /// Breather Nudge: quiet text link under the breather line on Solo Game Over - returns to the Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Take a break'**
+  String get breatherTakeBreak;
 }
 
 class _AppLocalizationsDelegate

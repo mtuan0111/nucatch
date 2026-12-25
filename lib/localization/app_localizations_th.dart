@@ -1363,4 +1363,11 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get combatHostWaitingHint =>
       'ชวนเพื่อนที่อยู่ใกล้ๆ เปิด ต่อสู้ > เข้าร่วม บนโทรศัพท์ของเขา';
+
+  @override
+  String get breatherNudgeLine =>
+      'เล่นได้เยี่ยมเลย! ลองยืดเส้นยืดสายสักนาทีไหม?';
+
+  @override
+  String get breatherTakeBreak => 'พักสักหน่อย';
 }

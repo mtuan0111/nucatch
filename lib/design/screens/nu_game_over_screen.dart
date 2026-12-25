@@ -86,6 +86,20 @@ class NuGameOverScreen extends StatefulWidget {
   /// panel.
   final Key? summaryKey;
 
+  /// Breather Nudge — one muted "maybe stretch" line under the actions,
+  /// shown only when set (null, the default, keeps today's UI — tutorial
+  /// summary and previews are unchanged). No animation of its own: it rides
+  /// the panel's enter animation (and its reduced-motion handling).
+  final String? breatherText;
+
+  /// Breather Nudge — label of the quiet text link under [breatherText]
+  /// (e.g. "Take a break"); the link is omitted when null. Never a second
+  /// primary button — Play Again stays the only one.
+  final String? breatherActionLabel;
+
+  /// Breather Nudge — the [breatherActionLabel] link's action.
+  final VoidCallback? onTakeBreak;
+
   const NuGameOverScreen({
     super.key,
     this.score = '145',
@@ -104,6 +118,9 @@ class NuGameOverScreen extends StatefulWidget {
     this.onDifficultySetting,
     this.onMainMenu,
     this.summaryKey,
+    this.breatherText,
+    this.breatherActionLabel,
+    this.onTakeBreak,
   });
 
   @override
@@ -447,6 +464,32 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
     );
   }
 
+  /// Breather Nudge: the muted line + its quiet link, shared by both
+  /// layouts. Only built when [NuGameOverScreen.breatherText] is set.
+  Widget _breather() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NuText(
+          widget.breatherText!,
+          variant: NuTextVariant.body,
+          muted: true,
+          textAlign: TextAlign.center,
+        ),
+        if (widget.breatherActionLabel != null) ...[
+          const SizedBox(height: 4), // --nu-space-1
+          Center(
+            child: NuLinkButton(
+              label: widget.breatherActionLabel!,
+              onPressed: widget.onTakeBreak,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _numMedium(NuTheme theme, NuSizes sizes, String value) {
     return Text(
       value,
@@ -525,6 +568,13 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                 ),
               ],
             ),
+            if (widget.breatherText != null) ...[
+              const SizedBox(height: 16), // --nu-space-4
+              SizedBox(
+                width: sizes.gameOverCtaWidth,
+                child: _breather(),
+              ),
+            ],
           ],
         ),
       ),
@@ -582,6 +632,10 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                     variant: NuLinkButtonVariant.pill,
                     onPressed: widget.onMainMenu,
                   ),
+                  if (widget.breatherText != null) ...[
+                    const SizedBox(height: 16), // --nu-space-4
+                    _breather(),
+                  ],
                 ],
               ),
             ),

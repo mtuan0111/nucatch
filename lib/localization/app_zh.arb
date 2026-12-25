@@ -911,5 +911,7 @@
   "connectionHelpOpenSettings": "打开设置",
   "connectionHelpTryAgain": "再试一次",
   "connectionHelpPlayPassAndPlay": "改玩传递对战",
-  "combatHostWaitingHint": "请附近的朋友在手机上打开“对战 > 加入”。"
+  "combatHostWaitingHint": "请附近的朋友在手机上打开“对战 > 加入”。",
+  "breatherNudgeLine": "这段时间玩得真棒！要不要起来伸展一分钟？",
+  "breatherTakeBreak": "休息一下"
 }

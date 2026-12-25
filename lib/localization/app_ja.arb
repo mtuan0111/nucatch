@@ -914,5 +914,7 @@
   "connectionHelpOpenSettings": "設定を開く",
   "connectionHelpTryAgain": "もう一度試す",
   "connectionHelpPlayPassAndPlay": "かわりにパス＆プレイで遊ぶ",
-  "combatHostWaitingHint": "近くの友だちに、スマホで「対戦 > 参加」を開いてもらいましょう。"
+  "combatHostWaitingHint": "近くの友だちに、スマホで「対戦 > 参加」を開いてもらいましょう。",
+  "breatherNudgeLine": "いいセッションでした！1分ほどストレッチしてみては？",
+  "breatherTakeBreak": "ひと休みする"
 }

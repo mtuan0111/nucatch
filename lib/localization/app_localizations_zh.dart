@@ -1307,4 +1307,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get combatHostWaitingHint => '请附近的朋友在手机上打开“对战 > 加入”。';
+
+  @override
+  String get breatherNudgeLine => '这段时间玩得真棒！要不要起来伸展一分钟？';
+
+  @override
+  String get breatherTakeBreak => '休息一下';
 }

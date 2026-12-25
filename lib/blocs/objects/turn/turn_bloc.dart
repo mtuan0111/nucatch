@@ -14,6 +14,7 @@ import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/helper.dart';
 import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/helpers/run_history.dart';
+import 'package:nucatch/helpers/session_play_time.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 import 'package:nucatch/services/turn_services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,6 +77,15 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
   /// Bumped by every `_onShowExpect`, so a stale (overlapped) memorise
   /// window can never arm the clock for a newer expression.
   int _paceShowSeq = 0;
+
+  // Breather Nudge (idea 2026-12-25-09) — bloc-private run clock: the
+  // active (unpaused) time of the current Solo run, from the end of the
+  // intro 3-2-1 to `End`. Same shape as the pace clock above and driven by
+  // the same [_pauseHolds]; banked into [SessionPlayTime] on `End`.
+  bool _runArmed = false;
+  bool _runRunning = false;
+  int _runAccumMs = 0;
+  int _runStartedAt = 0;
 
   TurnBloc(
     TurnState initialState, {
@@ -192,6 +202,40 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
   int _paceElapsedMs() =>
       _paceAccumMs + (_paceRunning ? _nowMs() - _paceStartedAt : 0);
+
+  /// Breather Nudge: the run's play phase begins (after the intro) — start
+  /// its clock (stopped while a pause hold is active).
+  void _runBegin() {
+    _runAccumMs = 0;
+    _runArmed = true;
+    _runRunning = !_pauseHolds.isPaused;
+    if (_runRunning) _runStartedAt = _nowMs();
+  }
+
+  /// Breather Nudge: a pause hold arrived — bank the running time.
+  void _runSuspend() {
+    if (!_runRunning) return;
+    _runAccumMs += _nowMs() - _runStartedAt;
+    _runRunning = false;
+  }
+
+  /// Breather Nudge: every hold is released — keep timing the armed run.
+  void _runContinue() {
+    if (!_runArmed || _runRunning) return;
+    _runStartedAt = _nowMs();
+    _runRunning = true;
+  }
+
+  /// Breather Nudge: the run ended or was abandoned — nothing is timed until
+  /// the next [_runBegin]; an abandoned run is never banked.
+  void _runReset() {
+    _runArmed = false;
+    _runRunning = false;
+    _runAccumMs = 0;
+  }
+
+  int _runElapsedMs() =>
+      _runAccumMs + (_runRunning ? _nowMs() - _runStartedAt : 0);
 
   /// Personal Pace: a correct answer finished. Counted only outside the
   /// tutorial, on an expression whose clock was started at `playing` and
@@ -1135,6 +1179,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
     _pauseHolds.clear();
     _paceReset();
+    _runReset();
     _sprintTimer?.cancel();
     emitter(
       const TurnState().copyWith(
@@ -1187,6 +1232,9 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     if (state.isLoading) {
       return;
     }
+
+    // Breather Nudge: the run's active time starts now (intro not counted).
+    _runBegin();
 
     _vibrationBloc.add(VibrateLong());
 
@@ -1245,6 +1293,13 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     _stopTapTimer();
     _sprintTimer?.cancel();
     _paceReset();
+
+    // Breather Nudge: bank this Solo run's active time before the first
+    // await, so Game Over (built on the `gameOver` emit below) sees it.
+    final runMs = _runElapsedMs();
+    final runCounts = _runArmed && !state.isTutorial;
+    _runReset();
+    if (runCounts) SessionPlayTime.addRun(runMs);
 
     if (event.isCauseGameOver) {
       _audioBloc.add(PlayEndAudio());
@@ -1395,6 +1450,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
     _pauseHolds.hold(event.reason);
     _paceSuspend(); // Personal Pace: a pause never inflates the pace.
+    _runSuspend(); // Breather Nudge: paused time is never play time.
     emitter(
       state.copyWith(
         isTimerPaused: _pauseHolds.isPaused,
@@ -1410,6 +1466,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
     _pauseHolds.release(event.reason);
     if (!_pauseHolds.isPaused && _paceArmed) _paceContinue();
+    if (!_pauseHolds.isPaused && _runArmed) _runContinue();
     emitter(
       state.copyWith(
         isTimerPaused: _pauseHolds.isPaused,
@@ -1440,6 +1497,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
     _pauseHolds.clear();
     _paceReset();
+    _runReset();
     _sprintTimer?.cancel();
     emitter(
       const TurnState(),
@@ -1455,6 +1513,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     _stopTapTimer();
     _pauseHolds.clear();
     _paceReset(); // Personal Pace: the tutorial is never timed.
+    _runReset(); // Breather Nudge: nor counted as play time.
 
     emitter(
       TurnState(

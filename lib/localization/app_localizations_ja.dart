@@ -1324,4 +1324,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get combatHostWaitingHint => '近くの友だちに、スマホで「対戦 > 参加」を開いてもらいましょう。';
+
+  @override
+  String get breatherNudgeLine => 'いいセッションでした！1分ほどストレッチしてみては？';
+
+  @override
+  String get breatherTakeBreak => 'ひと休みする';
 }

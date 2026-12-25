@@ -911,5 +911,7 @@
   "connectionHelpOpenSettings": "सेटिंग्स खोलें",
   "connectionHelpTryAgain": "फिर से कोशिश करें",
   "connectionHelpPlayPassAndPlay": "इसके बजाय पास एंड प्ले खेलें",
-  "combatHostWaitingHint": "पास के किसी दोस्त से कहें कि वह अपने फ़ोन पर कॉम्बैट > ज्वाइन खोले।"
+  "combatHostWaitingHint": "पास के किसी दोस्त से कहें कि वह अपने फ़ोन पर कॉम्बैट > ज्वाइन खोले।",
+  "breatherNudgeLine": "बढ़िया सेशन! क्यों न एक मिनट स्ट्रेच कर लें?",
+  "breatherTakeBreak": "थोड़ा ब्रेक लें"
 }

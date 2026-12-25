@@ -1387,4 +1387,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get combatHostWaitingHint =>
       'Pide a un amigo cercano que abra Combate > Unirse en su teléfono.';
+
+  @override
+  String get breatherNudgeLine => '¡Buena sesión! ¿Y si estiras un minuto?';
+
+  @override
+  String get breatherTakeBreak => 'Tomar un descanso';
 }

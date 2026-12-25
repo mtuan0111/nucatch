@@ -1379,4 +1379,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get combatHostWaitingHint =>
       'पास के किसी दोस्त से कहें कि वह अपने फ़ोन पर कॉम्बैट > ज्वाइन खोले।';
+
+  @override
+  String get breatherNudgeLine =>
+      'बढ़िया सेशन! क्यों न एक मिनट स्ट्रेच कर लें?';
+
+  @override
+  String get breatherTakeBreak => 'थोड़ा ब्रेक लें';
 }

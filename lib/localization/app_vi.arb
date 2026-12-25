@@ -1054,5 +1054,7 @@
   "connectionHelpOpenSettings": "Mở cài đặt",
   "connectionHelpTryAgain": "Thử lại",
   "connectionHelpPlayPassAndPlay": "Chơi Chuyền Tay Chơi thay thế",
-  "combatHostWaitingHint": "Rủ một người bạn ở gần mở Đối kháng > Tham gia trên điện thoại của họ."
+  "combatHostWaitingHint": "Rủ một người bạn ở gần mở Đối kháng > Tham gia trên điện thoại của họ.",
+  "breatherNudgeLine": "Phiên chơi tuyệt vời! Thử vươn vai một phút nhé?",
+  "breatherTakeBreak": "Nghỉ một lát"
 }

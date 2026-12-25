@@ -1180,7 +1180,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-07-friendly-connection-help.md",
     "feedback": "",
-    "inProgress": true,
+    "inProgress": false,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1200,6 +1200,11 @@
         "at": "2026-12-25T13:20:00+07:00",
         "event": "plan-revised",
         "note": "Code check: requestPermissions() result is ignored on Host/Join; errors are hardcoded English toasts with raw exceptions; Join has no typed room code (bad-code case dropped); permission_handler already a dependency (openAppSettings, no new package). Three cases (Bluetooth off / permission needed / couldn't connect) as one in-place NuPanel in the waiting area with one action + 'Play Pass & Play instead' link; all error copy localized. Also owns the warm waiting-lobby line moved from 2026-12-25-10. Report updated."
+      },
+      {
+        "at": "2026-12-25T19:00:00+07:00",
+        "event": "committed",
+        "note": "Commit 5610506 on feature_batch_2026_12_25. Host/Join honour requestPermissions(); every error toast replaced by one in-place NuConnectionHelpCard (Permission needed: Try again / Open Settings via openAppSettings when permanently denied; Couldn't connect: Try again) + 'Play Pass & Play instead' link (shared local_duel_entry.dart keeps JIT tutorial gating); re-checked on resume after a real background. Bluetooth-off folded into Couldn't connect (ble_plat_services exposes no adapter state). Host waiting hint line. 6 keys x 10 locales. Tests 187/187 QA; full suite 1242 pass / 1 (stale Home golden); debug APK + iOS no-codesign pass. Needs on-device check of the denied path. Pre-existing CombatBleService.reset() disconnect bug noted, not changed."
       }
     ]
   },
@@ -1242,7 +1247,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-09-breather-nudge.md",
     "feedback": "",
-    "inProgress": false,
+    "inProgress": true,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1257,6 +1262,11 @@
         "at": "2026-12-25T13:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T20:00:00+07:00",
+        "event": "usage-paused",
+        "note": "project-manager run (Breather Nudge + Small Wins) stopped on the 5-hour usage limit. Branch still at 5610506: Breather Nudge implementation sits uncommitted in the tree; Small Wins not started. inProgress kept; resumed when the coordinator asked to continue."
       }
     ]
   },

@@ -911,5 +911,7 @@
   "connectionHelpOpenSettings": "เปิดการตั้งค่า",
   "connectionHelpTryAgain": "ลองอีกครั้ง",
   "connectionHelpPlayPassAndPlay": "เล่นแบบผ่านเครื่องแล้วเล่นแทน",
-  "combatHostWaitingHint": "ชวนเพื่อนที่อยู่ใกล้ๆ เปิด ต่อสู้ > เข้าร่วม บนโทรศัพท์ของเขา"
+  "combatHostWaitingHint": "ชวนเพื่อนที่อยู่ใกล้ๆ เปิด ต่อสู้ > เข้าร่วม บนโทรศัพท์ของเขา",
+  "breatherNudgeLine": "เล่นได้เยี่ยมเลย! ลองยืดเส้นยืดสายสักนาทีไหม?",
+  "breatherTakeBreak": "พักสักหน่อย"
 }

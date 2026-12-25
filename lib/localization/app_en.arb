@@ -1786,5 +1786,13 @@
   "combatHostWaitingHint": "Ask a friend to open Combat > Join on a phone nearby.",
   "@combatHostWaitingHint": {
     "description": "Combat Host Room: muted line under the room code while waiting for a guest - tells the player how a friend joins (Combat Mode screen, then Join Room)"
+  },
+  "breatherNudgeLine": "Nice session! Maybe stretch for a minute?",
+  "@breatherNudgeLine": {
+    "description": "Breather Nudge: one muted line on Solo Game Over, shown once per app session after about 20 minutes of active play - a gentle, optional suggestion to stretch"
+  },
+  "breatherTakeBreak": "Take a break",
+  "@breatherTakeBreak": {
+    "description": "Breather Nudge: quiet text link under the breather line on Solo Game Over - returns to the Home screen"
   }
 }

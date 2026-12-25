@@ -911,5 +911,7 @@
   "connectionHelpOpenSettings": "Einstellungen öffnen",
   "connectionHelpTryAgain": "Noch einmal versuchen",
   "connectionHelpPlayPassAndPlay": "Stattdessen Weitergeben & Spielen",
-  "combatHostWaitingHint": "Bitte jemanden in der Nähe, auf dem Handy Kampf > Beitreten zu öffnen."
+  "combatHostWaitingHint": "Bitte jemanden in der Nähe, auf dem Handy Kampf > Beitreten zu öffnen.",
+  "breatherNudgeLine": "Starke Session! Vielleicht kurz eine Minute strecken?",
+  "breatherTakeBreak": "Pause machen"
 }

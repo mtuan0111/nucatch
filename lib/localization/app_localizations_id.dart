@@ -1383,4 +1383,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get combatHostWaitingHint =>
       'Minta teman di dekatmu membuka Pertarungan > Gabung di ponselnya.';
+
+  @override
+  String get breatherNudgeLine =>
+      'Sesi yang seru! Mungkin peregangan sebentar satu menit?';
+
+  @override
+  String get breatherTakeBreak => 'Istirahat dulu';
 }
