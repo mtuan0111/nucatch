@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
 import 'package:nucatch/blocs/navs/player/player_nav_cubit.dart';
@@ -9,12 +10,14 @@ import 'package:nucatch/blocs/navs/player/player_nav_state.dart'
 import 'package:nucatch/blocs/objects/turn/turn_bloc.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/turn/turn_event.dart';
+import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/best_run.dart';
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/widgets/tutorial_overlay.dart';
@@ -45,6 +48,42 @@ class NuGameOverScreenWired extends StatefulWidget {
 
   @override
   State<NuGameOverScreenWired> createState() => _NuGameOverScreenWiredState();
+}
+
+/// Personal Pace (idea 2026-12-25-01): the Game Over chip value and note,
+/// or `(null, null)` when there is nothing to show (tutorial, Combat, or a
+/// run with fewer than [PaceHistory.kMinAnswers] counted answers). Seconds
+/// use one decimal and the locale's decimal separator. Visible for tests
+/// only; the wired screen below is its one production caller.
+@visibleForTesting
+(String?, String?) gameOverPaceTexts(
+  BuildContext context,
+  AppLocalizations t,
+  TurnState turnState, {
+  required bool isPickRight,
+  required Difficulty difficulty,
+}) {
+  final comparison = turnState.paceComparison;
+  if (comparison == null ||
+      turnState.paceAnswers < PaceHistory.kMinAnswers ||
+      turnState.isTutorial) {
+    return (null, null);
+  }
+  final format =
+      NumberFormat('0.0', Localizations.localeOf(context).toString());
+  final avg =
+      format.format(turnState.paceTotalMs / turnState.paceAnswers / 1000);
+  final value = isPickRight ? t.pacePerPick(avg) : t.pacePerAnswer(avg);
+  final note = switch (comparison.verdict) {
+    PaceVerdict.faster => t.paceFaster(format.format(comparison.deltaSeconds)),
+    PaceVerdict.slower => t.paceSlower(format.format(comparison.deltaSeconds)),
+    PaceVerdict.same => t.paceAboutUsual,
+    PaceVerdict.needMoreRuns => t.paceNeedMore(
+        PaceHistory.kMinRuns - comparison.previousRuns,
+        Helper.getTitleFromDifficulty(context, difficulty),
+      ),
+  };
+  return (value, note);
 }
 
 class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
@@ -113,6 +152,13 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
         final answer = isPickRight
             ? (turnState.trueEquation ?? turnState.expect ?? '')
             : (turnState.expect ?? '');
+        final (paceValue, paceNote) = gameOverPaceTexts(
+          context,
+          t,
+          turnState,
+          isPickRight: isPickRight,
+          difficulty: difficulty,
+        );
 
         return PopScope(
           canPop: false,
@@ -132,6 +178,8 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
                 bestScore: best != null ? '$best' : null,
                 isNewBest: isNewBest,
                 bestCombo: turnState.bestCombo,
+                paceValue: paceValue,
+                paceNote: paceNote,
                 answer: answer,
                 playerName:
                     (username?.isNotEmpty ?? false) ? username! : t.anonymous,

@@ -1300,4 +1300,42 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get feedbackWrong => 'Falsch';
+
+  @override
+  String get pacePaceLabel => 'Tempo';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s s / Antwort';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s s / Wahl';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return '$s s schneller als sonst';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return '$s s langsamer als sonst';
+  }
+
+  @override
+  String get paceAboutUsual => 'Etwa wie sonst';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Noch $n Spiele in $difficulty, dann siehst du dein übliches Tempo',
+      one: 'Noch 1 Spiel in $difficulty, dann siehst du dein übliches Tempo',
+    );
+    return '$_temp0';
+  }
 }

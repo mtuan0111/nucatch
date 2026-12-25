@@ -892,5 +892,12 @@
   "colourSafe": "สีที่เหมาะกับผู้ที่ตาบอดสี",
   "colourSafeHint": "สีน้ำเงินคือถูก สีส้มคือผิด",
   "feedbackCorrect": "ถูกต้อง",
-  "feedbackWrong": "ผิด"
+  "feedbackWrong": "ผิด",
+  "pacePaceLabel": "ความเร็ว",
+  "pacePerAnswer": "{s} วิ / คำตอบ",
+  "pacePerPick": "{s} วิ / ตัวเลือก",
+  "paceFaster": "เร็วกว่าปกติ {s} วิ",
+  "paceSlower": "ช้ากว่าปกติ {s} วิ",
+  "paceAboutUsual": "ใกล้เคียงกับปกติ",
+  "paceNeedMore": "{n, plural, =1{เล่น {difficulty} อีก 1 เกมเพื่อดูความเร็วปกติของคุณ} other{เล่น {difficulty} อีก {n} เกมเพื่อดูความเร็วปกติของคุณ}}"
 }

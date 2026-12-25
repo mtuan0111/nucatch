@@ -892,5 +892,12 @@
   "colourSafe": "色盲友好配色",
   "colourSafeHint": "蓝色表示正确，橙色表示错误",
   "feedbackCorrect": "正确",
-  "feedbackWrong": "错误"
+  "feedbackWrong": "错误",
+  "pacePaceLabel": "速度",
+  "pacePerAnswer": "每题 {s} 秒",
+  "pacePerPick": "每次选择 {s} 秒",
+  "paceFaster": "比平时快 {s} 秒",
+  "paceSlower": "比平时慢 {s} 秒",
+  "paceAboutUsual": "和平时差不多",
+  "paceNeedMore": "{n, plural, =1{再玩 1 局{difficulty}即可查看你的平时速度} other{再玩 {n} 局{difficulty}即可查看你的平时速度}}"
 }

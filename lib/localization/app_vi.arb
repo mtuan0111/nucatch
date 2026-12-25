@@ -1035,5 +1035,12 @@
   "colourSafe": "Màu thân thiện với người mù màu",
   "colourSafeHint": "Xanh dương là đúng, cam là sai",
   "feedbackCorrect": "Đúng",
-  "feedbackWrong": "Sai"
+  "feedbackWrong": "Sai",
+  "pacePaceLabel": "Tốc độ",
+  "pacePerAnswer": "{s} giây / câu",
+  "pacePerPick": "{s} giây / lựa chọn",
+  "paceFaster": "Nhanh hơn thường lệ {s} giây",
+  "paceSlower": "Chậm hơn thường lệ {s} giây",
+  "paceAboutUsual": "Như thường lệ",
+  "paceNeedMore": "{n, plural, =1{Chơi thêm 1 ván {difficulty} để xem tốc độ thường lệ của bạn} other{Chơi thêm {n} ván {difficulty} để xem tốc độ thường lệ của bạn}}"
 }

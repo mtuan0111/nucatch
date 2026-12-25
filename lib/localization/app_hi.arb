@@ -892,5 +892,12 @@
   "colourSafe": "रंग-दृष्टि दोष के अनुकूल रंग",
   "colourSafeHint": "सही के लिए नीला, गलत के लिए नारंगी",
   "feedbackCorrect": "सही",
-  "feedbackWrong": "गलत"
+  "feedbackWrong": "गलत",
+  "pacePaceLabel": "गति",
+  "pacePerAnswer": "{s} सेकंड / उत्तर",
+  "pacePerPick": "{s} सेकंड / चयन",
+  "paceFaster": "तुम्हारी सामान्य गति से {s} सेकंड तेज़",
+  "paceSlower": "तुम्हारी सामान्य गति से {s} सेकंड धीमा",
+  "paceAboutUsual": "लगभग तुम्हारी सामान्य गति",
+  "paceNeedMore": "{n, plural, =1{अपनी सामान्य गति देखने के लिए {difficulty} में 1 और गेम खेलो} other{अपनी सामान्य गति देखने के लिए {difficulty} में {n} और गेम खेलो}}"
 }

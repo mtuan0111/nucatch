@@ -1292,4 +1292,41 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get feedbackWrong => 'गलत';
+
+  @override
+  String get pacePaceLabel => 'गति';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s सेकंड / उत्तर';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s सेकंड / चयन';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return 'तुम्हारी सामान्य गति से $s सेकंड तेज़';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return 'तुम्हारी सामान्य गति से $s सेकंड धीमा';
+  }
+
+  @override
+  String get paceAboutUsual => 'लगभग तुम्हारी सामान्य गति';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'अपनी सामान्य गति देखने के लिए $difficulty में $n और गेम खेलो',
+      one: 'अपनी सामान्य गति देखने के लिए $difficulty में 1 और गेम खेलो',
+    );
+    return '$_temp0';
+  }
 }

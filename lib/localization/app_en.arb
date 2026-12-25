@@ -1646,5 +1646,67 @@
   "feedbackWrong": "Wrong",
   "@feedbackWrong": {
     "description": "Screen-reader label of the cross icon shown on a wrong answer"
+  },
+  "pacePaceLabel": "Pace",
+  "@pacePaceLabel": {
+    "description": "Personal Pace: Game Over chip label for the player's average answer speed this run"
+  },
+  "pacePerAnswer": "{s} s / answer",
+  "@pacePerAnswer": {
+    "description": "Personal Pace: Game Over chip value, average seconds per correct answer (s is already formatted with one decimal)",
+    "placeholders": {
+      "s": {
+        "type": "String",
+        "example": "1.4"
+      }
+    }
+  },
+  "pacePerPick": "{s} s / pick",
+  "@pacePerPick": {
+    "description": "Personal Pace: Game Over chip value in Pick Right, average seconds per correct pick",
+    "placeholders": {
+      "s": {
+        "type": "String",
+        "example": "1.4"
+      }
+    }
+  },
+  "paceFaster": "{s} s faster than your usual",
+  "@paceFaster": {
+    "description": "Personal Pace: muted note under the Pace chip when this run was faster than the player's usual at this difficulty",
+    "placeholders": {
+      "s": {
+        "type": "String",
+        "example": "0.2"
+      }
+    }
+  },
+  "paceSlower": "{s} s slower than your usual",
+  "@paceSlower": {
+    "description": "Personal Pace: muted note under the Pace chip when this run was slower than the player's usual at this difficulty",
+    "placeholders": {
+      "s": {
+        "type": "String",
+        "example": "0.2"
+      }
+    }
+  },
+  "paceAboutUsual": "About your usual",
+  "@paceAboutUsual": {
+    "description": "Personal Pace: muted note under the Pace chip when this run was within about 5% of the player's usual"
+  },
+  "paceNeedMore": "{n, plural, =1{Play 1 more {difficulty} game to see your usual} other{Play {n} more {difficulty} games to see your usual}}",
+  "@paceNeedMore": {
+    "description": "Personal Pace: muted note under the Pace chip until 3 earlier runs exist at this difficulty; difficulty is the localized difficulty name",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "2"
+      },
+      "difficulty": {
+        "type": "String",
+        "example": "Medium Mode"
+      }
+    }
   }
 }

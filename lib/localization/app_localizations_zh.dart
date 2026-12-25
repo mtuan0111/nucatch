@@ -1224,4 +1224,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get feedbackWrong => '错误';
+
+  @override
+  String get pacePaceLabel => '速度';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '每题 $s 秒';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '每次选择 $s 秒';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return '比平时快 $s 秒';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return '比平时慢 $s 秒';
+  }
+
+  @override
+  String get paceAboutUsual => '和平时差不多';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '再玩 $n 局$difficulty即可查看你的平时速度',
+      one: '再玩 1 局$difficulty即可查看你的平时速度',
+    );
+    return '$_temp0';
+  }
 }

@@ -1294,4 +1294,42 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get feedbackWrong => 'Salah';
+
+  @override
+  String get pacePaceLabel => 'Kecepatan';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s dtk / jawaban';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s dtk / pilihan';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return '$s dtk lebih cepat dari biasanya';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return '$s dtk lebih lambat dari biasanya';
+  }
+
+  @override
+  String get paceAboutUsual => 'Seperti biasanya';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Mainkan $n game lagi di $difficulty untuk melihat kecepatan biasamu',
+      one: 'Mainkan 1 game lagi di $difficulty untuk melihat kecepatan biasamu',
+    );
+    return '$_temp0';
+  }
 }

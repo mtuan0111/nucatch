@@ -1,6 +1,7 @@
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 
 enum TurnStatus {
@@ -111,6 +112,19 @@ class TurnState {
   /// it was scheduled for.
   final int missSeq;
 
+  /// Personal Pace (idea 2026-12-25-01) — this run's counted (correct,
+  /// non-tutorial, unpaused) answer time, answer count and digits typed in
+  /// them (Pick Right: 1 per pick). Accumulated by `TurnBloc`; reset with
+  /// every fresh state.
+  final int paceTotalMs;
+  final int paceAnswers;
+  final int paceDigits;
+
+  /// Personal Pace — this run against the player's usual at its difficulty,
+  /// computed at `End` (null until then, or when the run had too few
+  /// answers).
+  final PaceComparison? paceComparison;
+
   const TurnState({
     this.level = 0,
     this.timesCorrect = 0,
@@ -147,6 +161,10 @@ class TurnState {
     this.missAnswer,
     this.missWasClose = false,
     this.missSeq = 0,
+    this.paceTotalMs = 0,
+    this.paceAnswers = 0,
+    this.paceDigits = 0,
+    this.paceComparison,
   });
 
   TurnState copyWith({
@@ -185,6 +203,10 @@ class TurnState {
     String? missAnswer,
     bool? missWasClose,
     int? missSeq,
+    int? paceTotalMs,
+    int? paceAnswers,
+    int? paceDigits,
+    PaceComparison? paceComparison,
 
     /// Resets [lastMiss]/[missAnswer]/[missWasClose] (keeps [missSeq]).
     bool clearMiss = false,
@@ -227,6 +249,10 @@ class TurnState {
       missAnswer: clearMiss ? null : (missAnswer ?? this.missAnswer),
       missWasClose: clearMiss ? false : (missWasClose ?? this.missWasClose),
       missSeq: missSeq ?? this.missSeq,
+      paceTotalMs: paceTotalMs ?? this.paceTotalMs,
+      paceAnswers: paceAnswers ?? this.paceAnswers,
+      paceDigits: paceDigits ?? this.paceDigits,
+      paceComparison: paceComparison ?? this.paceComparison,
     );
   }
 

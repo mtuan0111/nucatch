@@ -2329,6 +2329,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wrong'**
   String get feedbackWrong;
+
+  /// Personal Pace: Game Over chip label for the player's average answer speed this run
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get pacePaceLabel;
+
+  /// Personal Pace: Game Over chip value, average seconds per correct answer (s is already formatted with one decimal)
+  ///
+  /// In en, this message translates to:
+  /// **'{s} s / answer'**
+  String pacePerAnswer(String s);
+
+  /// Personal Pace: Game Over chip value in Pick Right, average seconds per correct pick
+  ///
+  /// In en, this message translates to:
+  /// **'{s} s / pick'**
+  String pacePerPick(String s);
+
+  /// Personal Pace: muted note under the Pace chip when this run was faster than the player's usual at this difficulty
+  ///
+  /// In en, this message translates to:
+  /// **'{s} s faster than your usual'**
+  String paceFaster(String s);
+
+  /// Personal Pace: muted note under the Pace chip when this run was slower than the player's usual at this difficulty
+  ///
+  /// In en, this message translates to:
+  /// **'{s} s slower than your usual'**
+  String paceSlower(String s);
+
+  /// Personal Pace: muted note under the Pace chip when this run was within about 5% of the player's usual
+  ///
+  /// In en, this message translates to:
+  /// **'About your usual'**
+  String get paceAboutUsual;
+
+  /// Personal Pace: muted note under the Pace chip until 3 earlier runs exist at this difficulty; difficulty is the localized difficulty name
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Play 1 more {difficulty} game to see your usual} other{Play {n} more {difficulty} games to see your usual}}'**
+  String paceNeedMore(int n, String difficulty);
 }
 
 class _AppLocalizationsDelegate

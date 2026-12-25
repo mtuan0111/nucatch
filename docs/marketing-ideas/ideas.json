@@ -970,7 +970,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-01-personal-pace.md",
     "feedback": "",
-    "inProgress": false,
+    "inProgress": true,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "figmaDraftUrl": "https://www.figma.com/design/KMVGpKuwsFnkq4VRZoDgsE?node-id=628-1984",
@@ -984,6 +984,11 @@
         "at": "2026-12-25T13:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (all 2026-12-25 ideas; explicit instruction in session, relayed with the decision already made)."
+      },
+      {
+        "at": "2026-12-25T16:00:00+07:00",
+        "event": "usage-paused",
+        "note": "project-manager run stopped on the 5-hour usage limit mid-implementation. Partial work is uncommitted in the tree on feature_batch_2026_12_25 (e.g. lib/helpers/pace_history.dart); branch still at 3920911. inProgress kept; resumed when the coordinator asked to continue."
       }
     ]
   },
@@ -1119,7 +1124,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-06-not-just-color.md",
     "feedback": "",
-    "inProgress": true,
+    "inProgress": false,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1139,6 +1144,11 @@
         "at": "2026-12-25T13:20:00+07:00",
         "event": "plan-revised",
         "note": "Built after Kind Miss, on its single in-place miss line (adds a cross icon inside it; check icon on correct; check/cross glyphs on Pick Right cards). No new sounds needed (correct/wrong audio already differ). Colour-safe switch = new NuTheme base fields (blue/orange defaults) applied via copyWith in themeBuilder, persisted like Calm Motion. Report updated. Implementation order: 2nd."
+      },
+      {
+        "at": "2026-12-25T15:00:00+07:00",
+        "event": "committed",
+        "note": "Implemented via project-manager on feature_batch_2026_12_25. Commit 3920911. Check in the ring slot on correct, cross inside Kind Miss's note on a miss, check/cross glyphs on Pick Right cards (wrong pick no longer fades away on reveal). Settings toggle 'Colour-blind friendly colours' (NuColourSafeCubit, prefs nu_colour_safe) swaps NuTheme success/error for new base fields colourSafeSuccess/colourSafeError (Okabe-Ito blue/orange) in themeBuilder, all 8 themes. Cosmic/Neon/Clay/Retro keep their own reveal accent colours (shape carries the meaning there). Follow-ups noted: no cross in Combat/Local Duel/tutorial misses (Kind Miss is Solo-only); the switch recolours every success/error use, not only feedback; pre-existing selectedOption copyWith(null) bug. 4 ARB keys x 10 locales. Tests: 57 new pass; full suite 1135 pass / 2 known goldens; equation-choices goldens updated on purpose."
       }
     ]
   },

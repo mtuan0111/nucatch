@@ -1239,4 +1239,41 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get feedbackWrong => '不正解';
+
+  @override
+  String get pacePaceLabel => 'ペース';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s秒 / 問';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s秒 / 選択';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return 'いつもより$s秒速い';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return 'いつもより$s秒遅い';
+  }
+
+  @override
+  String get paceAboutUsual => 'いつもどおり';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'あと$n回$difficultyをプレイすると、いつものペースが表示されます',
+      one: 'あと1回$difficultyをプレイすると、いつものペースが表示されます',
+    );
+    return '$_temp0';
+  }
 }

@@ -1298,4 +1298,42 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get feedbackWrong => 'Incorrect';
+
+  @override
+  String get pacePaceLabel => 'Rythme';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s s / réponse';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s s / choix';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return '$s s plus rapide que d\'habitude';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return '$s s plus lent que d\'habitude';
+  }
+
+  @override
+  String get paceAboutUsual => 'Comme d\'habitude';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Joue encore $n parties en $difficulty pour voir ton rythme habituel',
+      one: 'Joue encore 1 partie en $difficulty pour voir ton rythme habituel',
+    );
+    return '$_temp0';
+  }
 }

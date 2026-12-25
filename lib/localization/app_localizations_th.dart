@@ -1277,4 +1277,41 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get feedbackWrong => 'ผิด';
+
+  @override
+  String get pacePaceLabel => 'ความเร็ว';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s วิ / คำตอบ';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s วิ / ตัวเลือก';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return 'เร็วกว่าปกติ $s วิ';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return 'ช้ากว่าปกติ $s วิ';
+  }
+
+  @override
+  String get paceAboutUsual => 'ใกล้เคียงกับปกติ';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'เล่น $difficulty อีก $n เกมเพื่อดูความเร็วปกติของคุณ',
+      one: 'เล่น $difficulty อีก 1 เกมเพื่อดูความเร็วปกติของคุณ',
+    );
+    return '$_temp0';
+  }
 }

@@ -892,5 +892,12 @@
   "colourSafe": "Warna ramah buta warna",
   "colourSafeHint": "Biru untuk benar, oranye untuk salah",
   "feedbackCorrect": "Benar",
-  "feedbackWrong": "Salah"
+  "feedbackWrong": "Salah",
+  "pacePaceLabel": "Kecepatan",
+  "pacePerAnswer": "{s} dtk / jawaban",
+  "pacePerPick": "{s} dtk / pilihan",
+  "paceFaster": "{s} dtk lebih cepat dari biasanya",
+  "paceSlower": "{s} dtk lebih lambat dari biasanya",
+  "paceAboutUsual": "Seperti biasanya",
+  "paceNeedMore": "{n, plural, =1{Mainkan 1 game lagi di {difficulty} untuk melihat kecepatan biasamu} other{Mainkan {n} game lagi di {difficulty} untuk melihat kecepatan biasamu}}"
 }

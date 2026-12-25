@@ -1,6 +1,7 @@
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 
 class CombatState extends TurnState {
@@ -113,6 +114,11 @@ class CombatState extends TurnState {
     super.missAnswer,
     super.missWasClose,
     super.missSeq,
+    // Personal Pace (TurnState, Solo only — Combat never sets these).
+    super.paceTotalMs,
+    super.paceAnswers,
+    super.paceDigits,
+    super.paceComparison,
   });
 
   @override
@@ -182,6 +188,12 @@ class CombatState extends TurnState {
     bool? missWasClose,
     int? missSeq,
     bool clearMiss = false,
+    // Personal Pace: inherited from TurnState's copyWith; Combat never sets
+    // them, only carries them through.
+    int? paceTotalMs,
+    int? paceAnswers,
+    int? paceDigits,
+    PaceComparison? paceComparison,
   }) {
     return CombatState(
       // Combat-specific
@@ -248,6 +260,10 @@ class CombatState extends TurnState {
       missAnswer: clearMiss ? null : (missAnswer ?? this.missAnswer),
       missWasClose: clearMiss ? false : (missWasClose ?? this.missWasClose),
       missSeq: missSeq ?? this.missSeq,
+      paceTotalMs: paceTotalMs ?? this.paceTotalMs,
+      paceAnswers: paceAnswers ?? this.paceAnswers,
+      paceDigits: paceDigits ?? this.paceDigits,
+      paceComparison: paceComparison ?? this.paceComparison,
     );
   }
 

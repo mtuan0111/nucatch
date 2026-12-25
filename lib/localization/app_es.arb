@@ -892,5 +892,12 @@
   "colourSafe": "Colores para daltónicos",
   "colourSafeHint": "Azul para acierto, naranja para error",
   "feedbackCorrect": "Correcto",
-  "feedbackWrong": "Incorrecto"
+  "feedbackWrong": "Incorrecto",
+  "pacePaceLabel": "Ritmo",
+  "pacePerAnswer": "{s} s / respuesta",
+  "pacePerPick": "{s} s / elección",
+  "paceFaster": "{s} s más rápido que de costumbre",
+  "paceSlower": "{s} s más lento que de costumbre",
+  "paceAboutUsual": "Como de costumbre",
+  "paceNeedMore": "{n, plural, =1{Juega 1 partida más en {difficulty} para ver tu ritmo habitual} other{Juega {n} partidas más en {difficulty} para ver tu ritmo habitual}}"
 }

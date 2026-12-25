@@ -895,5 +895,12 @@
   "colourSafe": "色覚に配慮した配色",
   "colourSafeHint": "正解は青、不正解はオレンジ",
   "feedbackCorrect": "正解",
-  "feedbackWrong": "不正解"
+  "feedbackWrong": "不正解",
+  "pacePaceLabel": "ペース",
+  "pacePerAnswer": "{s}秒 / 問",
+  "pacePerPick": "{s}秒 / 選択",
+  "paceFaster": "いつもより{s}秒速い",
+  "paceSlower": "いつもより{s}秒遅い",
+  "paceAboutUsual": "いつもどおり",
+  "paceNeedMore": "{n, plural, =1{あと1回{difficulty}をプレイすると、いつものペースが表示されます} other{あと{n}回{difficulty}をプレイすると、いつものペースが表示されます}}"
 }

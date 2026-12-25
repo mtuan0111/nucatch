@@ -12,6 +12,7 @@ import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/helpers/run_history.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 import 'package:nucatch/services/turn_services.dart';
@@ -57,12 +58,33 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
   /// state is emitted.
   final TimerPauseHolds _pauseHolds = TimerPauseHolds();
 
+  /// Personal Pace (idea 2026-12-25-01) clock, in milliseconds. Injectable
+  /// so tests can drive it; defaults to wall-clock time.
+  final int Function() _nowMs;
+
+  // Personal Pace — bloc-private timing of the current expression (never
+  // state: nothing one-shot reaches the UI). [_paceArmed] is true once the
+  // expression's clock was started at the `playing` emit, so an answer
+  // finished during the memorise window is never counted; [_paceTainted]
+  // marks an expression that already had a wrong digit.
+  bool _paceRunning = false;
+  int _paceAccumMs = 0;
+  int _paceStartedAt = 0;
+  bool _paceArmed = false;
+  bool _paceTainted = false;
+
+  /// Bumped by every `_onShowExpect`, so a stale (overlapped) memorise
+  /// window can never arm the clock for a newer expression.
+  int _paceShowSeq = 0;
+
   TurnBloc(
     TurnState initialState, {
     required AudioBloc audioBloc,
     required VibrationBloc vibrationBloc,
+    int Function()? paceClock,
   })  : _audioBloc = audioBloc,
         _vibrationBloc = vibrationBloc,
+        _nowMs = paceClock ?? _wallClockMs,
         super(initialState) {
     on<Tap>(_onTap);
     on<AddPoint>(_onAddPoint);
@@ -131,6 +153,71 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
   void _stopTapTimer() {
     _tapTimer?.cancel();
+  }
+
+  static int _wallClockMs() => DateTime.now().millisecondsSinceEpoch;
+
+  /// Personal Pace: input just opened on a new expression — start its clock
+  /// (stopped while a pause hold is active; the resume handler starts it).
+  void _paceBegin() {
+    _paceAccumMs = 0;
+    _paceTainted = false;
+    _paceArmed = true;
+    _paceRunning = !_pauseHolds.isPaused;
+    if (_paceRunning) _paceStartedAt = _nowMs();
+  }
+
+  /// Personal Pace: a pause hold arrived — bank the running time.
+  void _paceSuspend() {
+    if (!_paceRunning) return;
+    _paceAccumMs += _nowMs() - _paceStartedAt;
+    _paceRunning = false;
+  }
+
+  /// Personal Pace: every hold is released — keep timing the armed
+  /// expression.
+  void _paceContinue() {
+    if (!_paceArmed || _paceRunning) return;
+    _paceStartedAt = _nowMs();
+    _paceRunning = true;
+  }
+
+  /// Personal Pace: the expression ended (or the game did) without a
+  /// countable answer — nothing more is timed until the next [_paceBegin].
+  void _paceReset() {
+    _paceArmed = false;
+    _paceRunning = false;
+    _paceAccumMs = 0;
+  }
+
+  int _paceElapsedMs() =>
+      _paceAccumMs + (_paceRunning ? _nowMs() - _paceStartedAt : 0);
+
+  /// Personal Pace: a correct answer finished. Counted only outside the
+  /// tutorial, on an expression whose clock was started at `playing` and
+  /// had no wrong digit. [countsTowardPace] is the hook for a later hinted
+  /// answer (Hint Lamp), which must not count. Always ends the timing, so a
+  /// repeated event can never count twice.
+  void _recordPaceAnswer(
+    Emitter<TurnState> emitter, {
+    required int digits,
+    bool countsTowardPace = true,
+  }) {
+    if (countsTowardPace &&
+        !state.isTutorial &&
+        _paceArmed &&
+        !_paceTainted &&
+        digits > 0) {
+      final elapsed = _paceElapsedMs();
+      emitter(
+        state.copyWith(
+          paceTotalMs: state.paceTotalMs + (elapsed < 0 ? 0 : elapsed),
+          paceAnswers: state.paceAnswers + 1,
+          paceDigits: state.paceDigits + digits,
+        ),
+      );
+    }
+    _paceReset();
   }
 
   /// Correct-answer haptic (Regular and Pick Right correct branches only).
@@ -225,6 +312,9 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
         emitter,
       );
     } else {
+      // Personal Pace: a wrong digit taints this expression — a later
+      // correct finish on it is not counted.
+      _paceTainted = true;
       // Kind Miss: decide from the pre-tap values — `_onMarkWrongTap` only
       // queues `LifeLost`, so `lifeRemaining` may not have dropped yet.
       final livesBefore = state.lifeRemaining;
@@ -263,6 +353,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     // When correct Checking is finish the turn or not
     if (state.isFinishTarget) {
       _stopTapTimer();
+      _recordPaceAnswer(emitter, digits: state.expect!.length);
 
       // Momentum Combo Meter: bump the streak BEFORE awarding points so the
       // multiplier read inside `_onAddPoint` reflects this correct answer.
@@ -587,6 +678,8 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     if (isCorrect) {
       // Correct selection
       _audioBloc.add(PlayCorrectAudio());
+      // Personal Pace: one pick counts as one "digit".
+      _recordPaceAnswer(emitter, digits: 1);
 
       // Momentum Combo Meter: bump the streak BEFORE awarding points (same
       // order as Regular mode) so the multiplier read by `_onAddPoint`
@@ -643,6 +736,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     } else {
       // Wrong selection - immediately block taps and show correct answer
       _audioBloc.add(PlayWrongAudio());
+      _paceReset(); // Personal Pace: a wrong pick never counts.
 
       emitter(
         state.copyWith(
@@ -687,6 +781,10 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     }
 
     _stopTapTimer();
+    // Personal Pace: a new expression is never timed through its memorise
+    // window (see `_paceBegin` below).
+    _paceReset();
+    final paceSeq = ++_paceShowSeq;
     await _onGeneratedRequiredString(GeneratedRequiredString(), emitter);
 
     emitter(
@@ -715,6 +813,8 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
         status: TurnStatus.playing,
       ),
     );
+    // Personal Pace: input opens here (Regular, Sprint and Pick Right).
+    if (paceSeq == _paceShowSeq) _paceBegin();
   }
 
   Future<void> _onSetDifficulty(
@@ -862,6 +962,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     }
 
     _stopTapTimer();
+    _paceReset(); // Personal Pace: a missed expression never counts.
     _vibrationBloc.add(VibrateLong());
 
     // Momentum Combo Meter: a wrong answer breaks the streak (bestCombo
@@ -901,6 +1002,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     final wasTutorial = state.isTutorial;
 
     _stopTapTimer();
+    _paceReset(); // Personal Pace: a shuffled expression never counts.
 
     // Momentum Combo Meter: a shuffle/pass breaks the streak (bestCombo
     // persists).
@@ -1032,6 +1134,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     }
 
     _pauseHolds.clear();
+    _paceReset();
     _sprintTimer?.cancel();
     emitter(
       const TurnState().copyWith(
@@ -1141,6 +1244,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
     _stopTapTimer();
     _sprintTimer?.cancel();
+    _paceReset();
 
     if (event.isCauseGameOver) {
       _audioBloc.add(PlayEndAudio());
@@ -1155,6 +1259,28 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
       previousSprintBest = prefs.getInt(sprintBestKey);
       if (state.point > (previousSprintBest ?? 0)) {
         await prefs.setInt(sprintBestKey, state.point);
+      }
+    }
+
+    // Personal Pace: compare with the usual (read BEFORE this run is
+    // appended), then store this run. Local only; runs with fewer than
+    // `PaceHistory.kMinAnswers` counted answers are neither stored nor shown.
+    PaceComparison? paceComparison;
+    final paceDifficulty = state.difficultyModel?.difficulty;
+    if (!state.isTutorial && paceDifficulty != null) {
+      final run = PaceHistory.runFrom(
+        totalMs: state.paceTotalMs,
+        answers: state.paceAnswers,
+        digits: state.paceDigits,
+      );
+      if (run != null) {
+        final previous = await PaceHistory.load(paceDifficulty, prefs);
+        paceComparison = PaceHistory.compare(
+          run,
+          previous,
+          avgDigitsPerAnswer: state.paceDigits / state.paceAnswers,
+        );
+        await PaceHistory.append(paceDifficulty, run, prefs);
       }
     }
     String? username = prefs.getString(PreferencesKey.USERNAME);
@@ -1186,6 +1312,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
         status: TurnStatus.gameOver,
         recordedItem: itemModel,
         previousSprintBest: previousSprintBest,
+        paceComparison: paceComparison,
       ),
     );
 
@@ -1235,6 +1362,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     final missTyping = state.typing;
 
     _stopTapTimer();
+    _paceReset(); // Personal Pace: a timed-out expression never counts.
 
     // Momentum Combo Meter: a turn timeout breaks the streak (bestCombo
     // persists). Reset before LifeLost so a game-over caused by this timeout
@@ -1266,6 +1394,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     if (isClosed) return;
 
     _pauseHolds.hold(event.reason);
+    _paceSuspend(); // Personal Pace: a pause never inflates the pace.
     emitter(
       state.copyWith(
         isTimerPaused: _pauseHolds.isPaused,
@@ -1280,6 +1409,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     if (isClosed) return;
 
     _pauseHolds.release(event.reason);
+    if (!_pauseHolds.isPaused && _paceArmed) _paceContinue();
     emitter(
       state.copyWith(
         isTimerPaused: _pauseHolds.isPaused,
@@ -1309,6 +1439,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
     if (isClosed) return;
 
     _pauseHolds.clear();
+    _paceReset();
     _sprintTimer?.cancel();
     emitter(
       const TurnState(),
@@ -1323,6 +1454,7 @@ class TurnBloc extends Bloc<TurnEvent, TurnState> {
 
     _stopTapTimer();
     _pauseHolds.clear();
+    _paceReset(); // Personal Pace: the tutorial is never timed.
 
     emitter(
       TurnState(

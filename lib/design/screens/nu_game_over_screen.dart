@@ -57,6 +57,17 @@ class NuGameOverScreen extends StatefulWidget {
   /// tertiary-toned so it reads secondary to the gold best-score highlight.
   final int? bestCombo;
 
+  /// Personal Pace — this run's average answer speed, already formatted
+  /// (e.g. "1.4 s / answer"). Shown as a tertiary "Pace" chip directly
+  /// under the Best combo chip; null (the default) keeps today's UI, so the
+  /// tutorial summary and anything else that doesn't pass it are unchanged.
+  final String? paceValue;
+
+  /// Personal Pace — one muted line under the Pace chip comparing this run
+  /// with the player's usual (e.g. "0.2 s faster than your usual"). Only
+  /// shown with [paceValue].
+  final String? paceNote;
+
   final String answer;
   final String playerName;
   final String mode;
@@ -83,6 +94,8 @@ class NuGameOverScreen extends StatefulWidget {
     this.previousBest,
     this.isNewBest = false,
     this.bestCombo,
+    this.paceValue,
+    this.paceNote,
     this.answer = '478',
     this.playerName = 'Anonymous',
     this.mode = 'Medium Mode',
@@ -225,10 +238,17 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
       required bool showHeroInside,
       bool showAnswerInside = true}) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    final semanticsLabel = widget.bestScore != null
+    final baseLabel = widget.bestScore != null
         ? '${t.score} ${widget.score}, ${t.best} ${widget.bestScore}, '
             '${t.answerWas} ${widget.answer}'
         : '${t.score} ${widget.score}, ${t.answerWas} ${widget.answer}';
+    final showPace = widget.paceValue != null;
+    final semanticsLabel = !showPace
+        ? baseLabel
+        : widget.paceNote != null
+            ? '$baseLabel, ${t.pacePaceLabel} ${widget.paceValue}, '
+                '${widget.paceNote}'
+            : '$baseLabel, ${t.pacePaceLabel} ${widget.paceValue}';
 
     return Semantics(
       label: semanticsLabel,
@@ -262,6 +282,27 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                   value: 'x${widget.bestCombo}',
                   tone: NuChipTone.tertiary,
                 ),
+              ],
+              // Personal Pace — stacked directly under Best combo (or Best,
+              // or the score, whichever is last) with the same gap; tertiary
+              // and self-sizing like its siblings (R15). No animation of its
+              // own: it rides the panel's enter animation.
+              if (showPace) ...[
+                const SizedBox(height: 8), // --nu-space-2
+                NuChip(
+                  label: t.pacePaceLabel,
+                  value: widget.paceValue,
+                  tone: NuChipTone.tertiary,
+                ),
+                if (widget.paceNote != null) ...[
+                  const SizedBox(height: 4), // --nu-space-1
+                  NuText(
+                    widget.paceNote!,
+                    variant: NuTextVariant.body,
+                    muted: true,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ],
               if (showAnswerInside) ...[
                 const SizedBox(height: 12), // --nu-space-3

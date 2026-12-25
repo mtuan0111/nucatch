@@ -1293,4 +1293,41 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get feedbackWrong => 'Sai';
+
+  @override
+  String get pacePaceLabel => 'Tốc độ';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s giây / câu';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s giây / lựa chọn';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return 'Nhanh hơn thường lệ $s giây';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return 'Chậm hơn thường lệ $s giây';
+  }
+
+  @override
+  String get paceAboutUsual => 'Như thường lệ';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Chơi thêm $n ván $difficulty để xem tốc độ thường lệ của bạn',
+      one: 'Chơi thêm 1 ván $difficulty để xem tốc độ thường lệ của bạn',
+    );
+    return '$_temp0';
+  }
 }
