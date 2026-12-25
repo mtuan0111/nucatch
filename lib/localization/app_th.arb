@@ -888,5 +888,9 @@
   "reactUnmute": "แสดงการตอบสนอง",
   "missKeepGoing": "ไม่ใช่ตัวนั้น — ไปต่อเลย",
   "missSoCloseAnswer": "เกือบแล้ว! คำตอบคือ {answer}",
-  "missAnswerWas": "คำตอบคือ {answer}"
+  "missAnswerWas": "คำตอบคือ {answer}",
+  "colourSafe": "สีที่เหมาะกับผู้ที่ตาบอดสี",
+  "colourSafeHint": "สีน้ำเงินคือถูก สีส้มคือผิด",
+  "feedbackCorrect": "ถูกต้อง",
+  "feedbackWrong": "ผิด"
 }

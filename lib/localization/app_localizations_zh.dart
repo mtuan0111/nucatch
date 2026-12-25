@@ -1212,4 +1212,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String missAnswerWas(String answer) {
     return '答案是 $answer';
   }
+
+  @override
+  String get colourSafe => '色盲友好配色';
+
+  @override
+  String get colourSafeHint => '蓝色表示正确，橙色表示错误';
+
+  @override
+  String get feedbackCorrect => '正确';
+
+  @override
+  String get feedbackWrong => '错误';
 }

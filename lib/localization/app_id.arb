@@ -888,5 +888,9 @@
   "reactUnmute": "Tampilkan reaksi",
   "missKeepGoing": "Bukan yang itu — lanjutkan",
   "missSoCloseAnswer": "Hampir! Jawabannya {answer}",
-  "missAnswerWas": "Jawabannya adalah {answer}"
+  "missAnswerWas": "Jawabannya adalah {answer}",
+  "colourSafe": "Warna ramah buta warna",
+  "colourSafeHint": "Biru untuk benar, oranye untuk salah",
+  "feedbackCorrect": "Benar",
+  "feedbackWrong": "Salah"
 }

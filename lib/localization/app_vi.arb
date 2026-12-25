@@ -1031,5 +1031,9 @@
   "reactUnmute": "Hiện phản ứng",
   "missKeepGoing": "Không phải số đó — cứ tiếp tục nhé",
   "missSoCloseAnswer": "Suýt nữa! Đáp án là {answer}",
-  "missAnswerWas": "Đáp án là {answer}"
+  "missAnswerWas": "Đáp án là {answer}",
+  "colourSafe": "Màu thân thiện với người mù màu",
+  "colourSafeHint": "Xanh dương là đúng, cam là sai",
+  "feedbackCorrect": "Đúng",
+  "feedbackWrong": "Sai"
 }

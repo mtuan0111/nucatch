@@ -2305,6 +2305,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The answer was {answer}'**
   String missAnswerWas(String answer);
+
+  /// Settings toggle label (Not Just Color): swaps the correct/wrong colours for a colour-blind-safe blue/orange pair
+  ///
+  /// In en, this message translates to:
+  /// **'Colour-blind friendly colours'**
+  String get colourSafe;
+
+  /// Settings caption under the colour-blind friendly colours toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Blue for correct, orange for wrong'**
+  String get colourSafeHint;
+
+  /// Screen-reader label of the check icon shown on a correct answer
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get feedbackCorrect;
+
+  /// Screen-reader label of the cross icon shown on a wrong answer
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get feedbackWrong;
 }
 
 class _AppLocalizationsDelegate

@@ -20,8 +20,14 @@ import '../theme/themes/retro_pixel.dart';
 /// state machine exactly (the real adapter owns timing; this widget only
 /// renders it): [isCorrectAnimating] scales the whole group up and fades it
 /// out (the correct pick, right before the next question replaces it);
-/// [showCorrectAnswer] highlights [correctIndex] and fades the other two to
-/// near-invisible (a wrong pick, while the player reads the right answer).
+/// [showCorrectAnswer] highlights [correctIndex] and fades the other
+/// unpicked option to near-invisible (a wrong pick, while the player reads
+/// the right answer); the picked wrong card stays opaque so its cross reads.
+///
+/// Not Just Color (idea 2026-12-25-06): right and wrong also differ by
+/// shape — a check on the correct pick and on the revealed correct card, a
+/// cross on a wrong pick — beside the equation, in place (fade-free, nothing
+/// moves: the label's room for it is always reserved).
 ///
 /// Builds its look per [NuTheme.id] — only Teal Glow is implemented so far;
 /// other themes throw [UnimplementedError] until their own row is built,
@@ -43,6 +49,12 @@ class NuEquationChoices extends StatelessWidget {
   /// set) — `TourKeys.pickRightButtonKeys`.
   final List<Key>? optionKeys;
 
+  /// Screen-reader labels for the check / cross glyphs (localized by the
+  /// caller). When null the glyphs still show but are hidden from screen
+  /// readers.
+  final String? correctLabel;
+  final String? wrongLabel;
+
   const NuEquationChoices({
     super.key,
     required this.equations,
@@ -53,6 +65,8 @@ class NuEquationChoices extends StatelessWidget {
     this.isEnabled = true,
     this.onSelect,
     this.optionKeys,
+    this.correctLabel,
+    this.wrongLabel,
   });
 
   @override
@@ -99,6 +113,12 @@ class NuEquationChoices extends StatelessWidget {
                     isCorrect: correctIndex == i,
                     isSelected: selectedOption == i,
                     revealCorrect: showCorrectAnswer,
+                    // `selectedOption` is not cleared between questions, so
+                    // the picked-correct check is gated on this pick's own
+                    // exit animation, never on a stale selection.
+                    pickedCorrect: isCorrectAnimating,
+                    correctLabel: correctLabel,
+                    wrongLabel: wrongLabel,
                     onPressed:
                         (isEnabled && !showCorrectAnswer && onSelect != null)
                             ? () => onSelect!(i)
@@ -118,6 +138,11 @@ class _EquationButton extends StatefulWidget {
   final bool isCorrect;
   final bool isSelected;
   final bool revealCorrect;
+
+  /// The group is playing a correct pick's exit (`isCorrectAnimating`).
+  final bool pickedCorrect;
+  final String? correctLabel;
+  final String? wrongLabel;
   final TextStyle? textStyle;
   final VoidCallback? onPressed;
 
@@ -127,6 +152,9 @@ class _EquationButton extends StatefulWidget {
     required this.isCorrect,
     required this.isSelected,
     required this.revealCorrect,
+    this.pickedCorrect = false,
+    this.correctLabel,
+    this.wrongLabel,
     this.textStyle,
     this.onPressed,
   });
@@ -166,8 +194,11 @@ class _EquationButtonState extends State<_EquationButton>
     final theme = Theme.of(context).extension<NuTheme>()!;
     final motion = Theme.of(context).extension<NuMotion>()!;
     // Same `pick_right_buttons.dart` reveal (fade the wrong options, keep
-    // the correct one lit) via opacity instead of its custom transition.
-    final fadeOut = widget.revealCorrect && !widget.isCorrect;
+    // the correct one lit) via opacity instead of its custom transition —
+    // except the player's own wrong pick, which stays opaque so its cross
+    // (Not Just Color) can be read next to the revealed answer.
+    final fadeOut =
+        widget.revealCorrect && !widget.isCorrect && !widget.isSelected;
     final highlight = widget.revealCorrect && widget.isCorrect;
 
     return AnimatedOpacity(
@@ -244,7 +275,7 @@ class _EquationButtonState extends State<_EquationButton>
               BoxShadow(offset: Offset(0, edgeDepth), color: edgeColor),
             ],
           ),
-          child: _label(theme),
+          child: _label(theme, onFill: theme.onSurface),
         ),
       ),
     );
@@ -303,22 +334,21 @@ class _EquationButtonState extends State<_EquationButton>
                   ),
                 ),
               ),
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    widget.label,
-                    textAlign: TextAlign.center,
-                    style: (widget.textStyle ?? theme.h2).copyWith(
-                      // Registry `.key.k-submit{color:#fff}` — white text
-                      // on the coral reveal fill, dark brown otherwise
-                      // (unlike [_label]'s always-`onSurface` default).
-                      color: highlight ? theme.onPrimary : theme.onSurface,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+              _labelWithGlyph(
+                theme,
+                Text(
+                  widget.label,
+                  textAlign: TextAlign.center,
+                  style: (widget.textStyle ?? theme.h2).copyWith(
+                    // Registry `.key.k-submit{color:#fff}` — white text
+                    // on the coral reveal fill, dark brown otherwise
+                    // (unlike [_label]'s always-`onSurface` default).
+                    color: highlight ? theme.onPrimary : theme.onSurface,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
+                onFill: theme.onPrimary,
               ),
             ],
           ),
@@ -393,17 +423,16 @@ class _EquationButtonState extends State<_EquationButton>
       shadowDepth: theme.edgeShadowDepth,
       pressed: pressed,
       width: double.infinity,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            widget.label,
-            textAlign: TextAlign.center,
-            style: (widget.textStyle ?? theme.h2).copyWith(color: onFill),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+      child: _labelWithGlyph(
+        theme,
+        Text(
+          widget.label,
+          textAlign: TextAlign.center,
+          style: (widget.textStyle ?? theme.h2).copyWith(color: onFill),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
+        onFill: onFill,
       ),
     );
   }
@@ -432,17 +461,16 @@ class _EquationButtonState extends State<_EquationButton>
           width: selected ? 2 : theme.outlineWidth,
         ),
       ),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            widget.label,
-            textAlign: TextAlign.center,
-            style: (widget.textStyle ?? theme.h2).copyWith(color: textColor),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+      child: _labelWithGlyph(
+        theme,
+        Text(
+          widget.label,
+          textAlign: TextAlign.center,
+          style: (widget.textStyle ?? theme.h2).copyWith(color: textColor),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
+        onFill: textColor,
       ),
     );
   }
@@ -548,19 +576,83 @@ class _EquationButtonState extends State<_EquationButton>
     );
   }
 
-  Widget _label(NuTheme theme) {
+  /// The shared label. [onFill] is the ink of a theme whose revealed
+  /// correct card is a solid success-family fill, so its check reads on it
+  /// (see [_labelWithGlyph]).
+  Widget _label(NuTheme theme, {Color? onFill}) {
+    return _labelWithGlyph(
+      theme,
+      Text(
+        widget.label,
+        textAlign: TextAlign.center,
+        style: (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      onFill: onFill,
+    );
+  }
+
+  /// Not Just Color: the label centred with a glyph slot on each side — the
+  /// trailing one shows the check/cross, the leading one is an equal empty
+  /// space, so the label stays centred and never moves when a glyph
+  /// appears. Check: [NuTheme.success] (on a solid revealed fill, the
+  /// theme's [onFill] ink instead — that fill already carries the success
+  /// colour); cross: [NuTheme.error]. Both follow the colour-safe swap.
+  Widget _labelWithGlyph(NuTheme theme, Text text, {Color? onFill}) {
+    final glyphSize = (text.style?.fontSize ?? theme.h2.fontSize ?? 24) * 0.8;
+    final gap = glyphSize * 0.3;
+    final showCheck = widget.isCorrect &&
+        (widget.revealCorrect || (widget.isSelected && widget.pickedCorrect));
+    final showCross =
+        widget.isSelected && !widget.isCorrect && widget.revealCorrect;
+    final highlight = widget.revealCorrect && widget.isCorrect;
+
+    Widget? glyph;
+    if (showCheck) {
+      glyph = _glyph(
+        Icons.check_rounded,
+        glyphSize,
+        highlight && onFill != null ? onFill : theme.success,
+        widget.correctLabel,
+      );
+    } else if (showCross) {
+      glyph = _glyph(
+        Icons.close_rounded,
+        glyphSize,
+        theme.error,
+        widget.wrongLabel,
+      );
+    }
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          widget.label,
-          textAlign: TextAlign.center,
-          style:
-              (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(width: glyphSize + gap),
+            Flexible(child: text),
+            SizedBox(width: gap),
+            SizedBox(
+              width: glyphSize,
+              height: glyphSize,
+              child: glyph,
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _glyph(IconData icon, double size, Color color, String? label) {
+    final glyph = Icon(icon, size: size, color: color);
+    if (label == null) return ExcludeSemantics(child: glyph);
+    return Semantics(
+      container: true,
+      label: label,
+      excludeSemantics: true,
+      child: glyph,
     );
   }
 }

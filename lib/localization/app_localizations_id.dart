@@ -1282,4 +1282,16 @@ class AppLocalizationsId extends AppLocalizations {
   String missAnswerWas(String answer) {
     return 'Jawabannya adalah $answer';
   }
+
+  @override
+  String get colourSafe => 'Warna ramah buta warna';
+
+  @override
+  String get colourSafeHint => 'Biru untuk benar, oranye untuk salah';
+
+  @override
+  String get feedbackCorrect => 'Benar';
+
+  @override
+  String get feedbackWrong => 'Salah';
 }

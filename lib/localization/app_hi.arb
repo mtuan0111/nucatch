@@ -888,5 +888,9 @@
   "reactUnmute": "प्रतिक्रियाएँ दिखाएँ",
   "missKeepGoing": "यह नहीं — चलते रहो",
   "missSoCloseAnswer": "बहुत करीब! जवाब {answer} था",
-  "missAnswerWas": "जवाब {answer} था"
+  "missAnswerWas": "जवाब {answer} था",
+  "colourSafe": "रंग-दृष्टि दोष के अनुकूल रंग",
+  "colourSafeHint": "सही के लिए नीला, गलत के लिए नारंगी",
+  "feedbackCorrect": "सही",
+  "feedbackWrong": "गलत"
 }

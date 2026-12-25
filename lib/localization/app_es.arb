@@ -888,5 +888,9 @@
   "reactUnmute": "Mostrar reacciones",
   "missKeepGoing": "Ese no — sigue adelante",
   "missSoCloseAnswer": "¡Casi! Era {answer}",
-  "missAnswerWas": "La respuesta era {answer}"
+  "missAnswerWas": "La respuesta era {answer}",
+  "colourSafe": "Colores para daltónicos",
+  "colourSafeHint": "Azul para acierto, naranja para error",
+  "feedbackCorrect": "Correcto",
+  "feedbackWrong": "Incorrecto"
 }

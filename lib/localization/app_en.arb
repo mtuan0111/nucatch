@@ -1630,5 +1630,21 @@
         "example": "42"
       }
     }
+  },
+  "colourSafe": "Colour-blind friendly colours",
+  "@colourSafe": {
+    "description": "Settings toggle label (Not Just Color): swaps the correct/wrong colours for a colour-blind-safe blue/orange pair"
+  },
+  "colourSafeHint": "Blue for correct, orange for wrong",
+  "@colourSafeHint": {
+    "description": "Settings caption under the colour-blind friendly colours toggle"
+  },
+  "feedbackCorrect": "Correct",
+  "@feedbackCorrect": {
+    "description": "Screen-reader label of the check icon shown on a correct answer"
+  },
+  "feedbackWrong": "Wrong",
+  "@feedbackWrong": {
+    "description": "Screen-reader label of the cross icon shown on a wrong answer"
   }
 }

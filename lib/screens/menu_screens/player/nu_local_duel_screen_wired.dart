@@ -439,6 +439,8 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
                   (state.effectiveTimerDuration + bloc.timeBonusSeconds))
               .clamp(0.0, 1.0),
       ringFeedback: isPlayerOne ? _p1Feedback : _p2Feedback,
+      ringCorrectLabel: t.feedbackCorrect,
+      ringWrongLabel: t.feedbackWrong,
       onDigit: (digit) {
         final option = _digitToOption[int.parse(digit)];
         if (option != null) {

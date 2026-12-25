@@ -1287,4 +1287,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String missAnswerWas(String answer) {
     return 'La respuesta era $answer';
   }
+
+  @override
+  String get colourSafe => 'Colores para daltónicos';
+
+  @override
+  String get colourSafeHint => 'Azul para acierto, naranja para error';
+
+  @override
+  String get feedbackCorrect => 'Correcto';
+
+  @override
+  String get feedbackWrong => 'Incorrecto';
 }

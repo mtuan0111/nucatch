@@ -1280,4 +1280,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String missAnswerWas(String answer) {
     return 'जवाब $answer था';
   }
+
+  @override
+  String get colourSafe => 'रंग-दृष्टि दोष के अनुकूल रंग';
+
+  @override
+  String get colourSafeHint => 'सही के लिए नीला, गलत के लिए नारंगी';
+
+  @override
+  String get feedbackCorrect => 'सही';
+
+  @override
+  String get feedbackWrong => 'गलत';
 }

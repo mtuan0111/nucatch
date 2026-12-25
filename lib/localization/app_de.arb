@@ -888,5 +888,9 @@
   "reactUnmute": "Reaktionen zeigen",
   "missKeepGoing": "Nicht diese Ziffer – mach weiter",
   "missSoCloseAnswer": "Knapp! Es war {answer}",
-  "missAnswerWas": "Die Antwort war {answer}"
+  "missAnswerWas": "Die Antwort war {answer}",
+  "colourSafe": "Farben für Farbenblinde",
+  "colourSafeHint": "Blau für richtig, Orange für falsch",
+  "feedbackCorrect": "Richtig",
+  "feedbackWrong": "Falsch"
 }

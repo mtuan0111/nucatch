@@ -114,7 +114,10 @@ Future<void> main() async {
     // though only Teal Glow ships today.
     themeBuilder: (context, state) {
       final themeId = context.watch<NuThemeCubit>().state;
-      return NuThemeRegistry.of(themeId).toThemeData();
+      // Not Just Color: Settings > Colour-blind friendly colours swaps the
+      // right/wrong tokens here, once, for the whole app.
+      final colourSafe = context.watch<NuColourSafeCubit>().state;
+      return NuThemeRegistry.of(themeId).toThemeData(colourSafe: colourSafe);
     },
 
     // ----- Font-size setting -----
@@ -151,6 +154,13 @@ Future<void> main() async {
       BlocProvider(
         create: (context) {
           final cubit = NuThemeCubit();
+          unawaited(cubit.initialize(_globalPrefs));
+          return cubit;
+        },
+      ),
+      BlocProvider(
+        create: (context) {
+          final cubit = NuColourSafeCubit();
           unawaited(cubit.initialize(_globalPrefs));
           return cubit;
         },

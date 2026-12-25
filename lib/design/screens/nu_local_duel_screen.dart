@@ -50,6 +50,11 @@ class NuLocalDuelPlayerData {
   final double ringProgress;
   final NuRingFeedback ringFeedback;
 
+  /// Not Just Color — screen-reader labels for the ring's check/cross
+  /// ([NuNumberRing.correctLabel]/[NuNumberRing.wrongLabel]), pre-localized.
+  final String? ringCorrectLabel;
+  final String? ringWrongLabel;
+
   final void Function(String digit)? onDigit;
   final VoidCallback? onShuffle;
   final VoidCallback? onMenuOpen;
@@ -78,6 +83,8 @@ class NuLocalDuelPlayerData {
     this.ringValue = '',
     this.ringProgress = 1.0,
     this.ringFeedback = NuRingFeedback.none,
+    this.ringCorrectLabel,
+    this.ringWrongLabel,
     this.onDigit,
     this.onShuffle,
     this.onMenuOpen,
@@ -289,6 +296,8 @@ class NuLocalDuelScreen extends StatelessWidget {
       progress: data.ringProgress,
       size: sizes.localDuelRingSize,
       feedback: data.ringFeedback,
+      correctLabel: data.ringCorrectLabel,
+      wrongLabel: data.ringWrongLabel,
     );
     final keypad = Opacity(
       opacity: data.active ? 1.0 : 0.5,

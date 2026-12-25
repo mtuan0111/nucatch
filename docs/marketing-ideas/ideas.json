@@ -995,7 +995,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-02-kind-miss.md",
     "feedback": "",
-    "inProgress": true,
+    "inProgress": false,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1015,6 +1015,11 @@
         "at": "2026-12-25T13:20:00+07:00",
         "event": "plan-revised",
         "note": "Code check: a wrong digit in Regular keeps the same expression live (life lost, digit not accepted), so revealing the answer then would give it away. Revised: wrong digit -> calm 'Not that one - keep going' line, no answer; turn lost (timeout) and Sprint miss -> 'So close! It was N' / 'The answer was N' in the answer slot for the existing gap; Pick Right unchanged (already highlights the correct card). This line is the single miss slot Not Just Color builds on. Report updated (Review revision section). Implementation order: 1st."
+      },
+      {
+        "at": "2026-12-25T14:30:00+07:00",
+        "event": "committed",
+        "note": "Implemented via project-manager on feature_batch_2026_12_25 (off master 814acb7; docs commit 547208f). Commit 723af67. The note lives in NuNumberRing.missNote (NuAnswerInput has no callers in lib/; the live answer line is the ring centre). TurnState gains TurnMiss lastMiss/missAnswer/missWasClose/missSeq; CombatState copyWith passes them through (Combat never sets them). Also fixed a pre-existing 'add after close' crash in the timeout gap. 3 ARB keys x 10 locales. analyze: no new warnings; targeted tests 199/199; full suite 1078 pass / 2 known golden failures (nu_home_screen_test, nu_leader_row_test). Awaiting the batch release; status stays approve until shipped."
       }
     ]
   },
@@ -1114,7 +1119,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-06-not-just-color.md",
     "feedback": "",
-    "inProgress": false,
+    "inProgress": true,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",

@@ -113,6 +113,8 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                 keypadMirrored: NuKeypadPrefs.mirrored.value,
                 onKeypadMirroredChanged: NuKeypadPrefs.setMirrored,
                 onReduceMotionChanged: NuReduceMotion.set,
+                colourSafe: context.watch<NuColourSafeCubit>().state,
+                onColourSafeChanged: context.read<NuColourSafeCubit>().set,
                 numberOfTopBoard: settingState.numberOfTopBoard,
                 onNumberOfTopBoardChanged: _changeNumberOfTopBoard,
                 onlyShowMyRecorded: settingState.onlyShowMyRecorded,

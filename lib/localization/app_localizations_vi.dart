@@ -1281,4 +1281,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String missAnswerWas(String answer) {
     return 'Đáp án là $answer';
   }
+
+  @override
+  String get colourSafe => 'Màu thân thiện với người mù màu';
+
+  @override
+  String get colourSafeHint => 'Xanh dương là đúng, cam là sai';
+
+  @override
+  String get feedbackCorrect => 'Đúng';
+
+  @override
+  String get feedbackWrong => 'Sai';
 }

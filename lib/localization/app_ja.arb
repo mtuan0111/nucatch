@@ -891,5 +891,9 @@
   "reactUnmute": "リアクションを表示",
   "missKeepGoing": "それじゃないよ、そのまま続けて",
   "missSoCloseAnswer": "おしい！答えは{answer}",
-  "missAnswerWas": "答えは{answer}"
+  "missAnswerWas": "答えは{answer}",
+  "colourSafe": "色覚に配慮した配色",
+  "colourSafeHint": "正解は青、不正解はオレンジ",
+  "feedbackCorrect": "正解",
+  "feedbackWrong": "不正解"
 }

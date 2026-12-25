@@ -1227,4 +1227,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String missAnswerWas(String answer) {
     return '答えは$answer';
   }
+
+  @override
+  String get colourSafe => '色覚に配慮した配色';
+
+  @override
+  String get colourSafeHint => '正解は青、不正解はオレンジ';
+
+  @override
+  String get feedbackCorrect => '正解';
+
+  @override
+  String get feedbackWrong => '不正解';
 }

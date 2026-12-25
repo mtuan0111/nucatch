@@ -23,7 +23,12 @@ class NuThemeBundle {
 
   const NuThemeBundle(this.theme, this.motion);
 
-  ThemeData toThemeData() {
+  /// [colourSafe] (Not Just Color, idea 2026-12-25-06) swaps the theme's
+  /// right/wrong tokens for its colour-blind-safe pair
+  /// ([NuTheme.withColourSafePalette]) — the one place that switch is
+  /// applied; `Nu*` widgets just read the resulting [NuTheme].
+  ThemeData toThemeData({bool colourSafe = false}) {
+    final theme = colourSafe ? this.theme.withColourSafePalette() : this.theme;
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,

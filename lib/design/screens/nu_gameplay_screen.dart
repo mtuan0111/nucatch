@@ -638,6 +638,8 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
             feedback: widget.ringFeedback,
             explodeDuration: _kNumberExplode,
             missNote: widget.missNote,
+            correctLabel: t.feedbackCorrect,
+            wrongLabel: t.feedbackWrong,
           ),
           // const SizedBox(height: 12), // --nu-space-3
           // Text(
@@ -751,6 +753,8 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
                 isEnabled: widget.isEquationsEnabled,
                 onSelect: widget.onSelectEquation,
                 optionKeys: widget.optionKeys,
+                correctLabel: t.feedbackCorrect,
+                wrongLabel: t.feedbackWrong,
               ),
             ),
           ),

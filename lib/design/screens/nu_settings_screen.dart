@@ -60,6 +60,12 @@ class NuSettingsScreen extends StatelessWidget {
   final bool reduceMotion;
   final ValueChanged<bool>? onReduceMotionChanged;
 
+  /// Not Just Color: "Colour-blind friendly colours" — swaps the right/wrong
+  /// tokens for a blue/orange pair. The wired adapter owns the value
+  /// (`NuColourSafeCubit`); this screen only shows it.
+  final bool colourSafe;
+  final ValueChanged<bool>? onColourSafeChanged;
+
   /// Keypad comfort (Settings > Keypad): digit order and shuffle/pause swap.
   /// Values live in [NuKeypadPrefs]; the wired adapter passes them in.
   final NuKeypadDigitOrder keypadOrder;
@@ -104,6 +110,8 @@ class NuSettingsScreen extends StatelessWidget {
     this.onVibrateChanged,
     this.reduceMotion = false,
     this.onReduceMotionChanged,
+    this.colourSafe = false,
+    this.onColourSafeChanged,
     this.keypadOrder = NuKeypadDigitOrder.phone,
     this.onKeypadOrderChanged,
     this.keypadMirrored = false,
@@ -228,6 +236,22 @@ class NuSettingsScreen extends StatelessWidget {
                   ? null
                   : onReduceMotionChanged,
             ),
+          ],
+        ),
+      ),
+      NuPanel(
+        icon: Icons.contrast,
+        label: t.colourSafe,
+        child: Row(
+          children: [
+            Expanded(
+              child: NuText(
+                t.colourSafeHint,
+                variant: NuTextVariant.caption,
+                muted: true,
+              ),
+            ),
+            NuToggle(value: colourSafe, onChanged: onColourSafeChanged),
           ],
         ),
       ),

@@ -326,6 +326,8 @@ class NuCombatDuelScreen extends StatelessWidget {
                 isEnabled: isEquationsEnabled && yourTurn,
                 onSelect: yourTurn ? onSelectEquation : null,
                 optionKeys: optionKeys,
+                correctLabel: t.feedbackCorrect,
+                wrongLabel: t.feedbackWrong,
               ),
             ),
           ),
@@ -355,12 +357,14 @@ class NuCombatDuelScreen extends StatelessWidget {
     );
   }
 
-  Widget _numberRing(NuSizes sizes) {
+  Widget _numberRing(AppLocalizations t, NuSizes sizes) {
     return NuNumberRing(
       value: ringValue,
       progress: ringProgress,
       size: sizes.ringSize,
       feedback: ringFeedback,
+      correctLabel: t.feedbackCorrect,
+      wrongLabel: t.feedbackWrong,
     );
   }
 
@@ -370,7 +374,7 @@ class NuCombatDuelScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 24), // --nu-space-6
-        Expanded(child: Center(child: _numberRing(sizes))),
+        Expanded(child: Center(child: _numberRing(t, sizes))),
         Expanded(
           child: Align(
             alignment: Alignment.bottomCenter,
@@ -436,8 +440,8 @@ class NuCombatDuelScreen extends StatelessWidget {
             // landing as top/bottom insets rather than the left/right a
             // rotated phone should report shrinks this enough to matter).
             Center(
-              child:
-                  FittedBox(fit: BoxFit.scaleDown, child: _numberRing(sizes)),
+              child: FittedBox(
+                  fit: BoxFit.scaleDown, child: _numberRing(t, sizes)),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
