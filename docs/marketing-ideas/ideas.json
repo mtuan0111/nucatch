@@ -1226,7 +1226,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-25-08-player-badge.md",
     "feedback": "",
-    "inProgress": true,
+    "inProgress": false,
     "approvedAt": "2026-12-25T13:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1251,6 +1251,11 @@
         "at": "2026-12-25T23:05:00+07:00",
         "event": "dispatch-started",
         "note": "Batch order: last idea, after Hint Lamp (6a10184). inProgress lock moved here before handing the report to project-manager. Local-only scope."
+      },
+      {
+        "at": "2026-12-25T23:59:00+07:00",
+        "event": "committed",
+        "note": "Commit e974b68 on feature_batch_2026_12_25. Local-only: PlayerBadgeCubit + new prefs keys player_badge_name_v1 (trimmed, <=12 user-perceived chars) / player_badge_glyph_v1 (index into 12 Material icons, append-only); PreferencesKey.USERNAME never read or written. Settings 'Player badge' row with in-place editor (field + 6x2 glyph grid + equal-width Clear/Save); Home NuChip under the welcome line (only when set, no TourKeys); own Combat NuPlayerPanel label shows the nickname (falls back to 'You'). Local-only test proves playedUsername, USERNAME and Combat payloads are unchanged. 7 keys x 10 locales. 64 new tests pass; full suite 1420 pass / 2 known goldens; debug APK + iOS no-codesign pass. Deferred: badges for other players (moderation + payload change), glyph in the Combat avatar circle."
       }
     ]
   },
