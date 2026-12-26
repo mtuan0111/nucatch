@@ -953,5 +953,6 @@
   "keypadRightSemantics": "右のキーパッド",
   "levelProgressSemantics": "レベルの進行状況",
   "livesCountSemantics": "ライフ {total} 個中 {current} 個",
-  "starsCountSemantics": "星 {total} 個中 {current} 個"
+  "starsCountSemantics": "星 {total} 個中 {current} 個",
+  "seriesScore": "シリーズ {wins} – {losses}"
 }

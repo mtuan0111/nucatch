@@ -950,5 +950,6 @@
   "keypadRightSemantics": "Clavier droit",
   "levelProgressSemantics": "Progression du niveau",
   "livesCountSemantics": "{current} vies sur {total}",
-  "starsCountSemantics": "{current} étoiles sur {total}"
+  "starsCountSemantics": "{current} étoiles sur {total}",
+  "seriesScore": "Série {wins} – {losses}"
 }

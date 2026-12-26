@@ -950,5 +950,6 @@
   "keypadRightSemantics": "Papan tombol kanan",
   "levelProgressSemantics": "Progres level",
   "livesCountSemantics": "{current} dari {total} nyawa",
-  "starsCountSemantics": "{current} dari {total} bintang"
+  "starsCountSemantics": "{current} dari {total} bintang",
+  "seriesScore": "Seri {wins} – {losses}"
 }

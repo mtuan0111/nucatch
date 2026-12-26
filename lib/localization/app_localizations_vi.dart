@@ -1514,4 +1514,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String starsCountSemantics(int current, int total) {
     return '$current trên $total sao';
   }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'Loạt trận $wins – $losses';
+  }
 }

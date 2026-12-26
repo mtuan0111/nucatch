@@ -1505,4 +1505,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String starsCountSemantics(int current, int total) {
     return '$current of $total stars';
   }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'Series $wins – $losses';
+  }
 }

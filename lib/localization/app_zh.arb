@@ -950,5 +950,6 @@
   "keypadRightSemantics": "右侧键盘",
   "levelProgressSemantics": "等级进度",
   "livesCountSemantics": "共 {total} 条命，剩 {current} 条",
-  "starsCountSemantics": "获得 {current} 颗星，共 {total} 颗"
+  "starsCountSemantics": "获得 {current} 颗星，共 {total} 颗",
+  "seriesScore": "系列赛 {wins} – {losses}"
 }

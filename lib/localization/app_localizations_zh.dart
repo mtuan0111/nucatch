@@ -1434,4 +1434,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String starsCountSemantics(int current, int total) {
     return '获得 $current 颗星，共 $total 颗';
   }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return '系列赛 $wins – $losses';
+  }
 }

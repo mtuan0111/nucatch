@@ -103,6 +103,15 @@ class NuYouWinScreenWired extends StatelessWidget {
                   opponentScore: formatScore(context, state.opponentScore),
                   answer: state.correctEquationDisplay ?? state.expect ?? '',
                   reasonText: _reasonText(t, state.gameEndReason),
+                  // Rematch Series: from the second finished match on.
+                  seriesLabel: state.showSeries
+                      ? t.seriesScore(state.seriesWins, state.seriesLosses)
+                      : null,
+                  seriesPulseSide: switch (state.seriesJustRaisedMine) {
+                    true => NuSeriesChip.you,
+                    false => NuSeriesChip.opponent,
+                    null => null,
+                  },
                   youStatus:
                       state.isPlayerReady ? t.readyLabel : t.waitingLabel,
                   opponentStatus:

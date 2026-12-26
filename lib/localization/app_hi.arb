@@ -950,5 +950,6 @@
   "keypadRightSemantics": "दायाँ कीपैड",
   "levelProgressSemantics": "लेवल की प्रगति",
   "livesCountSemantics": "{total} में से {current} लाइफ",
-  "starsCountSemantics": "{total} में से {current} सितारे"
+  "starsCountSemantics": "{total} में से {current} सितारे",
+  "seriesScore": "सीरीज़ {wins} – {losses}"
 }

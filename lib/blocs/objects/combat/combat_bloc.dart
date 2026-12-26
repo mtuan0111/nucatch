@@ -328,6 +328,11 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     _pauseHolds.clear();
     _resetPauseSync();
     emit(CombatState(
+      // Rematch Series: a fresh state on every difficulty pick, but the
+      // series against this opponent carries over (only CombatBlocReset
+      // and the tutorial seed start it again from 0 - 0).
+      seriesWins: state.seriesWins,
+      seriesLosses: state.seriesLosses,
       isHost: event.isHost,
       difficultyModel: DifficultyModel.models[event.difficulty],
       combatStatus: combatStatus,
@@ -617,10 +622,21 @@ class CombatBloc extends Bloc<CombatEvent, CombatState> {
     debugPrint(
         '🏁 [Combat] Game ended - isWinner: ${event.isWinner}, reason: ${event.reason}, sendMessage: ${event.sendMessage}, correctEquation: $finalCorrectEquation, existing: ${state.correctEquationDisplay}');
 
+    // Rematch Series: count a match once, on the transition into `ended`
+    // only — this handler can run twice for one match (the local end plus
+    // the peer's game_ended, or a move_completed-detected end plus the
+    // sync). Real match ends only, never in the tutorial.
+    final firstEnd = state.combatStatus != CombatStatus.ended;
+    final counts = firstEnd &&
+        !state.isTutorial &&
+        CombatState.countsTowardSeries(event.reason);
+
     _opponentAwayTimer?.cancel();
     emit(state.copyWith(
       combatStatus: CombatStatus.ended,
       isWinner: event.isWinner,
+      seriesWins: state.seriesWins + (counts && event.isWinner ? 1 : 0),
+      seriesLosses: state.seriesLosses + (counts && !event.isWinner ? 1 : 0),
       gameEndReason: event.reason,
       isGameActive: false,
       opponentPause: OpponentPause.none,

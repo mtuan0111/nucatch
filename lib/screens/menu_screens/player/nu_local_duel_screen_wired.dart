@@ -16,6 +16,7 @@ import 'package:nucatch/design/widgets/nu_handicap_row.dart';
 import 'package:nucatch/helpers/pass_play_handicap.dart';
 import 'package:nucatch/design/screens/nu_local_duel_screen.dart';
 import 'package:nucatch/design/widgets/nu_number_ring.dart';
+import 'package:nucatch/design/widgets/nu_series_chip.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/digit_grouping.dart';
 import 'package:nucatch/helpers/game_back_handler.dart';
@@ -457,6 +458,15 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       opponentScore: '${state.opponentScore}',
       answer: state.correctEquationDisplay ?? state.expect ?? '',
       reasonText: _reasonText(t, state.gameEndReason),
+      // Rematch Series: each half from its own bloc, so the halves mirror.
+      seriesLabel: state.showSeries
+          ? t.seriesScore(state.seriesWins, state.seriesLosses)
+          : null,
+      seriesPulseSide: switch (state.seriesJustRaisedMine) {
+        true => NuSeriesChip.you,
+        false => NuSeriesChip.opponent,
+        null => null,
+      },
       youReady: state.isPlayerReady,
       opponentReady: state.isOpponentReady,
       readyStatusLabel: t.readyLabel,

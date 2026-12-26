@@ -70,6 +70,7 @@ export 'widgets/nu_scan_indicator.dart';
 export 'widgets/nu_screen_header.dart';
 export 'widgets/nu_screen_title.dart';
 export 'widgets/nu_secondary_button.dart';
+export 'widgets/nu_series_chip.dart';
 export 'widgets/nu_slider.dart';
 export 'widgets/nu_stars.dart';
 export 'widgets/nu_tabs.dart';

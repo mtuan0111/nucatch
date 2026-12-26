@@ -1093,5 +1093,6 @@
   "keypadRightSemantics": "Bàn phím bên phải",
   "levelProgressSemantics": "Tiến độ cấp độ",
   "livesCountSemantics": "{current} trên {total} mạng",
-  "starsCountSemantics": "{current} trên {total} sao"
+  "starsCountSemantics": "{current} trên {total} sao",
+  "seriesScore": "Loạt trận {wins} – {losses}"
 }

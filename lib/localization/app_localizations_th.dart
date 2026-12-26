@@ -1492,4 +1492,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String starsCountSemantics(int current, int total) {
     return 'ดาว $current จาก $total';
   }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'ซีรีส์ $wins – $losses';
+  }
 }

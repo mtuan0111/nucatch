@@ -2677,6 +2677,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{current} of {total} stars'**
   String starsCountSemantics(int current, int total);
+
+  /// Combat result screens (Rematch Series): a small chip with the running tally of matches won against the same opponent since entering the room, shown from the second finished match on. {wins} is this player's match wins, {losses} the opponent's; keep {wins} before {losses} and keep it short (a chip).
+  ///
+  /// In en, this message translates to:
+  /// **'Series {wins} – {losses}'**
+  String seriesScore(int wins, int losses);
 }
 
 class _AppLocalizationsDelegate

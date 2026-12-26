@@ -15,6 +15,7 @@ import '../widgets/nu_link_button.dart';
 import '../widgets/nu_number_ring.dart';
 import '../widgets/nu_player_panel.dart';
 import '../widgets/nu_primary_button.dart';
+import '../widgets/nu_series_chip.dart';
 import '../widgets/nu_text.dart';
 import '../widgets/nu_toggle.dart';
 
@@ -121,6 +122,16 @@ class NuLocalDuelResultData {
   final String answer;
   final String reasonText;
 
+  /// Rematch Series (idea 2026-12-26-01): this side's own view of the
+  /// running tally ("Series 2 – 1", this player first — the other half
+  /// mirrors it), shown as a [NuSeriesChip] directly above [reasonText]'s
+  /// chip. Null (the default) = no chip.
+  final String? seriesLabel;
+
+  /// Which number in [seriesLabel] just went up ([NuSeriesChip.you] /
+  /// [NuSeriesChip.opponent]) — it pulses once. Null = static.
+  final int? seriesPulseSide;
+
   /// Whether this side and the other side have each tapped Ready yet —
   /// mirrors `CombatState.isPlayerReady`/`isOpponentReady` directly.
   final bool youReady;
@@ -147,6 +158,8 @@ class NuLocalDuelResultData {
     this.opponentScore = '0',
     this.answer = '',
     this.reasonText = '',
+    this.seriesLabel,
+    this.seriesPulseSide,
     this.youReady = false,
     this.opponentReady = false,
     this.readyStatusLabel = 'Ready',
@@ -460,6 +473,12 @@ class NuLocalDuelScreen extends StatelessWidget {
                   const SizedBox(height: 8), // --nu-space-2
                   NuText(result.answer, variant: NuTextVariant.h2),
                   const SizedBox(height: 8), // --nu-space-2
+                  if (result.seriesLabel != null) ...[
+                    NuSeriesChip(
+                        label: result.seriesLabel!,
+                        pulseSide: result.seriesPulseSide),
+                    const SizedBox(height: 8), // --nu-space-2
+                  ],
                   NuChip(label: result.reasonText, tone: NuChipTone.tertiary),
                   const SizedBox(height: 16), // --nu-space-4
                   NuGlassPanel(

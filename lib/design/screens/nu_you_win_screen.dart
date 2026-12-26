@@ -10,6 +10,7 @@ import '../widgets/nu_link_button.dart';
 import '../widgets/nu_primary_button.dart';
 import '../widgets/nu_reward.dart';
 import '../widgets/nu_screen_header.dart';
+import '../widgets/nu_series_chip.dart';
 
 const _winTextShadow1 = Color(0xB3FF4D8D); // 0 0 14px rgba(255,77,141,.7)
 const _avatarYou = RadialGradient(
@@ -46,6 +47,15 @@ class NuYouWinScreen extends StatelessWidget {
   /// `Nu*` screen.
   final String? reasonText;
 
+  /// Rematch Series (idea 2026-12-26-01): the running tally chip's text
+  /// (e.g. "Series 2 – 1", you first), shown as a [NuSeriesChip] directly
+  /// above the reason chip. Null (the default) = no chip, today's screen.
+  final String? seriesLabel;
+
+  /// Which number in [seriesLabel] just went up ([NuSeriesChip.you] /
+  /// [NuSeriesChip.opponent]) — it pulses once. Null = static.
+  final int? seriesPulseSide;
+
   final String? youStatus;
   final String? opponentStatus;
   final VoidCallback? onReadyPlayAgain;
@@ -63,6 +73,8 @@ class NuYouWinScreen extends StatelessWidget {
     this.opponentScore = '4',
     this.answer = '58',
     this.reasonText,
+    this.seriesLabel,
+    this.seriesPulseSide,
     this.youStatus,
     this.opponentStatus,
     this.onReadyPlayAgain,
@@ -171,6 +183,10 @@ class NuYouWinScreen extends StatelessWidget {
           style: theme.display.copyWith(fontSize: sizes.headlineMedium),
         ),
         const SizedBox(height: 8), // --nu-space-2
+        if (seriesLabel != null) ...[
+          NuSeriesChip(label: seriesLabel!, pulseSide: seriesPulseSide),
+          const SizedBox(height: 8), // --nu-space-2
+        ],
         NuChip(
             label: reasonText ?? t.opponentRanOutOfLives,
             tone: NuChipTone.tertiary),

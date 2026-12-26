@@ -29,6 +29,14 @@ class NuChip extends StatelessWidget {
   /// its tertiary tone).
   final Color? iconColor;
 
+  /// Optional replacement for the plain label [Text]: receives the label as
+  /// this theme displays it (already uppercased where the theme does) and
+  /// the theme's resolved label style, and returns the widget to show in
+  /// its place. Null (the default) renders the plain [Text] every theme
+  /// always has. Used by [NuSeriesChip] to colour and pulse single numbers
+  /// inside an otherwise ordinary chip.
+  final Widget Function(String text, TextStyle style)? labelBuilder;
+
   const NuChip({
     super.key,
     this.label,
@@ -36,7 +44,11 @@ class NuChip extends StatelessWidget {
     this.tone = NuChipTone.neutral,
     this.icon,
     this.iconColor,
+    this.labelBuilder,
   });
+
+  Widget _labelText(String text, {required TextStyle style}) =>
+      labelBuilder?.call(text, style) ?? Text(text, style: style);
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +127,7 @@ class NuChip extends StatelessWidget {
             const SizedBox(width: 6),
           ],
           if (label != null)
-            Text(
+            _labelText(
               style.uppercase ? label!.toUpperCase() : label!,
               style: theme.label.copyWith(
                 fontSize: fontSize,
@@ -185,7 +197,7 @@ class NuChip extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               if (label != null)
-                Text(
+                _labelText(
                   label!,
                   style: theme.label
                       .copyWith(fontSize: fontSize, color: style.textColor),
@@ -256,7 +268,7 @@ class NuChip extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               if (label != null)
-                Text(
+                _labelText(
                   theme.labelUppercase ? label!.toUpperCase() : label!,
                   style: theme.label.copyWith(
                     fontSize: fontSize,
@@ -322,7 +334,7 @@ class NuChip extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               if (label != null)
-                Text(
+                _labelText(
                   label!,
                   style: theme.label.copyWith(
                     fontSize: fontSize,
@@ -482,7 +494,7 @@ class NuChip extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               if (label != null)
-                Text(
+                _labelText(
                   label!,
                   style: theme.label.copyWith(
                     fontSize: fontSize,
@@ -591,7 +603,7 @@ class NuChip extends StatelessWidget {
                       color: iconColor ?? style.textColor),
                   const SizedBox(width: 6),
                   if (label != null)
-                    Text(
+                    _labelText(
                       style.uppercase ? label!.toUpperCase() : label!,
                       style: theme.label.copyWith(
                         fontSize: fontSize,
@@ -651,7 +663,7 @@ class NuChip extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               if (label != null)
-                Text(
+                _labelText(
                   style.uppercase ? label!.toUpperCase() : label!,
                   style: theme.label.copyWith(
                     fontSize: fontSize,
@@ -715,7 +727,7 @@ class NuChip extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               if (label != null)
-                Text(
+                _labelText(
                   label!.toUpperCase(),
                   style: theme.label.copyWith(
                     fontSize: fontSize,

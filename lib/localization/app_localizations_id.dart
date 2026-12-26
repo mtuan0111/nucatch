@@ -1514,4 +1514,9 @@ class AppLocalizationsId extends AppLocalizations {
   String starsCountSemantics(int current, int total) {
     return '$current dari $total bintang';
   }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'Seri $wins – $losses';
+  }
 }

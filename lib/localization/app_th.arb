@@ -950,5 +950,6 @@
   "keypadRightSemantics": "แป้นตัวเลขขวา",
   "levelProgressSemantics": "ความคืบหน้าของเลเวล",
   "livesCountSemantics": "ชีวิต {current} จาก {total}",
-  "starsCountSemantics": "ดาว {current} จาก {total}"
+  "starsCountSemantics": "ดาว {current} จาก {total}",
+  "seriesScore": "ซีรีส์ {wins} – {losses}"
 }
