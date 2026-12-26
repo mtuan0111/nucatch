@@ -420,6 +420,10 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                       soundOn: !settingState.isMuted,
                       onSoundChanged: (_) =>
                           context.read<SettingBloc>().add(ToggleMute()),
+                      vibrateOn: settingState.isVibrate,
+                      onVibrateChanged: (v) => context
+                          .read<SettingBloc>()
+                          .add(ChangedIsVibrate(isVibrate: v)),
                       onMainMenu: () {
                         setState(() => _menuOpen = false);
                         // Giving up counts as losing, same as

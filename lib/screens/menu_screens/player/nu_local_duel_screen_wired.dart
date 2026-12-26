@@ -83,9 +83,10 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   CombatBloc? _p1Bloc;
   CombatBloc? _p2Bloc;
 
-  /// Both players' keypad "menu" (pause) key pauses both blocs' tap timers
-  /// together — there is no in-screen menu dialog for this same-device mode
-  /// (unlike the remote Duel's `NuDialog` menu), so this is a plain toggle.
+  /// Both players' keypad pause key holds both blocs' tap timers together
+  /// and opens the same Menu dialog the remote Duel uses (Pass & Play Pause
+  /// Menu, idea 2026-12-26-08). During the Pass & Play practice arc it stays
+  /// a silent toggle with no dialog ([_menuVisible]).
   bool _paused = false;
 
   int? _prevP1Point;
@@ -352,6 +353,19 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
     setState(() => _paused = pause);
   }
 
+  /// The menu dialog shows while paused, except during a Pass & Play
+  /// practice lesson, which keeps the silent pause toggle.
+  bool _menuVisible(BuildContext context) {
+    if (!_paused) return false;
+    final tutorial = context.read<TutorialCubit>().state;
+    return !(tutorial.isActive &&
+        tutorial.lesson.hostScreen == TutorialHostScreen.localDuelScreen);
+  }
+
+  /// The menu's Main menu: ends the local match and leaves, the same way
+  /// the result's Main menu does (Pass & Play records nothing).
+  void _mainMenuFromMenu() => _backToMenu();
+
   /// Back Means Pause (idea 2026-12-26-02): system back on a live match
   /// does what the keypad's pause key does ([_toggleMenu]); on the result it
   /// is the result's Main menu ([_backToMenu]). Ignored during any tutorial
@@ -568,43 +582,58 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
           listener: (context, state) => _handleTutorialProgress(context, state),
         ),
       ],
-      child: BlocBuilder<CombatBloc, CombatState>(
-        bloc: p1Bloc,
-        builder: (context, p1State) => BlocBuilder<CombatBloc, CombatState>(
-          bloc: p2Bloc,
-          builder: (context, p2State) {
-            final player1Label =
-                _labelWithHandicap(t, t.localDuelPlayer1, _p1Handicap);
-            final player2Label =
-                _labelWithHandicap(t, t.localDuelPlayer2, _p2Handicap);
-            final introState = p1State.combatStatus == CombatStatus.intro
-                ? p1State
-                : (p2State.combatStatus == CombatStatus.intro ? p2State : null);
+      child: BlocBuilder<SettingBloc, SettingState>(
+        builder: (context, settingState) =>
+            BlocBuilder<CombatBloc, CombatState>(
+          bloc: p1Bloc,
+          builder: (context, p1State) => BlocBuilder<CombatBloc, CombatState>(
+            bloc: p2Bloc,
+            builder: (context, p2State) {
+              final player1Label =
+                  _labelWithHandicap(t, t.localDuelPlayer1, _p1Handicap);
+              final player2Label =
+                  _labelWithHandicap(t, t.localDuelPlayer2, _p2Handicap);
+              final introState = p1State.combatStatus == CombatStatus.intro
+                  ? p1State
+                  : (p2State.combatStatus == CombatStatus.intro
+                      ? p2State
+                      : null);
 
-            return Stack(
-              children: [
-                NuLocalDuelScreen(
-                  player1: _dataFor(
-                    p1State,
-                    label: player1Label,
-                    opponentLabel: player2Label,
-                    isPlayerOne: true,
-                    t: t,
+              return Stack(
+                children: [
+                  NuLocalDuelScreen(
+                    player1: _dataFor(
+                      p1State,
+                      label: player1Label,
+                      opponentLabel: player2Label,
+                      isPlayerOne: true,
+                      t: t,
+                    ),
+                    player2: _dataFor(
+                      p2State,
+                      label: player2Label,
+                      opponentLabel: player1Label,
+                      isPlayerOne: false,
+                      t: t,
+                    ),
+                    menuOpen: _menuVisible(context),
+                    onResume: _toggleMenu,
+                    onMainMenu: _mainMenuFromMenu,
+                    soundOn: !settingState.isMuted,
+                    onToggleSound: (_) =>
+                        context.read<SettingBloc>().add(ToggleMute()),
+                    vibrateOn: settingState.isVibrate,
+                    onToggleVibrate: (v) => context
+                        .read<SettingBloc>()
+                        .add(ChangedIsVibrate(isVibrate: v)),
                   ),
-                  player2: _dataFor(
-                    p2State,
-                    label: player2Label,
-                    opponentLabel: player1Label,
-                    isPlayerOne: false,
-                    t: t,
-                  ),
-                ),
-                if (introState != null)
-                  CountdownOverlay(seconds: introState.countDown),
-                const TutorialOverlay(),
-              ],
-            );
-          },
+                  if (introState != null)
+                    CountdownOverlay(seconds: introState.countDown),
+                  const TutorialOverlay(),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

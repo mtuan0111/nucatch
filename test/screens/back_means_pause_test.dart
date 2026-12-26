@@ -21,6 +21,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/design/screens/nu_local_duel_screen.dart';
 import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/session_play_time.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
@@ -28,6 +29,7 @@ import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_combat_duel_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_game_over_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_gameplay_screen_wired.dart';
+import 'package:nucatch/screens/menu_screens/player/nu_local_duel_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_pick_right_gameplay_screen_wired.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeleton_core/skeleton_core.dart'
@@ -300,6 +302,53 @@ void main() {
     await _back(tester);
     expect(duel().menuOpen, isFalse);
     expect(combat.events.last, isA<CombatTapTimerResume>());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'Pass & Play: back opens the Menu with both timers held, back again '
+      'resumes', (tester) async {
+    final tutorial = TutorialCubit();
+    addTearDown(tutorial.close);
+    await _pumpApp(
+      tester,
+      play: RepositoryProvider<AudioBloc>.value(
+        value: _SilentAudio(),
+        child: RepositoryProvider<VibrationBloc>.value(
+          value: _SilentVibration(),
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider<SettingBloc>(create: (_) => _StubSettingBloc()),
+              BlocProvider<TutorialCubit>.value(value: tutorial),
+              BlocProvider<CombatNavCubit>(create: (_) => CombatNavCubit()),
+            ],
+            child: const NuLocalDuelScreenWired(),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Easy'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 3000));
+    final blocs = tester
+        .widgetList(find.byWidgetPredicate(
+            (w) => w is BlocBuilder<CombatBloc, CombatState>))
+        .map((w) => (w as BlocBuilder<CombatBloc, CombatState>).bloc!)
+        .toList();
+    expect(blocs, hasLength(2));
+    NuLocalDuelScreen duel() =>
+        tester.widget<NuLocalDuelScreen>(find.byType(NuLocalDuelScreen));
+    expect(duel().menuOpen, isFalse);
+
+    await _back(tester);
+    expect(duel().menuOpen, isTrue);
+    expect(find.text('Menu'), findsOneWidget);
+    expect(blocs.every((b) => b.state.isTimerPaused), isTrue);
+
+    await _back(tester);
+    expect(duel().menuOpen, isFalse);
+    expect(find.text('Menu'), findsNothing);
+    expect(blocs.every((b) => !b.state.isTimerPaused), isTrue);
     expect(tester.takeException(), isNull);
   });
 

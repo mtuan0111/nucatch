@@ -56,7 +56,8 @@ void main() {
       expect(opened, true);
     });
 
-    testWidgets('menu dialog shows Resume / Sound / Main menu', (tester) async {
+    testWidgets('menu dialog shows Resume / Sound / Vibrate / Main menu',
+        (tester) async {
       var resumed = false;
       var mainMenu = false;
       await _pumpAtSize(
@@ -70,6 +71,7 @@ void main() {
       );
       expect(find.text('Menu'), findsOneWidget);
       expect(find.text('Sound on'), findsOneWidget);
+      expect(find.text('Vibrate'), findsOneWidget);
       // NuPrimaryButton caps its label by default.
       await tester.tap(find.text('RESUME'));
       await tester.pump();

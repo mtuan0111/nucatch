@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_chip.dart';
+import '../widgets/nu_dialog.dart';
 import '../widgets/nu_divider.dart';
 import '../widgets/nu_glass_panel.dart';
 import '../widgets/nu_keypad.dart';
@@ -14,6 +16,7 @@ import '../widgets/nu_number_ring.dart';
 import '../widgets/nu_player_panel.dart';
 import '../widgets/nu_primary_button.dart';
 import '../widgets/nu_text.dart';
+import '../widgets/nu_toggle.dart';
 
 /// One player's half of [NuLocalDuelScreen] — the "my side" subset of
 /// [NuCombatDuelScreen]'s flat prop list ([NuPlayerPanel] status fields,
@@ -187,9 +190,24 @@ class NuLocalDuelResultData {
 /// through a constructor param, same convention as every other `Nu*`
 /// screen. It does not gate itself on device class/orientation/size; a
 /// later wiring step owns that (`fitsLocalDuel` in `nu_breakpoints.dart`).
+///
+/// [menuOpen] shows the same Menu [NuDialog] [NuCombatDuelScreen] uses
+/// (Resume / Sound / Vibrate / Main menu) over the whole split — the one
+/// place this screen reads `AppLocalizations` itself, so the two dialogs
+/// stay word-for-word identical. It faces player 2 (rotated 180°) when only
+/// player 2 is active (only the active player's pause key is enabled), and
+/// is upright otherwise. The split underneath ignores taps while it shows.
 class NuLocalDuelScreen extends StatelessWidget {
   final NuLocalDuelPlayerData player1;
   final NuLocalDuelPlayerData player2;
+
+  final bool menuOpen;
+  final VoidCallback? onResume;
+  final VoidCallback? onMainMenu;
+  final bool soundOn;
+  final ValueChanged<bool>? onToggleSound;
+  final bool vibrateOn;
+  final ValueChanged<bool>? onToggleVibrate;
 
   const NuLocalDuelScreen({
     super.key,
@@ -198,6 +216,13 @@ class NuLocalDuelScreen extends StatelessWidget {
       label: 'Player 2',
       active: false,
     ),
+    this.menuOpen = false,
+    this.onResume,
+    this.onMainMenu,
+    this.soundOn = true,
+    this.onToggleSound,
+    this.vibrateOn = true,
+    this.onToggleVibrate,
   });
 
   @override
@@ -230,13 +255,43 @@ class NuLocalDuelScreen extends StatelessWidget {
             ],
           );
 
-    return NuBackground(
+    final background = NuBackground(
       child: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(sizes.gutter),
           child: split,
         ),
       ),
+    );
+
+    // Same tree shape open or closed, so opening the menu never remounts
+    // the split underneath.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        IgnorePointer(ignoring: menuOpen, child: background),
+        if (menuOpen)
+          Transform.rotate(
+            angle: player2.active && !player1.active ? math.pi : 0,
+            child: _menuDialog(AppLocalizations.of(context)!),
+          ),
+      ],
+    );
+  }
+
+  /// Same title / actions / toggles as [NuCombatDuelScreen]'s menu dialog.
+  Widget _menuDialog(AppLocalizations t) {
+    return NuDialog(
+      title: t.menuTitle,
+      primaryLabel: t.resume,
+      onPrimary: onResume,
+      secondaryLabel: t.mainMenu,
+      onSecondary: onMainMenu,
+      children: [
+        NuToggle(label: t.soundOn, value: soundOn, onChanged: onToggleSound),
+        NuToggle(
+            label: t.vibrate, value: vibrateOn, onChanged: onToggleVibrate),
+      ],
     );
   }
 

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/screens/nu_local_duel_screen.dart';
+import 'package:nucatch/design/widgets/nu_dialog.dart';
 import 'package:nucatch/design/widgets/nu_keypad.dart';
 import 'package:nucatch/design/theme/nu_theme_id.dart';
 import 'package:nucatch/design/theme/nu_theme_registry.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 
 /// [NuLocalDuelScreen] smoke test — same `_Harness`/theme-wrapping/
 /// surface-sizing pattern as `test/design/christmas_new_year_smoke_test.dart`
@@ -217,6 +219,76 @@ void main() {
         (tester) async {
       await expectSplitRenders(tester, const Size(428, 926),
           expectColumnSplit: true);
+    });
+  });
+
+  // Pass & Play Pause Menu (idea 2026-12-26-08): the same Menu dialog as
+  // the Combat duel, over the whole split.
+  group('menu dialog', () {
+    Future<void> pumpMenu(WidgetTester tester, NuLocalDuelScreen screen) async {
+      tester.view.physicalSize = tabletLandscape;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: NuThemeRegistry.of(NuThemeId.tealGlow).toThemeData(),
+        home: screen,
+      ));
+      await tester.pump();
+    }
+
+    Transform dialogTransform(WidgetTester tester) =>
+        tester.widget<Transform>(find
+            .ancestor(
+                of: find.byType(NuDialog), matching: find.byType(Transform))
+            .first);
+
+    testWidgets(
+        'shows Resume / Sound / Vibrate / Main menu and blocks the '
+        'split underneath', (tester) async {
+      var resumed = false;
+      var mainMenu = false;
+      var digits = 0;
+      await pumpMenu(
+        tester,
+        NuLocalDuelScreen(
+          player1: NuLocalDuelPlayerData(onDigit: (_) => digits++),
+          menuOpen: true,
+          onResume: () => resumed = true,
+          onMainMenu: () => mainMenu = true,
+        ),
+      );
+      expect(find.text('Menu'), findsOneWidget);
+      expect(find.text('Sound on'), findsOneWidget);
+      expect(find.text('Vibrate'), findsOneWidget);
+      // Player 1 opened it (the only active seat): upright.
+      expect(dialogTransform(tester).transform.isIdentity(), isTrue);
+
+      await tester.tap(find.text('5').first, warnIfMissed: false);
+      await tester.pump();
+      expect(digits, 0);
+
+      await tester.tap(find.text('RESUME'));
+      await tester.pump();
+      expect(resumed, isTrue);
+      await tester.tap(find.text('MAIN MENU'));
+      await tester.pump();
+      expect(mainMenu, isTrue);
+    });
+
+    testWidgets('faces player 2 when only player 2 is active', (tester) async {
+      await pumpMenu(
+        tester,
+        const NuLocalDuelScreen(
+          player1: NuLocalDuelPlayerData(active: false),
+          player2: NuLocalDuelPlayerData(active: true),
+          menuOpen: true,
+        ),
+      );
+      expect(dialogTransform(tester).transform.isIdentity(), isFalse);
     });
   });
 }

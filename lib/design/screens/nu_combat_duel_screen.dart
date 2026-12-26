@@ -34,8 +34,8 @@ import '../widgets/nu_toggle.dart';
 /// during the memorize flash and the typed digits during recall, instead of
 /// switching components mid-turn. The keypad's shuffle key passes the current
 /// unanswered challenge to the opponent (costs 1 life); its pause key opens a
-/// Resume/Sound/Main menu dialog. [isPickRightMode] swaps that bottom area
-/// for a [NuNumberDisplay] question + [NuEquationChoices] instead (one
+/// Resume/Sound/Vibrate/Main menu dialog. [isPickRightMode] swaps that bottom
+/// area for a [NuNumberDisplay] question + [NuEquationChoices] instead (one
 /// layout regardless of orientation — same scope cut Solo Pick Right's own
 /// `NuGameplayScreen.isPickRightMode` makes), with a lone pause key opening
 /// the same menu dialog. Purely presentational (no BLoC reads) — every
@@ -98,6 +98,8 @@ class NuCombatDuelScreen extends StatelessWidget {
   final VoidCallback? onResume;
   final bool soundOn;
   final ValueChanged<bool>? onSoundChanged;
+  final bool vibrateOn;
+  final ValueChanged<bool>? onVibrateChanged;
   final VoidCallback? onMainMenu;
 
   /// Optional tour-spotlight [Key]s for the in-game rule tutorial
@@ -150,6 +152,8 @@ class NuCombatDuelScreen extends StatelessWidget {
     this.onResume,
     this.soundOn = true,
     this.onSoundChanged,
+    this.vibrateOn = true,
+    this.onVibrateChanged,
     this.onMainMenu,
     this.turnBadgeKey,
     this.opponentPanelKey,
@@ -205,6 +209,11 @@ class NuCombatDuelScreen extends StatelessWidget {
                       label: t.soundOn,
                       value: soundOn,
                       onChanged: onSoundChanged,
+                    ),
+                    NuToggle(
+                      label: t.vibrate,
+                      value: vibrateOn,
+                      onChanged: onVibrateChanged,
                     ),
                   ],
                 ),
