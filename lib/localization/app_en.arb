@@ -102,6 +102,34 @@
   "@settingsMusic": {
     "description": "Settings: background music on/off toggle label (sound effects are not affected)"
   },
+  "settingsSectionProfile": "Profile",
+  "@settingsSectionProfile": {
+    "description": "Settings: section caption above Name / Player badge / Account"
+  },
+  "settingsSectionLook": "Look",
+  "@settingsSectionLook": {
+    "description": "Settings: section caption above Theme / Font size / Language"
+  },
+  "settingsSectionSound": "Sound & touch",
+  "@settingsSectionSound": {
+    "description": "Settings: section caption above Volume / Music / Vibrate"
+  },
+  "settingsSectionPlay": "Play",
+  "@settingsSectionPlay": {
+    "description": "Settings: section caption above the keypad, reduce-motion and colour-safe rows"
+  },
+  "settingsSectionLeaderboard": "Leaderboard",
+  "@settingsSectionLeaderboard": {
+    "description": "Settings: section caption above the leaderboard rows slider and Only show my records"
+  },
+  "settingsSectionHelp": "Help",
+  "@settingsSectionHelp": {
+    "description": "Settings: section caption above Restart tour"
+  },
+  "settingsLeaderboardRows": "Leaderboard rows",
+  "@settingsLeaderboardRows": {
+    "description": "Settings: label of the slider that sets how many leaderboard rows are loaded (20-100)"
+  },
   "vibrate": "Vibrate",
   "@vibrate": {
     "description": "Pause dialog: vibration toggle label"

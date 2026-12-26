@@ -84,6 +84,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsMusic => 'Musique';
 
   @override
+  String get settingsSectionProfile => 'Profil';
+
+  @override
+  String get settingsSectionLook => 'Apparence';
+
+  @override
+  String get settingsSectionSound => 'Son et toucher';
+
+  @override
+  String get settingsSectionPlay => 'Jeu';
+
+  @override
+  String get settingsSectionLeaderboard => 'Classement';
+
+  @override
+  String get settingsSectionHelp => 'Aide';
+
+  @override
+  String get settingsLeaderboardRows => 'Lignes du classement';
+
+  @override
   String get vibrate => 'Vibration';
 
   @override

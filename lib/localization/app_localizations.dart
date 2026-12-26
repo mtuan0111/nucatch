@@ -258,6 +258,48 @@ abstract class AppLocalizations {
   /// **'Music'**
   String get settingsMusic;
 
+  /// Settings: section caption above Name / Player badge / Account
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get settingsSectionProfile;
+
+  /// Settings: section caption above Theme / Font size / Language
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get settingsSectionLook;
+
+  /// Settings: section caption above Volume / Music / Vibrate
+  ///
+  /// In en, this message translates to:
+  /// **'Sound & touch'**
+  String get settingsSectionSound;
+
+  /// Settings: section caption above the keypad, reduce-motion and colour-safe rows
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get settingsSectionPlay;
+
+  /// Settings: section caption above the leaderboard rows slider and Only show my records
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get settingsSectionLeaderboard;
+
+  /// Settings: section caption above Restart tour
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get settingsSectionHelp;
+
+  /// Settings: label of the slider that sets how many leaderboard rows are loaded (20-100)
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard rows'**
+  String get settingsLeaderboardRows;
+
   /// Pause dialog: vibration toggle label
   ///
   /// In en, this message translates to:

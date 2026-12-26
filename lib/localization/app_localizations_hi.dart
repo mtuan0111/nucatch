@@ -83,6 +83,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsMusic => 'संगीत';
 
   @override
+  String get settingsSectionProfile => 'प्रोफ़ाइल';
+
+  @override
+  String get settingsSectionLook => 'रूप';
+
+  @override
+  String get settingsSectionSound => 'ध्वनि और स्पर्श';
+
+  @override
+  String get settingsSectionPlay => 'खेल';
+
+  @override
+  String get settingsSectionLeaderboard => 'लीडरबोर्ड';
+
+  @override
+  String get settingsSectionHelp => 'सहायता';
+
+  @override
+  String get settingsLeaderboardRows => 'लीडरबोर्ड पंक्तियाँ';
+
+  @override
   String get vibrate => 'कंपन';
 
   @override

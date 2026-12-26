@@ -83,6 +83,27 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsMusic => 'เพลง';
 
   @override
+  String get settingsSectionProfile => 'โปรไฟล์';
+
+  @override
+  String get settingsSectionLook => 'รูปลักษณ์';
+
+  @override
+  String get settingsSectionSound => 'เสียงและการสัมผัส';
+
+  @override
+  String get settingsSectionPlay => 'การเล่น';
+
+  @override
+  String get settingsSectionLeaderboard => 'กระดานผู้นำ';
+
+  @override
+  String get settingsSectionHelp => 'ความช่วยเหลือ';
+
+  @override
+  String get settingsLeaderboardRows => 'จำนวนแถวกระดานผู้นำ';
+
+  @override
   String get vibrate => 'การสั่น';
 
   @override

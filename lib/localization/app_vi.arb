@@ -96,6 +96,13 @@
     "description": "Pause dialog: sound toggle label"
   },
   "settingsMusic": "Nhạc",
+  "settingsSectionProfile": "Hồ sơ",
+  "settingsSectionLook": "Giao diện",
+  "settingsSectionSound": "Âm thanh & cảm ứng",
+  "settingsSectionPlay": "Chơi",
+  "settingsSectionLeaderboard": "Bảng xếp hạng",
+  "settingsSectionHelp": "Trợ giúp",
+  "settingsLeaderboardRows": "Số dòng bảng xếp hạng",
   "vibrate": "Rung",
   "@vibrate": {
     "description": "Pause dialog: vibration toggle label"

@@ -83,6 +83,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsMusic => 'Musik';
 
   @override
+  String get settingsSectionProfile => 'Profil';
+
+  @override
+  String get settingsSectionLook => 'Tampilan';
+
+  @override
+  String get settingsSectionSound => 'Suara & sentuhan';
+
+  @override
+  String get settingsSectionPlay => 'Main';
+
+  @override
+  String get settingsSectionLeaderboard => 'Papan peringkat';
+
+  @override
+  String get settingsSectionHelp => 'Bantuan';
+
+  @override
+  String get settingsLeaderboardRows => 'Baris papan peringkat';
+
+  @override
   String get vibrate => 'Getaran';
 
   @override

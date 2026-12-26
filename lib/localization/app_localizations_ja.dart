@@ -83,6 +83,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMusic => '音楽';
 
   @override
+  String get settingsSectionProfile => 'プロフィール';
+
+  @override
+  String get settingsSectionLook => '見た目';
+
+  @override
+  String get settingsSectionSound => 'サウンドと触覚';
+
+  @override
+  String get settingsSectionPlay => 'プレイ';
+
+  @override
+  String get settingsSectionLeaderboard => 'ランキング';
+
+  @override
+  String get settingsSectionHelp => 'ヘルプ';
+
+  @override
+  String get settingsLeaderboardRows => 'ランキングの表示件数';
+
+  @override
   String get vibrate => 'バイブレーション';
 
   @override

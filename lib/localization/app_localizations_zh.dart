@@ -83,6 +83,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMusic => '音乐';
 
   @override
+  String get settingsSectionProfile => '个人资料';
+
+  @override
+  String get settingsSectionLook => '外观';
+
+  @override
+  String get settingsSectionSound => '声音与触感';
+
+  @override
+  String get settingsSectionPlay => '游戏';
+
+  @override
+  String get settingsSectionLeaderboard => '排行榜';
+
+  @override
+  String get settingsSectionHelp => '帮助';
+
+  @override
+  String get settingsLeaderboardRows => '排行榜行数';
+
+  @override
   String get vibrate => '震动';
 
   @override

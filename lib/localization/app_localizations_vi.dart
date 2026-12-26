@@ -84,6 +84,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsMusic => 'Nhạc';
 
   @override
+  String get settingsSectionProfile => 'Hồ sơ';
+
+  @override
+  String get settingsSectionLook => 'Giao diện';
+
+  @override
+  String get settingsSectionSound => 'Âm thanh & cảm ứng';
+
+  @override
+  String get settingsSectionPlay => 'Chơi';
+
+  @override
+  String get settingsSectionLeaderboard => 'Bảng xếp hạng';
+
+  @override
+  String get settingsSectionHelp => 'Trợ giúp';
+
+  @override
+  String get settingsLeaderboardRows => 'Số dòng bảng xếp hạng';
+
+  @override
   String get vibrate => 'Rung';
 
   @override

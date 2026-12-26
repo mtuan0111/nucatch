@@ -61,6 +61,16 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
         .add(tlre.ChangeNumberOfTopBoard(numberOfTopBoard: value));
   }
 
+  /// Tidy Settings (idea 2026-12-26-05): NuSlider reports every drag tick,
+  /// and each `ChangedVol` plays a preview sound in skeleton_core — so only
+  /// send it when the rounded step actually changes (one preview per step,
+  /// not a burst). Same guard as [_changeNumberOfTopBoard].
+  void _changeVolume(int value) {
+    final settingBloc = context.read<SettingBloc>();
+    if (value == settingBloc.state.vol) return;
+    settingBloc.add(ChangedVol(vol: value));
+  }
+
   /// Replays the menu tour + the Regular practice now; Pick Right, Combat
   /// and Pass & Play are taught again the next time each mode is opened.
   void _restartTour() {
@@ -117,7 +127,7 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                 onFontSizeChanged: (v) =>
                     settingBloc.add(ChangedFontSize(fontSize: v)),
                 volume: settingState.vol,
-                onVolumeChanged: (v) => settingBloc.add(ChangedVol(vol: v)),
+                onVolumeChanged: _changeVolume,
                 musicOn: NuMusicPref.on.value,
                 onMusicChanged: NuMusicPref.set,
                 isVibrate: settingState.isVibrate,
@@ -150,7 +160,7 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                     builder: (_) => const NuThemeGalleryScreenWired(),
                   ),
                 ),
-                extraFields: [
+                profileExtras: [
                   if (kEnableAccountSignIn)
                     BlocBuilder<UserBloc, UserState>(
                       builder: (context, userState) => NuPanel(
@@ -159,6 +169,8 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                         child: AccountSettingRow(userState: userState),
                       ),
                     ),
+                ],
+                helpExtras: [
                   NuRestartTourField(onPressed: _restartTour),
                   if (kDebugMode)
                     NuPanel(

@@ -26,18 +26,20 @@ import '../widgets/nu_toggle.dart';
 /// TEAL_GLOW_CUTOVER_PLAN.md` Phase 1 gap screen), so there is no
 /// `design/canvas/Settings.dc.html` to match pixel-for-pixel. Built from the
 /// catalog instead: one [NuPanel] row per control (the catalog's own
-/// "Settings sections" use case, see `NuPanel`'s doc comment), in one
-/// scrollable `.nu-content`-capped column at every device size — there are
-/// many short rows here, not the few large blocks the other screens'
-/// portrait/landscape split was designed around.
+/// "Settings sections" use case, see `NuPanel`'s doc comment), grouped under
+/// muted overline captions (Profile, Look, Sound & touch, Play, Leaderboard,
+/// Help), in one scrollable `.nu-content`-capped column at every device size
+/// — there are many short rows here, not the few large blocks the other
+/// screens' portrait/landscape split was designed around.
 ///
 /// Purely presentational (no BLoC reads) — every value and action comes in
 /// through a constructor param, same convention as every other `Nu*`
 /// screen; the real app wires a separate adapter around this (not in
-/// `lib/design/`). [extraFields] is the same escape hatch skeleton_core's
+/// `lib/design/`). [profileExtras] / [helpExtras] (and the legacy
+/// [extraFields], appended to Help) are the same escape hatch skeleton_core's
 /// own generic `SettingScreen.additionalSettingsBuilder` provides, so the
-/// wired adapter can append app-specific rows (Account, Restart Tour,
-/// Design Preview) without this screen knowing about them.
+/// wired adapter can add app-specific rows (Account, Restart Tour, Design
+/// Preview) without this screen knowing about them.
 class NuSettingsScreen extends StatelessWidget {
   final VoidCallback? onBack;
 
@@ -113,6 +115,17 @@ class NuSettingsScreen extends StatelessWidget {
   /// Tapping the Theme row — the wired adapter opens the theme gallery.
   final VoidCallback? onOpenThemeGallery;
 
+  /// App-specific rows appended to the Profile section (the wired adapter
+  /// passes Account here).
+  final List<Widget> profileExtras;
+
+  /// App-specific rows for the Help section (Restart tour, the debug Design
+  /// Preview). Help is not shown at all when this and [extraFields] are
+  /// both empty.
+  final List<Widget> helpExtras;
+
+  /// Legacy escape hatch, kept so existing callers compile: appended to the
+  /// Help section after [helpExtras].
   final List<Widget> extraFields;
 
   const NuSettingsScreen({
@@ -152,6 +165,8 @@ class NuSettingsScreen extends StatelessWidget {
     this.currentThemeId = NuThemeId.tealGlow,
     this.currentThemeLabel = 'Teal Glow',
     this.onOpenThemeGallery,
+    this.profileExtras = const [],
+    this.helpExtras = const [],
     this.extraFields = const [],
   });
 
@@ -160,181 +175,227 @@ class NuSettingsScreen extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     final sizes = NuSizes.resolve(context);
 
-    final fields = <Widget>[
-      NuPanel(
-        icon: Icons.person_outline,
-        label: t.name,
-        child: NuTextField(
-          placeholder: t.anonymous,
-          onChanged: onUsernameChanged,
-          controller: usernameController,
-        ),
-      ),
-      if (playerBadgeGlyphs.isNotEmpty)
-        NuPanel(
-          icon: Icons.badge_outlined,
-          label: t.playerBadgeRowTitle,
-          child: NuPlayerBadgeField(
-            name: playerBadgeName,
-            glyph: playerBadgeGlyph,
-            glyphs: playerBadgeGlyphs,
-            maxNameLength: playerBadgeMaxNameLength,
-            onSave: onPlayerBadgeSave,
-            onClear: onPlayerBadgeClear,
+    // Grouped under short overline captions (idea 2026-12-26-05, Tidy
+    // Settings): same rows, same widgets, just ordered. A section with no
+    // rows (e.g. Help when no extras are passed) is dropped.
+    final sections = <(String, List<Widget>)>[
+      (
+        t.settingsSectionProfile,
+        <Widget>[
+          NuPanel(
+            icon: Icons.person_outline,
+            label: t.name,
+            child: NuTextField(
+              placeholder: t.anonymous,
+              onChanged: onUsernameChanged,
+              controller: usernameController,
+            ),
           ),
-        ),
-      NuPanel(
-        icon: Icons.format_size,
-        label: t.fontSize,
-        child: NuSlider(
-          value: fontSize.toDouble(),
-          min: 0,
-          max: 10,
-          onChanged: onFontSizeChanged == null
-              ? null
-              : (v) => onFontSizeChanged!(v.round()),
-        ),
-      ),
-      NuPanel(
-        icon: Icons.palette,
-        label: t.theme,
-        child: _NuThemeRow(
-          themeId: currentThemeId,
-          label: currentThemeLabel,
-          semanticsLabel: '${t.theme}: $currentThemeLabel',
-          onTap: onOpenThemeGallery,
-        ),
-      ),
-      NuPanel(
-        icon: volume > 7
-            ? Icons.volume_up
-            : volume > 3
-                ? Icons.volume_down
-                : Icons.volume_off,
-        label: t.volume,
-        child: NuSlider(
-          value: volume.toDouble(),
-          min: 0,
-          max: 10,
-          onChanged: onVolumeChanged == null
-              ? null
-              : (v) => onVolumeChanged!(v.round()),
-        ),
-      ),
-      NuPanel(
-        icon: Icons.music_note,
-        label: t.settingsMusic,
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: NuToggle(value: musicOn, onChanged: onMusicChanged),
-        ),
-      ),
-      NuPanel(
-        icon: Icons.vibration,
-        label: t.vibrate,
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: NuToggle(value: isVibrate, onChanged: onVibrateChanged),
-        ),
-      ),
-      NuPanel(
-        icon: Icons.dialpad,
-        label: t.keypadLayout,
-        child: NuDropdown(
-          value: keypadOrder == NuKeypadDigitOrder.calculator
-              ? t.keypadLayoutCalculator
-              : t.keypadLayoutPhone,
-          options: [t.keypadLayoutPhone, t.keypadLayoutCalculator],
-          onChanged: onKeypadOrderChanged == null
-              ? null
-              : (label) => onKeypadOrderChanged!(
-                    label == t.keypadLayoutCalculator
-                        ? NuKeypadDigitOrder.calculator
-                        : NuKeypadDigitOrder.phone,
-                  ),
-        ),
-      ),
-      NuPanel(
-        icon: Icons.swap_horiz,
-        label: t.keypadSwapKeys,
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: NuToggle(
-            value: keypadMirrored,
-            onChanged: onKeypadMirroredChanged,
-          ),
-        ),
-      ),
-      NuPanel(
-        icon: Icons.motion_photos_off_outlined,
-        label: t.reduceMotion,
-        child: Row(
-          children: [
-            Expanded(
-              child: NuText(
-                t.reduceMotionHint,
-                variant: NuTextVariant.caption,
-                muted: true,
+          if (playerBadgeGlyphs.isNotEmpty)
+            NuPanel(
+              icon: Icons.badge_outlined,
+              label: t.playerBadgeRowTitle,
+              child: NuPlayerBadgeField(
+                name: playerBadgeName,
+                glyph: playerBadgeGlyph,
+                glyphs: playerBadgeGlyphs,
+                maxNameLength: playerBadgeMaxNameLength,
+                onSave: onPlayerBadgeSave,
+                onClear: onPlayerBadgeClear,
               ),
             ),
-            NuToggle(
-              value: reduceMotion || MediaQuery.disableAnimationsOf(context),
-              onChanged: MediaQuery.disableAnimationsOf(context)
+          ...profileExtras,
+        ],
+      ),
+      (
+        t.settingsSectionLook,
+        <Widget>[
+          NuPanel(
+            icon: Icons.palette,
+            label: t.theme,
+            child: _NuThemeRow(
+              themeId: currentThemeId,
+              label: currentThemeLabel,
+              semanticsLabel: '${t.theme}: $currentThemeLabel',
+              onTap: onOpenThemeGallery,
+            ),
+          ),
+          NuPanel(
+            icon: Icons.format_size,
+            label: t.fontSize,
+            child: NuSlider(
+              value: fontSize.toDouble(),
+              min: 0,
+              max: 10,
+              onChanged: onFontSizeChanged == null
                   ? null
-                  : onReduceMotionChanged,
+                  : (v) => onFontSizeChanged!(v.round()),
             ),
-          ],
-        ),
+          ),
+          NuPanel(
+            icon: Icons.language,
+            label: t.language,
+            child: NuDropdown(
+              value: localeLabel,
+              options: localeOptions,
+              onChanged: onLocaleLabelChanged,
+            ),
+          ),
+        ],
       ),
-      NuPanel(
-        icon: Icons.contrast,
-        label: t.colourSafe,
-        child: Row(
-          children: [
-            Expanded(
-              child: NuText(
-                t.colourSafeHint,
-                variant: NuTextVariant.caption,
-                muted: true,
+      (
+        t.settingsSectionSound,
+        <Widget>[
+          NuPanel(
+            icon: volume > 7
+                ? Icons.volume_up
+                : volume > 3
+                    ? Icons.volume_down
+                    : Icons.volume_off,
+            label: t.volume,
+            child: NuSlider(
+              value: volume.toDouble(),
+              min: 0,
+              max: 10,
+              onChanged: onVolumeChanged == null
+                  ? null
+                  : (v) => onVolumeChanged!(v.round()),
+            ),
+          ),
+          NuPanel(
+            icon: Icons.music_note,
+            label: t.settingsMusic,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: NuToggle(value: musicOn, onChanged: onMusicChanged),
+            ),
+          ),
+          NuPanel(
+            icon: Icons.vibration,
+            label: t.vibrate,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: NuToggle(value: isVibrate, onChanged: onVibrateChanged),
+            ),
+          ),
+        ],
+      ),
+      (
+        t.settingsSectionPlay,
+        <Widget>[
+          NuPanel(
+            icon: Icons.dialpad,
+            label: t.keypadLayout,
+            child: NuDropdown(
+              value: keypadOrder == NuKeypadDigitOrder.calculator
+                  ? t.keypadLayoutCalculator
+                  : t.keypadLayoutPhone,
+              options: [t.keypadLayoutPhone, t.keypadLayoutCalculator],
+              onChanged: onKeypadOrderChanged == null
+                  ? null
+                  : (label) => onKeypadOrderChanged!(
+                        label == t.keypadLayoutCalculator
+                            ? NuKeypadDigitOrder.calculator
+                            : NuKeypadDigitOrder.phone,
+                      ),
+            ),
+          ),
+          NuPanel(
+            icon: Icons.swap_horiz,
+            label: t.keypadSwapKeys,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: NuToggle(
+                value: keypadMirrored,
+                onChanged: onKeypadMirroredChanged,
               ),
             ),
-            NuToggle(value: colourSafe, onChanged: onColourSafeChanged),
-          ],
-        ),
-      ),
-      NuPanel(
-        icon: Icons.emoji_events_outlined,
-        label: t.topScore,
-        child: NuSlider(
-          value: numberOfTopBoard.toDouble(),
-          min: 20,
-          max: 100,
-          onChanged: onNumberOfTopBoardChanged == null
-              ? null
-              : (v) => onNumberOfTopBoardChanged!(v.round()),
-        ),
-      ),
-      NuPanel(
-        icon: Icons.verified_user_outlined,
-        label: t.onlyShowMyRecorded,
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: NuToggle(
-            value: onlyShowMyRecorded,
-            onChanged: onOnlyShowMyRecordedChanged,
           ),
-        ),
+          NuPanel(
+            icon: Icons.motion_photos_off_outlined,
+            label: t.reduceMotion,
+            child: Row(
+              children: [
+                Expanded(
+                  child: NuText(
+                    t.reduceMotionHint,
+                    variant: NuTextVariant.caption,
+                    muted: true,
+                  ),
+                ),
+                NuToggle(
+                  value:
+                      reduceMotion || MediaQuery.disableAnimationsOf(context),
+                  onChanged: MediaQuery.disableAnimationsOf(context)
+                      ? null
+                      : onReduceMotionChanged,
+                ),
+              ],
+            ),
+          ),
+          NuPanel(
+            icon: Icons.contrast,
+            label: t.colourSafe,
+            child: Row(
+              children: [
+                Expanded(
+                  child: NuText(
+                    t.colourSafeHint,
+                    variant: NuTextVariant.caption,
+                    muted: true,
+                  ),
+                ),
+                NuToggle(value: colourSafe, onChanged: onColourSafeChanged),
+              ],
+            ),
+          ),
+        ],
       ),
-      NuPanel(
-        icon: Icons.language,
-        label: t.language,
-        child: NuDropdown(
-          value: localeLabel,
-          options: localeOptions,
-          onChanged: onLocaleLabelChanged,
-        ),
+      (
+        t.settingsSectionLeaderboard,
+        <Widget>[
+          NuPanel(
+            icon: Icons.emoji_events_outlined,
+            label: t.settingsLeaderboardRows,
+            child: NuSlider(
+              value: numberOfTopBoard.toDouble(),
+              min: 20,
+              max: 100,
+              onChanged: onNumberOfTopBoardChanged == null
+                  ? null
+                  : (v) => onNumberOfTopBoardChanged!(v.round()),
+            ),
+          ),
+          NuPanel(
+            icon: Icons.verified_user_outlined,
+            label: t.onlyShowMyRecorded,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: NuToggle(
+                value: onlyShowMyRecorded,
+                onChanged: onOnlyShowMyRecordedChanged,
+              ),
+            ),
+          ),
+        ],
       ),
-      ...extraFields,
+      (
+        t.settingsSectionHelp,
+        <Widget>[
+          ...helpExtras,
+          ...extraFields,
+        ],
+      ),
+    ].where((s) => s.$2.isNotEmpty).toList();
+
+    // One flat lazy list: each entry carries its own top gap — 16 between
+    // rows (as before), 8 under a caption, and an extra 16 above every
+    // caption after the first so the groups read apart.
+    final items = <(Widget, double)>[
+      for (final (i, (caption, rows)) in sections.indexed) ...[
+        (NuText(caption, variant: NuTextVariant.overline), i == 0 ? 0 : 32),
+        for (final (j, row) in rows.indexed) (row, j == 0 ? 8 : 16),
+      ],
     ];
 
     return NuBackground(
@@ -351,10 +412,12 @@ class NuSettingsScreen extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints:
                         const BoxConstraints(maxWidth: nuContentMaxWidth),
-                    child: ListView.separated(
-                      itemCount: fields.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 16),
-                      itemBuilder: (_, i) => fields[i],
+                    child: ListView.builder(
+                      itemCount: items.length,
+                      itemBuilder: (_, i) => Padding(
+                        padding: EdgeInsets.only(top: items[i].$2),
+                        child: items[i].$1,
+                      ),
                     ),
                   ),
                 ),
@@ -367,7 +430,7 @@ class NuSettingsScreen extends StatelessWidget {
   }
 }
 
-/// A reusable "Restart Tour" row for [NuSettingsScreen.extraFields] —
+/// A reusable "Restart Tour" row for [NuSettingsScreen.helpExtras] —
 /// mirrors `setting_screen.dart`'s own restart-tour button, styled through
 /// the catalog instead of `CustomElevatedButton`.
 class NuRestartTourField extends StatelessWidget {
