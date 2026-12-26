@@ -179,6 +179,39 @@
           "note": "One integration branch off master 814acb7, one commit per idea, by the user's explicit request (deviation from branch-per-change). The 2026-12-24-batch item is blocked only on iOS (Android 2.8.29/117 is on Play production; iOS 116 could not upload because 2.8.26 was WAITING_FOR_REVIEW) — a store-side wait on the previous release, not code in flight; per the user, proceed with this batch and fold that iOS release into this batch's release."
         }
       ]
+    },
+    {
+      "id": "2026-12-26-batch",
+      "type": "idea",
+      "title": "Batch 2026-12-26: ten simple UI/UX ideas",
+      "branch": "feature_batch_2026_12_26",
+      "planPath": "docs/marketing-ideas/reports/",
+      "ideaId": "2026-12-26-01..10",
+      "ships": "app",
+      "state": "branched",
+      "release": null,
+      "history": [
+        {
+          "at": "2026-12-26",
+          "event": "branched",
+          "note": "One integration branch off feature_batch_2026_12_25 HEAD 6120875 (stacked on the unmerged 2026-12-25 batch; both release together), one commit per idea, by the user's explicit request (deviation from branch-per-change)."
+        },
+        {
+          "at": "2026-12-26",
+          "event": "note",
+          "note": "Docs 90d9ef6; 02 Back Means Pause 28c8b67; 08 Pass & Play Pause Menu 3eaa183; 09 Forfeit on Purpose 5952c62. Each passed build gate (debug APK + unsigned iOS) and QA. Remaining ideas 01,03-07,10 pending."
+        },
+        {
+          "at": "2026-12-26",
+          "event": "note",
+          "note": "03 Readable Long Numbers 3a94a65"
+        },
+        {
+          "at": "2026-12-26",
+          "event": "commit",
+          "note": "01 Rematch Series 9366d8d; all ten ideas committed"
+        }
+      ]
     }
   ]
 }

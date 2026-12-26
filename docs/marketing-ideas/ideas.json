@@ -1394,6 +1394,11 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session: '10 more idea ... double check and auto approve, set it as the priority 2, implement and ship it'). Counted as idea 01 of the user's 10 (raised by the 05:00 cycle, not yet reviewed). Report defaults for its 4 open questions are taken (show from match 2, carries across difficulty change, away/disconnect not counted, open-ended tally)."
+      },
+      {
+        "at": "2026-12-26T19:30:00+07:00",
+        "event": "committed",
+        "note": "Commit 9366d8d on feature_batch_2026_12_26 (ref verified; batch order last, lock carried from 03). CombatState seriesWins/seriesLosses (copyWith override contract kept, TurnState untouched); counted once on the transition into ended for opponentLivesOut/myLivesOut/timeout, never in tutorial; carried through _onCombatGameStarted (fresh state per difficulty pick) and rematch; reset on CombatBlocReset. No protocol change. New NuSeriesChip (tertiary, 'Series 2 – 1', from match 2) above the reason chip on You Win and each Pass & Play result half (mirrored); changed number pulses once in place, static under reduced motion; NuChip gains optional labelBuilder (additive). seriesScore x 10 locales. 33 new tests; build gate passed. Pre-release FULL SUITE at HEAD 9366d8d: 1585 passed / 0 failed / 0 skipped; analyze 0 errors (42 pre-existing warnings). ui-ux-agent not consulted for the chip (frontend-agent lacked Agent in that run)."
       }
     ]
   },
@@ -1405,7 +1410,7 @@
     "priority": 2,
     "docPath": "docs/marketing-ideas/reports/2026-12-26-02-back-means-pause.md",
     "feedback": "",
-    "inProgress": true,
+    "inProgress": false,
     "approvedAt": "2026-12-26T12:00:00+07:00",
     "release": null,
     "origin": "user-requested",
@@ -1420,6 +1425,16 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session)."
+      },
+      {
+        "at": "2026-12-26T12:05:00+07:00",
+        "event": "dispatch-started",
+        "note": "Batch order: 1st. inProgress lock set before handing to project-manager. Branch feature_batch_2026_12_26 off feature_batch_2026_12_25 (6120875); docs commit 90d9ef6."
+      },
+      {
+        "at": "2026-12-26T13:30:00+07:00",
+        "event": "committed",
+        "note": "Commit 28c8b67 on feature_batch_2026_12_26 (ref verified). App-side back handler wrapping skeleton's menu nav in lib/navs/menu_nav.dart + lib/helpers/game_back_handler.dart; only acts while in Play, top-most screen answers. Solo back opens/closes Paused dialog (new optional NuGameplayScreen.pauseToggleToken); Combat back toggles the match menu (own turn only, like the key); Pass & Play = pause key; Game Over/You Win/Pass & Play result back = Main menu; ignored in tutorial/tour, 3-2-1, beats, away overlays. No skeleton_core change, no strings. back_means_pause_test 8/8; screens 95, blocs 192, helpers 100, widgets 5, 14 design files 151 all pass; debug APK + iOS no-codesign pass; analyze 0 errors, no new warnings."
       }
     ]
   },
@@ -1446,6 +1461,16 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session)."
+      },
+      {
+        "at": "2026-12-26T18:15:00+07:00",
+        "event": "dispatch-started",
+        "note": "Batch part 4 (resume of 03 from uncommitted partial work, then 01, then full suite). inProgress lock moved here."
+      },
+      {
+        "at": "2026-12-26T19:00:00+07:00",
+        "event": "committed",
+        "note": "Commit 3a94a65 on feature_batch_2026_12_26. Partial work from the interrupted run reviewed and kept. lib/helpers/digit_grouping.dart: thin-space groups of three for 5+ digit runs on ring target + typed answer (Regular, Combat, Pass & Play), Pick Right question/choices (Solo + Combat), Game Over answer; semantics strip the thin space; answer check / Hint Lamp / Kind Miss on raw digits. lib/helpers/safe_random.dart replaces every digit-length-growing nextInt in helper.dart (no RangeError at 10+ digits; length capped at 16 for int64). Tests 363/363 incl. 23 new (generators lengths 1-25, 12-digit ring fit phone/tablet/landscape); build gate passed; no goldens regenerated."
       }
     ]
   },
@@ -1472,6 +1497,16 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session)."
+      },
+      {
+        "at": "2026-12-26T13:35:00+07:00",
+        "event": "dispatch-started",
+        "note": "Batch part 2 (04, 05, 10, 06). inProgress lock moved here before handing to project-manager."
+      },
+      {
+        "at": "2026-12-26T17:40:00+07:00",
+        "event": "committed",
+        "note": "Commit e78bbda on feature_batch_2026_12_26 (ref verified). NuMusicPref (nu_music_on, default on) read before Home's first PlayMusic; toggle sends StopMusic/PlayMusic while Home is mounted; Settings Music NuToggle under Volume; settingsMusic x 10 locales. Tests 64/64 + 81/81 related; full suite 1461 pass (frontend run); build gate passed; analyze 0 errors."
       }
     ]
   },
@@ -1498,6 +1533,11 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session)."
+      },
+      {
+        "at": "2026-12-26T17:40:00+07:00",
+        "event": "committed",
+        "note": "Commit 0c889ca on feature_batch_2026_12_26. Rows grouped under muted overline captions Profile / Look / Sound & touch / Play / Leaderboard / Help (Help hidden when empty); new optional profileExtras/helpExtras; 'Leaderboard rows' label (topScore key kept); ChangedVol only on a rounded-step change (one preview per step; debouncing the preview itself would need skeleton_core). 7 keys x 10 locales. Tests 146/146 across 8 files; build gate passed. Follow-up: native-speaker check of 'Sound & touch' / 'Leaderboard rows'; on-device caption overflow check."
       }
     ]
   },
@@ -1524,6 +1564,11 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session)."
+      },
+      {
+        "at": "2026-12-26T17:40:00+07:00",
+        "event": "committed",
+        "note": "Commit 2b6634a on feature_batch_2026_12_26. lib/helpers/locale_format.dart (decimalPattern scores, yMd().add_jm() dates) on Top Score rows + detail row, Game Over big score (every count-up frame via optional formatScore) + Best chip, You Win columns; comparisons stay int; HUD untouched. Extra in-place fix: NuYouWinScreen score row wrapped in FittedBox(scaleDown) because 4-digit scores already overflowed a 390-wide phone (36 px). Tests 197/197 across 18 files; full suite 1505 pass (frontend run); build gate passed. Follow-ups: Top Score detail share message still uses formatClient + raw score; You Win scale-down wants a design look."
       }
     ]
   },
@@ -1550,6 +1595,16 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session)."
+      },
+      {
+        "at": "2026-12-26T17:45:00+07:00",
+        "event": "dispatch-started",
+        "note": "Batch part 3 (07, 03, 01). inProgress lock moved here before handing to project-manager."
+      },
+      {
+        "at": "2026-12-26T18:10:00+07:00",
+        "event": "committed",
+        "note": "Commit 4b24b53 on feature_batch_2026_12_26 (ref verified). Semantics labels of NuNumberRing, NuKeypad, NuHud, NuStars from AppLocalizations in every theme branch; 11 keys x 10 locales, untranslated_messages.txt {}. New nu_screen_reader_l10n_test (24, en + vi, all 10 themes, source check for English literals); 23 existing harnesses now load localization delegates. QA 113/113 across 10 files; full suite 1529 pass / 0 fail (frontend run); build gate passed; no goldens regenerated. Follow-ups: lives row reads 'N of M stars' (as before); NuHud visible 'Level'/'Score' default labels still English (on-screen, out of scope)."
       }
     ]
   },
@@ -1576,6 +1631,11 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session)."
+      },
+      {
+        "at": "2026-12-26T13:30:00+07:00",
+        "event": "committed",
+        "note": "Commit 3eaa183 on feature_batch_2026_12_26 (batch order 2nd; lock carried from 02). Pass & Play pause key opens the Combat menu dialog (Menu / Resume / Sound / Vibrate / Main menu), both timers held, faces player 2 when they opened it, taps underneath blocked; Main menu leaves like the result screen. Combat menu gains Vibrate. Practice arc keeps the silent pause. No new strings. pass_and_play_pause_menu_test (5) + additions; screens 101, blocs 192, helpers 100, widgets 5, 5 design files 56 pass; local_duel_tutorial_walkthrough integration test passed on iOS simulator; build gate passed. Follow-up noted: Combat duel menu probably doesn't block keypad taps underneath (pre-existing, timer held) - separate fix."
       }
     ]
   },
@@ -1602,6 +1662,11 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session)."
+      },
+      {
+        "at": "2026-12-26T13:30:00+07:00",
+        "event": "committed",
+        "note": "Commit 5952c62 on feature_batch_2026_12_26 (batch order 3rd). First tap on Main menu swaps the same button to 'Tap again to forfeit' / 'Tap again to leave' in the error tone for 3 s; reverts on timeout, Resume, back, reopen. Optional error-tone flag on NuSecondaryButton + NuDialog (default off, all 8 themes; non-Teal themes checked by reading only). forfeitTapAgain/leaveTapAgain x 10 locales. forfeit_on_purpose_test (8) + additions; screens 109, blocs 192, helpers 100, widgets 5, all test/design incl. goldens 948 pass; build gate passed; no goldens regenerated."
       }
     ]
   },
@@ -1628,6 +1693,11 @@
         "at": "2026-12-26T12:00:00+07:00",
         "event": "approved",
         "note": "Approved by user, priority 2, batch (2026-12-26-01..10; explicit user instruction in session)."
+      },
+      {
+        "at": "2026-12-26T17:40:00+07:00",
+        "event": "committed",
+        "note": "Commit b5caf0e on feature_batch_2026_12_26. 'Score · Level N' overline for Regular/Pick Right via pure gameOverLevel(); plain 'Score' for Sprint, tutorial, level 0; semantics include the level; final TurnState.level confirmed intact at Game Over. gameOverScoreWithLevel x 10 locales. Tests 145/145 (incl. Level 12 fit check in 7 locales, narrow phone + landscape); HUD untouched; build gate passed. Thai/ja/zh fit not testable (test fonts) - on-device look advised."
       }
     ]
   }
