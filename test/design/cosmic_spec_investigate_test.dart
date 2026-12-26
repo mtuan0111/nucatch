@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 
+import '../support/nu_test_l10n.dart';
+
 /// Cosmic spec-compliance (`.plans/cosmic-spec-compliance/PLAN.md` step 9):
 /// C11 (nu_tabs, resolved as the real owner of the board's "C11" cell,
 /// not nu_toggle) and C19 (nu_stars' sparkle/orb shapes). nu_leader_row and
@@ -40,7 +42,7 @@ class _Harness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bundle = NuThemeRegistry.of(NuThemeId.cosmic);
-    return Directionality(
+    return withNuL10n(Directionality(
       textDirection: TextDirection.ltr,
       child: RepaintBoundary(
         key: boundaryKey,
@@ -58,7 +60,7 @@ class _Harness extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

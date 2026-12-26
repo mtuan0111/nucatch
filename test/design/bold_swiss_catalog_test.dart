@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/design/theme/themes/bold_swiss.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 
 /// Bold Swiss spec-compliance smoke test (`theme-parity/bold-swiss`):
 /// renders a representative slice of the catalog against the real
@@ -31,6 +32,7 @@ class _Harness extends StatelessWidget {
     return Localizations(
       locale: const Locale('en'),
       delegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],

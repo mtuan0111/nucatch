@@ -942,5 +942,16 @@
   "playerBadgeGlyphLabel": "シンボル {number}",
   "forfeitTapAgain": "もう一度タップで降参",
   "leaveTapAgain": "もう一度タップで退出",
-  "gameOverScoreWithLevel": "スコア · レベル {level}"
+  "gameOverScoreWithLevel": "スコア · レベル {level}",
+  "numberRingSemantics": "数字 {value}",
+  "keyShuffleSemantics": "シャッフル",
+  "keyBackToMenuSemantics": "メニューに戻る",
+  "keyPauseSemantics": "一時停止",
+  "keySubmitSemantics": "決定",
+  "keypadSemantics": "キーパッド",
+  "keypadLeftSemantics": "左のキーパッド",
+  "keypadRightSemantics": "右のキーパッド",
+  "levelProgressSemantics": "レベルの進行状況",
+  "livesCountSemantics": "ライフ {total} 個中 {current} 個",
+  "starsCountSemantics": "星 {total} 個中 {current} 個"
 }

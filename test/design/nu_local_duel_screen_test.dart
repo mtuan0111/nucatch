@@ -7,6 +7,8 @@ import 'package:nucatch/design/theme/nu_theme_id.dart';
 import 'package:nucatch/design/theme/nu_theme_registry.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 
+import '../support/nu_test_l10n.dart';
+
 /// [NuLocalDuelScreen] smoke test — same `_Harness`/theme-wrapping/
 /// surface-sizing pattern as `test/design/christmas_new_year_smoke_test.dart`
 /// (Teal Glow instead of Christmas & New Year, since this screen has no
@@ -26,7 +28,7 @@ class _Harness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    return Directionality(
+    return withNuL10n(Directionality(
       textDirection: TextDirection.ltr,
       child: Theme(
         data: bundle.toThemeData(),
@@ -35,7 +37,7 @@ class _Harness extends StatelessWidget {
           child: child,
         ),
       ),
-    );
+    ));
   }
 }
 

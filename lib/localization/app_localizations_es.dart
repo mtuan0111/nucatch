@@ -1478,4 +1478,43 @@ class AppLocalizationsEs extends AppLocalizations {
   String gameOverScoreWithLevel(int level) {
     return 'Puntuación · Nivel $level';
   }
+
+  @override
+  String numberRingSemantics(String value) {
+    return 'Número $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'Mezclar';
+
+  @override
+  String get keyBackToMenuSemantics => 'Volver al menú';
+
+  @override
+  String get keyPauseSemantics => 'Pausar';
+
+  @override
+  String get keySubmitSemantics => 'Enviar';
+
+  @override
+  String get keypadSemantics => 'Teclado';
+
+  @override
+  String get keypadLeftSemantics => 'Teclado izquierdo';
+
+  @override
+  String get keypadRightSemantics => 'Teclado derecho';
+
+  @override
+  String get levelProgressSemantics => 'Progreso del nivel';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return '$current de $total vidas';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '$current de $total estrellas';
+  }
 }

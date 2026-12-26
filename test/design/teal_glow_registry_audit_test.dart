@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 
+import '../support/nu_test_l10n.dart';
+
 /// Teal Glow registry-parity audit evidence — renders the catalog
 /// components touched while auditing `lib/design/theme/themes/teal_glow.dart`
 /// and the `case NuThemeId.tealGlow:` arms in `lib/design/widgets/*.dart`
@@ -42,7 +44,7 @@ class _Harness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    return Directionality(
+    return withNuL10n(Directionality(
       textDirection: TextDirection.ltr,
       child: RepaintBoundary(
         key: boundaryKey,
@@ -60,7 +62,7 @@ class _Harness extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

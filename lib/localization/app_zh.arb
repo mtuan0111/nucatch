@@ -939,5 +939,16 @@
   "playerBadgeGlyphLabel": "图标 {number}",
   "forfeitTapAgain": "再次点击以认输",
   "leaveTapAgain": "再次点击以离开",
-  "gameOverScoreWithLevel": "分数 · 等级 {level}"
+  "gameOverScoreWithLevel": "分数 · 等级 {level}",
+  "numberRingSemantics": "数字 {value}",
+  "keyShuffleSemantics": "换题",
+  "keyBackToMenuSemantics": "返回菜单",
+  "keyPauseSemantics": "暂停",
+  "keySubmitSemantics": "提交",
+  "keypadSemantics": "键盘",
+  "keypadLeftSemantics": "左侧键盘",
+  "keypadRightSemantics": "右侧键盘",
+  "levelProgressSemantics": "等级进度",
+  "livesCountSemantics": "共 {total} 条命，剩 {current} 条",
+  "starsCountSemantics": "获得 {current} 颗星，共 {total} 颗"
 }

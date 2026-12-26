@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/design/theme/themes/doodle_notebook.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 
 /// Doodle Notebook theme-parity smoke + spec-compliance tests
 /// (`.plans/nu-theme-8way-parity/PLAN.md`). `NuThemeRegistry` doesn't know
@@ -49,6 +50,7 @@ class _Harness extends StatelessWidget {
     return Localizations(
       locale: const Locale('en'),
       delegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],

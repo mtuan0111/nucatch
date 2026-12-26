@@ -939,5 +939,16 @@
   "playerBadgeGlyphLabel": "สัญลักษณ์ {number}",
   "forfeitTapAgain": "แตะอีกครั้งเพื่อยอมแพ้",
   "leaveTapAgain": "แตะอีกครั้งเพื่อออก",
-  "gameOverScoreWithLevel": "คะแนน · เลเวล {level}"
+  "gameOverScoreWithLevel": "คะแนน · เลเวล {level}",
+  "numberRingSemantics": "ตัวเลข {value}",
+  "keyShuffleSemantics": "สุ่ม",
+  "keyBackToMenuSemantics": "กลับไปที่เมนู",
+  "keyPauseSemantics": "หยุดชั่วคราว",
+  "keySubmitSemantics": "ส่งคำตอบ",
+  "keypadSemantics": "แป้นตัวเลข",
+  "keypadLeftSemantics": "แป้นตัวเลขซ้าย",
+  "keypadRightSemantics": "แป้นตัวเลขขวา",
+  "levelProgressSemantics": "ความคืบหน้าของเลเวล",
+  "livesCountSemantics": "ชีวิต {current} จาก {total}",
+  "starsCountSemantics": "ดาว {current} จาก {total}"
 }

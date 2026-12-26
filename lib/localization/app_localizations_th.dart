@@ -1453,4 +1453,43 @@ class AppLocalizationsTh extends AppLocalizations {
   String gameOverScoreWithLevel(int level) {
     return 'คะแนน · เลเวล $level';
   }
+
+  @override
+  String numberRingSemantics(String value) {
+    return 'ตัวเลข $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'สุ่ม';
+
+  @override
+  String get keyBackToMenuSemantics => 'กลับไปที่เมนู';
+
+  @override
+  String get keyPauseSemantics => 'หยุดชั่วคราว';
+
+  @override
+  String get keySubmitSemantics => 'ส่งคำตอบ';
+
+  @override
+  String get keypadSemantics => 'แป้นตัวเลข';
+
+  @override
+  String get keypadLeftSemantics => 'แป้นตัวเลขซ้าย';
+
+  @override
+  String get keypadRightSemantics => 'แป้นตัวเลขขวา';
+
+  @override
+  String get levelProgressSemantics => 'ความคืบหน้าของเลเวล';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return 'ชีวิต $current จาก $total';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return 'ดาว $current จาก $total';
+  }
 }

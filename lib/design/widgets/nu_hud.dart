@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -199,7 +200,8 @@ class NuHud extends StatelessWidget {
             key: progressBarKey,
             progress: progress!,
             height: sizes.progress,
-            semanticsLabel: 'Level progress',
+            semanticsLabel:
+                AppLocalizations.of(context)!.levelProgressSemantics,
           ),
           const SizedBox(height: 10),
         ],
@@ -258,7 +260,8 @@ class NuHud extends StatelessWidget {
             key: progressBarKey,
             progress: progress!,
             height: sizes.progress,
-            semanticsLabel: 'Level progress',
+            semanticsLabel:
+                AppLocalizations.of(context)!.levelProgressSemantics,
           ),
           const SizedBox(height: 10),
         ],
@@ -422,7 +425,8 @@ class NuHud extends StatelessWidget {
             key: progressBarKey,
             progress: progress!,
             height: sizes.progress,
-            semanticsLabel: 'Level progress',
+            semanticsLabel:
+                AppLocalizations.of(context)!.levelProgressSemantics,
           ),
           const SizedBox(height: 10),
         ],
@@ -479,7 +483,8 @@ class NuHud extends StatelessWidget {
             key: progressBarKey,
             progress: progress!,
             height: sizes.progress,
-            semanticsLabel: 'Level progress',
+            semanticsLabel:
+                AppLocalizations.of(context)!.levelProgressSemantics,
           ),
           const SizedBox(height: 10),
         ],
@@ -593,7 +598,12 @@ class NuHud extends StatelessWidget {
         ..._stackedRow(best),
         if (progress != null) ...[
           const SizedBox(height: 10),
-          _holoSegMeter(progress!, theme, key: progressBarKey),
+          _holoSegMeter(
+            progress!,
+            theme,
+            AppLocalizations.of(context)!.levelProgressSemantics,
+            key: progressBarKey,
+          ),
         ],
         if (stars != null) ...[
           const SizedBox(height: 10),
@@ -640,11 +650,12 @@ class NuHud extends StatelessWidget {
     );
   }
 
-  Widget _holoSegMeter(double progress, NuTheme theme, {Key? key}) {
+  Widget _holoSegMeter(double progress, NuTheme theme, String label,
+      {Key? key}) {
     final onCount = (progress.clamp(0.0, 1.0) * _holoSegments).round();
     return Semantics(
       key: key,
-      label: 'Level progress',
+      label: label,
       child: Row(
         children: [
           for (var i = 0; i < _holoSegments; i++) ...[

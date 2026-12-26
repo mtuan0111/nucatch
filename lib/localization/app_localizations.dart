@@ -2611,6 +2611,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Score · Level {level}'**
   String gameOverScoreWithLevel(int level);
+
+  /// Screen-reader label only (never shown): the big number in the gameplay countdown ring. {value} is the number the player must match, read as-is.
+  ///
+  /// In en, this message translates to:
+  /// **'Number {value}'**
+  String numberRingSemantics(String value);
+
+  /// Screen-reader label only (never shown): the keypad's shuffle key (re-rolls the expression in Solo, passes the turn in Combat).
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get keyShuffleSemantics;
+
+  /// Screen-reader label only (never shown): the keypad's back-arrow key that opens the in-game menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to menu'**
+  String get keyBackToMenuSemantics;
+
+  /// Screen-reader label only (never shown): the keypad's pause key; an action, so use the verb form.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get keyPauseSemantics;
+
+  /// Screen-reader label only (never shown): the keypad's check-mark key that submits the typed answer; an action, so use the verb form.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get keySubmitSemantics;
+
+  /// Screen-reader label only (never shown): the whole number keypad on the gameplay screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad'**
+  String get keypadSemantics;
+
+  /// Screen-reader label only (never shown): the left half of the number keypad when it is split across both sides of a landscape screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad left'**
+  String get keypadLeftSemantics;
+
+  /// Screen-reader label only (never shown): the right half of the number keypad when it is split across both sides of a landscape screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad right'**
+  String get keypadRightSemantics;
+
+  /// Screen-reader label only (never shown): the gameplay HUD's bar showing progress through the current level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level progress'**
+  String get levelProgressSemantics;
+
+  /// Screen-reader label only (never shown): the row of hearts showing the player's remaining lives. {current} is the lives left, {total} the number of hearts in the row.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total} lives'**
+  String livesCountSemantics(int current, int total);
+
+  /// Screen-reader label only (never shown): a row of stars (e.g. stars earned). {current} is the filled stars, {total} the number of stars in the row.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total} stars'**
+  String starsCountSemantics(int current, int total);
 }
 
 class _AppLocalizationsDelegate

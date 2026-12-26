@@ -1082,5 +1082,16 @@
   "playerBadgeGlyphLabel": "Biểu tượng {number}",
   "forfeitTapAgain": "Chạm lần nữa để bỏ cuộc",
   "leaveTapAgain": "Chạm lần nữa để rời đi",
-  "gameOverScoreWithLevel": "Điểm số · Cấp độ {level}"
+  "gameOverScoreWithLevel": "Điểm số · Cấp độ {level}",
+  "numberRingSemantics": "Số {value}",
+  "keyShuffleSemantics": "Xáo trộn",
+  "keyBackToMenuSemantics": "Quay lại menu",
+  "keyPauseSemantics": "Tạm dừng",
+  "keySubmitSemantics": "Gửi",
+  "keypadSemantics": "Bàn phím",
+  "keypadLeftSemantics": "Bàn phím bên trái",
+  "keypadRightSemantics": "Bàn phím bên phải",
+  "levelProgressSemantics": "Tiến độ cấp độ",
+  "livesCountSemantics": "{current} trên {total} mạng",
+  "starsCountSemantics": "{current} trên {total} sao"
 }

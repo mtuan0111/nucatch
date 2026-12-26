@@ -939,5 +939,16 @@
   "playerBadgeGlyphLabel": "Símbolo {number}",
   "forfeitTapAgain": "Toca otra vez para rendirte",
   "leaveTapAgain": "Toca otra vez para salir",
-  "gameOverScoreWithLevel": "Puntuación · Nivel {level}"
+  "gameOverScoreWithLevel": "Puntuación · Nivel {level}",
+  "numberRingSemantics": "Número {value}",
+  "keyShuffleSemantics": "Mezclar",
+  "keyBackToMenuSemantics": "Volver al menú",
+  "keyPauseSemantics": "Pausar",
+  "keySubmitSemantics": "Enviar",
+  "keypadSemantics": "Teclado",
+  "keypadLeftSemantics": "Teclado izquierdo",
+  "keypadRightSemantics": "Teclado derecho",
+  "levelProgressSemantics": "Progreso del nivel",
+  "livesCountSemantics": "{current} de {total} vidas",
+  "starsCountSemantics": "{current} de {total} estrellas"
 }

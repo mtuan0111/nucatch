@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_theme.dart';
@@ -132,13 +133,18 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  (IconData?, String) get _iconAndAria => switch (widget.kind) {
-        NuKeyKind.shuffle => (Icons.shuffle, 'Shuffle'),
-        NuKeyKind.menu => (Icons.arrow_back, 'Back to menu'),
-        NuKeyKind.pause => (Icons.pause, 'Pause'),
-        NuKeyKind.submit => (Icons.check, 'Submit'),
-        NuKeyKind.digit => (null, ''),
-      };
+  /// Icon + localized screen-reader label for an icon key (digit keys read
+  /// their own digit through [NuKey.label]).
+  (IconData?, String) _iconAndAria(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return switch (widget.kind) {
+      NuKeyKind.shuffle => (Icons.shuffle, t.keyShuffleSemantics),
+      NuKeyKind.menu => (Icons.arrow_back, t.keyBackToMenuSemantics),
+      NuKeyKind.pause => (Icons.pause, t.keyPauseSemantics),
+      NuKeyKind.submit => (Icons.check, t.keySubmitSemantics),
+      NuKeyKind.digit => (null, ''),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +190,7 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
     final onFill = (isAction || isFn)
         ? retroPixelOnColor(theme, theme.primary)
         : theme.primary;
-    final (icon, aria) = _iconAndAria;
+    final (icon, aria) = _iconAndAria(context);
 
     return Semantics(
       button: true,
@@ -246,7 +252,7 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
   /// vs. the plain pause/menu action keys, so both stay outline-only.
   Widget _buildBoldSwiss(BuildContext context, NuTheme theme, NuMotion motion) {
     final size = NuSizes.resolve(context).key;
-    final (icon, aria) = _iconAndAria;
+    final (icon, aria) = _iconAndAria(context);
     final isSubmit = widget.kind == NuKeyKind.submit;
 
     return Semantics(
@@ -330,7 +336,7 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
         : (isFn ? theme.secondaryContainer : theme.primaryContainer);
     final edge = isAction ? theme.edgeSecondary : theme.edgePrimary;
     final contentColor = isAction ? theme.onPrimary : theme.onSurface;
-    final (icon, aria) = _iconAndAria;
+    final (icon, aria) = _iconAndAria(context);
 
     return Semantics(
       button: true,
@@ -425,7 +431,7 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
       BuildContext context, NuTheme theme, NuMotion motion) {
     final size = NuSizes.resolve(context).key;
     final isAction = widget.kind == NuKeyKind.submit;
-    final (icon, aria) = _iconAndAria;
+    final (icon, aria) = _iconAndAria(context);
 
     return Semantics(
       button: true,
@@ -544,7 +550,7 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
       BuildContext context, NuTheme theme, NuMotion motion) {
     final size = NuSizes.resolve(context).key;
     final isSubmit = widget.kind == NuKeyKind.submit;
-    final (icon, aria) = _iconAndAria;
+    final (icon, aria) = _iconAndAria(context);
 
     return Semantics(
       button: true,
@@ -620,7 +626,7 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
   /// put and glows/ripples instead.
   Widget _buildCosmic(BuildContext context, NuTheme theme, NuMotion motion) {
     final size = NuSizes.resolve(context).key;
-    final (icon, aria) = _iconAndAria;
+    final (icon, aria) = _iconAndAria(context);
 
     return Semantics(
       button: true,
@@ -753,7 +759,7 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
     final idleGradient =
         isAction ? theme.gradSuccess : (isFn ? theme.gradKeyFn : theme.gradKey);
     final idleEdge = isAction ? theme.edgeSuccess : theme.edgeKey;
-    final (icon, aria) = _iconAndAria;
+    final (icon, aria) = _iconAndAria(context);
 
     return Semantics(
       button: true,
@@ -854,7 +860,7 @@ class _NuKeyState extends State<NuKey> with SingleTickerProviderStateMixin {
   Widget _buildHoloHud(BuildContext context, NuTheme theme, NuMotion motion) {
     final size = NuSizes.resolve(context).key;
     final isSubmit = widget.kind == NuKeyKind.submit;
-    final (icon, aria) = _iconAndAria;
+    final (icon, aria) = _iconAndAria(context);
 
     return Semantics(
       button: true,
@@ -1081,6 +1087,7 @@ class NuKeypad extends StatelessWidget {
 
     final List<Widget> keys;
     final int columns;
+    final t = AppLocalizations.of(context)!;
     final String ariaLabel;
     switch (layout) {
       case NuKeypadLayout.left:
@@ -1095,7 +1102,7 @@ class NuKeypad extends StatelessWidget {
           digitKey(0),
         ];
         columns = 2;
-        ariaLabel = 'Keypad left';
+        ariaLabel = t.keypadLeftSemantics;
         break;
       case NuKeypadLayout.right:
         // Right cluster = the last two digit columns (middle column repeats
@@ -1109,7 +1116,7 @@ class NuKeypad extends StatelessWidget {
           swap ? fnKey : actionKey,
         ];
         columns = 2;
-        ariaLabel = 'Keypad right';
+        ariaLabel = t.keypadRightSemantics;
         break;
       case NuKeypadLayout.grid:
         keys = [
@@ -1120,7 +1127,7 @@ class NuKeypad extends StatelessWidget {
           bottomRight,
         ];
         columns = 3;
-        ariaLabel = 'Keypad';
+        ariaLabel = t.keypadSemantics;
         break;
     }
 

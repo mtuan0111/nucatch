@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
 import '../theme/nu_motion.dart';
 import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_theme.dart';
@@ -932,7 +933,9 @@ class _NuNumberRingState extends State<NuNumberRing>
   }
 
   /// Screen-reader label: the miss note when one is showing, else the number.
-  String get _semanticsLabel => widget.missNote ?? 'Number ${widget.value}';
+  String get _semanticsLabel =>
+      widget.missNote ??
+      AppLocalizations.of(context)!.numberRingSemantics(widget.value);
 
   /// The centre slot every ring builder shares: its own [child] (the
   /// digits) centred as before, or the Kind Miss line when [NuNumberRing.

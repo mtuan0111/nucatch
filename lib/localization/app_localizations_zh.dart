@@ -1395,4 +1395,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String gameOverScoreWithLevel(int level) {
     return '分数 · 等级 $level';
   }
+
+  @override
+  String numberRingSemantics(String value) {
+    return '数字 $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => '换题';
+
+  @override
+  String get keyBackToMenuSemantics => '返回菜单';
+
+  @override
+  String get keyPauseSemantics => '暂停';
+
+  @override
+  String get keySubmitSemantics => '提交';
+
+  @override
+  String get keypadSemantics => '键盘';
+
+  @override
+  String get keypadLeftSemantics => '左侧键盘';
+
+  @override
+  String get keypadRightSemantics => '右侧键盘';
+
+  @override
+  String get levelProgressSemantics => '等级进度';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return '共 $total 条命，剩 $current 条';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '获得 $current 颗星，共 $total 颗';
+  }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 
 /// Neon Arcade theme-parity audit (`theme-parity/neon-arcade`): exercises
 /// every catalog component's Neon Arcade arm (C01-C29, per
@@ -45,6 +46,7 @@ class _Harness extends StatelessWidget {
     return Localizations(
       locale: const Locale('en', 'US'),
       delegates: const [
+        AppLocalizations.delegate,
         DefaultMaterialLocalizations.delegate,
         DefaultWidgetsLocalizations.delegate,
       ],

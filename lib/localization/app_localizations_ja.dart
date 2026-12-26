@@ -1412,4 +1412,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String gameOverScoreWithLevel(int level) {
     return 'スコア · レベル $level';
   }
+
+  @override
+  String numberRingSemantics(String value) {
+    return '数字 $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'シャッフル';
+
+  @override
+  String get keyBackToMenuSemantics => 'メニューに戻る';
+
+  @override
+  String get keyPauseSemantics => '一時停止';
+
+  @override
+  String get keySubmitSemantics => '決定';
+
+  @override
+  String get keypadSemantics => 'キーパッド';
+
+  @override
+  String get keypadLeftSemantics => '左のキーパッド';
+
+  @override
+  String get keypadRightSemantics => '右のキーパッド';
+
+  @override
+  String get levelProgressSemantics => 'レベルの進行状況';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return 'ライフ $total 個中 $current 個';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '星 $total 個中 $current 個';
+  }
 }

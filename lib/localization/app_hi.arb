@@ -939,5 +939,16 @@
   "playerBadgeGlyphLabel": "चिह्न {number}",
   "forfeitTapAgain": "हार मानने के लिए फिर से टैप करें",
   "leaveTapAgain": "छोड़ने के लिए फिर से टैप करें",
-  "gameOverScoreWithLevel": "स्कोर · लेवल {level}"
+  "gameOverScoreWithLevel": "स्कोर · लेवल {level}",
+  "numberRingSemantics": "संख्या {value}",
+  "keyShuffleSemantics": "शफ़ल",
+  "keyBackToMenuSemantics": "मेनू पर वापस जाएँ",
+  "keyPauseSemantics": "पॉज़ करें",
+  "keySubmitSemantics": "जमा करें",
+  "keypadSemantics": "कीपैड",
+  "keypadLeftSemantics": "बायाँ कीपैड",
+  "keypadRightSemantics": "दायाँ कीपैड",
+  "levelProgressSemantics": "लेवल की प्रगति",
+  "livesCountSemantics": "{total} में से {current} लाइफ",
+  "starsCountSemantics": "{total} में से {current} सितारे"
 }

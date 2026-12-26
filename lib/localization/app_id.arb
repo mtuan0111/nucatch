@@ -939,5 +939,16 @@
   "playerBadgeGlyphLabel": "Simbol {number}",
   "forfeitTapAgain": "Ketuk lagi untuk menyerah",
   "leaveTapAgain": "Ketuk lagi untuk keluar",
-  "gameOverScoreWithLevel": "Skor · Level {level}"
+  "gameOverScoreWithLevel": "Skor · Level {level}",
+  "numberRingSemantics": "Angka {value}",
+  "keyShuffleSemantics": "Acak",
+  "keyBackToMenuSemantics": "Kembali ke menu",
+  "keyPauseSemantics": "Jeda",
+  "keySubmitSemantics": "Kirim",
+  "keypadSemantics": "Papan tombol",
+  "keypadLeftSemantics": "Papan tombol kiri",
+  "keypadRightSemantics": "Papan tombol kanan",
+  "levelProgressSemantics": "Progres level",
+  "livesCountSemantics": "{current} dari {total} nyawa",
+  "starsCountSemantics": "{current} dari {total} bintang"
 }

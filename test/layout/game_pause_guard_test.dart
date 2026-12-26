@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/blocs/objects/timer_pause.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/widgets/countdown_overlay.dart';
 import 'package:nucatch/widgets/game_pause_guard.dart';
 import 'package:skeleton_core/skeleton_core.dart' show CoreLocalizations;
@@ -61,7 +62,10 @@ Future<_Recorder> _pump(WidgetTester tester, {bool live = true}) async {
   FoldableDevices.phone.apply(tester);
   final recorder = _Recorder();
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: const [CoreLocalizations.delegate],
+    localizationsDelegates: const [
+      CoreLocalizations.delegate,
+      AppLocalizations.delegate,
+    ],
     supportedLocales: const [Locale('en')],
     // The resume countdown overlay now renders `NuNumberRing`, which reads
     // the `NuTheme` extension unconditionally.

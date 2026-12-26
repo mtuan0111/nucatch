@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 
 class _Harness extends StatelessWidget {
   final Widget child;
@@ -12,6 +13,8 @@ class _Harness extends StatelessWidget {
     final bundle = NuThemeRegistry.of(themeId);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: bundle.toThemeData(),
       // See `test/design/nu_home_screen_test.dart` for why `copyWith` (not a
       // fresh `MediaQueryData(disableAnimations: true)`) is required here —

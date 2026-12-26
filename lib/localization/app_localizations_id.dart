@@ -1475,4 +1475,43 @@ class AppLocalizationsId extends AppLocalizations {
   String gameOverScoreWithLevel(int level) {
     return 'Skor · Level $level';
   }
+
+  @override
+  String numberRingSemantics(String value) {
+    return 'Angka $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'Acak';
+
+  @override
+  String get keyBackToMenuSemantics => 'Kembali ke menu';
+
+  @override
+  String get keyPauseSemantics => 'Jeda';
+
+  @override
+  String get keySubmitSemantics => 'Kirim';
+
+  @override
+  String get keypadSemantics => 'Papan tombol';
+
+  @override
+  String get keypadLeftSemantics => 'Papan tombol kiri';
+
+  @override
+  String get keypadRightSemantics => 'Papan tombol kanan';
+
+  @override
+  String get levelProgressSemantics => 'Progres level';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return '$current dari $total nyawa';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '$current dari $total bintang';
+  }
 }

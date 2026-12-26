@@ -1910,5 +1910,75 @@
         "example": "7"
       }
     }
+  },
+  "numberRingSemantics": "Number {value}",
+  "@numberRingSemantics": {
+    "description": "Screen-reader label only (never shown): the big number in the gameplay countdown ring. {value} is the number the player must match, read as-is.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "keyShuffleSemantics": "Shuffle",
+  "@keyShuffleSemantics": {
+    "description": "Screen-reader label only (never shown): the keypad's shuffle key (re-rolls the expression in Solo, passes the turn in Combat)."
+  },
+  "keyBackToMenuSemantics": "Back to menu",
+  "@keyBackToMenuSemantics": {
+    "description": "Screen-reader label only (never shown): the keypad's back-arrow key that opens the in-game menu."
+  },
+  "keyPauseSemantics": "Pause",
+  "@keyPauseSemantics": {
+    "description": "Screen-reader label only (never shown): the keypad's pause key; an action, so use the verb form."
+  },
+  "keySubmitSemantics": "Submit",
+  "@keySubmitSemantics": {
+    "description": "Screen-reader label only (never shown): the keypad's check-mark key that submits the typed answer; an action, so use the verb form."
+  },
+  "keypadSemantics": "Keypad",
+  "@keypadSemantics": {
+    "description": "Screen-reader label only (never shown): the whole number keypad on the gameplay screen."
+  },
+  "keypadLeftSemantics": "Keypad left",
+  "@keypadLeftSemantics": {
+    "description": "Screen-reader label only (never shown): the left half of the number keypad when it is split across both sides of a landscape screen."
+  },
+  "keypadRightSemantics": "Keypad right",
+  "@keypadRightSemantics": {
+    "description": "Screen-reader label only (never shown): the right half of the number keypad when it is split across both sides of a landscape screen."
+  },
+  "levelProgressSemantics": "Level progress",
+  "@levelProgressSemantics": {
+    "description": "Screen-reader label only (never shown): the gameplay HUD's bar showing progress through the current level."
+  },
+  "livesCountSemantics": "{current} of {total} lives",
+  "@livesCountSemantics": {
+    "description": "Screen-reader label only (never shown): the row of hearts showing the player's remaining lives. {current} is the lives left, {total} the number of hearts in the row.",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "starsCountSemantics": "{current} of {total} stars",
+  "@starsCountSemantics": {
+    "description": "Screen-reader label only (never shown): a row of stars (e.g. stars earned). {current} is the filled stars, {total} the number of stars in the row.",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   }
 }

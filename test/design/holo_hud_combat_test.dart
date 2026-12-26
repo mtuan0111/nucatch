@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/design/theme/themes/holo_hud.dart';
 
+import '../support/nu_test_l10n.dart';
+
 /// Holo HUD combat/lobby/ranking evidence: C20 (rank badge + leader row),
 /// C21-22 (player panels + VS mark), C23-24 (room code tile + scan
 /// indicator), C25 (reward). See `holo_hud_buttons_test.dart` for why the
@@ -40,7 +42,7 @@ class _Harness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bundle = NuThemeBundle(holoHudTheme, holoHudMotion);
-    return Directionality(
+    return withNuL10n(Directionality(
       textDirection: TextDirection.ltr,
       child: RepaintBoundary(
         key: boundaryKey,
@@ -58,7 +60,7 @@ class _Harness extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

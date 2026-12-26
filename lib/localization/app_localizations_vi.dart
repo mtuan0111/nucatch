@@ -1475,4 +1475,43 @@ class AppLocalizationsVi extends AppLocalizations {
   String gameOverScoreWithLevel(int level) {
     return 'Điểm số · Cấp độ $level';
   }
+
+  @override
+  String numberRingSemantics(String value) {
+    return 'Số $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'Xáo trộn';
+
+  @override
+  String get keyBackToMenuSemantics => 'Quay lại menu';
+
+  @override
+  String get keyPauseSemantics => 'Tạm dừng';
+
+  @override
+  String get keySubmitSemantics => 'Gửi';
+
+  @override
+  String get keypadSemantics => 'Bàn phím';
+
+  @override
+  String get keypadLeftSemantics => 'Bàn phím bên trái';
+
+  @override
+  String get keypadRightSemantics => 'Bàn phím bên phải';
+
+  @override
+  String get levelProgressSemantics => 'Tiến độ cấp độ';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return '$current trên $total mạng';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '$current trên $total sao';
+  }
 }

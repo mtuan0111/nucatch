@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 
+import '../support/nu_test_l10n.dart';
+
 /// Lunar New Year (Tết) theme — widget-capture smoke tests
 /// (`.plans/seasonal-holiday-themes/PLAN.md` AC-3). Not a pixel-diff against
 /// `design/refs/tet_*.png` (those are approximate screenshot crops, see
@@ -46,7 +48,7 @@ class _Harness extends StatelessWidget {
     final content = withBackground
         ? NuBackground(child: Center(child: child))
         : Center(child: child);
-    return Directionality(
+    return withNuL10n(Directionality(
       textDirection: TextDirection.ltr,
       child: RepaintBoundary(
         key: boundaryKey,
@@ -62,7 +64,7 @@ class _Harness extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

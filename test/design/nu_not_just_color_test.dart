@@ -29,6 +29,8 @@ Widget _harness(
   final data = _data(id, safe);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: data,
     home: Builder(
       builder: (context) => MediaQuery(
