@@ -92,6 +92,24 @@ class NuGameOverScreenWired extends StatefulWidget {
   return (value, note);
 }
 
+/// Level Reached (idea 2026-12-26-10): the level the Game Over's "Score"
+/// overline names, or null for plain "Score" — Sprint (no levels), any
+/// tutorial Game Over ([TurnState.isTutorial] or an active practice arc,
+/// mirroring the Small Wins gate), and a level that never started (<= 0).
+/// Regular and Pick Right both show it. [TurnState.level] survives the
+/// round's end, so it is the level the run actually ended on. Visible for
+/// tests only; the wired screen below is its one production caller.
+@visibleForTesting
+int? gameOverLevel(TurnState turnState, {required bool tutorialActive}) {
+  if (turnState.isSprint ||
+      turnState.isTutorial ||
+      tutorialActive ||
+      turnState.level <= 0) {
+    return null;
+  }
+  return turnState.level;
+}
+
 class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
   String? get _currentUserId =>
       AuthServices().currentUser?.uid ?? AuthServices().offlineUserId;
@@ -313,6 +331,11 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
                   bestCombo: turnState.bestCombo,
                   paceValue: paceValue,
                   paceNote: paceNote,
+                  level: gameOverLevel(
+                    turnState,
+                    tutorialActive:
+                        context.read<TutorialCubit>().state.isActive,
+                  ),
                   answer: answer,
                   playerName:
                       (username?.isNotEmpty ?? false) ? username! : t.anonymous,

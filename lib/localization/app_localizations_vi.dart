@@ -1470,4 +1470,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get leaveTapAgain => 'Chạm lần nữa để rời đi';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'Điểm số · Cấp độ $level';
+  }
 }

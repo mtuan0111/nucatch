@@ -1390,4 +1390,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get leaveTapAgain => '再次点击以离开';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return '分数 · 等级 $level';
+  }
 }

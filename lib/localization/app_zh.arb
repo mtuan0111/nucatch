@@ -938,5 +938,6 @@
   "playerBadgeClear": "清除",
   "playerBadgeGlyphLabel": "图标 {number}",
   "forfeitTapAgain": "再次点击以认输",
-  "leaveTapAgain": "再次点击以离开"
+  "leaveTapAgain": "再次点击以离开",
+  "gameOverScoreWithLevel": "分数 · 等级 {level}"
 }

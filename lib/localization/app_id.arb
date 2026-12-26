@@ -938,5 +938,6 @@
   "playerBadgeClear": "Hapus",
   "playerBadgeGlyphLabel": "Simbol {number}",
   "forfeitTapAgain": "Ketuk lagi untuk menyerah",
-  "leaveTapAgain": "Ketuk lagi untuk keluar"
+  "leaveTapAgain": "Ketuk lagi untuk keluar",
+  "gameOverScoreWithLevel": "Skor · Level {level}"
 }

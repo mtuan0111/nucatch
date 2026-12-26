@@ -938,5 +938,6 @@
   "playerBadgeClear": "हटाएँ",
   "playerBadgeGlyphLabel": "चिह्न {number}",
   "forfeitTapAgain": "हार मानने के लिए फिर से टैप करें",
-  "leaveTapAgain": "छोड़ने के लिए फिर से टैप करें"
+  "leaveTapAgain": "छोड़ने के लिए फिर से टैप करें",
+  "gameOverScoreWithLevel": "स्कोर · लेवल {level}"
 }

@@ -2605,6 +2605,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap again to leave'**
   String get leaveTapAgain;
+
+  /// Solo Game Over (Regular and Pick Right): the small overline above the big final score, naming the level the run ended on. Displayed uppercase with letter-spacing on one line inside the score panel, so keep it short (about 22 characters or fewer). Reuses the 'score' and 'level' words; the middle dot separates them. {level} is the level number.
+  ///
+  /// In en, this message translates to:
+  /// **'Score · Level {level}'**
+  String gameOverScoreWithLevel(int level);
 }
 
 class _AppLocalizationsDelegate

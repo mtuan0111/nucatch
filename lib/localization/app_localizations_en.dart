@@ -1461,4 +1461,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaveTapAgain => 'Tap again to leave';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'Score · Level $level';
+  }
 }

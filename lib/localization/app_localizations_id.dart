@@ -1470,4 +1470,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get leaveTapAgain => 'Ketuk lagi untuk keluar';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'Skor · Level $level';
+  }
 }

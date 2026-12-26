@@ -68,6 +68,13 @@ class NuGameOverScreen extends StatefulWidget {
   /// shown with [paceValue].
   final String? paceNote;
 
+  /// Level Reached (idea 2026-12-26-10) — the level the run ended on. When
+  /// set, the "Score" overline above the big number reads "Score · Level N"
+  /// (same line, same style; nothing else is added to the panel). Null, the
+  /// default, keeps the plain "Score" overline — Sprint (no levels), the
+  /// tutorial summary and previews pass null.
+  final int? level;
+
   final String answer;
   final String playerName;
   final String mode;
@@ -110,6 +117,7 @@ class NuGameOverScreen extends StatefulWidget {
     this.bestCombo,
     this.paceValue,
     this.paceNote,
+    this.level,
     this.answer = '478',
     this.playerName = 'Anonymous',
     this.mode = 'Medium Mode',
@@ -255,10 +263,15 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
       required bool showHeroInside,
       bool showAnswerInside = true}) {
     final theme = Theme.of(context).extension<NuTheme>()!;
+    final level = widget.level;
+    final scoreHeading =
+        level != null ? t.gameOverScoreWithLevel(level) : t.score;
+    final levelLabel = level != null ? ', ${t.levelUpLabel(level)}' : '';
     final baseLabel = widget.bestScore != null
-        ? '${t.score} ${widget.score}, ${t.best} ${widget.bestScore}, '
-            '${t.answerWas} ${widget.answer}'
-        : '${t.score} ${widget.score}, ${t.answerWas} ${widget.answer}';
+        ? '${t.score} ${widget.score}$levelLabel, ${t.best} '
+            '${widget.bestScore}, ${t.answerWas} ${widget.answer}'
+        : '${t.score} ${widget.score}$levelLabel, ${t.answerWas} '
+            '${widget.answer}';
     final showPace = widget.paceValue != null;
     final semanticsLabel = !showPace
         ? baseLabel
@@ -280,7 +293,15 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                 _hero(t, theme, sizes, compact: compact),
                 const SizedBox(height: 4), // --nu-space-1
               ],
-              NuText(t.score, variant: NuTextVariant.overline),
+              // Level Reached: always one line — fits the narrowest phone
+              // panel in every measured locale at Level 12; anything longer
+              // ellipsizes rather than wrapping or overflowing.
+              NuText(
+                scoreHeading,
+                variant: NuTextVariant.overline,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 2),
               _scoreNumber(context, theme, sizes, compact: compact),
               if (widget.bestScore != null) ...[

@@ -1475,4 +1475,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get leaveTapAgain => 'Touchez encore pour quitter';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'Score · Niveau $level';
+  }
 }

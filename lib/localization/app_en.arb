@@ -1900,5 +1900,15 @@
   "leaveTapAgain": "Tap again to leave",
   "@leaveTapAgain": {
     "description": "Pass & Play match menu: the Main menu button's label for 3 seconds after its first tap; a second tap leaves the match"
+  },
+  "gameOverScoreWithLevel": "Score · Level {level}",
+  "@gameOverScoreWithLevel": {
+    "description": "Solo Game Over (Regular and Pick Right): the small overline above the big final score, naming the level the run ended on. Displayed uppercase with letter-spacing on one line inside the score panel, so keep it short (about 22 characters or fewer). Reuses the 'score' and 'level' words; the middle dot separates them. {level} is the level number.",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "example": "7"
+      }
+    }
   }
 }

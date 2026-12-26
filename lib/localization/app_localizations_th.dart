@@ -1448,4 +1448,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get leaveTapAgain => 'แตะอีกครั้งเพื่อออก';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'คะแนน · เลเวล $level';
+  }
 }

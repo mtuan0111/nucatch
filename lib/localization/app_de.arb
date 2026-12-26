@@ -938,5 +938,6 @@
   "playerBadgeClear": "Löschen",
   "playerBadgeGlyphLabel": "Symbol {number}",
   "forfeitTapAgain": "Nochmal tippen zum Aufgeben",
-  "leaveTapAgain": "Nochmal tippen zum Verlassen"
+  "leaveTapAgain": "Nochmal tippen zum Verlassen",
+  "gameOverScoreWithLevel": "Punkte · Level {level}"
 }

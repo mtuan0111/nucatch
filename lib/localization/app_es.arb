@@ -938,5 +938,6 @@
   "playerBadgeClear": "Borrar",
   "playerBadgeGlyphLabel": "Símbolo {number}",
   "forfeitTapAgain": "Toca otra vez para rendirte",
-  "leaveTapAgain": "Toca otra vez para salir"
+  "leaveTapAgain": "Toca otra vez para salir",
+  "gameOverScoreWithLevel": "Puntuación · Nivel {level}"
 }

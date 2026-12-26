@@ -1081,5 +1081,6 @@
   "playerBadgeClear": "Xóa",
   "playerBadgeGlyphLabel": "Biểu tượng {number}",
   "forfeitTapAgain": "Chạm lần nữa để bỏ cuộc",
-  "leaveTapAgain": "Chạm lần nữa để rời đi"
+  "leaveTapAgain": "Chạm lần nữa để rời đi",
+  "gameOverScoreWithLevel": "Điểm số · Cấp độ {level}"
 }

@@ -941,5 +941,6 @@
   "playerBadgeClear": "クリア",
   "playerBadgeGlyphLabel": "シンボル {number}",
   "forfeitTapAgain": "もう一度タップで降参",
-  "leaveTapAgain": "もう一度タップで退出"
+  "leaveTapAgain": "もう一度タップで退出",
+  "gameOverScoreWithLevel": "スコア · レベル {level}"
 }
