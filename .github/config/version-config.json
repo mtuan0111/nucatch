@@ -1,42 +1,42 @@
 {
     "android": {
         "dev": {
-            "versionName": "2.8.29.1",
-            "versionCode": 117,
+            "versionName": "2.8.30.1",
+            "versionCode": 118,
             "releaseNotes": {
-                "en-US": "Eight small upgrades. Try the new 60-Second Sprint from the Difficulty screen, tune the keypad (digit order, left-hand mirror) and switch on Calm Motion in Settings, and watch your Game Over score count up. Difficulty now suggests your next step, Top Score shows your own progress trend, Pass & Play has a fair time handicap, and Combat has four friendly quick reactions.",
-                "vi-VN": "Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần. Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện."
+                "en-US": "Twenty-one friendlier touches. A missed answer now says \"So close! The answer was 42\", right and wrong are shown by icon, motion and sound as well as color, and Game Over shows your personal pace and the level you reached. Pick a nickname and avatar, see a running Series tally in rematches, read long numbers in groups of three (and very long answers no longer crash), and turn the music off on its own. Difficulty cards explain themselves, Settings is tidier, the back button pauses a round, leaving a duel takes a second tap, and the screen reader, dates and numbers speak your language.",
+                "vi-VN": "Hai mươi mốt cải tiến thân thiện hơn. Trả lời sai giờ nhẹ nhàng báo \"Suýt đúng rồi! Đáp án là 42\", đúng/sai được thể hiện bằng biểu tượng, chuyển động và âm thanh chứ không chỉ bằng màu, và màn Game Over cho thấy tốc độ cá nhân cùng cấp độ bạn đạt được. Chọn biệt danh và ảnh đại diện, xem tỉ số Series khi đấu lại, số dài được nhóm ba chữ số (đáp án rất dài không còn gây lỗi), và có thể tắt riêng nhạc nền. Thẻ Độ khó tự giải thích, Cài đặt gọn gàng hơn, nút Back sẽ tạm dừng ván chơi, thoát trận đấu cần chạm hai lần, và trình đọc màn hình, ngày tháng, số theo đúng ngôn ngữ của bạn."
             }
         },
         "prod": {
-            "versionName": "2.8.29",
-            "versionCode": 117,
+            "versionName": "2.8.30",
+            "versionCode": 118,
             "releaseNotes": {
-                "en-US": "Eight small upgrades. Try the new 60-Second Sprint from the Difficulty screen, tune the keypad (digit order, left-hand mirror) and switch on Calm Motion in Settings, and watch your Game Over score count up. Difficulty now suggests your next step, Top Score shows your own progress trend, Pass & Play has a fair time handicap, and Combat has four friendly quick reactions.",
-                "vi-VN": "Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần. Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện."
+                "en-US": "Twenty-one friendlier touches. A missed answer now says \"So close! The answer was 42\", right and wrong are shown by icon, motion and sound as well as color, and Game Over shows your personal pace and the level you reached. Pick a nickname and avatar, see a running Series tally in rematches, read long numbers in groups of three (and very long answers no longer crash), and turn the music off on its own. Difficulty cards explain themselves, Settings is tidier, the back button pauses a round, leaving a duel takes a second tap, and the screen reader, dates and numbers speak your language.",
+                "vi-VN": "Hai mươi mốt cải tiến thân thiện hơn. Trả lời sai giờ nhẹ nhàng báo \"Suýt đúng rồi! Đáp án là 42\", đúng/sai được thể hiện bằng biểu tượng, chuyển động và âm thanh chứ không chỉ bằng màu, và màn Game Over cho thấy tốc độ cá nhân cùng cấp độ bạn đạt được. Chọn biệt danh và ảnh đại diện, xem tỉ số Series khi đấu lại, số dài được nhóm ba chữ số (đáp án rất dài không còn gây lỗi), và có thể tắt riêng nhạc nền. Thẻ Độ khó tự giải thích, Cài đặt gọn gàng hơn, nút Back sẽ tạm dừng ván chơi, thoát trận đấu cần chạm hai lần, và trình đọc màn hình, ngày tháng, số theo đúng ngôn ngữ của bạn."
             }
         }
     },
     "ios": {
         "dev": {
-            "versionName": "2.8.29",
-            "buildNumber": "116.1",
+            "versionName": "2.8.30",
+            "buildNumber": "117.1",
             "releaseNotes": {
-                "en-US": "Eight small upgrades. Try the new 60-Second Sprint from the Difficulty screen, tune the keypad (digit order, left-hand mirror) and switch on Calm Motion in Settings, and watch your Game Over score count up. Difficulty now suggests your next step, Top Score shows your own progress trend, Pass & Play has a fair time handicap, and Combat has four friendly quick reactions.",
-                "vi-VN": "Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần. Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện."
+                "en-US": "Twenty-one friendlier touches. A missed answer now says \"So close! The answer was 42\", right and wrong are shown by icon, motion and sound as well as color, and Game Over shows your personal pace and the level you reached. Pick a nickname and avatar, see a running Series tally in rematches, read long numbers in groups of three (and very long answers no longer crash), and turn the music off on its own. Difficulty cards explain themselves, Settings is tidier, the back button pauses a round, leaving a duel takes a second tap, and the screen reader, dates and numbers speak your language.",
+                "vi-VN": "Hai mươi mốt cải tiến thân thiện hơn. Trả lời sai giờ nhẹ nhàng báo \"Suýt đúng rồi! Đáp án là 42\", đúng/sai được thể hiện bằng biểu tượng, chuyển động và âm thanh chứ không chỉ bằng màu, và màn Game Over cho thấy tốc độ cá nhân cùng cấp độ bạn đạt được. Chọn biệt danh và ảnh đại diện, xem tỉ số Series khi đấu lại, số dài được nhóm ba chữ số (đáp án rất dài không còn gây lỗi), và có thể tắt riêng nhạc nền. Thẻ Độ khó tự giải thích, Cài đặt gọn gàng hơn, nút Back sẽ tạm dừng ván chơi, thoát trận đấu cần chạm hai lần, và trình đọc màn hình, ngày tháng, số theo đúng ngôn ngữ của bạn."
             }
         },
         "prod": {
-            "versionName": "2.8.29",
-            "buildNumber": "116",
+            "versionName": "2.8.30",
+            "buildNumber": "117",
             "releaseNotes": {
-                "en-US": "Eight small upgrades. Try the new 60-Second Sprint from the Difficulty screen, tune the keypad (digit order, left-hand mirror) and switch on Calm Motion in Settings, and watch your Game Over score count up. Difficulty now suggests your next step, Top Score shows your own progress trend, Pass & Play has a fair time handicap, and Combat has four friendly quick reactions.",
-                "vi-VN": "Tám nâng cấp nhỏ. Thử chế độ Chạy nước rút 60 giây ở màn hình Độ khó, tùy chỉnh bàn phím (thứ tự số, đảo trái tay) và bật Chuyển động nhẹ trong Cài đặt, rồi xem điểm Game Over tăng dần. Màn hình Độ khó giờ gợi ý bước tiếp theo, Điểm cao hiển thị xu hướng tiến bộ của bạn, Pass & Play có chấp thời gian công bằng, và Combat có bốn biểu cảm nhanh thân thiện."
+                "en-US": "Twenty-one friendlier touches. A missed answer now says \"So close! The answer was 42\", right and wrong are shown by icon, motion and sound as well as color, and Game Over shows your personal pace and the level you reached. Pick a nickname and avatar, see a running Series tally in rematches, read long numbers in groups of three (and very long answers no longer crash), and turn the music off on its own. Difficulty cards explain themselves, Settings is tidier, the back button pauses a round, leaving a duel takes a second tap, and the screen reader, dates and numbers speak your language.",
+                "vi-VN": "Hai mươi mốt cải tiến thân thiện hơn. Trả lời sai giờ nhẹ nhàng báo \"Suýt đúng rồi! Đáp án là 42\", đúng/sai được thể hiện bằng biểu tượng, chuyển động và âm thanh chứ không chỉ bằng màu, và màn Game Over cho thấy tốc độ cá nhân cùng cấp độ bạn đạt được. Chọn biệt danh và ảnh đại diện, xem tỉ số Series khi đấu lại, số dài được nhóm ba chữ số (đáp án rất dài không còn gây lỗi), và có thể tắt riêng nhạc nền. Thẻ Độ khó tự giải thích, Cài đặt gọn gàng hơn, nút Back sẽ tạm dừng ván chơi, thoát trận đấu cần chạm hai lần, và trình đọc màn hình, ngày tháng, số theo đúng ngôn ngữ của bạn."
             }
         }
     },
     "metadata": {
-        "lastUpdated": "2026-12-24T22:00:00+07:00",
+        "lastUpdated": "2026-12-26T22:00:00+07:00",
         "updatedBy": "CI/CD Pipeline"
     }
 }

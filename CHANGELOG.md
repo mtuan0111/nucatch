@@ -1,3 +1,56 @@
+## Released on: 26/12/2026 (1)
+### Version:
+| Platform | Build Number | Test Build Number | Version |
+|----------|--------------|-------------------|---------|
+| Android  | 118          | 1               | 2.8.30  |
+| iOS      | 117          | 1               | 2.8.30  |
+
+### Release note:
+- Cumulative release of twenty-one approved ideas from the 2026-12-25 and 2026-12-26 batches (one commit each), including the iOS catch-up for 2.8.29.
+- 2026-12-25: Personal Pace, Kind Miss, Hint Lamp, Continue caption (Pick Up Where You Left Off), Plain-Words Difficulty Cards, Not Just Color, Friendly Connection Help, Player Badge, Breather Nudge, Warm Empty States, Small Wins.
+- 2026-12-26: Rematch Series, Back Means Pause, Readable Long Numbers (also fixes a crash on 10+ digit answers), Music Switch, Tidy Settings, Local Dates & Numbers, Screen Reader in Every Language, Pass & Play Pause Menu, Forfeit on Purpose, Level Reached.
+
+### Git note release:
+
+#### Command for copilot
+
+`[Builded] Version 2.8.30 - 118 / 2.8.30 - 117 _ Kind Miss + Not Just Color + Personal Pace + Plain-Words Difficulty + Warm Empty States & Continue caption + Friendly Connection Help + Breather Nudge + Small Wins + Hint Lamp + Player Badge + Rematch Series + Back Means Pause + Readable Long Numbers (10+ digit crash fix) + Music Switch + Tidy Settings + Local Dates & Numbers + Screen Reader in Every Language + Pass & Play Pause Menu + Forfeit on Purpose + Level Reached `
+
+#### Brief for Store's new update:
+
+_ Twenty-one friendlier touches. A missed answer now says "So close! The answer was 42", right and wrong are shown by icon, motion and sound as well as color, and Game Over shows your personal pace and the level you reached.
+_ Pick a nickname and avatar, see a running Series tally in rematches, read long numbers in groups of three (and very long answers no longer crash), and turn the music off on its own. Difficulty cards explain themselves, Settings is tidier, the back button pauses a round, leaving a duel takes a second tap, and the screen reader, dates and numbers speak your language.
+_ Hai mươi mốt cải tiến thân thiện hơn. Trả lời sai giờ nhẹ nhàng báo "Suýt đúng rồi! Đáp án là 42", đúng/sai được thể hiện bằng biểu tượng, chuyển động và âm thanh chứ không chỉ bằng màu, và màn Game Over cho thấy tốc độ cá nhân cùng cấp độ bạn đạt được.
+_ Chọn biệt danh và ảnh đại diện, xem tỉ số Series khi đấu lại, số dài được nhóm ba chữ số (đáp án rất dài không còn gây lỗi), và có thể tắt riêng nhạc nền. Thẻ Độ khó tự giải thích, Cài đặt gọn gàng hơn, nút Back sẽ tạm dừng ván chơi, thoát trận đấu cần chạm hai lần, và trình đọc màn hình, ngày tháng, số theo đúng ngôn ngữ của bạn.
+
+#### Flutter build for Android for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build appbundle --build-name=2.8.30.1 --build-number=118 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for iOS for Testing (Development)
+
+`npm run flutterfire_setup_dev && flutter build ios --build-name=2.8.30 --build-number=117.1 --release --dart-define=APP_ENVIRONMENT=DEVELOPMENT`
+
+#### Flutter build for Android
+
+`npm run flutterfire_setup && flutter build appbundle --build-name=2.8.30 --build-number=118 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Flutter build for iOS
+
+`npm run flutterfire_setup && flutter build ios --build-name=2.8.30 --build-number=117 --release --dart-define=APP_ENVIRONMENT=PRODUCTION`
+
+#### Fastlane deploy for Testing (Development)
+
+`(cd android && bundle exec fastlane deploy_staging build_name:2.8.30.1 build_number:118)`
+
+`(cd ios && bundle exec fastlane deploy_staging build_name:2.8.30 build_number:117.1)`
+
+#### Fastlane deploy for Production
+
+`(cd android && bundle exec fastlane deploy_production build_name:2.8.30 build_number:118 update_screenshots:false)`
+
+`(cd ios && bundle exec fastlane deploy_production build_name:2.8.30 build_number:117 submit:true update_screenshots:false)`
+
 ## Released on: 24/12/2026 (3)
 ### Version:
 | Platform | Build Number | Test Build Number | Version |
