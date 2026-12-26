@@ -17,6 +17,7 @@ import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/helpers/tutorial_seeds.dart';
@@ -109,6 +110,35 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
       _guardedCombatBloc.add(CombatLocalPauseChanged(paused: false));
 
   bool _menuOpen = false;
+
+  void _openMenu() {
+    setState(() => _menuOpen = true);
+    _guardedCombatBloc.add(CombatTapTimerPause());
+  }
+
+  void _resumeFromMenu() {
+    setState(() => _menuOpen = false);
+    _guardedCombatBloc.add(CombatTapTimerResume());
+  }
+
+  /// Back Means Pause (idea 2026-12-26-02): system back opens the match
+  /// menu like the menu key (only on your turn, while the match is live),
+  /// or resumes when it is already open. Ignored during any tutorial arc,
+  /// the intro 3-2-1, either resume countdown and the opponent-away overlay.
+  void _onBack() {
+    final state = _guardedCombatBloc.state;
+    if (context.read<TutorialCubit>().state.isActive) return;
+    if (state.combatStatus == CombatStatus.intro ||
+        state.opponentPause != OpponentPause.none ||
+        resumeCountdownOverlay() != null) {
+      return;
+    }
+    if (_menuOpen) {
+      _resumeFromMenu();
+    } else if (isRoundLive && state.isMyTurn) {
+      _openMenu();
+    }
+  }
 
   // Quick reactions: a received reaction joins the opponent's name for a beat;
   // incoming ones can be muted (kept across matches).
@@ -257,7 +287,10 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      GameBackScope(onBack: _onBack, child: _buildContent(context));
+
+  Widget _buildContent(BuildContext context) {
     final combatBloc = context.read<CombatBloc>();
 
     return BlocListener<TutorialCubit, TutorialState>(
@@ -382,14 +415,8 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                       onSelectEquation: (index) => combatBloc
                           .add(CombatPickRightButtonTap(buttonIndex: index)),
                       menuOpen: _menuOpen,
-                      onMenuOpen: () {
-                        setState(() => _menuOpen = true);
-                        combatBloc.add(CombatTapTimerPause());
-                      },
-                      onResume: () {
-                        setState(() => _menuOpen = false);
-                        combatBloc.add(CombatTapTimerResume());
-                      },
+                      onMenuOpen: _openMenu,
+                      onResume: _resumeFromMenu,
                       soundOn: !settingState.isMuted,
                       onSoundChanged: (_) =>
                           context.read<SettingBloc>().add(ToggleMute()),

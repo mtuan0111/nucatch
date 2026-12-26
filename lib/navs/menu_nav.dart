@@ -27,6 +27,7 @@ import 'package:nucatch/screens/menu_screens/nu_about_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/nu_home_screen_wired.dart';
 import 'package:nucatch/screens/menu_screens/nu_settings_screen_wired.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/game_back_handler.dart';
 
 /// Nucatch-specific MenuNav that delegates to skeleton_core's
 /// generic [MenuNav] with game-specific screen builders.
@@ -69,6 +70,11 @@ class _MenuNavCore extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Back Means Pause (idea 2026-12-26-02): see [GameBackRoot].
+    return GameBackRoot(child: _buildCoreNav());
+  }
+
+  Widget _buildCoreNav() {
     return core_nav.MenuNav(
       menuScreenBuilder: (_) => const NuHomeScreenWired(),
       menuArrayBuilder: (ctx) => menuArray(ctx),

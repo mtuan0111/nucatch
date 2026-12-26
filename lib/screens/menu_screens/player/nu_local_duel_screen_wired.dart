@@ -15,6 +15,7 @@ import 'package:nucatch/helpers/pass_play_handicap.dart';
 import 'package:nucatch/design/screens/nu_local_duel_screen.dart';
 import 'package:nucatch/design/widgets/nu_number_ring.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/helpers/tutorial_seeds.dart';
@@ -351,6 +352,28 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
     setState(() => _paused = pause);
   }
 
+  /// Back Means Pause (idea 2026-12-26-02): system back on a live match
+  /// does what the keypad's pause key does ([_toggleMenu]); on the result it
+  /// is the result's Main menu ([_backToMenu]). Ignored during any tutorial
+  /// arc, the intro 3-2-1, and on the difficulty picker.
+  void _onBack() {
+    final p1 = _p1Bloc;
+    final p2 = _p2Bloc;
+    if (_difficulty == null || p1 == null || p2 == null) return;
+    if (context.read<TutorialCubit>().state.isActive) return;
+    final s1 = p1.state;
+    final s2 = p2.state;
+    if (s1.combatStatus == CombatStatus.intro ||
+        s2.combatStatus == CombatStatus.intro) {
+      return;
+    }
+    if (s1.hasGameEnded || s2.hasGameEnded) {
+      _backToMenu();
+    } else if (_paused || s1.combatStatus == CombatStatus.playing) {
+      _toggleMenu();
+    }
+  }
+
   void _backToMenu() {
     _p1Bloc?.close();
     _p2Bloc?.close();
@@ -490,7 +513,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
           (previous.seedToken != current.seedToken || !previous.isActive),
       listener: (context, state) =>
           _seedTutorialLocalDuel(state.lesson.combatSeed!),
-      child: _buildBody(context, t),
+      child: GameBackScope(onBack: _onBack, child: _buildBody(context, t)),
     );
   }
 

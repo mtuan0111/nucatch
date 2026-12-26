@@ -153,6 +153,12 @@ class NuGameplayScreen extends StatefulWidget {
   final VoidCallback? onRestart;
   final VoidCallback? onMainMenu;
 
+  /// Back Means Pause (idea 2026-12-26-02) — bumps (any change) toggle the
+  /// Paused dialog exactly as if the pause key (closed → open, fires
+  /// [onPause]) or Resume (open → closed, fires [onResume]) were tapped.
+  /// The caller decides when a bump is allowed. 0 (the default) never acts.
+  final int pauseToggleToken;
+
   final bool soundOn;
   final bool vibrateOn;
   final ValueChanged<bool>? onToggleSound;
@@ -215,6 +221,7 @@ class NuGameplayScreen extends StatefulWidget {
     this.onResume,
     this.onRestart,
     this.onMainMenu,
+    this.pauseToggleToken = 0,
     this.soundOn = true,
     this.vibrateOn = true,
     this.onToggleSound,
@@ -347,6 +354,13 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     }
     if (oldWidget.levelUpToken != widget.levelUpToken) {
       _scheduleLevelUpAnnouncement();
+    }
+    // Back Means Pause: the build that follows this call shows the change,
+    // so the flag is set directly (no setState inside didUpdateWidget).
+    if (oldWidget.pauseToggleToken != widget.pauseToggleToken &&
+        widget.pauseToggleToken != 0) {
+      _showPaused = !_showPaused;
+      (_showPaused ? widget.onPause : widget.onResume)?.call();
     }
     // Best-Run Chase: the NEW BEST beat has no lead-in, so announce at once
     // (regardless of reduce motion). Never 0 -> the adapter never bumps in

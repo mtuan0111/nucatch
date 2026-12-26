@@ -18,6 +18,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/best_run.dart';
+import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/helper.dart';
 import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/helpers/session_play_time.dart';
@@ -271,9 +272,6 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
               : math.max(previousBest, turnState.point);
           void goToMainMenu() => context.read<MenuBloc>().add(ShowMenu());
 
-          // `design/HANDOFF_teal_glow.md` step 5: "Android back → Main Menu" —
-          // matches the production screen's own "Main menu" button rather
-          // than letting the system back gesture just pop this route.
           // Pick Right's `expect` holds the correct button index ("1"), not
           // a readable answer — show the real equation instead, mirroring
           // `lib/widgets/game_over_pick_right.dart`'s own `trueEquation`.
@@ -290,10 +288,15 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
             difficulty: difficulty,
           );
 
-          return PopScope(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, result) {
-              if (!didPop) goToMainMenu();
+          // `design/HANDOFF_teal_glow.md` step 5: "Android back → Main Menu".
+          // Back Means Pause (idea 2026-12-26-02): a `PopScope` here sits in
+          // a nested navigator and never sees back, so the press arrives
+          // through `GameBackScope` instead (ignored in any tutorial arc).
+          return GameBackScope(
+            onBack: () {
+              if (!context.read<TutorialCubit>().state.isActive) {
+                goToMainMenu();
+              }
             },
             child: Stack(
               children: [

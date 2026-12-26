@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
@@ -16,6 +18,7 @@ import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/best_run.dart';
 import 'package:nucatch/helpers/combo_words.dart';
+import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
@@ -96,6 +99,44 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
   @override
   void onTimerRelease(TimerPauseReason reason) =>
       _guardedTurnBloc.add(TapTimerResume(reason));
+
+  /// Back Means Pause (idea 2026-12-26-02): bumped to toggle
+  /// [NuGameplayScreen]'s Paused dialog; [_pauseOpen] mirrors it (set from
+  /// the dialog's own callbacks, never read in `build`).
+  int _pauseToggleToken = 0;
+  bool _pauseOpen = false;
+
+  /// Running while a Level-Up / NEW BEST beat is on screen (back ignored).
+  Timer? _beatTimer;
+
+  void _holdBackForBeat(Duration duration) {
+    _beatTimer?.cancel();
+    _beatTimer = Timer(duration, () {});
+  }
+
+  /// System back: opens the Paused dialog like the pause key, or resumes
+  /// when it is already open. Ignored during the intro 3-2-1 / resume
+  /// countdown, any tutorial arc, a Level-Up / NEW BEST beat, and whenever
+  /// the round isn't live.
+  void _onBack() {
+    final turn = _guardedTurnBloc.state;
+    if (context.read<TutorialCubit>().state.isActive || turn.isTutorial) {
+      return;
+    }
+    if (turn.status == TurnStatus.intro || resumeCountdownOverlay() != null) {
+      return;
+    }
+    if (!_pauseOpen && (!isRoundLive || (_beatTimer?.isActive ?? false))) {
+      return;
+    }
+    setState(() => _pauseToggleToken++);
+  }
+
+  @override
+  void dispose() {
+    _beatTimer?.cancel();
+    super.dispose();
+  }
 
   int? _prevPoint;
   int? _prevLife;
@@ -262,7 +303,12 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
       setState(() {}); // hide the previous run's track at once
       if (!state.isTutorial) _loadBestRecords();
     }
-    if (chase.newBest) setState(() => _newBestToken++);
+    if (chase.newBest) {
+      setState(() => _newBestToken++);
+      _holdBackForBeat(NuNewBestBeat.durationFor(
+          Theme.of(context).extension<NuMotion>()!,
+          compact: false));
+    }
 
     if (comboClimbed && !state.isSprint) {
       final burst = comboBurstTierForTransition(
@@ -291,6 +337,10 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
         _levelUpToken++;
         _levelUpLevel = newLevel;
       });
+      final motion = Theme.of(context).extension<NuMotion>()!;
+      _holdBackForBeat(NuLevelUpBeat.leadInFor(motion, compact: false) +
+          NuLevelUpBeat.durationFor(motion,
+              compact: false, reduceMotion: nuReduceMotion(context)));
     }
 
     _handleTutorialProgress(context, state);
@@ -332,7 +382,10 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      GameBackScope(onBack: _onBack, child: _buildContent(context));
+
+  Widget _buildContent(BuildContext context) {
     final turnBloc = context.read<TurnBloc>();
 
     return BlocListener<TutorialCubit, TutorialState>(
@@ -415,9 +468,17 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                             ? () => turnBloc.add(ResetNewNumber(
                                 duration: const Duration(milliseconds: 200)))
                             : null,
-                        onPause: () => turnBloc.add(TapTimerPause()),
-                        onResume: () => turnBloc.add(TapTimerResume()),
+                        onPause: () {
+                          _pauseOpen = true;
+                          turnBloc.add(TapTimerPause());
+                        },
+                        pauseToggleToken: _pauseToggleToken,
+                        onResume: () {
+                          _pauseOpen = false;
+                          turnBloc.add(TapTimerResume());
+                        },
                         onRestart: () {
+                          _pauseOpen = false;
                           final difficulty =
                               turnState.difficultyModel?.difficulty ??
                                   Difficulty.easy;
@@ -427,6 +488,7 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                           ));
                         },
                         onMainMenu: () {
+                          _pauseOpen = false;
                           turnBloc.add(End(isCauseGameOver: false));
                           context.read<MenuBloc>().add(ShowMenu());
                         },
