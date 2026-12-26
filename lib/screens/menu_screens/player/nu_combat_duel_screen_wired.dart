@@ -17,6 +17,7 @@ import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/digit_grouping.dart';
 import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
@@ -377,9 +378,10 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                 // Solo's own `NuGameplayScreenWired` feeds its ring — shows
                 // the target during the memorize flash, then the player's
                 // own typed digits once typing starts.
-                final ringValue = state.isShowExpect
+                // Readable Long Numbers: grouped for display only.
+                final ringValue = groupDigits(state.isShowExpect
                     ? (state.requirementString ?? '')
-                    : state.typing;
+                    : state.typing);
                 final canPassTurn = state.isMyTurn &&
                     state.isAbleToTap &&
                     state.lifeRemaining > 1;
@@ -442,8 +444,14 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                           ? () => combatBloc.add(CombatTurnPassed())
                           : null,
                       isPickRightMode: isPickRight,
-                      questionExpression: state.questionExpression ?? '',
-                      equations: state.equations ?? const [],
+                      // Readable Long Numbers: same display-only grouping
+                      // as Solo's Pick Right (choices go by index).
+                      questionExpression:
+                          groupDigits(state.questionExpression ?? ''),
+                      equations: [
+                        for (final e in state.equations ?? const <String>[])
+                          groupDigits(e),
+                      ],
                       selectedOption: state.selectedOption,
                       correctIndex: state.correctIndex,
                       isCorrectAnimating: state.pickRightJustCorrect,

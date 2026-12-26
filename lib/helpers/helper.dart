@@ -16,6 +16,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.d
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/extension.dart';
+import 'package:nucatch/helpers/safe_random.dart';
 import 'package:nucatch/helpers/template/custome_alert.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -37,6 +38,35 @@ class Helper {
     return randomNumber;
   }
 
+  /// The longest answer the expression generators build. Their answers are
+  /// 64-bit ints (×2 / ×9 headroom included), so longer requests — Extreme
+  /// past level 14 — are clamped here rather than overflowing; well below
+  /// 10^18.
+  static const int kMaxExpectLength = 16;
+
+  static int _expectLength(int lengthOfExpect) =>
+      lengthOfExpect.clamp(1, kMaxExpectLength);
+
+  /// Largest divisor of [n] in `[2, from]`, or null when there is none (or
+  /// none within [maxSteps]). Same answer as walking `from` down one by one,
+  /// but it also walks the cofactor up from `ceil(n / from)` — the first
+  /// cofactor that divides [n] gives that same largest divisor — so a large
+  /// [n] finds it in a few steps instead of billions.
+  @visibleForTesting
+  static int? largestDivisorAtMost(int n, int from, {int maxSteps = 100000}) {
+    if (from < 2) return null;
+    var down = from;
+    var up = (n + from - 1) ~/ from; // n ~/ up <= from
+    for (var i = 0; i < maxSteps; i++) {
+      if (down < 2 || n ~/ up < 2) return null;
+      if (n % down == 0) return down;
+      if (n % up == 0) return n ~/ up;
+      down--;
+      up++;
+    }
+    return null;
+  }
+
   String randomCalculatorWithResult(int lengthOfExpect,
       {int numberCount = 2, int? maxNum}) {
     Random random = Random();
@@ -45,7 +75,8 @@ class Helper {
 
     // Generate the expected result as a repeated digit number (e.g., 100, 1000)
     int digit = random.nextInt(9) + 1; // 1-9
-    int target = int.parse(List.filled(lengthOfExpect, digit).join());
+    int target =
+        int.parse(List.filled(_expectLength(lengthOfExpect), digit).join());
 
     int result = target;
 
@@ -55,7 +86,7 @@ class Helper {
 
       if (isPlus) {
         // Addition: result = prev + nextNum => prev = result - nextNum
-        nextNum = random.nextInt(result) + 1;
+        nextNum = randomBelow(random, result) + 1;
         operators.add('+');
         numbers.add(nextNum);
         result -= nextNum;
@@ -64,7 +95,7 @@ class Helper {
         int upper = maxNum ?? target * 2;
         int maxSub = upper - result;
         if (maxSub < 1) maxSub = 1;
-        nextNum = random.nextInt(maxSub) + 1;
+        nextNum = randomBelow(random, maxSub) + 1;
         operators.add('-');
         numbers.add(nextNum);
         result += nextNum;
@@ -92,11 +123,13 @@ class Helper {
   }) {
     Random random = Random();
 
+    final length = _expectLength(lengthOfExpect);
+
     while (true) {
       // Generate the expected result as a random number with the specified length
-      int min = pow(10, lengthOfExpect - 1).toInt();
-      int max = pow(10, lengthOfExpect).toInt() - 1;
-      int expect = random.nextInt(max - min + 1) + min;
+      int min = pow(10, length - 1).toInt();
+      int max = pow(10, length).toInt() - 1;
+      int expect = randomInRange(random, min, max);
 
       List<int> numbers = [];
       List<String> operators = [];
@@ -110,7 +143,7 @@ class Helper {
         if (isPlus) {
           // Addition: result = prev + nextNum => prev = result - nextNum
           if (result > 1) {
-            nextNum = random.nextInt(result) + 1;
+            nextNum = randomBelow(random, result) + 1;
           } else {
             nextNum = 1;
           }
@@ -122,7 +155,7 @@ class Helper {
           int upper = expect * 2;
           int maxSub = upper - result;
           if (maxSub < 1) maxSub = 1;
-          nextNum = random.nextInt(maxSub) + 1;
+          nextNum = randomBelow(random, maxSub) + 1;
           operators.add('-');
           numbers.add(nextNum);
           result += nextNum;
@@ -167,10 +200,12 @@ class Helper {
   }) {
     Random random = Random();
 
+    final length = _expectLength(lengthOfExpect);
+
     while (true) {
-      int minimum = pow(10, lengthOfExpect - 1).toInt();
-      int maximum = pow(10, lengthOfExpect).toInt() - 1;
-      int expect = random.nextInt(maximum - minimum + 1) + minimum;
+      int minimum = pow(10, length - 1).toInt();
+      int maximum = pow(10, length).toInt() - 1;
+      int expect = randomInRange(random, minimum, maximum);
 
       if (random.nextInt(10) % 2 == 0) {
         // Try multiplication first: expect = a * b
@@ -178,7 +213,7 @@ class Helper {
         if (maxA < 1) {
           continue;
         }
-        int a = random.nextInt(maxA) + 2; // a >= 2, maxA >= 1
+        int a = randomBelow(random, maxA) + 2; // a >= 2, maxA >= 1
         if (expect % a == 0) {
           int b = expect ~/ a;
           if (b > 1 && a > 1 && a != expect && b != expect) {
@@ -224,11 +259,12 @@ class Helper {
             valid = false;
             break;
           }
-          int factor = random.nextInt(range) + factorMin;
-          while (result % factor != 0 && factor > factorMin) {
-            factor--;
-          }
-          if (result % factor != 0 || factor < 2) {
+          // The largest divisor of `result` at or below a random draw
+          // (none → regenerate), found without a step-by-step walk that
+          // would take billions of steps on a 10+ digit `result`.
+          final factor = largestDivisorAtMost(
+              result, randomBelow(random, range) + factorMin);
+          if (factor == null) {
             valid = false;
             break;
           }

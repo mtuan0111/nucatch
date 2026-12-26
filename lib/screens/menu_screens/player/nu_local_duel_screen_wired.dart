@@ -17,6 +17,7 @@ import 'package:nucatch/helpers/pass_play_handicap.dart';
 import 'package:nucatch/design/screens/nu_local_duel_screen.dart';
 import 'package:nucatch/design/widgets/nu_number_ring.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/digit_grouping.dart';
 import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
@@ -480,8 +481,9 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
     required AppLocalizations t,
   }) {
     final bloc = isPlayerOne ? _p1Bloc! : _p2Bloc!;
-    final ringValue =
-        state.isShowExpect ? (state.requirementString ?? '') : state.typing;
+    // Readable Long Numbers: grouped for display only.
+    final ringValue = groupDigits(
+        state.isShowExpect ? (state.requirementString ?? '') : state.typing);
     final canPassTurn =
         state.isMyTurn && state.isAbleToTap && state.lifeRemaining > 1;
 

@@ -932,10 +932,13 @@ class _NuNumberRingState extends State<NuNumberRing>
     );
   }
 
-  /// Screen-reader label: the miss note when one is showing, else the number.
+  /// Screen-reader label: the miss note when one is showing, else the number
+  /// — spoken as raw digits, without the display-only thin-space (U+2009)
+  /// grouping a caller may add (Readable Long Numbers).
   String get _semanticsLabel =>
       widget.missNote ??
-      AppLocalizations.of(context)!.numberRingSemantics(widget.value);
+      AppLocalizations.of(context)!
+          .numberRingSemantics(widget.value.replaceAll('\u2009', ''));
 
   /// The centre slot every ring builder shares: its own [child] (the
   /// digits) centred as before, or the Kind Miss line when [NuNumberRing.

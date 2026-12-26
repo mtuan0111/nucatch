@@ -18,6 +18,7 @@ import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/best_run.dart';
 import 'package:nucatch/helpers/combo_words.dart';
+import 'package:nucatch/helpers/digit_grouping.dart';
 import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
@@ -366,10 +367,18 @@ class _NuPickRightGameplayScreenWiredState
                     ),
                     newBestToken: _newBestToken,
                     isPickRightMode: true,
-                    questionExpression: turnState.questionExpression ?? '',
+                    // Readable Long Numbers: operands reach 5-6 digits and
+                    // × results 10 from level 7 — grouped for display only
+                    // (choices are picked by index, never by text).
+                    questionExpression:
+                        groupDigits(turnState.questionExpression ?? ''),
                     equations: showExpect
                         ? const ['', '', '']
-                        : (turnState.equations ?? const []),
+                        : [
+                            for (final e
+                                in turnState.equations ?? const <String>[])
+                              groupDigits(e),
+                          ],
                     selectedOption: turnState.selectedOption,
                     correctIndex: turnState.correctIndex,
                     isCorrectAnimating: turnState.pickRightJustCorrect,

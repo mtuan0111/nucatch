@@ -18,6 +18,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/best_run.dart';
+import 'package:nucatch/helpers/digit_grouping.dart';
 import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/helper.dart';
 import 'package:nucatch/helpers/locale_format.dart';
@@ -296,9 +297,11 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
           // `lib/widgets/game_over_pick_right.dart`'s own `trueEquation`.
           final isPickRight =
               turnState.difficultyModel?.isPickRightMode ?? false;
-          final answer = isPickRight
+          // Readable Long Numbers: grouped for display only (up to 16
+          // digits on Extreme); the screen reader gets the raw digits.
+          final answer = groupDigits(isPickRight
               ? (turnState.trueEquation ?? turnState.expect ?? '')
-              : (turnState.expect ?? '');
+              : (turnState.expect ?? ''));
           final (paceValue, paceNote) = gameOverPaceTexts(
             context,
             t,

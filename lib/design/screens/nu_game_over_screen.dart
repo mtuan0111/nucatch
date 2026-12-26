@@ -274,11 +274,14 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
     final scoreHeading =
         level != null ? t.gameOverScoreWithLevel(level) : t.score;
     final levelLabel = level != null ? ', ${t.levelUpLabel(level)}' : '';
+    // Spoken as raw digits, without the display-only thin-space (U+2009)
+    // grouping a caller may add (Readable Long Numbers).
+    final spokenAnswer = widget.answer.replaceAll('\u2009', '');
     final baseLabel = widget.bestScore != null
         ? '${t.score} ${widget.score}$levelLabel, ${t.best} '
-            '${widget.bestScore}, ${t.answerWas} ${widget.answer}'
+            '${widget.bestScore}, ${t.answerWas} $spokenAnswer'
         : '${t.score} ${widget.score}$levelLabel, ${t.answerWas} '
-            '${widget.answer}';
+            '$spokenAnswer';
     final showPace = widget.paceValue != null;
     final semanticsLabel = !showPace
         ? baseLabel

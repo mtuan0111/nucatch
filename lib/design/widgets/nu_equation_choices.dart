@@ -207,7 +207,7 @@ class _EquationButtonState extends State<_EquationButton>
       child: Semantics(
         button: true,
         enabled: !_disabled,
-        label: widget.label,
+        label: _spokenLabel,
         child: GestureDetector(
           onTapDown: _disabled
               ? null
@@ -338,6 +338,7 @@ class _EquationButtonState extends State<_EquationButton>
                 theme,
                 Text(
                   widget.label,
+                  semanticsLabel: _spokenLabel,
                   textAlign: TextAlign.center,
                   style: (widget.textStyle ?? theme.h2).copyWith(
                     // Registry `.key.k-submit{color:#fff}` — white text
@@ -427,6 +428,7 @@ class _EquationButtonState extends State<_EquationButton>
         theme,
         Text(
           widget.label,
+          semanticsLabel: _spokenLabel,
           textAlign: TextAlign.center,
           style: (widget.textStyle ?? theme.h2).copyWith(color: onFill),
           maxLines: 2,
@@ -465,6 +467,7 @@ class _EquationButtonState extends State<_EquationButton>
         theme,
         Text(
           widget.label,
+          semanticsLabel: _spokenLabel,
           textAlign: TextAlign.center,
           style: (widget.textStyle ?? theme.h2).copyWith(color: textColor),
           maxLines: 2,
@@ -576,6 +579,11 @@ class _EquationButtonState extends State<_EquationButton>
     );
   }
 
+  /// [_EquationButton.label] as a screen reader says it: raw digits, without
+  /// the display-only thin-space (U+2009) grouping a caller may add
+  /// (Readable Long Numbers).
+  String get _spokenLabel => widget.label.replaceAll('\u2009', '');
+
   /// The shared label. [onFill] is the ink of a theme whose revealed
   /// correct card is a solid success-family fill, so its check reads on it
   /// (see [_labelWithGlyph]).
@@ -584,6 +592,7 @@ class _EquationButtonState extends State<_EquationButton>
       theme,
       Text(
         widget.label,
+        semanticsLabel: _spokenLabel,
         textAlign: TextAlign.center,
         style: (widget.textStyle ?? theme.h2).copyWith(color: theme.onSurface),
         maxLines: 2,

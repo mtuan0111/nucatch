@@ -18,6 +18,7 @@ import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/best_run.dart';
 import 'package:nucatch/helpers/combo_words.dart';
+import 'package:nucatch/helpers/digit_grouping.dart';
 import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/const.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
@@ -437,9 +438,12 @@ class _NuGameplayScreenWiredState extends State<NuGameplayScreenWired>
                             : countdownProgress,
                         stars:
                             turnState.isSprint ? null : turnState.lifeRemaining,
-                        ringValue: turnState.isShowExpect
+                        // Readable Long Numbers: display-only grouping of
+                        // the target and the typed answer (bloc keeps raw
+                        // digits; the ring speaks them ungrouped).
+                        ringValue: groupDigits(turnState.isShowExpect
                             ? (turnState.requirementString ?? '')
-                            : turnState.typing,
+                            : turnState.typing),
                         ringProgress: countdownProgress,
                         ringFeedback: _feedback,
                         missNote:
