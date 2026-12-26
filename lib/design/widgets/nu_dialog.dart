@@ -37,6 +37,10 @@ class NuDialog extends StatelessWidget {
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
 
+  /// Shows the secondary action in [NuSecondaryButton.danger]'s error tone
+  /// — e.g. the match menu's armed "Tap again to forfeit" Main menu.
+  final bool secondaryDanger;
+
   const NuDialog({
     super.key,
     required this.title,
@@ -47,6 +51,7 @@ class NuDialog extends StatelessWidget {
     this.children,
     this.secondaryLabel,
     this.onSecondary,
+    this.secondaryDanger = false,
   });
 
   @override
@@ -144,7 +149,10 @@ class NuDialog extends StatelessWidget {
                         if (secondaryLabel != null) ...[
                           const SizedBox(height: 10),
                           NuSecondaryButton(
-                              label: secondaryLabel!, onPressed: onSecondary),
+                            label: secondaryLabel!,
+                            onPressed: onSecondary,
+                            danger: secondaryDanger,
+                          ),
                         ],
                       ],
                     ),
@@ -209,7 +217,10 @@ class NuDialog extends StatelessWidget {
                   if (secondaryLabel != null) ...[
                     const SizedBox(height: 10),
                     NuSecondaryButton(
-                        label: secondaryLabel!, onPressed: onSecondary),
+                      label: secondaryLabel!,
+                      onPressed: onSecondary,
+                      danger: secondaryDanger,
+                    ),
                   ],
                 ],
               ),
@@ -282,7 +293,10 @@ class NuDialog extends StatelessWidget {
                   if (secondaryLabel != null) ...[
                     const SizedBox(height: 10),
                     NuSecondaryButton(
-                        label: secondaryLabel!, onPressed: onSecondary),
+                      label: secondaryLabel!,
+                      onPressed: onSecondary,
+                      danger: secondaryDanger,
+                    ),
                   ],
                 ],
               ),
@@ -365,7 +379,10 @@ class NuDialog extends StatelessWidget {
                       if (secondaryLabel != null) ...[
                         const SizedBox(height: 10),
                         NuSecondaryButton(
-                            label: secondaryLabel!, onPressed: onSecondary),
+                          label: secondaryLabel!,
+                          onPressed: onSecondary,
+                          danger: secondaryDanger,
+                        ),
                       ],
                     ],
                   ),
@@ -458,7 +475,10 @@ class NuDialog extends StatelessWidget {
                   if (secondaryLabel != null) ...[
                     const SizedBox(height: 10),
                     NuSecondaryButton(
-                        label: secondaryLabel!, onPressed: onSecondary),
+                      label: secondaryLabel!,
+                      onPressed: onSecondary,
+                      danger: secondaryDanger,
+                    ),
                   ],
                 ],
               ),
@@ -536,7 +556,10 @@ class NuDialog extends StatelessWidget {
                         if (secondaryLabel != null) ...[
                           const SizedBox(height: 10),
                           NuSecondaryButton(
-                              label: secondaryLabel!, onPressed: onSecondary),
+                            label: secondaryLabel!,
+                            onPressed: onSecondary,
+                            danger: secondaryDanger,
+                          ),
                         ],
                       ],
                     ),
@@ -617,7 +640,10 @@ class NuDialog extends StatelessWidget {
                   if (secondaryLabel != null) ...[
                     const SizedBox(height: 10),
                     NuSecondaryButton(
-                        label: secondaryLabel!, onPressed: onSecondary),
+                      label: secondaryLabel!,
+                      onPressed: onSecondary,
+                      danger: secondaryDanger,
+                    ),
                   ],
                 ],
               ),
@@ -674,7 +700,10 @@ class NuDialog extends StatelessWidget {
                   if (secondaryLabel != null) ...[
                     const SizedBox(height: 10),
                     NuSecondaryButton(
-                        label: secondaryLabel!, onPressed: onSecondary),
+                      label: secondaryLabel!,
+                      onPressed: onSecondary,
+                      danger: secondaryDanger,
+                    ),
                   ],
                 ],
               ),

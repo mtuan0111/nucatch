@@ -2545,6 +2545,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Symbol {number}'**
   String playerBadgeGlyphLabel(int number);
+
+  /// Combat match menu: the Main menu button's label for 3 seconds after its first tap; a second tap forfeits the match
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to forfeit'**
+  String get forfeitTapAgain;
+
+  /// Pass & Play match menu: the Main menu button's label for 3 seconds after its first tap; a second tap leaves the match
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to leave'**
+  String get leaveTapAgain;
 }
 
 class _AppLocalizationsDelegate

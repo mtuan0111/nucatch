@@ -1447,4 +1447,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String playerBadgeGlyphLabel(int number) {
     return 'Symbol $number';
   }
+
+  @override
+  String get forfeitTapAgain => 'Nochmal tippen zum Aufgeben';
+
+  @override
+  String get leaveTapAgain => 'Nochmal tippen zum Verlassen';
 }

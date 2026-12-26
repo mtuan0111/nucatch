@@ -928,5 +928,7 @@
   "playerBadgeNameHint": "ชื่อเล่น",
   "playerBadgeSave": "บันทึก",
   "playerBadgeClear": "ล้าง",
-  "playerBadgeGlyphLabel": "สัญลักษณ์ {number}"
+  "playerBadgeGlyphLabel": "สัญลักษณ์ {number}",
+  "forfeitTapAgain": "แตะอีกครั้งเพื่อยอมแพ้",
+  "leaveTapAgain": "แตะอีกครั้งเพื่อออก"
 }

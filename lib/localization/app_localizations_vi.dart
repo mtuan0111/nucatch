@@ -1440,4 +1440,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String playerBadgeGlyphLabel(int number) {
     return 'Biểu tượng $number';
   }
+
+  @override
+  String get forfeitTapAgain => 'Chạm lần nữa để bỏ cuộc';
+
+  @override
+  String get leaveTapAgain => 'Chạm lần nữa để rời đi';
 }

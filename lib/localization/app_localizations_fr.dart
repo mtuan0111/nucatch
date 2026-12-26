@@ -1445,4 +1445,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String playerBadgeGlyphLabel(int number) {
     return 'Symbole $number';
   }
+
+  @override
+  String get forfeitTapAgain => 'Touchez encore pour abandonner';
+
+  @override
+  String get leaveTapAgain => 'Touchez encore pour quitter';
 }

@@ -1860,5 +1860,13 @@
         "example": "3"
       }
     }
+  },
+  "forfeitTapAgain": "Tap again to forfeit",
+  "@forfeitTapAgain": {
+    "description": "Combat match menu: the Main menu button's label for 3 seconds after its first tap; a second tap forfeits the match"
+  },
+  "leaveTapAgain": "Tap again to leave",
+  "@leaveTapAgain": {
+    "description": "Pass & Play match menu: the Main menu button's label for 3 seconds after its first tap; a second tap leaves the match"
   }
 }

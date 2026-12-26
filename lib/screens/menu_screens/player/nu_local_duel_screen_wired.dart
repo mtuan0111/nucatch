@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
@@ -342,6 +344,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   }
 
   void _toggleMenu() {
+    _disarmLeave();
     final pause = !_paused;
     if (pause) {
       _p1Bloc?.add(CombatTapTimerPause());
@@ -362,9 +365,34 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
         tutorial.lesson.hostScreen == TutorialHostScreen.localDuelScreen);
   }
 
-  /// The menu's Main menu: ends the local match and leaves, the same way
-  /// the result's Main menu does (Pass & Play records nothing).
-  void _mainMenuFromMenu() => _backToMenu();
+  /// Forfeit on Purpose (idea 2026-12-26-09): how long the menu's Main menu
+  /// stays armed ("Tap again to leave") after its first tap. A behaviour
+  /// window, not an animation, so it isn't a `NuMotion` token.
+  static const leaveConfirmWindow = Duration(seconds: 3);
+  bool _leaveArmed = false;
+  Timer? _leaveTimer;
+
+  void _disarmLeave() {
+    _leaveTimer?.cancel();
+    _leaveTimer = null;
+    if (_leaveArmed && mounted) setState(() => _leaveArmed = false);
+  }
+
+  /// The menu's Main menu: the first tap arms it in place, a second tap
+  /// within [leaveConfirmWindow] ends the local match and leaves, the same
+  /// way the result's Main menu does (Pass & Play records nothing). The
+  /// window lapsing, Resume and back (both [_toggleMenu]) and dispose all
+  /// disarm it.
+  void _mainMenuFromMenu() {
+    if (!_leaveArmed) {
+      setState(() => _leaveArmed = true);
+      _leaveTimer?.cancel();
+      _leaveTimer = Timer(leaveConfirmWindow, _disarmLeave);
+      return;
+    }
+    _disarmLeave();
+    _backToMenu();
+  }
 
   /// Back Means Pause (idea 2026-12-26-02): system back on a live match
   /// does what the keypad's pause key does ([_toggleMenu]); on the result it
@@ -506,6 +534,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
 
   @override
   void dispose() {
+    _leaveTimer?.cancel();
     _p1Bloc?.close();
     _p2Bloc?.close();
     super.dispose();
@@ -619,6 +648,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
                     menuOpen: _menuVisible(context),
                     onResume: _toggleMenu,
                     onMainMenu: _mainMenuFromMenu,
+                    mainMenuArmed: _leaveArmed,
                     soundOn: !settingState.isMuted,
                     onToggleSound: (_) =>
                         context.read<SettingBloc>().add(ToggleMute()),

@@ -279,6 +279,19 @@ void main() {
       expect(mainMenu, isTrue);
     });
 
+    testWidgets(
+        'mainMenuArmed swaps the same button to "Tap again to leave" in the '
+        'error tone', (tester) async {
+      await pumpMenu(
+        tester,
+        const NuLocalDuelScreen(menuOpen: true, mainMenuArmed: true),
+      );
+      expect(find.text('MAIN MENU'), findsNothing);
+      expect(find.text('TAP AGAIN TO LEAVE'), findsOneWidget);
+      expect(tester.widget<NuDialog>(find.byType(NuDialog)).secondaryDanger,
+          isTrue);
+    });
+
     testWidgets('faces player 2 when only player 2 is active', (tester) async {
       await pumpMenu(
         tester,

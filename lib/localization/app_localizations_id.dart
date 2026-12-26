@@ -1440,4 +1440,10 @@ class AppLocalizationsId extends AppLocalizations {
   String playerBadgeGlyphLabel(int number) {
     return 'Simbol $number';
   }
+
+  @override
+  String get forfeitTapAgain => 'Ketuk lagi untuk menyerah';
+
+  @override
+  String get leaveTapAgain => 'Ketuk lagi untuk keluar';
 }

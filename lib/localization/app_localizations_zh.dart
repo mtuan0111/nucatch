@@ -1360,4 +1360,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String playerBadgeGlyphLabel(int number) {
     return '图标 $number';
   }
+
+  @override
+  String get forfeitTapAgain => '再次点击以认输';
+
+  @override
+  String get leaveTapAgain => '再次点击以离开';
 }

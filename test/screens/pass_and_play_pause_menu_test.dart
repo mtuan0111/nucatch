@@ -1,6 +1,7 @@
 // Pass & Play Pause Menu (idea 2026-12-26-08): the Pass & Play pause key
 // opens the same Menu dialog the remote Combat duel uses, holding both
-// players' timers; Resume releases them and Main menu leaves the match. The
+// players' timers; Resume releases them and Main menu (tapped twice, see
+// forfeit_on_purpose_test.dart) leaves the match. The
 // Combat duel's menu gains a Vibrate toggle (`ChangedIsVibrate`), and the
 // Pass & Play practice arc keeps its silent pause toggle.
 import 'package:flutter/material.dart';
@@ -164,12 +165,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Main menu leaves the match (showSetup)', (tester) async {
+    testWidgets('Main menu, tapped twice, leaves the match (showSetup)',
+        (tester) async {
       await pumpMatch(tester);
       await tester.tap(_activePauseKey);
       await tester.pump();
 
+      // Forfeit on Purpose (idea 2026-12-26-09): the first tap only arms it.
       await tester.tap(find.text('MAIN MENU'));
+      await tester.pump();
+      expect(nav.state, isNot(isA<CombatSetupState>()));
+      await tester.tap(find.text('TAP AGAIN TO LEAVE'));
       await tester.pump();
       expect(nav.state, isA<CombatSetupState>());
       expect(tester.takeException(), isNull);

@@ -112,13 +112,49 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
   bool _menuOpen = false;
 
   void _openMenu() {
+    _disarmForfeit();
     setState(() => _menuOpen = true);
     _guardedCombatBloc.add(CombatTapTimerPause());
   }
 
   void _resumeFromMenu() {
+    _disarmForfeit();
     setState(() => _menuOpen = false);
     _guardedCombatBloc.add(CombatTapTimerResume());
+  }
+
+  /// Forfeit on Purpose (idea 2026-12-26-09): how long the menu's Main menu
+  /// stays armed ("Tap again to forfeit") after its first tap. A behaviour
+  /// window, not an animation, so it isn't a `NuMotion` token.
+  static const forfeitConfirmWindow = Duration(seconds: 3);
+  bool _forfeitArmed = false;
+  Timer? _forfeitTimer;
+
+  void _disarmForfeit() {
+    _forfeitTimer?.cancel();
+    _forfeitTimer = null;
+    if (_forfeitArmed && mounted) setState(() => _forfeitArmed = false);
+  }
+
+  /// First tap arms the button in place; a second tap within
+  /// [forfeitConfirmWindow] forfeits. The window lapsing, Resume and back
+  /// (both [_resumeFromMenu]) and dispose all disarm it.
+  void _onMainMenuTap() {
+    if (!_forfeitArmed) {
+      setState(() => _forfeitArmed = true);
+      _forfeitTimer?.cancel();
+      _forfeitTimer = Timer(forfeitConfirmWindow, _disarmForfeit);
+      return;
+    }
+    _disarmForfeit();
+    setState(() => _menuOpen = false);
+    // Giving up counts as losing, same as `combat_play_screen.dart`'s
+    // confirm dialog — the armed second tap is the confirmation step.
+    _guardedCombatBloc.add(CombatGameEnded(
+      isWinner: false,
+      reason: GameEndReason.myLivesOut,
+      sendMessage: true,
+    ));
   }
 
   /// Back Means Pause (idea 2026-12-26-02): system back opens the match
@@ -180,6 +216,7 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
   @override
   void dispose() {
     _reactionTimer?.cancel();
+    _forfeitTimer?.cancel();
     super.dispose();
   }
 
@@ -424,19 +461,8 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                       onVibrateChanged: (v) => context
                           .read<SettingBloc>()
                           .add(ChangedIsVibrate(isVibrate: v)),
-                      onMainMenu: () {
-                        setState(() => _menuOpen = false);
-                        // Giving up counts as losing, same as
-                        // `combat_play_screen.dart`'s confirm dialog — the
-                        // menu dialog's own "Main menu" button is the
-                        // confirmation step here, same simplification
-                        // Solo's pause dialog already makes.
-                        combatBloc.add(CombatGameEnded(
-                          isWinner: false,
-                          reason: GameEndReason.myLivesOut,
-                          sendMessage: true,
-                        ));
-                      },
+                      onMainMenu: _onMainMenuTap,
+                      mainMenuArmed: _forfeitArmed,
                       turnBadgeKey: TourKeys.combatStatusBadgeKey,
                       opponentPanelKey: TourKeys.opponentHeartKey,
                       digitKeys: TourKeys.keypadKeys.map((option, key) =>

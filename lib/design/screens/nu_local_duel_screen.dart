@@ -204,6 +204,11 @@ class NuLocalDuelScreen extends StatelessWidget {
   final bool menuOpen;
   final VoidCallback? onResume;
   final VoidCallback? onMainMenu;
+
+  /// Forfeit on Purpose (idea 2026-12-26-09): after a first tap on the
+  /// menu's Main menu, the same button reads "Tap again to leave" in the
+  /// error tone; the caller owns the arm window and the second tap.
+  final bool mainMenuArmed;
   final bool soundOn;
   final ValueChanged<bool>? onToggleSound;
   final bool vibrateOn;
@@ -219,6 +224,7 @@ class NuLocalDuelScreen extends StatelessWidget {
     this.menuOpen = false,
     this.onResume,
     this.onMainMenu,
+    this.mainMenuArmed = false,
     this.soundOn = true,
     this.onToggleSound,
     this.vibrateOn = true,
@@ -285,8 +291,9 @@ class NuLocalDuelScreen extends StatelessWidget {
       title: t.menuTitle,
       primaryLabel: t.resume,
       onPrimary: onResume,
-      secondaryLabel: t.mainMenu,
+      secondaryLabel: mainMenuArmed ? t.leaveTapAgain : t.mainMenu,
       onSecondary: onMainMenu,
+      secondaryDanger: mainMenuArmed,
       children: [
         NuToggle(label: t.soundOn, value: soundOn, onChanged: onToggleSound),
         NuToggle(

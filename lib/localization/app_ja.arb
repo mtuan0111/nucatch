@@ -931,5 +931,7 @@
   "playerBadgeNameHint": "ニックネーム",
   "playerBadgeSave": "保存",
   "playerBadgeClear": "クリア",
-  "playerBadgeGlyphLabel": "シンボル {number}"
+  "playerBadgeGlyphLabel": "シンボル {number}",
+  "forfeitTapAgain": "もう一度タップで降参",
+  "leaveTapAgain": "もう一度タップで退出"
 }

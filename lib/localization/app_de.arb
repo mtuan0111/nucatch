@@ -928,5 +928,7 @@
   "playerBadgeNameHint": "Spitzname",
   "playerBadgeSave": "Speichern",
   "playerBadgeClear": "Löschen",
-  "playerBadgeGlyphLabel": "Symbol {number}"
+  "playerBadgeGlyphLabel": "Symbol {number}",
+  "forfeitTapAgain": "Nochmal tippen zum Aufgeben",
+  "leaveTapAgain": "Nochmal tippen zum Verlassen"
 }

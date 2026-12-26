@@ -928,5 +928,7 @@
   "playerBadgeNameHint": "Apodo",
   "playerBadgeSave": "Guardar",
   "playerBadgeClear": "Borrar",
-  "playerBadgeGlyphLabel": "Símbolo {number}"
+  "playerBadgeGlyphLabel": "Símbolo {number}",
+  "forfeitTapAgain": "Toca otra vez para rendirte",
+  "leaveTapAgain": "Toca otra vez para salir"
 }

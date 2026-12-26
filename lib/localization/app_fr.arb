@@ -928,5 +928,7 @@
   "playerBadgeNameHint": "Pseudo",
   "playerBadgeSave": "Enregistrer",
   "playerBadgeClear": "Effacer",
-  "playerBadgeGlyphLabel": "Symbole {number}"
+  "playerBadgeGlyphLabel": "Symbole {number}",
+  "forfeitTapAgain": "Touchez encore pour abandonner",
+  "leaveTapAgain": "Touchez encore pour quitter"
 }

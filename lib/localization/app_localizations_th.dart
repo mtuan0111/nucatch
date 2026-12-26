@@ -1418,4 +1418,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String playerBadgeGlyphLabel(int number) {
     return 'สัญลักษณ์ $number';
   }
+
+  @override
+  String get forfeitTapAgain => 'แตะอีกครั้งเพื่อยอมแพ้';
+
+  @override
+  String get leaveTapAgain => 'แตะอีกครั้งเพื่อออก';
 }

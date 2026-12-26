@@ -1434,4 +1434,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String playerBadgeGlyphLabel(int number) {
     return 'चिह्न $number';
   }
+
+  @override
+  String get forfeitTapAgain => 'हार मानने के लिए फिर से टैप करें';
+
+  @override
+  String get leaveTapAgain => 'छोड़ने के लिए फिर से टैप करें';
 }

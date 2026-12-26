@@ -80,6 +80,28 @@ void main() {
       await tester.pump();
       expect(mainMenu, true);
     });
+
+    testWidgets(
+        'mainMenuArmed swaps the same button to "Tap again to forfeit" '
+        'in the error tone', (tester) async {
+      var taps = 0;
+      await _pumpAtSize(
+        tester,
+        const Size(390, 844),
+        NuCombatDuelScreen(
+          menuOpen: true,
+          mainMenuArmed: true,
+          onMainMenu: () => taps++,
+        ),
+      );
+      expect(find.text('MAIN MENU'), findsNothing);
+      expect(find.text('TAP AGAIN TO FORFEIT'), findsOneWidget);
+      final dialog = tester.widget<NuDialog>(find.byType(NuDialog));
+      expect(dialog.secondaryDanger, isTrue);
+      await tester.tap(find.text('TAP AGAIN TO FORFEIT'));
+      await tester.pump();
+      expect(taps, 1);
+    });
   });
 
   group('Pick Right mode', () {

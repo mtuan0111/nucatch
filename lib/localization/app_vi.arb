@@ -1071,5 +1071,7 @@
   "playerBadgeNameHint": "Biệt danh",
   "playerBadgeSave": "Lưu",
   "playerBadgeClear": "Xóa",
-  "playerBadgeGlyphLabel": "Biểu tượng {number}"
+  "playerBadgeGlyphLabel": "Biểu tượng {number}",
+  "forfeitTapAgain": "Chạm lần nữa để bỏ cuộc",
+  "leaveTapAgain": "Chạm lần nữa để rời đi"
 }

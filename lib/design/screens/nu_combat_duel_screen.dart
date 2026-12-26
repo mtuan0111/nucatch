@@ -102,6 +102,11 @@ class NuCombatDuelScreen extends StatelessWidget {
   final ValueChanged<bool>? onVibrateChanged;
   final VoidCallback? onMainMenu;
 
+  /// Forfeit on Purpose (idea 2026-12-26-09): after a first tap on Main
+  /// menu, the same button reads "Tap again to forfeit" in the error tone;
+  /// the caller owns the arm window and what the second tap does.
+  final bool mainMenuArmed;
+
   /// Optional tour-spotlight [Key]s for the in-game rule tutorial
   /// (`TourKeys`) — each forwarded onto the specific sub-element it
   /// describes, not the whole screen. [turnBadgeKey] goes on the "you"
@@ -155,6 +160,7 @@ class NuCombatDuelScreen extends StatelessWidget {
     this.vibrateOn = true,
     this.onVibrateChanged,
     this.onMainMenu,
+    this.mainMenuArmed = false,
     this.turnBadgeKey,
     this.opponentPanelKey,
     this.reactionBar,
@@ -202,8 +208,10 @@ class NuCombatDuelScreen extends StatelessWidget {
                   title: t.menuTitle,
                   primaryLabel: t.resume,
                   onPrimary: onResume,
-                  secondaryLabel: t.mainMenu,
+                  secondaryLabel:
+                      mainMenuArmed ? t.forfeitTapAgain : t.mainMenu,
                   onSecondary: onMainMenu,
+                  secondaryDanger: mainMenuArmed,
                   children: [
                     NuToggle(
                       label: t.soundOn,

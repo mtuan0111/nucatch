@@ -928,5 +928,7 @@
   "playerBadgeNameHint": "昵称",
   "playerBadgeSave": "保存",
   "playerBadgeClear": "清除",
-  "playerBadgeGlyphLabel": "图标 {number}"
+  "playerBadgeGlyphLabel": "图标 {number}",
+  "forfeitTapAgain": "再次点击以认输",
+  "leaveTapAgain": "再次点击以离开"
 }

@@ -32,6 +32,12 @@ class NuSecondaryButton extends StatefulWidget {
   /// `design/canvas/NuSecondaryButton.dc.html` `iconSize` prop.
   final double iconSize;
 
+  /// Error tone for a destructive/confirming state (e.g. the match menu's
+  /// "Tap again to forfeit"): the label + icon read [NuTheme.error] — or,
+  /// on the themes whose label sits on a solid colour tile (Retro Pixel,
+  /// Clay Toy), the tile itself does. Same shape, size and press motion.
+  final bool danger;
+
   const NuSecondaryButton({
     super.key,
     required this.label,
@@ -39,6 +45,7 @@ class NuSecondaryButton extends StatefulWidget {
     this.onPressed,
     this.caps = true,
     this.iconSize = 18,
+    this.danger = false,
   });
 
   @override
@@ -50,6 +57,10 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
   /// O3 — "Aurora gradient edge rotates around the capsule" (Cosmic only).
   late final AnimationController _rotateController;
   bool get _disabled => widget.onPressed == null;
+
+  /// [normal], or [NuTheme.error] while [NuSecondaryButton.danger] is set.
+  Color _tone(NuTheme theme, Color normal) =>
+      widget.danger ? theme.error : normal;
 
   @override
   void initState() {
@@ -114,7 +125,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
       BuildContext context, NuTheme theme, NuMotion motion) {
     final height = NuSizes.resolve(context).buttonSecondary;
     final label = widget.caps ? widget.label.toUpperCase() : widget.label;
-    final fill = theme.secondary;
+    final fill = widget.danger ? theme.error : theme.secondary;
     final onFill = retroPixelOnColor(theme, fill);
 
     return Semantics(
@@ -194,8 +205,8 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
               builder: (context, child) {
                 final fillColor =
                     Color.lerp(Colors.transparent, theme.onSurface, pressT)!;
-                final textColor =
-                    Color.lerp(theme.onSurface, theme.surface, pressT)!;
+                final textColor = Color.lerp(
+                    _tone(theme, theme.onSurface), theme.surface, pressT)!;
                 return Container(
                   height: height,
                   width: double.infinity,
@@ -305,14 +316,14 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                             if (widget.icon != null) ...[
                               Icon(widget.icon,
                                   size: widget.iconSize,
-                                  color: theme.onSurface),
+                                  color: _tone(theme, theme.onSurface)),
                               const SizedBox(width: 8),
                             ],
                             Text(
                               label,
                               style: theme.label.copyWith(
                                 fontSize: fontSize,
-                                color: theme.onSurface,
+                                color: _tone(theme, theme.onSurface),
                               ),
                             ),
                           ],
@@ -371,7 +382,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                     width: double.infinity,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: theme.secondary,
+                      color: widget.danger ? theme.error : theme.secondary,
                       borderRadius: BorderRadius.circular(height / 2),
                       border: Border.all(
                         color: theme.edgeSecondary,
@@ -490,8 +501,8 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
               builder: (context, child) {
                 final pressT =
                     motion.pressCurve.transform(pressController.value);
-                final borderColor =
-                    Color.lerp(theme.primary, theme.energy, pressT)!;
+                final borderColor = Color.lerp(
+                    _tone(theme, theme.primary), theme.energy, pressT)!;
                 return Container(
                   height: 52,
                   width: double.infinity,
@@ -545,7 +556,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
     final label = widget.caps ? widget.label.toUpperCase() : widget.label;
     // `--md-sys-color-on-secondary` is `#FFFFFF` — identical to `onSurface`
     // post step-1 correction, so no dedicated theme field is needed.
-    final onSecondary = theme.onSurface;
+    final onSecondary = _tone(theme, theme.onSurface);
 
     return Semantics(
       button: true,
@@ -653,7 +664,7 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
     final height = NuSizes.resolve(context).buttonSecondary;
     final fontSize = height * 0.34;
     final label = widget.caps ? widget.label.toUpperCase() : widget.label;
-    final onSecondary = theme.onSurface;
+    final onSecondary = _tone(theme, theme.onSurface);
     final radius = height / 2;
     // Bumps rise *above* a plain pill's top edge, so the paint box (and
     // everything clipped against it) must be taller than `height` by this
@@ -874,14 +885,14 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                                     if (widget.icon != null) ...[
                                       Icon(widget.icon,
                                           size: widget.iconSize,
-                                          color: theme.onSurface),
+                                          color: _tone(theme, theme.onSurface)),
                                       const SizedBox(width: 8),
                                     ],
                                     Text(
                                       label,
                                       style: theme.label.copyWith(
                                         fontSize: fontSize,
-                                        color: theme.onSurface,
+                                        color: _tone(theme, theme.onSurface),
                                       ),
                                     ),
                                   ],
@@ -946,14 +957,15 @@ class _NuSecondaryButtonState extends State<NuSecondaryButton>
                         children: [
                           if (widget.icon != null) ...[
                             Icon(widget.icon,
-                                size: widget.iconSize, color: theme.onSurface),
+                                size: widget.iconSize,
+                                color: _tone(theme, theme.onSurface)),
                             const SizedBox(width: 8),
                           ],
                           Text(
                             label,
                             style: theme.label.copyWith(
                               fontSize: 14,
-                              color: theme.onSurface,
+                              color: _tone(theme, theme.onSurface),
                             ),
                           ),
                         ],

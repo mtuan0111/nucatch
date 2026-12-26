@@ -928,5 +928,7 @@
   "playerBadgeNameHint": "Nama panggilan",
   "playerBadgeSave": "Simpan",
   "playerBadgeClear": "Hapus",
-  "playerBadgeGlyphLabel": "Simbol {number}"
+  "playerBadgeGlyphLabel": "Simbol {number}",
+  "forfeitTapAgain": "Ketuk lagi untuk menyerah",
+  "leaveTapAgain": "Ketuk lagi untuk keluar"
 }
