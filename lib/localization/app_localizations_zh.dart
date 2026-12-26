@@ -80,6 +80,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sound => '音效';
 
   @override
+  String get settingsMusic => '音乐';
+
+  @override
   String get vibrate => '震动';
 
   @override

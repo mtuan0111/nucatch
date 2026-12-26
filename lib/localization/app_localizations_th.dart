@@ -80,6 +80,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sound => 'เสียง';
 
   @override
+  String get settingsMusic => 'เพลง';
+
+  @override
   String get vibrate => 'การสั่น';
 
   @override

@@ -81,6 +81,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sound => 'Sonido';
 
   @override
+  String get settingsMusic => 'Música';
+
+  @override
   String get vibrate => 'Vibración';
 
   @override

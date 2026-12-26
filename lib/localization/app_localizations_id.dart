@@ -80,6 +80,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get sound => 'Suara';
 
   @override
+  String get settingsMusic => 'Musik';
+
+  @override
   String get vibrate => 'Getaran';
 
   @override

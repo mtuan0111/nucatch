@@ -95,6 +95,7 @@
   "@sound": {
     "description": "Pause dialog: sound toggle label"
   },
+  "settingsMusic": "Nhạc",
   "vibrate": "Rung",
   "@vibrate": {
     "description": "Pause dialog: vibration toggle label"

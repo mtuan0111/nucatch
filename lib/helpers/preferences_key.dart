@@ -27,4 +27,9 @@ class NucatchPreferencesKey {
   /// BLE or room payload.
   static const PLAYER_BADGE_NAME = "player_badge_name_v1";
   static const PLAYER_BADGE_GLYPH = "player_badge_glyph_v1";
+
+  /// Music Switch (Settings > Music): bool, missing = ON. Only the looping
+  /// menu track; sound effects and the volume are unaffected
+  /// (`NuMusicPref`).
+  static const MUSIC_ON = "nu_music_on";
 }

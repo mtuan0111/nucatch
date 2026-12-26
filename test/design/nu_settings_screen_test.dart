@@ -65,6 +65,48 @@ void main() {
     expect(tester.getSize(row.first).height, greaterThanOrEqualTo(44));
   });
 
+  // Music Switch (idea 2026-12-26-04).
+  Finder musicToggle() => find.descendant(
+        of: find.ancestor(
+          of: find.text('Music'),
+          matching: find.byType(NuPanel),
+        ),
+        matching: find.byType(NuToggle),
+      );
+
+  testWidgets('the Music row sits under Volume and defaults on',
+      (tester) async {
+    await _pump(tester, const NuSettingsScreen());
+    expect(find.text('Music'), findsOneWidget);
+    expect(find.byIcon(Icons.music_note), findsOneWidget);
+    expect(musicToggle(), findsOneWidget);
+    expect(tester.widget<NuToggle>(musicToggle()).value, isTrue);
+    // Directly under Volume, above Vibrate.
+    final volumeY = tester.getTopLeft(find.text('Volume')).dy;
+    final musicY = tester.getTopLeft(find.text('Music')).dy;
+    final vibrateY = tester.getTopLeft(find.text('Vibrate')).dy;
+    expect(musicY, greaterThan(volumeY));
+    expect(vibrateY, greaterThan(musicY));
+  });
+
+  testWidgets('toggling Music calls onMusicChanged', (tester) async {
+    final changes = <bool>[];
+    await _pump(
+      tester,
+      NuSettingsScreen(musicOn: true, onMusicChanged: changes.add),
+    );
+    await tester.ensureVisible(musicToggle());
+    await tester.pump();
+    await tester.tap(musicToggle());
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(changes, [false]);
+  });
+
+  testWidgets('the Music row shows off when musicOn is false', (tester) async {
+    await _pump(tester, const NuSettingsScreen(musicOn: false));
+    expect(tester.widget<NuToggle>(musicToggle()).value, isFalse);
+  });
+
   testWidgets('NuThemeSwatchDots draws the themed dots', (tester) async {
     await _pump(
       tester,

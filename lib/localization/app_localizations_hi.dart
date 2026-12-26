@@ -80,6 +80,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sound => 'ध्वनि';
 
   @override
+  String get settingsMusic => 'संगीत';
+
+  @override
   String get vibrate => 'कंपन';
 
   @override

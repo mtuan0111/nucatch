@@ -12,6 +12,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/nu_music_pref.dart';
 import 'package:nucatch/helpers/preferences_key.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 
@@ -67,14 +68,33 @@ class _NuHomeScreenWiredState extends State<NuHomeScreenWired> {
     context.read<TurnRecordedListBloc>().add(
           LoadDataByPeriod(period: RankingPeriod.all, userId: _currentUserId),
         );
-    // `NuHomeScreenWired` is the base page of `MenuNav`'s internal
-    // `Navigator` (see `lib/navs/menu_nav.dart`) and is never disposed while
-    // the app is running, so this fires once per app session.
-    _audioBloc.add(PlayMusic(asset: _menuMusicAsset));
+    _startMusicIfOn();
+  }
+
+  /// `NuHomeScreenWired` is the base page of `MenuNav`'s internal
+  /// `Navigator` (see `lib/navs/menu_nav.dart`) and is never disposed while
+  /// the app is running, so this fires once per app session. Music Switch
+  /// (idea 2026-12-26-04): the saved pref is read *before* the first
+  /// `PlayMusic`, so a player with music off never hears a first bar. The
+  /// listener is attached only after the load, so the load itself never
+  /// triggers it.
+  Future<void> _startMusicIfOn() async {
+    final on = await NuMusicPref.load();
+    if (!mounted) return;
+    NuMusicPref.on.addListener(_onMusicPrefChanged);
+    if (on) _audioBloc.add(PlayMusic(asset: _menuMusicAsset));
+  }
+
+  /// Settings is pushed over Home, which stays mounted — so the switch
+  /// takes effect right away: off stops the track, on starts it again.
+  void _onMusicPrefChanged() {
+    _audioBloc.add(
+        NuMusicPref.on.value ? PlayMusic(asset: _menuMusicAsset) : StopMusic());
   }
 
   @override
   void dispose() {
+    NuMusicPref.on.removeListener(_onMusicPrefChanged);
     _audioBloc.add(StopMusic());
     super.dispose();
   }

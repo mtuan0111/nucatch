@@ -429,6 +429,10 @@ void main() {
       );
       expect(toggle, findsOneWidget);
       expect(tester.widget<NuToggle>(toggle).value, isFalse);
+      // The label can land at the very bottom edge with its toggle just
+      // off-screen (e.g. after the Music row was added above it).
+      await tester.ensureVisible(toggle);
+      await tester.pump();
       await tester.tap(toggle);
       await tester.pump();
       expect(changes, [true]);
@@ -448,6 +452,8 @@ void main() {
         matching: find.byType(NuToggle),
       );
       expect(tester.widget<NuToggle>(toggle).value, isTrue);
+      await tester.ensureVisible(toggle);
+      await tester.pump();
       await tester.tap(toggle);
       await tester.pump();
       expect(changes, [false]);

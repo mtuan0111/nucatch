@@ -9,6 +9,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
     as tlre;
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/const.dart' show kEnableAccountSignIn, lang;
+import 'package:nucatch/helpers/nu_music_pref.dart';
 import 'package:nucatch/screens/menu_screens/nu_theme_gallery_screen_wired.dart';
 import 'package:nucatch/widgets/account_setting_row.dart';
 
@@ -89,6 +90,7 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
             NuReduceMotion.inApp,
             NuKeypadPrefs.digitOrder,
             NuKeypadPrefs.mirrored,
+            NuMusicPref.on,
           ]),
           builder: (context, _) => BlocBuilder<NuThemeCubit, NuThemeId>(
             builder: (context, currentTheme) {
@@ -116,6 +118,8 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                     settingBloc.add(ChangedFontSize(fontSize: v)),
                 volume: settingState.vol,
                 onVolumeChanged: (v) => settingBloc.add(ChangedVol(vol: v)),
+                musicOn: NuMusicPref.on.value,
+                onMusicChanged: NuMusicPref.set,
                 isVibrate: settingState.isVibrate,
                 onVibrateChanged: (v) =>
                     settingBloc.add(ChangedIsVibrate(isVibrate: v)),

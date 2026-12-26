@@ -64,6 +64,12 @@ class NuSettingsScreen extends StatelessWidget {
   final int volume;
   final ValueChanged<int>? onVolumeChanged;
 
+  /// Music Switch: the looping background track on/off. Sound effects and
+  /// [volume] are unaffected. The wired adapter owns the value
+  /// (`NuMusicPref`); this screen only shows it.
+  final bool musicOn;
+  final ValueChanged<bool>? onMusicChanged;
+
   final bool isVibrate;
   final ValueChanged<bool>? onVibrateChanged;
 
@@ -124,6 +130,8 @@ class NuSettingsScreen extends StatelessWidget {
     this.onFontSizeChanged,
     this.volume = 5,
     this.onVolumeChanged,
+    this.musicOn = true,
+    this.onMusicChanged,
     this.isVibrate = true,
     this.onVibrateChanged,
     this.reduceMotion = false,
@@ -211,6 +219,14 @@ class NuSettingsScreen extends StatelessWidget {
           onChanged: onVolumeChanged == null
               ? null
               : (v) => onVolumeChanged!(v.round()),
+        ),
+      ),
+      NuPanel(
+        icon: Icons.music_note,
+        label: t.settingsMusic,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: NuToggle(value: musicOn, onChanged: onMusicChanged),
         ),
       ),
       NuPanel(

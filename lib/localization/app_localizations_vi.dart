@@ -81,6 +81,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sound => 'Âm thanh';
 
   @override
+  String get settingsMusic => 'Nhạc';
+
+  @override
   String get vibrate => 'Rung';
 
   @override

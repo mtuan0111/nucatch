@@ -252,6 +252,12 @@ abstract class AppLocalizations {
   /// **'Sound'**
   String get sound;
 
+  /// Settings: background music on/off toggle label (sound effects are not affected)
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get settingsMusic;
+
   /// Pause dialog: vibration toggle label
   ///
   /// In en, this message translates to:

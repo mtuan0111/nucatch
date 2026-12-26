@@ -98,6 +98,10 @@
   "@sound": {
     "description": "Pause dialog: sound toggle label"
   },
+  "settingsMusic": "Music",
+  "@settingsMusic": {
+    "description": "Settings: background music on/off toggle label (sound effects are not affected)"
+  },
   "vibrate": "Vibrate",
   "@vibrate": {
     "description": "Pause dialog: vibration toggle label"

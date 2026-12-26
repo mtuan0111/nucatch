@@ -80,6 +80,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sound => 'サウンド';
 
   @override
+  String get settingsMusic => '音楽';
+
+  @override
   String get vibrate => 'バイブレーション';
 
   @override
