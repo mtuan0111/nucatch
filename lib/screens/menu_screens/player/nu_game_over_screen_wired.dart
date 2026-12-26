@@ -20,6 +20,7 @@ import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/best_run.dart';
 import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/locale_format.dart';
 import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/helpers/session_play_time.dart';
 import 'package:nucatch/helpers/small_wins.dart';
@@ -319,14 +320,15 @@ class _NuGameOverScreenWiredState extends State<NuGameOverScreenWired> {
             child: Stack(
               children: [
                 NuGameOverScreen(
-                  score: '${turnState.point}',
+                  score: formatScore(context, turnState.point),
                   // Counts up in place — except during the in-game tutorial,
                   // whose summary spotlight must never point at a moving number.
                   scoreValue: context.read<TutorialCubit>().state.isActive
                       ? null
                       : turnState.point,
                   previousBest: previousBest,
-                  bestScore: best != null ? '$best' : null,
+                  bestScore: best != null ? formatScore(context, best) : null,
+                  formatScore: (v) => formatScore(context, v),
                   isNewBest: isNewBest,
                   bestCombo: turnState.bestCombo,
                   paceValue: paceValue,

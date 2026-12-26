@@ -43,6 +43,12 @@ class NuGameOverScreen extends StatefulWidget {
   /// spotlight never points at a moving number.
   final int? scoreValue;
 
+  /// Formats each count-up frame the same way as [score] (Local Dates &
+  /// Numbers, idea 2026-12-26-06 — e.g. "12,450" / "12.450"), so the rolling
+  /// number never switches style on its last frame. Null, the default, keeps
+  /// plain `'$shown'`. Display only: comparisons stay on the ints.
+  final String Function(int)? formatScore;
+
   /// The best before this run — with [isNewBest], the Best chip turns gold
   /// (one pulse) as the count passes it. Null: gold from the first frame.
   final int? previousBest;
@@ -112,6 +118,7 @@ class NuGameOverScreen extends StatefulWidget {
     this.score = '145',
     this.bestScore = '185',
     this.scoreValue,
+    this.formatScore,
     this.previousBest,
     this.isNewBest = false,
     this.bestCombo,
@@ -438,7 +445,7 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
         return _numDisplay(
           theme,
           sizes,
-          done ? widget.score : '$shown',
+          done ? widget.score : (widget.formatScore?.call(shown) ?? '$shown'),
           compact: compact,
           tabular: true,
         );

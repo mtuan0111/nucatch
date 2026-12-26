@@ -13,6 +13,7 @@ import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/extension.dart';
 import 'package:nucatch/helpers/helper.dart';
+import 'package:nucatch/helpers/locale_format.dart';
 import 'package:nucatch/helpers/top_score_nav_types.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 
@@ -101,8 +102,8 @@ class _NuTopScoreDetailScreenWiredState
                 ? model.playedUsername!
                 : t.anonymous,
             mode: Helper.getTitleFromDifficulty(context, model.difficulty),
-            date: model.recordedTime.formatClient(),
-            score: '${model.point}',
+            date: formatPlayedAt(context, model.recordedTime),
+            score: formatScore(context, model.point),
             isYou: _isCurrentUser,
           ),
           secureLink: state.secureLink,

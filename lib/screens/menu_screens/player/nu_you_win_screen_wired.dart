@@ -9,6 +9,7 @@ import 'package:nucatch/blocs/objects/combat/combat_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/helpers/game_back_handler.dart';
+import 'package:nucatch/helpers/locale_format.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/widgets/tutorial_overlay.dart';
@@ -98,8 +99,8 @@ class NuYouWinScreenWired extends StatelessWidget {
                 NuYouWinScreen(
                   onBack: () => _returnToMenu(context),
                   title: state.isWinner == false ? t.youLose : t.youWin,
-                  youScore: '${state.point}',
-                  opponentScore: '${state.opponentScore}',
+                  youScore: formatScore(context, state.point),
+                  opponentScore: formatScore(context, state.opponentScore),
                   answer: state.correctEquationDisplay ?? state.expect ?? '',
                   reasonText: _reasonText(t, state.gameEndReason),
                   youStatus:

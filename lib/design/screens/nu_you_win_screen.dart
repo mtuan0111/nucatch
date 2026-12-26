@@ -143,21 +143,26 @@ class NuYouWinScreen extends StatelessWidget {
           ),
         ),
         NuReward(width: sizes.youWinRewardWidth),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            _scoreColumn(theme, t.you, youScore, theme.primaryBright),
-            const SizedBox(width: 24), // --nu-space-6
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child:
-                  Text('–', style: theme.display.copyWith(color: theme.muted)),
-            ),
-            const SizedBox(width: 24), // --nu-space-6
-            _scoreColumn(
-                theme, t.opponent, opponentScore, theme.onTertiaryContainer),
-          ],
+        // Scale-down only: a 4+ digit score ("1,250 – 9,870") shrinks to
+        // fit the width instead of overflowing; short scores render as-is.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _scoreColumn(theme, t.you, youScore, theme.primaryBright),
+              const SizedBox(width: 24), // --nu-space-6
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text('–',
+                    style: theme.display.copyWith(color: theme.muted)),
+              ),
+              const SizedBox(width: 24), // --nu-space-6
+              _scoreColumn(
+                  theme, t.opponent, opponentScore, theme.onTertiaryContainer),
+            ],
+          ),
         ),
         const SizedBox(height: 4), // --nu-space-1
         Text(t.theCorrectIs, style: theme.body),
