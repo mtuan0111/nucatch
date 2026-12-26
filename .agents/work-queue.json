@@ -159,6 +159,11 @@
           "at": "2026-12-24",
           "event": "released-android",
           "note": "Android 2.8.29 (117) passed validate_only and was uploaded to Play production. iOS 2.8.29 (116) NOT deployed: check_release says App Store Connect can't take it because 2.8.26 is WAITING_FOR_REVIEW (App Store live 2.8.23). Numbers unchanged; retry iOS when the user says. Not pushed."
+        },
+        {
+          "at": "2026-12-26",
+          "event": "note",
+          "note": "iOS 2.8.29 (116) is WAITING_FOR_REVIEW per check_release on 2026-12-26 (not 2.8.26)."
         }
       ]
     },
@@ -170,13 +175,21 @@
       "planPath": "docs/marketing-ideas/reports/",
       "ideaId": "2026-12-25-01..11",
       "ships": "app",
-      "state": "branched",
-      "release": null,
+      "state": "blocked",
+      "release": {
+        "version": "2.8.30",
+        "build": "118 (Android) / 117 (iOS, not uploaded)"
+      },
       "history": [
         {
           "at": "2026-12-25",
           "event": "branched",
           "note": "One integration branch off master 814acb7, one commit per idea, by the user's explicit request (deviation from branch-per-change). The 2026-12-24-batch item is blocked only on iOS (Android 2.8.29/117 is on Play production; iOS 116 could not upload because 2.8.26 was WAITING_FOR_REVIEW) — a store-side wait on the previous release, not code in flight; per the user, proceed with this batch and fold that iOS release into this batch's release."
+        },
+        {
+          "at": "2026-12-26",
+          "event": "blocked",
+          "note": "Merged to master (--no-ff), release commit a47c7bb. Android 2.8.30 (118) uploaded to Play production. iOS 2.8.30 (117) NOT uploaded: check_release says 2.8.29 is already waiting for review (Apple allows one version in review); replace_in_review not used. Retry iOS when the user says."
         }
       ]
     },
@@ -188,8 +201,11 @@
       "planPath": "docs/marketing-ideas/reports/",
       "ideaId": "2026-12-26-01..10",
       "ships": "app",
-      "state": "branched",
-      "release": null,
+      "state": "blocked",
+      "release": {
+        "version": "2.8.30",
+        "build": "118 (Android) / 117 (iOS, not uploaded)"
+      },
       "history": [
         {
           "at": "2026-12-26",
@@ -210,6 +226,11 @@
           "at": "2026-12-26",
           "event": "commit",
           "note": "01 Rematch Series 9366d8d; all ten ideas committed"
+        },
+        {
+          "at": "2026-12-26",
+          "event": "blocked",
+          "note": "Merged to master (--no-ff), release commit a47c7bb. Android 2.8.30 (118) uploaded to Play production. iOS 2.8.30 (117) NOT uploaded: check_release says 2.8.29 is already waiting for review (Apple allows one version in review); replace_in_review not used. Retry iOS when the user says."
         }
       ]
     }
