@@ -34,8 +34,8 @@ import '../widgets/nu_toggle.dart';
 /// during the memorize flash and the typed digits during recall, instead of
 /// switching components mid-turn. The keypad's shuffle key passes the current
 /// unanswered challenge to the opponent (costs 1 life); its pause key opens a
-/// Resume/Sound/Main menu dialog. [isPickRightMode] swaps that bottom area
-/// for a [NuNumberDisplay] question + [NuEquationChoices] instead (one
+/// Resume/Sound/Vibrate/Main menu dialog. [isPickRightMode] swaps that bottom
+/// area for a [NuNumberDisplay] question + [NuEquationChoices] instead (one
 /// layout regardless of orientation — same scope cut Solo Pick Right's own
 /// `NuGameplayScreen.isPickRightMode` makes), with a lone pause key opening
 /// the same menu dialog. Purely presentational (no BLoC reads) — every
@@ -43,6 +43,11 @@ import '../widgets/nu_toggle.dart';
 /// as every other `Nu*` screen; the real app wires a separate adapter
 /// around this (not in `lib/design/`).
 class NuCombatDuelScreen extends StatelessWidget {
+  /// The local player's own panel name. Null/empty falls back to the
+  /// localized "You" — the online adapter passes the local-only Player
+  /// Badge nickname here when one is set. The opponent's label never
+  /// changes (nothing about the badge is sent over the wire).
+  final String? youLabel;
   final String youLevel;
   final String youScore;
   final int youStars;
@@ -93,7 +98,14 @@ class NuCombatDuelScreen extends StatelessWidget {
   final VoidCallback? onResume;
   final bool soundOn;
   final ValueChanged<bool>? onSoundChanged;
+  final bool vibrateOn;
+  final ValueChanged<bool>? onVibrateChanged;
   final VoidCallback? onMainMenu;
+
+  /// Forfeit on Purpose (idea 2026-12-26-09): after a first tap on Main
+  /// menu, the same button reads "Tap again to forfeit" in the error tone;
+  /// the caller owns the arm window and what the second tap does.
+  final bool mainMenuArmed;
 
   /// Optional tour-spotlight [Key]s for the in-game rule tutorial
   /// (`TourKeys`) — each forwarded onto the specific sub-element it
@@ -116,6 +128,7 @@ class NuCombatDuelScreen extends StatelessWidget {
 
   const NuCombatDuelScreen({
     super.key,
+    this.youLabel,
     this.youLevel = '4 · 1/3',
     this.youScore = '6',
     this.youStars = 2,
@@ -144,7 +157,10 @@ class NuCombatDuelScreen extends StatelessWidget {
     this.onResume,
     this.soundOn = true,
     this.onSoundChanged,
+    this.vibrateOn = true,
+    this.onVibrateChanged,
     this.onMainMenu,
+    this.mainMenuArmed = false,
     this.turnBadgeKey,
     this.opponentPanelKey,
     this.reactionBar,
@@ -192,13 +208,20 @@ class NuCombatDuelScreen extends StatelessWidget {
                   title: t.menuTitle,
                   primaryLabel: t.resume,
                   onPrimary: onResume,
-                  secondaryLabel: t.mainMenu,
+                  secondaryLabel:
+                      mainMenuArmed ? t.forfeitTapAgain : t.mainMenu,
                   onSecondary: onMainMenu,
+                  secondaryDanger: mainMenuArmed,
                   children: [
                     NuToggle(
                       label: t.soundOn,
                       value: soundOn,
                       onChanged: onSoundChanged,
+                    ),
+                    NuToggle(
+                      label: t.vibrate,
+                      value: vibrateOn,
+                      onChanged: onVibrateChanged,
                     ),
                   ],
                 ),
@@ -228,7 +251,10 @@ class NuCombatDuelScreen extends StatelessWidget {
         ? NuPlayerPanel(
             key: turnBadgeKey,
             side: NuPlayerSide.you,
-            label: _withReaction(t, t.you),
+            label: _withReaction(
+              t,
+              (youLabel == null || youLabel!.isEmpty) ? t.you : youLabel!,
+            ),
             level: youLevel,
             score: youScore,
             stars: youStars,
@@ -326,6 +352,8 @@ class NuCombatDuelScreen extends StatelessWidget {
                 isEnabled: isEquationsEnabled && yourTurn,
                 onSelect: yourTurn ? onSelectEquation : null,
                 optionKeys: optionKeys,
+                correctLabel: t.feedbackCorrect,
+                wrongLabel: t.feedbackWrong,
               ),
             ),
           ),
@@ -355,12 +383,14 @@ class NuCombatDuelScreen extends StatelessWidget {
     );
   }
 
-  Widget _numberRing(NuSizes sizes) {
+  Widget _numberRing(AppLocalizations t, NuSizes sizes) {
     return NuNumberRing(
       value: ringValue,
       progress: ringProgress,
       size: sizes.ringSize,
       feedback: ringFeedback,
+      correctLabel: t.feedbackCorrect,
+      wrongLabel: t.feedbackWrong,
     );
   }
 
@@ -370,7 +400,7 @@ class NuCombatDuelScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 24), // --nu-space-6
-        Expanded(child: Center(child: _numberRing(sizes))),
+        Expanded(child: Center(child: _numberRing(t, sizes))),
         Expanded(
           child: Align(
             alignment: Alignment.bottomCenter,
@@ -436,8 +466,8 @@ class NuCombatDuelScreen extends StatelessWidget {
             // landing as top/bottom insets rather than the left/right a
             // rotated phone should report shrinks this enough to matter).
             Center(
-              child:
-                  FittedBox(fit: BoxFit.scaleDown, child: _numberRing(sizes)),
+              child: FittedBox(
+                  fit: BoxFit.scaleDown, child: _numberRing(t, sizes)),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,

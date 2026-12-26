@@ -11,7 +11,8 @@ import 'package:nucatch/design/widgets/nu_primary_button.dart';
 import 'package:nucatch/helpers/const.dart' show kCombatInitialLives;
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/screens/menu_screens/player/nu_local_duel_screen_wired.dart';
-import 'package:skeleton_core/skeleton_core.dart' show AudioBloc, VibrationBloc;
+import 'package:skeleton_core/skeleton_core.dart'
+    show AudioBloc, SettingBloc, SettingEvent, SettingState, VibrationBloc;
 
 /// Same "satisfy the constructor/ambient read without touching platform
 /// plugins" test-double pattern as `test/blocs/combat_pause_sync_test.dart`
@@ -22,6 +23,16 @@ class _SilentAudio implements AudioBloc {
 }
 
 class _SilentVibration implements VibrationBloc {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// The screen's menu dialog reads Sound / Vibrate from the ambient
+/// `SettingBloc` (Pass & Play Pause Menu, idea 2026-12-26-08).
+class _StubSettingBloc extends Bloc<SettingEvent, SettingState>
+    implements SettingBloc {
+  _StubSettingBloc() : super(SettingState());
+
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
@@ -52,7 +63,10 @@ Widget _wrap(Widget child) {
           create: (_) => CombatNavCubit(),
           child: BlocProvider<TutorialCubit>(
             create: (_) => TutorialCubit(),
-            child: child,
+            child: BlocProvider<SettingBloc>(
+              create: (_) => _StubSettingBloc(),
+              child: child,
+            ),
           ),
         ),
       ),

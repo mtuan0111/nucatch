@@ -98,6 +98,38 @@
   "@sound": {
     "description": "Pause dialog: sound toggle label"
   },
+  "settingsMusic": "Music",
+  "@settingsMusic": {
+    "description": "Settings: background music on/off toggle label (sound effects are not affected)"
+  },
+  "settingsSectionProfile": "Profile",
+  "@settingsSectionProfile": {
+    "description": "Settings: section caption above Name / Player badge / Account"
+  },
+  "settingsSectionLook": "Look",
+  "@settingsSectionLook": {
+    "description": "Settings: section caption above Theme / Font size / Language"
+  },
+  "settingsSectionSound": "Sound & touch",
+  "@settingsSectionSound": {
+    "description": "Settings: section caption above Volume / Music / Vibrate"
+  },
+  "settingsSectionPlay": "Play",
+  "@settingsSectionPlay": {
+    "description": "Settings: section caption above the keypad, reduce-motion and colour-safe rows"
+  },
+  "settingsSectionLeaderboard": "Leaderboard",
+  "@settingsSectionLeaderboard": {
+    "description": "Settings: section caption above the leaderboard rows slider and Only show my records"
+  },
+  "settingsSectionHelp": "Help",
+  "@settingsSectionHelp": {
+    "description": "Settings: section caption above Restart tour"
+  },
+  "settingsLeaderboardRows": "Leaderboard rows",
+  "@settingsLeaderboardRows": {
+    "description": "Settings: label of the slider that sets how many leaderboard rows are loaded (20-100)"
+  },
   "vibrate": "Vibrate",
   "@vibrate": {
     "description": "Pause dialog: vibration toggle label"
@@ -134,7 +166,7 @@
   "@pickRightDesc": {
     "description": "Difficulty screen: short description on the Pick Right card"
   },
-  "noScoresYet": "No scores yet",
+  "noScoresYet": "No scores yet — your first round will show up here.",
   "@noScoresYet": {
     "description": "Top score screen: empty state when there are no recorded turns"
   },
@@ -1538,7 +1570,7 @@
   "stepNudgeReady": "Ready for this",
   "stepNudgeWarmUp": "Warm up here",
   "progressTitle": "Your progress",
-  "progressNeedRuns": "Play {count} games at {mode} to see your trend.",
+  "progressNeedRuns": "Play {count} rounds at {mode} and your trend will show up here.",
   "@progressNeedRuns": {
     "placeholders": {
       "count": {
@@ -1606,5 +1638,361 @@
   "reactGg": "GG",
   "reactOpen": "React",
   "reactMute": "Mute reactions",
-  "reactUnmute": "Show reactions"
+  "reactUnmute": "Show reactions",
+  "missKeepGoing": "Not that one — keep going",
+  "@missKeepGoing": {
+    "description": "Kind Miss: calm one-beat line in the number ring after a wrong digit (the same expression stays live, so never the answer)"
+  },
+  "missSoCloseAnswer": "So close! It was {answer}",
+  "@missSoCloseAnswer": {
+    "description": "Kind Miss: shown in the number ring when a turn is lost after at least half the digits were typed",
+    "placeholders": {
+      "answer": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "missAnswerWas": "The answer was {answer}",
+  "@missAnswerWas": {
+    "description": "Kind Miss: shown in the number ring when a turn is lost (timeout or Sprint miss)",
+    "placeholders": {
+      "answer": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "colourSafe": "Colour-blind friendly colours",
+  "@colourSafe": {
+    "description": "Settings toggle label (Not Just Color): swaps the correct/wrong colours for a colour-blind-safe blue/orange pair"
+  },
+  "colourSafeHint": "Blue for correct, orange for wrong",
+  "@colourSafeHint": {
+    "description": "Settings caption under the colour-blind friendly colours toggle"
+  },
+  "feedbackCorrect": "Correct",
+  "@feedbackCorrect": {
+    "description": "Screen-reader label of the check icon shown on a correct answer"
+  },
+  "feedbackWrong": "Wrong",
+  "@feedbackWrong": {
+    "description": "Screen-reader label of the cross icon shown on a wrong answer"
+  },
+  "pacePaceLabel": "Pace",
+  "@pacePaceLabel": {
+    "description": "Personal Pace: Game Over chip label for the player's average answer speed this run"
+  },
+  "pacePerAnswer": "{s} s / answer",
+  "@pacePerAnswer": {
+    "description": "Personal Pace: Game Over chip value, average seconds per correct answer (s is already formatted with one decimal)",
+    "placeholders": {
+      "s": {
+        "type": "String",
+        "example": "1.4"
+      }
+    }
+  },
+  "pacePerPick": "{s} s / pick",
+  "@pacePerPick": {
+    "description": "Personal Pace: Game Over chip value in Pick Right, average seconds per correct pick",
+    "placeholders": {
+      "s": {
+        "type": "String",
+        "example": "1.4"
+      }
+    }
+  },
+  "paceFaster": "{s} s faster than your usual",
+  "@paceFaster": {
+    "description": "Personal Pace: muted note under the Pace chip when this run was faster than the player's usual at this difficulty",
+    "placeholders": {
+      "s": {
+        "type": "String",
+        "example": "0.2"
+      }
+    }
+  },
+  "paceSlower": "{s} s slower than your usual",
+  "@paceSlower": {
+    "description": "Personal Pace: muted note under the Pace chip when this run was slower than the player's usual at this difficulty",
+    "placeholders": {
+      "s": {
+        "type": "String",
+        "example": "0.2"
+      }
+    }
+  },
+  "paceAboutUsual": "About your usual",
+  "@paceAboutUsual": {
+    "description": "Personal Pace: muted note under the Pace chip when this run was within about 5% of the player's usual"
+  },
+  "paceNeedMore": "{n, plural, =1{Play 1 more round of {difficulty} to see your usual} other{Play {n} more rounds of {difficulty} to see your usual}}",
+  "@paceNeedMore": {
+    "description": "Personal Pace: muted note under the Pace chip until 3 earlier runs exist at this difficulty; difficulty is the localized difficulty name",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "2"
+      },
+      "difficulty": {
+        "type": "String",
+        "example": "Medium Mode"
+      }
+    }
+  },
+  "difficultyCardEasy": "Type the number · {seconds}s a turn",
+  "@difficultyCardEasy": {
+    "description": "Difficulty screen: one short plain-words line on the Easy card - what you do and the per-turn time limit in seconds",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "difficultyCardMedium": "Plus & minus · {seconds}s",
+  "@difficultyCardMedium": {
+    "description": "Difficulty screen: one short plain-words line on the Medium card - addition/subtraction sums and the per-turn time limit",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "difficultyCardHard": "Times & divide · {seconds}s",
+  "@difficultyCardHard": {
+    "description": "Difficulty screen: one short plain-words line on the Hard card - multiplication/division sums and the per-turn time limit",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "difficultyCardExtreme": "A mix of everything · {seconds}s",
+  "@difficultyCardExtreme": {
+    "description": "Difficulty screen: one short plain-words line on the Extreme card - a random mix of plain numbers, plus/minus and times/divide, and the per-turn time limit",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "playARound": "Play a round",
+  "@playARound": {
+    "description": "Top score screen: button on the empty leaderboard state - starts a round the same way as Home's Instant Start (saved difficulty, or Easy on first launch)"
+  },
+  "continueWith": "Continue · {mode}",
+  "@continueWith": {
+    "description": "Home: muted caption under the Instant Start button naming the mode Instant Start will play (the player's saved choice). Hidden on first launch.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "example": "Medium Mode"
+      }
+    }
+  },
+  "connectionHelpPermissionMessage": "NuCatch needs Bluetooth permission to find nearby players.",
+  "@connectionHelpPermissionMessage": {
+    "description": "Combat Host/Join Room: calm help card shown in place of the waiting/discovery area when the Bluetooth permission was not granted"
+  },
+  "connectionHelpCouldNotConnectMessage": "We couldn't connect. Check that Bluetooth is on, then try again.",
+  "@connectionHelpCouldNotConnectMessage": {
+    "description": "Combat Host/Join Room: calm help card shown when Bluetooth setup, discovery, connecting or getting ready failed (also covers Bluetooth being off)"
+  },
+  "connectionHelpOpenSettings": "Open Settings",
+  "@connectionHelpOpenSettings": {
+    "description": "Combat Host/Join Room help card: primary button when the Bluetooth permission was permanently denied - opens the app system settings"
+  },
+  "connectionHelpTryAgain": "Try again",
+  "@connectionHelpTryAgain": {
+    "description": "Combat Host/Join Room help card: primary button - runs the Bluetooth setup again"
+  },
+  "connectionHelpPlayPassAndPlay": "Play Pass & Play instead",
+  "@connectionHelpPlayPassAndPlay": {
+    "description": "Combat Host/Join Room help card: quiet link that opens same-device Pass & Play instead of a Bluetooth match"
+  },
+  "combatHostWaitingHint": "Ask a friend to open Combat > Join on a phone nearby.",
+  "@combatHostWaitingHint": {
+    "description": "Combat Host Room: muted line under the room code while waiting for a guest - tells the player how a friend joins (Combat Mode screen, then Join Room)"
+  },
+  "breatherNudgeLine": "Nice session! Maybe stretch for a minute?",
+  "@breatherNudgeLine": {
+    "description": "Breather Nudge: one muted line on Solo Game Over, shown once per app session after about 20 minutes of active play - a gentle, optional suggestion to stretch"
+  },
+  "breatherTakeBreak": "Take a break",
+  "@breatherTakeBreak": {
+    "description": "Breather Nudge: quiet text link under the breather line on Solo Game Over - returns to the Home screen"
+  },
+  "smallWinFirstRun": "Your first run is done. Nice start!",
+  "@smallWinFirstRun": {
+    "description": "Small Wins: one-time toast on Solo Game Over after the player's first finished Solo run (any mode, any score)"
+  },
+  "smallWinFirstMedium": "First Medium run. Stepping up!",
+  "@smallWinFirstMedium": {
+    "description": "Small Wins: one-time toast on Solo Game Over after the player's first Medium run; 'Medium' matches difficultyMediumTitle"
+  },
+  "smallWinFirstHard": "First Hard run. Bold move!",
+  "@smallWinFirstHard": {
+    "description": "Small Wins: one-time toast on Solo Game Over after the player's first Hard run; 'Hard' matches difficultyHardTitle"
+  },
+  "smallWinFirstExtreme": "First Extreme run. Impressive!",
+  "@smallWinFirstExtreme": {
+    "description": "Small Wins: one-time toast on Solo Game Over after the player's first Extreme run; 'Extreme' matches difficultyExtremeTitle"
+  },
+  "smallWinFirstSprint": "First Sprint finished. Quick hands!",
+  "@smallWinFirstSprint": {
+    "description": "Small Wins: one-time toast on Solo Game Over after the player's first finished 60-second Sprint run; 'Sprint' matches sprintTitle"
+  },
+  "smallWinFirstCombo": "First 5 in a row. Great rhythm!",
+  "@smallWinFirstCombo": {
+    "description": "Small Wins: one-time toast on Solo Game Over after the player's first run with 5 correct answers in a row"
+  },
+  "hintLampLabel": "Show the first digit (half points)",
+  "@hintLampLabel": {
+    "description": "Hint Lamp: screen-reader label of the lightbulb button on the Easy/Medium Regular gameplay HUD; one tap fills in the first digit and the answer scores half its points"
+  },
+  "hintLampUsedLabel": "Hint used for this number",
+  "@hintLampUsedLabel": {
+    "description": "Hint Lamp: screen-reader label of the dimmed lightbulb button after the hint was used on the current number (re-enables on the next number)"
+  },
+  "playerBadgeRowTitle": "Player badge",
+  "@playerBadgeRowTitle": {
+    "description": "Player Badge: Settings row title for the local-only nickname + symbol badge"
+  },
+  "playerBadgeRowNotSet": "Not set",
+  "@playerBadgeRowNotSet": {
+    "description": "Player Badge: Settings row value when no badge is set"
+  },
+  "playerBadgeEditorTitle": "Pick a nickname and a symbol. They stay on this device.",
+  "@playerBadgeEditorTitle": {
+    "description": "Player Badge: one-line explanation at the top of the in-place badge editor in Settings; stresses the badge never leaves the device"
+  },
+  "playerBadgeNameHint": "Nickname",
+  "@playerBadgeNameHint": {
+    "description": "Player Badge: placeholder of the nickname text field (max 12 characters)"
+  },
+  "playerBadgeSave": "Save",
+  "@playerBadgeSave": {
+    "description": "Player Badge: button that saves the nickname + symbol"
+  },
+  "playerBadgeClear": "Clear",
+  "@playerBadgeClear": {
+    "description": "Player Badge: button that removes the badge"
+  },
+  "playerBadgeGlyphLabel": "Symbol {number}",
+  "@playerBadgeGlyphLabel": {
+    "description": "Player Badge: screen-reader label of one of the 12 symbol tiles, numbered 1-12",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "forfeitTapAgain": "Tap again to forfeit",
+  "@forfeitTapAgain": {
+    "description": "Combat match menu: the Main menu button's label for 3 seconds after its first tap; a second tap forfeits the match"
+  },
+  "leaveTapAgain": "Tap again to leave",
+  "@leaveTapAgain": {
+    "description": "Pass & Play match menu: the Main menu button's label for 3 seconds after its first tap; a second tap leaves the match"
+  },
+  "gameOverScoreWithLevel": "Score · Level {level}",
+  "@gameOverScoreWithLevel": {
+    "description": "Solo Game Over (Regular and Pick Right): the small overline above the big final score, naming the level the run ended on. Displayed uppercase with letter-spacing on one line inside the score panel, so keep it short (about 22 characters or fewer). Reuses the 'score' and 'level' words; the middle dot separates them. {level} is the level number.",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "numberRingSemantics": "Number {value}",
+  "@numberRingSemantics": {
+    "description": "Screen-reader label only (never shown): the big number in the gameplay countdown ring. {value} is the number the player must match, read as-is.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "42"
+      }
+    }
+  },
+  "keyShuffleSemantics": "Shuffle",
+  "@keyShuffleSemantics": {
+    "description": "Screen-reader label only (never shown): the keypad's shuffle key (re-rolls the expression in Solo, passes the turn in Combat)."
+  },
+  "keyBackToMenuSemantics": "Back to menu",
+  "@keyBackToMenuSemantics": {
+    "description": "Screen-reader label only (never shown): the keypad's back-arrow key that opens the in-game menu."
+  },
+  "keyPauseSemantics": "Pause",
+  "@keyPauseSemantics": {
+    "description": "Screen-reader label only (never shown): the keypad's pause key; an action, so use the verb form."
+  },
+  "keySubmitSemantics": "Submit",
+  "@keySubmitSemantics": {
+    "description": "Screen-reader label only (never shown): the keypad's check-mark key that submits the typed answer; an action, so use the verb form."
+  },
+  "keypadSemantics": "Keypad",
+  "@keypadSemantics": {
+    "description": "Screen-reader label only (never shown): the whole number keypad on the gameplay screen."
+  },
+  "keypadLeftSemantics": "Keypad left",
+  "@keypadLeftSemantics": {
+    "description": "Screen-reader label only (never shown): the left half of the number keypad when it is split across both sides of a landscape screen."
+  },
+  "keypadRightSemantics": "Keypad right",
+  "@keypadRightSemantics": {
+    "description": "Screen-reader label only (never shown): the right half of the number keypad when it is split across both sides of a landscape screen."
+  },
+  "levelProgressSemantics": "Level progress",
+  "@levelProgressSemantics": {
+    "description": "Screen-reader label only (never shown): the gameplay HUD's bar showing progress through the current level."
+  },
+  "livesCountSemantics": "{current} of {total} lives",
+  "@livesCountSemantics": {
+    "description": "Screen-reader label only (never shown): the row of hearts showing the player's remaining lives. {current} is the lives left, {total} the number of hearts in the row.",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "starsCountSemantics": "{current} of {total} stars",
+  "@starsCountSemantics": {
+    "description": "Screen-reader label only (never shown): a row of stars (e.g. stars earned). {current} is the filled stars, {total} the number of stars in the row.",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "seriesScore": "Series {wins} – {losses}",
+  "@seriesScore": {
+    "description": "Combat result screens (Rematch Series): a small chip with the running tally of matches won against the same opponent since entering the room, shown from the second finished match on. {wins} is this player's match wins, {losses} the opponent's; keep {wins} before {losses} and keep it short (a chip).",
+    "placeholders": {
+      "wins": {
+        "type": "int",
+        "example": "2"
+      },
+      "losses": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  }
 }

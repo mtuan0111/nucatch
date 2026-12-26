@@ -141,6 +141,17 @@ class NuTheme extends ThemeExtension<NuTheme> {
   /// NuRadar tertiary tone (pink) — rotating sweep gradient.
   final Color radarSweepTertiary;
 
+  /// Not Just Color (idea 2026-12-25-06) — the colour-blind-safe stand-in
+  /// for [success] (blue) that [withColourSafePalette] swaps in when the
+  /// player turns on Settings > Colour-blind friendly colours. Defaults to
+  /// a lightened Okabe-Ito sky blue (legible on every dark surface); a
+  /// theme may override it.
+  final Color colourSafeSuccess;
+
+  /// The colour-blind-safe stand-in for [error] (Okabe-Ito orange) — see
+  /// [colourSafeSuccess].
+  final Color colourSafeError;
+
   // Typography (component-spec §1 type scale). Numeric styles already carry
   // `FontFeature.tabularFigures()` where the spec requires it.
   final TextStyle display;
@@ -247,6 +258,8 @@ class NuTheme extends ThemeExtension<NuTheme> {
     Color? radarRingTertiary,
     Color? radarGlowTertiary,
     Color? radarSweepTertiary,
+    Color? colourSafeSuccess,
+    Color? colourSafeError,
     required this.display,
     required this.h1,
     required this.h2,
@@ -274,7 +287,12 @@ class NuTheme extends ThemeExtension<NuTheme> {
         radarFillTertiary = radarFillTertiary ?? const Color(0x33FF4D8D),
         radarRingTertiary = radarRingTertiary ?? const Color(0x61FF4D8D),
         radarGlowTertiary = radarGlowTertiary ?? const Color(0x4DFF4D8D),
-        radarSweepTertiary = radarSweepTertiary ?? const Color(0x73FF4D8D);
+        radarSweepTertiary = radarSweepTertiary ?? const Color(0x73FF4D8D),
+        // Okabe-Ito "sky blue" / "orange" — the pair the Okabe-Ito
+        // colour-universal palette recommends for deuteranopia/protanopia/
+        // tritanopia; both read on every theme's dark (and paper) surfaces.
+        colourSafeSuccess = colourSafeSuccess ?? const Color(0xFF56B4E9),
+        colourSafeError = colourSafeError ?? const Color(0xFFE69F00);
 
   @override
   NuTheme copyWith({
@@ -347,6 +365,8 @@ class NuTheme extends ThemeExtension<NuTheme> {
     Color? radarRingTertiary,
     Color? radarGlowTertiary,
     Color? radarSweepTertiary,
+    Color? colourSafeSuccess,
+    Color? colourSafeError,
     TextStyle? display,
     TextStyle? h1,
     TextStyle? h2,
@@ -433,6 +453,8 @@ class NuTheme extends ThemeExtension<NuTheme> {
       radarRingTertiary: radarRingTertiary ?? this.radarRingTertiary,
       radarGlowTertiary: radarGlowTertiary ?? this.radarGlowTertiary,
       radarSweepTertiary: radarSweepTertiary ?? this.radarSweepTertiary,
+      colourSafeSuccess: colourSafeSuccess ?? this.colourSafeSuccess,
+      colourSafeError: colourSafeError ?? this.colourSafeError,
       display: display ?? this.display,
       h1: h1 ?? this.h1,
       h2: h2 ?? this.h2,
@@ -541,6 +563,9 @@ class NuTheme extends ThemeExtension<NuTheme> {
           Color.lerp(radarGlowTertiary, other.radarGlowTertiary, t)!,
       radarSweepTertiary:
           Color.lerp(radarSweepTertiary, other.radarSweepTertiary, t)!,
+      colourSafeSuccess:
+          Color.lerp(colourSafeSuccess, other.colourSafeSuccess, t)!,
+      colourSafeError: Color.lerp(colourSafeError, other.colourSafeError, t)!,
       display: TextStyle.lerp(display, other.display, t)!,
       h1: TextStyle.lerp(h1, other.h1, t)!,
       h2: TextStyle.lerp(h2, other.h2, t)!,
@@ -561,4 +586,79 @@ class NuTheme extends ThemeExtension<NuTheme> {
   }
 
   static double lerpDouble(double a, double b, double t) => a + (b - a) * t;
+
+  /// Not Just Color (idea 2026-12-25-06): this theme with its right/wrong
+  /// feedback tokens swapped for the colour-blind-safe pair —
+  /// [success] -> [colourSafeSuccess], [error] -> [colourSafeError], and
+  /// [gradSuccess]/[edgeSuccess] re-derived from [colourSafeSuccess].
+  ///
+  /// Applied once, in `main.dart`'s `themeBuilder`, while the Settings
+  /// switch is on; no widget reads the switch itself. Every other token is
+  /// untouched. The companions keep this theme's own shape: each gradient
+  /// stop / the edge keeps its lightness offset from [success] (so a flat
+  /// fill stays flat and a light-to-dark ramp stays a ramp) and its own
+  /// alpha, with [colourSafeSuccess]'s hue and saturation — no per-theme
+  /// literal.
+  NuTheme withColourSafePalette() {
+    return copyWith(
+      success: colourSafeSuccess,
+      error: colourSafeError,
+      gradSuccess: _colourSafeGradient(gradSuccess),
+      edgeSuccess: _colourSafeShade(edgeSuccess),
+    );
+  }
+
+  /// [source] re-expressed around [colourSafeSuccess]: same lightness
+  /// offset from [success], same alpha (see [withColourSafePalette]).
+  Color _colourSafeShade(Color source) {
+    final base = HSLColor.fromColor(colourSafeSuccess);
+    final offset = HSLColor.fromColor(source).lightness -
+        HSLColor.fromColor(success).lightness;
+    return base
+        .withLightness((base.lightness + offset).clamp(0.0, 1.0))
+        .toColor()
+        .withValues(alpha: source.a);
+  }
+
+  Gradient _colourSafeGradient(Gradient source) {
+    final colors = [for (final c in source.colors) _colourSafeShade(c)];
+    if (source is LinearGradient) {
+      return LinearGradient(
+        begin: source.begin,
+        end: source.end,
+        colors: colors,
+        stops: source.stops,
+        tileMode: source.tileMode,
+        transform: source.transform,
+      );
+    }
+    if (source is RadialGradient) {
+      return RadialGradient(
+        center: source.center,
+        radius: source.radius,
+        colors: colors,
+        stops: source.stops,
+        tileMode: source.tileMode,
+        focal: source.focal,
+        focalRadius: source.focalRadius,
+        transform: source.transform,
+      );
+    }
+    if (source is SweepGradient) {
+      return SweepGradient(
+        center: source.center,
+        startAngle: source.startAngle,
+        endAngle: source.endAngle,
+        colors: colors,
+        stops: source.stops,
+        tileMode: source.tileMode,
+        transform: source.transform,
+      );
+    }
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: colors.length >= 2 ? colors : [colors.first, colors.first],
+    );
+  }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
@@ -14,7 +16,10 @@ import 'package:nucatch/design/widgets/nu_handicap_row.dart';
 import 'package:nucatch/helpers/pass_play_handicap.dart';
 import 'package:nucatch/design/screens/nu_local_duel_screen.dart';
 import 'package:nucatch/design/widgets/nu_number_ring.dart';
+import 'package:nucatch/design/widgets/nu_series_chip.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/digit_grouping.dart';
+import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/helpers/tutorial_seeds.dart';
@@ -82,9 +87,10 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   CombatBloc? _p1Bloc;
   CombatBloc? _p2Bloc;
 
-  /// Both players' keypad "menu" (pause) key pauses both blocs' tap timers
-  /// together — there is no in-screen menu dialog for this same-device mode
-  /// (unlike the remote Duel's `NuDialog` menu), so this is a plain toggle.
+  /// Both players' keypad pause key holds both blocs' tap timers together
+  /// and opens the same Menu dialog the remote Duel uses (Pass & Play Pause
+  /// Menu, idea 2026-12-26-08). During the Pass & Play practice arc it stays
+  /// a silent toggle with no dialog ([_menuVisible]).
   bool _paused = false;
 
   int? _prevP1Point;
@@ -340,6 +346,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
   }
 
   void _toggleMenu() {
+    _disarmLeave();
     final pause = !_paused;
     if (pause) {
       _p1Bloc?.add(CombatTapTimerPause());
@@ -349,6 +356,66 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       _p2Bloc?.add(CombatTapTimerResume());
     }
     setState(() => _paused = pause);
+  }
+
+  /// The menu dialog shows while paused, except during a Pass & Play
+  /// practice lesson, which keeps the silent pause toggle.
+  bool _menuVisible(BuildContext context) {
+    if (!_paused) return false;
+    final tutorial = context.read<TutorialCubit>().state;
+    return !(tutorial.isActive &&
+        tutorial.lesson.hostScreen == TutorialHostScreen.localDuelScreen);
+  }
+
+  /// Forfeit on Purpose (idea 2026-12-26-09): how long the menu's Main menu
+  /// stays armed ("Tap again to leave") after its first tap. A behaviour
+  /// window, not an animation, so it isn't a `NuMotion` token.
+  static const leaveConfirmWindow = Duration(seconds: 3);
+  bool _leaveArmed = false;
+  Timer? _leaveTimer;
+
+  void _disarmLeave() {
+    _leaveTimer?.cancel();
+    _leaveTimer = null;
+    if (_leaveArmed && mounted) setState(() => _leaveArmed = false);
+  }
+
+  /// The menu's Main menu: the first tap arms it in place, a second tap
+  /// within [leaveConfirmWindow] ends the local match and leaves, the same
+  /// way the result's Main menu does (Pass & Play records nothing). The
+  /// window lapsing, Resume and back (both [_toggleMenu]) and dispose all
+  /// disarm it.
+  void _mainMenuFromMenu() {
+    if (!_leaveArmed) {
+      setState(() => _leaveArmed = true);
+      _leaveTimer?.cancel();
+      _leaveTimer = Timer(leaveConfirmWindow, _disarmLeave);
+      return;
+    }
+    _disarmLeave();
+    _backToMenu();
+  }
+
+  /// Back Means Pause (idea 2026-12-26-02): system back on a live match
+  /// does what the keypad's pause key does ([_toggleMenu]); on the result it
+  /// is the result's Main menu ([_backToMenu]). Ignored during any tutorial
+  /// arc, the intro 3-2-1, and on the difficulty picker.
+  void _onBack() {
+    final p1 = _p1Bloc;
+    final p2 = _p2Bloc;
+    if (_difficulty == null || p1 == null || p2 == null) return;
+    if (context.read<TutorialCubit>().state.isActive) return;
+    final s1 = p1.state;
+    final s2 = p2.state;
+    if (s1.combatStatus == CombatStatus.intro ||
+        s2.combatStatus == CombatStatus.intro) {
+      return;
+    }
+    if (s1.hasGameEnded || s2.hasGameEnded) {
+      _backToMenu();
+    } else if (_paused || s1.combatStatus == CombatStatus.playing) {
+      _toggleMenu();
+    }
   }
 
   void _backToMenu() {
@@ -391,6 +458,15 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
       opponentScore: '${state.opponentScore}',
       answer: state.correctEquationDisplay ?? state.expect ?? '',
       reasonText: _reasonText(t, state.gameEndReason),
+      // Rematch Series: each half from its own bloc, so the halves mirror.
+      seriesLabel: state.showSeries
+          ? t.seriesScore(state.seriesWins, state.seriesLosses)
+          : null,
+      seriesPulseSide: switch (state.seriesJustRaisedMine) {
+        true => NuSeriesChip.you,
+        false => NuSeriesChip.opponent,
+        null => null,
+      },
       youReady: state.isPlayerReady,
       opponentReady: state.isOpponentReady,
       readyStatusLabel: t.readyLabel,
@@ -415,8 +491,9 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
     required AppLocalizations t,
   }) {
     final bloc = isPlayerOne ? _p1Bloc! : _p2Bloc!;
-    final ringValue =
-        state.isShowExpect ? (state.requirementString ?? '') : state.typing;
+    // Readable Long Numbers: grouped for display only.
+    final ringValue = groupDigits(
+        state.isShowExpect ? (state.requirementString ?? '') : state.typing);
     final canPassTurn =
         state.isMyTurn && state.isAbleToTap && state.lifeRemaining > 1;
 
@@ -439,6 +516,8 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
                   (state.effectiveTimerDuration + bloc.timeBonusSeconds))
               .clamp(0.0, 1.0),
       ringFeedback: isPlayerOne ? _p1Feedback : _p2Feedback,
+      ringCorrectLabel: t.feedbackCorrect,
+      ringWrongLabel: t.feedbackWrong,
       onDigit: (digit) {
         final option = _digitToOption[int.parse(digit)];
         if (option != null) {
@@ -467,6 +546,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
 
   @override
   void dispose() {
+    _leaveTimer?.cancel();
     _p1Bloc?.close();
     _p2Bloc?.close();
     super.dispose();
@@ -488,7 +568,7 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
           (previous.seedToken != current.seedToken || !previous.isActive),
       listener: (context, state) =>
           _seedTutorialLocalDuel(state.lesson.combatSeed!),
-      child: _buildBody(context, t),
+      child: GameBackScope(onBack: _onBack, child: _buildBody(context, t)),
     );
   }
 
@@ -543,43 +623,59 @@ class _NuLocalDuelScreenWiredState extends State<NuLocalDuelScreenWired> {
           listener: (context, state) => _handleTutorialProgress(context, state),
         ),
       ],
-      child: BlocBuilder<CombatBloc, CombatState>(
-        bloc: p1Bloc,
-        builder: (context, p1State) => BlocBuilder<CombatBloc, CombatState>(
-          bloc: p2Bloc,
-          builder: (context, p2State) {
-            final player1Label =
-                _labelWithHandicap(t, t.localDuelPlayer1, _p1Handicap);
-            final player2Label =
-                _labelWithHandicap(t, t.localDuelPlayer2, _p2Handicap);
-            final introState = p1State.combatStatus == CombatStatus.intro
-                ? p1State
-                : (p2State.combatStatus == CombatStatus.intro ? p2State : null);
+      child: BlocBuilder<SettingBloc, SettingState>(
+        builder: (context, settingState) =>
+            BlocBuilder<CombatBloc, CombatState>(
+          bloc: p1Bloc,
+          builder: (context, p1State) => BlocBuilder<CombatBloc, CombatState>(
+            bloc: p2Bloc,
+            builder: (context, p2State) {
+              final player1Label =
+                  _labelWithHandicap(t, t.localDuelPlayer1, _p1Handicap);
+              final player2Label =
+                  _labelWithHandicap(t, t.localDuelPlayer2, _p2Handicap);
+              final introState = p1State.combatStatus == CombatStatus.intro
+                  ? p1State
+                  : (p2State.combatStatus == CombatStatus.intro
+                      ? p2State
+                      : null);
 
-            return Stack(
-              children: [
-                NuLocalDuelScreen(
-                  player1: _dataFor(
-                    p1State,
-                    label: player1Label,
-                    opponentLabel: player2Label,
-                    isPlayerOne: true,
-                    t: t,
+              return Stack(
+                children: [
+                  NuLocalDuelScreen(
+                    player1: _dataFor(
+                      p1State,
+                      label: player1Label,
+                      opponentLabel: player2Label,
+                      isPlayerOne: true,
+                      t: t,
+                    ),
+                    player2: _dataFor(
+                      p2State,
+                      label: player2Label,
+                      opponentLabel: player1Label,
+                      isPlayerOne: false,
+                      t: t,
+                    ),
+                    menuOpen: _menuVisible(context),
+                    onResume: _toggleMenu,
+                    onMainMenu: _mainMenuFromMenu,
+                    mainMenuArmed: _leaveArmed,
+                    soundOn: !settingState.isMuted,
+                    onToggleSound: (_) =>
+                        context.read<SettingBloc>().add(ToggleMute()),
+                    vibrateOn: settingState.isVibrate,
+                    onToggleVibrate: (v) => context
+                        .read<SettingBloc>()
+                        .add(ChangedIsVibrate(isVibrate: v)),
                   ),
-                  player2: _dataFor(
-                    p2State,
-                    label: player2Label,
-                    opponentLabel: player1Label,
-                    isPlayerOne: false,
-                    t: t,
-                  ),
-                ),
-                if (introState != null)
-                  CountdownOverlay(seconds: introState.countDown),
-                const TutorialOverlay(),
-              ],
-            );
-          },
+                  if (introState != null)
+                    CountdownOverlay(seconds: introState.countDown),
+                  const TutorialOverlay(),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

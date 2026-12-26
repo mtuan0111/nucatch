@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/design/theme/themes/retro_pixel.dart';
+import 'package:nucatch/localization/app_localizations.dart';
 
 /// Retro Pixel gameplay-surface smoke tests: keypad, number ring, answer
 /// input, HUD, Pick Right choices — the components that actually render
@@ -24,6 +25,7 @@ class _Harness extends StatelessWidget {
     return Localizations(
       locale: const Locale('en', 'US'),
       delegates: const [
+        AppLocalizations.delegate,
         DefaultMaterialLocalizations.delegate,
         DefaultWidgetsLocalizations.delegate,
       ],

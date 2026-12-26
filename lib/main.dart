@@ -13,6 +13,7 @@ import 'package:skeleton_core/skeleton_core.dart'
     hide UpdateCheckerWrapper, MenuNav, TopScoreNav;
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_state.dart';
+import 'package:nucatch/blocs/objects/player_badge/player_badge_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_arc_progress.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/localization/app_localizations.dart';
@@ -114,7 +115,10 @@ Future<void> main() async {
     // though only Teal Glow ships today.
     themeBuilder: (context, state) {
       final themeId = context.watch<NuThemeCubit>().state;
-      return NuThemeRegistry.of(themeId).toThemeData();
+      // Not Just Color: Settings > Colour-blind friendly colours swaps the
+      // right/wrong tokens here, once, for the whole app.
+      final colourSafe = context.watch<NuColourSafeCubit>().state;
+      return NuThemeRegistry.of(themeId).toThemeData(colourSafe: colourSafe);
     },
 
     // ----- Font-size setting -----
@@ -152,6 +156,22 @@ Future<void> main() async {
         create: (context) {
           final cubit = NuThemeCubit();
           unawaited(cubit.initialize(_globalPrefs));
+          return cubit;
+        },
+      ),
+      BlocProvider(
+        create: (context) {
+          final cubit = NuColourSafeCubit();
+          unawaited(cubit.initialize(_globalPrefs));
+          return cubit;
+        },
+      ),
+      // Player Badge (local only): read by Settings, Home and the online
+      // Combat duel's own "you" panel. Loads its own SharedPreferences.
+      BlocProvider(
+        create: (context) {
+          final cubit = PlayerBadgeCubit();
+          unawaited(cubit.load());
           return cubit;
         },
       ),

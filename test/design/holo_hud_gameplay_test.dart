@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/design/theme/themes/holo_hud.dart';
 
+import '../support/nu_test_l10n.dart';
+
 /// Holo HUD gameplay-surface evidence: C08 (choice/difficulty cards), C16
 /// (keypad keys), C17 (number ring / segmented gauge), C18 (answer input),
 /// C19 (HUD readouts). See `holo_hud_buttons_test.dart` for why the harness
@@ -40,7 +42,7 @@ class _Harness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bundle = NuThemeBundle(holoHudTheme, holoHudMotion);
-    return Directionality(
+    return withNuL10n(Directionality(
       textDirection: TextDirection.ltr,
       child: RepaintBoundary(
         key: boundaryKey,
@@ -58,7 +60,7 @@ class _Harness extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

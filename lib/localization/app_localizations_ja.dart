@@ -80,6 +80,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sound => 'サウンド';
 
   @override
+  String get settingsMusic => '音楽';
+
+  @override
+  String get settingsSectionProfile => 'プロフィール';
+
+  @override
+  String get settingsSectionLook => '見た目';
+
+  @override
+  String get settingsSectionSound => 'サウンドと触覚';
+
+  @override
+  String get settingsSectionPlay => 'プレイ';
+
+  @override
+  String get settingsSectionLeaderboard => 'ランキング';
+
+  @override
+  String get settingsSectionHelp => 'ヘルプ';
+
+  @override
+  String get settingsLeaderboardRows => 'ランキングの表示件数';
+
+  @override
   String get vibrate => 'バイブレーション';
 
   @override
@@ -107,7 +131,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pickRightDesc => '正しい答えを選んでください';
 
   @override
-  String get noScoresYet => 'まだスコアがありません';
+  String get noScoresYet => 'まだスコアがありません。最初のプレイの記録がここに表示されます。';
 
   @override
   String get lastPlayedLabel => '前回プレイ';
@@ -1151,7 +1175,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return '$modeで$count回プレイすると推移が表示されます。';
+    return '$modeで$count回プレイすると、ここに推移が表示されます。';
   }
 
   @override
@@ -1214,4 +1238,222 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reactUnmute => 'リアクションを表示';
+
+  @override
+  String get missKeepGoing => 'それじゃないよ、そのまま続けて';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'おしい！答えは$answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return '答えは$answer';
+  }
+
+  @override
+  String get colourSafe => '色覚に配慮した配色';
+
+  @override
+  String get colourSafeHint => '正解は青、不正解はオレンジ';
+
+  @override
+  String get feedbackCorrect => '正解';
+
+  @override
+  String get feedbackWrong => '不正解';
+
+  @override
+  String get pacePaceLabel => 'ペース';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s秒 / 問';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s秒 / 選択';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return 'いつもより$s秒速い';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return 'いつもより$s秒遅い';
+  }
+
+  @override
+  String get paceAboutUsual => 'いつもどおり';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$difficultyをあと$nラウンドプレイすると、いつものペースが表示されます',
+      one: '$difficultyをあと1ラウンドプレイすると、いつものペースが表示されます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return '数字を入力 · 1ターン$seconds秒';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'たし算・ひき算 · $seconds秒';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'かけ算・わり算 · $seconds秒';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'ぜんぶミックス · $seconds秒';
+  }
+
+  @override
+  String get playARound => '1回プレイする';
+
+  @override
+  String continueWith(String mode) {
+    return 'つづける · $mode';
+  }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      '近くのプレイヤーを探すには、Bluetoothの許可が必要です。';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      '接続できませんでした。Bluetoothがオンになっているか確認して、もう一度お試しください。';
+
+  @override
+  String get connectionHelpOpenSettings => '設定を開く';
+
+  @override
+  String get connectionHelpTryAgain => 'もう一度試す';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'かわりにパス＆プレイで遊ぶ';
+
+  @override
+  String get combatHostWaitingHint => '近くの友だちに、スマホで「対戦 > 参加」を開いてもらいましょう。';
+
+  @override
+  String get breatherNudgeLine => 'いいセッションでした！1分ほどストレッチしてみては？';
+
+  @override
+  String get breatherTakeBreak => 'ひと休みする';
+
+  @override
+  String get smallWinFirstRun => '初めてのラウンド完了。いいスタート！';
+
+  @override
+  String get smallWinFirstMedium => '初めての「ふつう」ラウンド。ステップアップ！';
+
+  @override
+  String get smallWinFirstHard => '初めての「むずかしい」ラウンド。大胆！';
+
+  @override
+  String get smallWinFirstExtreme => '初めての「究極」ラウンド。おみごと！';
+
+  @override
+  String get smallWinFirstSprint => '初めてのスプリント完走。素早い手さばき！';
+
+  @override
+  String get smallWinFirstCombo => '初めての5連続正解。いいリズム！';
+
+  @override
+  String get hintLampLabel => '最初の数字を表示（得点は半分）';
+
+  @override
+  String get hintLampUsedLabel => 'この数字のヒントは使用済み';
+
+  @override
+  String get playerBadgeRowTitle => 'プレイヤーバッジ';
+
+  @override
+  String get playerBadgeRowNotSet => '未設定';
+
+  @override
+  String get playerBadgeEditorTitle => 'ニックネームとシンボルを選んでね。この端末だけに保存されます。';
+
+  @override
+  String get playerBadgeNameHint => 'ニックネーム';
+
+  @override
+  String get playerBadgeSave => '保存';
+
+  @override
+  String get playerBadgeClear => 'クリア';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'シンボル $number';
+  }
+
+  @override
+  String get forfeitTapAgain => 'もう一度タップで降参';
+
+  @override
+  String get leaveTapAgain => 'もう一度タップで退出';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'スコア · レベル $level';
+  }
+
+  @override
+  String numberRingSemantics(String value) {
+    return '数字 $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'シャッフル';
+
+  @override
+  String get keyBackToMenuSemantics => 'メニューに戻る';
+
+  @override
+  String get keyPauseSemantics => '一時停止';
+
+  @override
+  String get keySubmitSemantics => '決定';
+
+  @override
+  String get keypadSemantics => 'キーパッド';
+
+  @override
+  String get keypadLeftSemantics => '左のキーパッド';
+
+  @override
+  String get keypadRightSemantics => '右のキーパッド';
+
+  @override
+  String get levelProgressSemantics => 'レベルの進行状況';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return 'ライフ $total 個中 $current 個';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '星 $total 個中 $current 個';
+  }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'シリーズ $wins – $losses';
+  }
 }

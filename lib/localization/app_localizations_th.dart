@@ -80,6 +80,30 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sound => 'เสียง';
 
   @override
+  String get settingsMusic => 'เพลง';
+
+  @override
+  String get settingsSectionProfile => 'โปรไฟล์';
+
+  @override
+  String get settingsSectionLook => 'รูปลักษณ์';
+
+  @override
+  String get settingsSectionSound => 'เสียงและการสัมผัส';
+
+  @override
+  String get settingsSectionPlay => 'การเล่น';
+
+  @override
+  String get settingsSectionLeaderboard => 'กระดานผู้นำ';
+
+  @override
+  String get settingsSectionHelp => 'ความช่วยเหลือ';
+
+  @override
+  String get settingsLeaderboardRows => 'จำนวนแถวกระดานผู้นำ';
+
+  @override
   String get vibrate => 'การสั่น';
 
   @override
@@ -107,7 +131,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pickRightDesc => 'เลือกคำตอบที่ถูกต้อง';
 
   @override
-  String get noScoresYet => 'ยังไม่มีคะแนน';
+  String get noScoresYet => 'ยังไม่มีคะแนน — รอบแรกของคุณจะแสดงที่นี่';
 
   @override
   String get lastPlayedLabel => 'เล่นล่าสุด';
@@ -1189,7 +1213,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'เล่น $mode ให้ครบ $count เกมเพื่อดูแนวโน้มของคุณ';
+    return 'เล่น $mode ให้ครบ $count รอบ แล้วแนวโน้มของคุณจะแสดงที่นี่';
   }
 
   @override
@@ -1252,4 +1276,225 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get reactUnmute => 'แสดงการตอบสนอง';
+
+  @override
+  String get missKeepGoing => 'ไม่ใช่ตัวนั้น — ไปต่อเลย';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'เกือบแล้ว! คำตอบคือ $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'คำตอบคือ $answer';
+  }
+
+  @override
+  String get colourSafe => 'สีที่เหมาะกับผู้ที่ตาบอดสี';
+
+  @override
+  String get colourSafeHint => 'สีน้ำเงินคือถูก สีส้มคือผิด';
+
+  @override
+  String get feedbackCorrect => 'ถูกต้อง';
+
+  @override
+  String get feedbackWrong => 'ผิด';
+
+  @override
+  String get pacePaceLabel => 'ความเร็ว';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s วิ / คำตอบ';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s วิ / ตัวเลือก';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return 'เร็วกว่าปกติ $s วิ';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return 'ช้ากว่าปกติ $s วิ';
+  }
+
+  @override
+  String get paceAboutUsual => 'ใกล้เคียงกับปกติ';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'เล่น$difficultyอีก $n รอบเพื่อดูความเร็วปกติของคุณ',
+      one: 'เล่น$difficultyอีก 1 รอบเพื่อดูความเร็วปกติของคุณ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return 'พิมพ์ตัวเลข · ตาละ $seconds วิ';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'บวกและลบ · $seconds วิ';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'คูณและหาร · $seconds วิ';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'รวมทุกแบบ · $seconds วิ';
+  }
+
+  @override
+  String get playARound => 'เล่นหนึ่งรอบ';
+
+  @override
+  String continueWith(String mode) {
+    return 'เล่นต่อ · $mode';
+  }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'NuCatch ต้องได้รับอนุญาตให้ใช้บลูทูธเพื่อค้นหาผู้เล่นที่อยู่ใกล้ๆ';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'เชื่อมต่อไม่สำเร็จ ลองตรวจดูว่าเปิดบลูทูธอยู่ แล้วลองอีกครั้ง';
+
+  @override
+  String get connectionHelpOpenSettings => 'เปิดการตั้งค่า';
+
+  @override
+  String get connectionHelpTryAgain => 'ลองอีกครั้ง';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'เล่นแบบผ่านเครื่องแล้วเล่นแทน';
+
+  @override
+  String get combatHostWaitingHint =>
+      'ชวนเพื่อนที่อยู่ใกล้ๆ เปิด ต่อสู้ > เข้าร่วม บนโทรศัพท์ของเขา';
+
+  @override
+  String get breatherNudgeLine =>
+      'เล่นได้เยี่ยมเลย! ลองยืดเส้นยืดสายสักนาทีไหม?';
+
+  @override
+  String get breatherTakeBreak => 'พักสักหน่อย';
+
+  @override
+  String get smallWinFirstRun => 'จบรอบแรกแล้ว เริ่มต้นได้ดี!';
+
+  @override
+  String get smallWinFirstMedium => 'รอบปานกลางครั้งแรก ก้าวขึ้นอีกขั้น!';
+
+  @override
+  String get smallWinFirstHard => 'รอบยากครั้งแรก กล้ามาก!';
+
+  @override
+  String get smallWinFirstExtreme => 'รอบสุดโหดครั้งแรก น่าประทับใจ!';
+
+  @override
+  String get smallWinFirstSprint => 'จบสปรินต์ครั้งแรก มือไวมาก!';
+
+  @override
+  String get smallWinFirstCombo => 'ถูกติดกัน 5 ข้อเป็นครั้งแรก จังหวะดีมาก!';
+
+  @override
+  String get hintLampLabel => 'แสดงตัวเลขหลักแรก (ได้คะแนนครึ่งเดียว)';
+
+  @override
+  String get hintLampUsedLabel => 'ใช้คำใบ้กับตัวเลขนี้แล้ว';
+
+  @override
+  String get playerBadgeRowTitle => 'ป้ายผู้เล่น';
+
+  @override
+  String get playerBadgeRowNotSet => 'ยังไม่ได้ตั้ง';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'เลือกชื่อเล่นและสัญลักษณ์ ข้อมูลจะอยู่ในเครื่องนี้เท่านั้น';
+
+  @override
+  String get playerBadgeNameHint => 'ชื่อเล่น';
+
+  @override
+  String get playerBadgeSave => 'บันทึก';
+
+  @override
+  String get playerBadgeClear => 'ล้าง';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'สัญลักษณ์ $number';
+  }
+
+  @override
+  String get forfeitTapAgain => 'แตะอีกครั้งเพื่อยอมแพ้';
+
+  @override
+  String get leaveTapAgain => 'แตะอีกครั้งเพื่อออก';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'คะแนน · เลเวล $level';
+  }
+
+  @override
+  String numberRingSemantics(String value) {
+    return 'ตัวเลข $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'สุ่ม';
+
+  @override
+  String get keyBackToMenuSemantics => 'กลับไปที่เมนู';
+
+  @override
+  String get keyPauseSemantics => 'หยุดชั่วคราว';
+
+  @override
+  String get keySubmitSemantics => 'ส่งคำตอบ';
+
+  @override
+  String get keypadSemantics => 'แป้นตัวเลข';
+
+  @override
+  String get keypadLeftSemantics => 'แป้นตัวเลขซ้าย';
+
+  @override
+  String get keypadRightSemantics => 'แป้นตัวเลขขวา';
+
+  @override
+  String get levelProgressSemantics => 'ความคืบหน้าของเลเวล';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return 'ชีวิต $current จาก $total';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return 'ดาว $current จาก $total';
+  }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'ซีรีส์ $wins – $losses';
+  }
 }

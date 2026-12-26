@@ -11,11 +11,14 @@ import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
 import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/combat/combat_state.dart';
 import 'package:nucatch/blocs/objects/combat/combat_tutorial_driver.dart';
+import 'package:nucatch/blocs/objects/player_badge/player_badge_cubit.dart';
 import 'package:nucatch/blocs/objects/timer_pause.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_state.dart';
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/digit_grouping.dart';
+import 'package:nucatch/helpers/game_back_handler.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/helpers/tutorial_script.dart';
 import 'package:nucatch/helpers/tutorial_seeds.dart';
@@ -109,6 +112,71 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
 
   bool _menuOpen = false;
 
+  void _openMenu() {
+    _disarmForfeit();
+    setState(() => _menuOpen = true);
+    _guardedCombatBloc.add(CombatTapTimerPause());
+  }
+
+  void _resumeFromMenu() {
+    _disarmForfeit();
+    setState(() => _menuOpen = false);
+    _guardedCombatBloc.add(CombatTapTimerResume());
+  }
+
+  /// Forfeit on Purpose (idea 2026-12-26-09): how long the menu's Main menu
+  /// stays armed ("Tap again to forfeit") after its first tap. A behaviour
+  /// window, not an animation, so it isn't a `NuMotion` token.
+  static const forfeitConfirmWindow = Duration(seconds: 3);
+  bool _forfeitArmed = false;
+  Timer? _forfeitTimer;
+
+  void _disarmForfeit() {
+    _forfeitTimer?.cancel();
+    _forfeitTimer = null;
+    if (_forfeitArmed && mounted) setState(() => _forfeitArmed = false);
+  }
+
+  /// First tap arms the button in place; a second tap within
+  /// [forfeitConfirmWindow] forfeits. The window lapsing, Resume and back
+  /// (both [_resumeFromMenu]) and dispose all disarm it.
+  void _onMainMenuTap() {
+    if (!_forfeitArmed) {
+      setState(() => _forfeitArmed = true);
+      _forfeitTimer?.cancel();
+      _forfeitTimer = Timer(forfeitConfirmWindow, _disarmForfeit);
+      return;
+    }
+    _disarmForfeit();
+    setState(() => _menuOpen = false);
+    // Giving up counts as losing, same as `combat_play_screen.dart`'s
+    // confirm dialog — the armed second tap is the confirmation step.
+    _guardedCombatBloc.add(CombatGameEnded(
+      isWinner: false,
+      reason: GameEndReason.myLivesOut,
+      sendMessage: true,
+    ));
+  }
+
+  /// Back Means Pause (idea 2026-12-26-02): system back opens the match
+  /// menu like the menu key (only on your turn, while the match is live),
+  /// or resumes when it is already open. Ignored during any tutorial arc,
+  /// the intro 3-2-1, either resume countdown and the opponent-away overlay.
+  void _onBack() {
+    final state = _guardedCombatBloc.state;
+    if (context.read<TutorialCubit>().state.isActive) return;
+    if (state.combatStatus == CombatStatus.intro ||
+        state.opponentPause != OpponentPause.none ||
+        resumeCountdownOverlay() != null) {
+      return;
+    }
+    if (_menuOpen) {
+      _resumeFromMenu();
+    } else if (isRoundLive && state.isMyTurn) {
+      _openMenu();
+    }
+  }
+
   // Quick reactions: a received reaction joins the opponent's name for a beat;
   // incoming ones can be muted (kept across matches).
   static const _reactionMutedKey = 'combat_reactions_muted';
@@ -149,6 +217,7 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
   @override
   void dispose() {
     _reactionTimer?.cancel();
+    _forfeitTimer?.cancel();
     super.dispose();
   }
 
@@ -256,7 +325,10 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      GameBackScope(onBack: _onBack, child: _buildContent(context));
+
+  Widget _buildContent(BuildContext context) {
     final combatBloc = context.read<CombatBloc>();
 
     return BlocListener<TutorialCubit, TutorialState>(
@@ -306,16 +378,22 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                 // Solo's own `NuGameplayScreenWired` feeds its ring — shows
                 // the target during the memorize flash, then the player's
                 // own typed digits once typing starts.
-                final ringValue = state.isShowExpect
+                // Readable Long Numbers: grouped for display only.
+                final ringValue = groupDigits(state.isShowExpect
                     ? (state.requirementString ?? '')
-                    : state.typing;
+                    : state.typing);
                 final canPassTurn = state.isMyTurn &&
                     state.isAbleToTap &&
                     state.lifeRemaining > 1;
 
+                // Player Badge (local only): your own panel shows your
+                // nickname; the opponent's label stays generic.
+                final badge = context.watch<PlayerBadgeCubit>().state;
+
                 return Stack(
                   children: [
                     NuCombatDuelScreen(
+                      youLabel: badge.isSet ? badge.name : null,
                       youLevel:
                           '${state.levelAndTimeCorrect} / ${state.difficultyModel?.numberTurnEachLevel ?? ''}',
                       youScore: '${state.point}',
@@ -366,8 +444,14 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                           ? () => combatBloc.add(CombatTurnPassed())
                           : null,
                       isPickRightMode: isPickRight,
-                      questionExpression: state.questionExpression ?? '',
-                      equations: state.equations ?? const [],
+                      // Readable Long Numbers: same display-only grouping
+                      // as Solo's Pick Right (choices go by index).
+                      questionExpression:
+                          groupDigits(state.questionExpression ?? ''),
+                      equations: [
+                        for (final e in state.equations ?? const <String>[])
+                          groupDigits(e),
+                      ],
                       selectedOption: state.selectedOption,
                       correctIndex: state.correctIndex,
                       isCorrectAnimating: state.pickRightJustCorrect,
@@ -376,30 +460,17 @@ class _NuCombatDuelScreenWiredState extends State<NuCombatDuelScreenWired>
                       onSelectEquation: (index) => combatBloc
                           .add(CombatPickRightButtonTap(buttonIndex: index)),
                       menuOpen: _menuOpen,
-                      onMenuOpen: () {
-                        setState(() => _menuOpen = true);
-                        combatBloc.add(CombatTapTimerPause());
-                      },
-                      onResume: () {
-                        setState(() => _menuOpen = false);
-                        combatBloc.add(CombatTapTimerResume());
-                      },
+                      onMenuOpen: _openMenu,
+                      onResume: _resumeFromMenu,
                       soundOn: !settingState.isMuted,
                       onSoundChanged: (_) =>
                           context.read<SettingBloc>().add(ToggleMute()),
-                      onMainMenu: () {
-                        setState(() => _menuOpen = false);
-                        // Giving up counts as losing, same as
-                        // `combat_play_screen.dart`'s confirm dialog — the
-                        // menu dialog's own "Main menu" button is the
-                        // confirmation step here, same simplification
-                        // Solo's pause dialog already makes.
-                        combatBloc.add(CombatGameEnded(
-                          isWinner: false,
-                          reason: GameEndReason.myLivesOut,
-                          sendMessage: true,
-                        ));
-                      },
+                      vibrateOn: settingState.isVibrate,
+                      onVibrateChanged: (v) => context
+                          .read<SettingBloc>()
+                          .add(ChangedIsVibrate(isVibrate: v)),
+                      onMainMenu: _onMainMenuTap,
+                      mainMenuArmed: _forfeitArmed,
                       turnBadgeKey: TourKeys.combatStatusBadgeKey,
                       opponentPanelKey: TourKeys.opponentHeartKey,
                       digitKeys: TourKeys.keypadKeys.map((option, key) =>

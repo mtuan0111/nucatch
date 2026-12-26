@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:skeleton_core/skeleton_core.dart';
 
+import 'package:nucatch/blocs/objects/player_badge/player_badge_cubit.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_bloc.dart';
 import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
 import 'package:nucatch/blocs/objects/turnRecordedList/turn_recorded_list_event.dart'
     as tlre;
 import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/helpers/const.dart' show kEnableAccountSignIn, lang;
+import 'package:nucatch/helpers/nu_music_pref.dart';
 import 'package:nucatch/screens/menu_screens/nu_theme_gallery_screen_wired.dart';
 import 'package:nucatch/widgets/account_setting_row.dart';
 
@@ -59,6 +61,16 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
         .add(tlre.ChangeNumberOfTopBoard(numberOfTopBoard: value));
   }
 
+  /// Tidy Settings (idea 2026-12-26-05): NuSlider reports every drag tick,
+  /// and each `ChangedVol` plays a preview sound in skeleton_core — so only
+  /// send it when the rounded step actually changes (one preview per step,
+  /// not a burst). Same guard as [_changeNumberOfTopBoard].
+  void _changeVolume(int value) {
+    final settingBloc = context.read<SettingBloc>();
+    if (value == settingBloc.state.vol) return;
+    settingBloc.add(ChangedVol(vol: value));
+  }
+
   /// Replays the menu tour + the Regular practice now; Pick Right, Combat
   /// and Pass & Play are taught again the next time each mode is opened.
   void _restartTour() {
@@ -88,10 +100,15 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
             NuReduceMotion.inApp,
             NuKeypadPrefs.digitOrder,
             NuKeypadPrefs.mirrored,
+            NuMusicPref.on,
           ]),
           builder: (context, _) => BlocBuilder<NuThemeCubit, NuThemeId>(
             builder: (context, currentTheme) {
               final currentThemeLabel = nuThemeLabel(t, currentTheme);
+              // Player Badge — local only; never touches UserBloc's
+              // leaderboard username above.
+              final badge = context.watch<PlayerBadgeCubit>().state;
+              final badgeCubit = context.read<PlayerBadgeCubit>();
 
               return NuSettingsScreen(
                 onBack: () => context.read<MenuBloc>().add(ShowMenu()),
@@ -99,11 +116,20 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                 onUsernameChanged: (value) => context
                     .read<UserBloc>()
                     .add(UsernameChanged(newUsername: value)),
+                playerBadgeName: badge.name,
+                playerBadgeGlyph: badge.glyph,
+                playerBadgeGlyphs: PlayerBadgeGlyphs.icons,
+                playerBadgeMaxNameLength: PlayerBadgeCubit.maxNameLength,
+                onPlayerBadgeSave: (name, glyph) =>
+                    badgeCubit.save(name, glyph),
+                onPlayerBadgeClear: badgeCubit.clear,
                 fontSize: settingState.fontSize,
                 onFontSizeChanged: (v) =>
                     settingBloc.add(ChangedFontSize(fontSize: v)),
                 volume: settingState.vol,
-                onVolumeChanged: (v) => settingBloc.add(ChangedVol(vol: v)),
+                onVolumeChanged: _changeVolume,
+                musicOn: NuMusicPref.on.value,
+                onMusicChanged: NuMusicPref.set,
                 isVibrate: settingState.isVibrate,
                 onVibrateChanged: (v) =>
                     settingBloc.add(ChangedIsVibrate(isVibrate: v)),
@@ -113,6 +139,8 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                 keypadMirrored: NuKeypadPrefs.mirrored.value,
                 onKeypadMirroredChanged: NuKeypadPrefs.setMirrored,
                 onReduceMotionChanged: NuReduceMotion.set,
+                colourSafe: context.watch<NuColourSafeCubit>().state,
+                onColourSafeChanged: context.read<NuColourSafeCubit>().set,
                 numberOfTopBoard: settingState.numberOfTopBoard,
                 onNumberOfTopBoardChanged: _changeNumberOfTopBoard,
                 onlyShowMyRecorded: settingState.onlyShowMyRecorded,
@@ -132,7 +160,7 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                     builder: (_) => const NuThemeGalleryScreenWired(),
                   ),
                 ),
-                extraFields: [
+                profileExtras: [
                   if (kEnableAccountSignIn)
                     BlocBuilder<UserBloc, UserState>(
                       builder: (context, userState) => NuPanel(
@@ -141,6 +169,8 @@ class _NuSettingsScreenWiredState extends State<NuSettingsScreenWired> {
                         child: AccountSettingRow(userState: userState),
                       ),
                     ),
+                ],
+                helpExtras: [
                   NuRestartTourField(onPressed: _restartTour),
                   if (kDebugMode)
                     NuPanel(

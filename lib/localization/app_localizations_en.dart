@@ -80,6 +80,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sound => 'Sound';
 
   @override
+  String get settingsMusic => 'Music';
+
+  @override
+  String get settingsSectionProfile => 'Profile';
+
+  @override
+  String get settingsSectionLook => 'Look';
+
+  @override
+  String get settingsSectionSound => 'Sound & touch';
+
+  @override
+  String get settingsSectionPlay => 'Play';
+
+  @override
+  String get settingsSectionLeaderboard => 'Leaderboard';
+
+  @override
+  String get settingsSectionHelp => 'Help';
+
+  @override
+  String get settingsLeaderboardRows => 'Leaderboard rows';
+
+  @override
   String get vibrate => 'Vibrate';
 
   @override
@@ -107,7 +131,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickRightDesc => 'Choose the correct answer';
 
   @override
-  String get noScoresYet => 'No scores yet';
+  String get noScoresYet =>
+      'No scores yet — your first round will show up here.';
 
   @override
   String get lastPlayedLabel => 'Last played';
@@ -1202,7 +1227,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'Play $count games at $mode to see your trend.';
+    return 'Play $count rounds at $mode and your trend will show up here.';
   }
 
   @override
@@ -1265,4 +1290,224 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reactUnmute => 'Show reactions';
+
+  @override
+  String get missKeepGoing => 'Not that one — keep going';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'So close! It was $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'The answer was $answer';
+  }
+
+  @override
+  String get colourSafe => 'Colour-blind friendly colours';
+
+  @override
+  String get colourSafeHint => 'Blue for correct, orange for wrong';
+
+  @override
+  String get feedbackCorrect => 'Correct';
+
+  @override
+  String get feedbackWrong => 'Wrong';
+
+  @override
+  String get pacePaceLabel => 'Pace';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s s / answer';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s s / pick';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return '$s s faster than your usual';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return '$s s slower than your usual';
+  }
+
+  @override
+  String get paceAboutUsual => 'About your usual';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Play $n more rounds of $difficulty to see your usual',
+      one: 'Play 1 more round of $difficulty to see your usual',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return 'Type the number · ${seconds}s a turn';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'Plus & minus · ${seconds}s';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'Times & divide · ${seconds}s';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'A mix of everything · ${seconds}s';
+  }
+
+  @override
+  String get playARound => 'Play a round';
+
+  @override
+  String continueWith(String mode) {
+    return 'Continue · $mode';
+  }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'NuCatch needs Bluetooth permission to find nearby players.';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'We couldn\'t connect. Check that Bluetooth is on, then try again.';
+
+  @override
+  String get connectionHelpOpenSettings => 'Open Settings';
+
+  @override
+  String get connectionHelpTryAgain => 'Try again';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'Play Pass & Play instead';
+
+  @override
+  String get combatHostWaitingHint =>
+      'Ask a friend to open Combat > Join on a phone nearby.';
+
+  @override
+  String get breatherNudgeLine => 'Nice session! Maybe stretch for a minute?';
+
+  @override
+  String get breatherTakeBreak => 'Take a break';
+
+  @override
+  String get smallWinFirstRun => 'Your first run is done. Nice start!';
+
+  @override
+  String get smallWinFirstMedium => 'First Medium run. Stepping up!';
+
+  @override
+  String get smallWinFirstHard => 'First Hard run. Bold move!';
+
+  @override
+  String get smallWinFirstExtreme => 'First Extreme run. Impressive!';
+
+  @override
+  String get smallWinFirstSprint => 'First Sprint finished. Quick hands!';
+
+  @override
+  String get smallWinFirstCombo => 'First 5 in a row. Great rhythm!';
+
+  @override
+  String get hintLampLabel => 'Show the first digit (half points)';
+
+  @override
+  String get hintLampUsedLabel => 'Hint used for this number';
+
+  @override
+  String get playerBadgeRowTitle => 'Player badge';
+
+  @override
+  String get playerBadgeRowNotSet => 'Not set';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'Pick a nickname and a symbol. They stay on this device.';
+
+  @override
+  String get playerBadgeNameHint => 'Nickname';
+
+  @override
+  String get playerBadgeSave => 'Save';
+
+  @override
+  String get playerBadgeClear => 'Clear';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'Symbol $number';
+  }
+
+  @override
+  String get forfeitTapAgain => 'Tap again to forfeit';
+
+  @override
+  String get leaveTapAgain => 'Tap again to leave';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'Score · Level $level';
+  }
+
+  @override
+  String numberRingSemantics(String value) {
+    return 'Number $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'Shuffle';
+
+  @override
+  String get keyBackToMenuSemantics => 'Back to menu';
+
+  @override
+  String get keyPauseSemantics => 'Pause';
+
+  @override
+  String get keySubmitSemantics => 'Submit';
+
+  @override
+  String get keypadSemantics => 'Keypad';
+
+  @override
+  String get keypadLeftSemantics => 'Keypad left';
+
+  @override
+  String get keypadRightSemantics => 'Keypad right';
+
+  @override
+  String get levelProgressSemantics => 'Level progress';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return '$current of $total lives';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '$current of $total stars';
+  }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'Series $wins – $losses';
+  }
 }

@@ -4,7 +4,9 @@ import 'package:nucatch/design/nu_design.dart';
 import 'package:nucatch/design/widgets/nu_keypad.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Widget _wrap(Widget child) => Theme(
+import '../support/nu_test_l10n.dart';
+
+Widget _wrap(Widget child) => withNuL10n(Theme(
       data: NuThemeRegistry.of(NuThemeId.tealGlow).toThemeData(),
       child: Directionality(
         textDirection: TextDirection.ltr,
@@ -13,7 +15,7 @@ Widget _wrap(Widget child) => Theme(
           child: Center(child: child),
         ),
       ),
-    );
+    ));
 
 /// Digit labels by vertical position (top to bottom), left to right.
 List<String> _order(WidgetTester tester) {

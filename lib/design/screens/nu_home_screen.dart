@@ -32,6 +32,18 @@ class NuHomeScreen extends StatelessWidget {
   /// "Level" chip is omitted entirely when null.
   final String? level;
 
+  /// Localized name of the mode Instant Start will play (the player's saved
+  /// choice, e.g. `'Medium Mode'`). Non-null renders one muted
+  /// `Continue · {mode}` caption directly under the Instant Start button in
+  /// every layout; null (first launch, nothing saved) renders nothing.
+  final String? continueMode;
+
+  /// Player Badge (local only): the nickname + glyph shown as one small
+  /// chip directly under the welcome line in every layout. Null/empty
+  /// [badgeName] renders nothing, so Home looks exactly as without a badge.
+  final String? badgeName;
+  final IconData? badgeIcon;
+
   /// Just the version number (e.g. `'2.8.13'`) — [AppLocalizations.version]
   /// supplies the "Version: " wrapper text.
   final String version;
@@ -66,6 +78,9 @@ class NuHomeScreen extends StatelessWidget {
     super.key,
     this.bestScore,
     this.level,
+    this.continueMode,
+    this.badgeName,
+    this.badgeIcon,
     this.version = '',
     this.onInstantStart,
     this.onStart,
@@ -126,6 +141,7 @@ class NuHomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16), // --nu-space-4
         NuText(t.welcome, variant: NuTextVariant.h2),
+        ..._badgeChip(),
         const SizedBox(height: 2),
         NuText(
           t.tagline,
@@ -162,6 +178,24 @@ class NuHomeScreen extends StatelessWidget {
     );
   }
 
+  /// The player-badge chip under the welcome line — empty when no badge is
+  /// set. Appears in place with the rest of the hero (no entrance motion)
+  /// and carries no tour key, so no spotlight target moves into it.
+  List<Widget> _badgeChip() {
+    final name = badgeName;
+    if (name == null || name.isEmpty) return const [];
+    return [
+      const SizedBox(height: 6),
+      NuChip(
+        key: const ValueKey('home-player-badge'),
+        label: name,
+        icon: badgeIcon,
+        tone: NuChipTone.primary,
+      ),
+      const SizedBox(height: 4),
+    ];
+  }
+
   Widget _buildFooter(
     BuildContext context,
     AppLocalizations t, {
@@ -181,6 +215,23 @@ class NuHomeScreen extends StatelessWidget {
         NuText(t.version(version), variant: NuTextVariant.caption, muted: true),
       ],
     );
+  }
+
+  /// The `Continue · {mode}` caption under Instant Start — empty when there
+  /// is no saved choice. Sits outside the Instant Start widget so the tour
+  /// spotlight key keeps wrapping the button alone.
+  List<Widget> _continueCaption(AppLocalizations t) {
+    final mode = continueMode;
+    if (mode == null) return const [];
+    return [
+      const SizedBox(height: 8), // --nu-space-2
+      NuText(
+        t.continueWith(mode),
+        variant: NuTextVariant.caption,
+        muted: true,
+        textAlign: TextAlign.center,
+      ),
+    ];
   }
 
   // ---------------------------------------------------------------------
@@ -216,6 +267,7 @@ class NuHomeScreen extends StatelessWidget {
                     pulse: true,
                     onPressed: onInstantStart,
                   ),
+                  ..._continueCaption(t),
                   const SizedBox(
                       height: 20), // --nu-space-4 gap + a --nu-space-1 spacer
                   if (tablet)
@@ -364,6 +416,7 @@ class NuHomeScreen extends StatelessWidget {
               onPressed: onInstantStart,
             ),
           ),
+          ..._continueCaption(t),
           const SizedBox(height: 20), // --nu-space-5
           SizedBox(
             width: sizes.buttonSecondary * 13,
@@ -460,6 +513,7 @@ class NuHomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8), // --nu-space-2
                 NuText(t.welcome, variant: NuTextVariant.h2),
+                ..._badgeChip(),
                 const SizedBox(height: 2),
                 NuText(
                   t.tagline,
@@ -510,6 +564,7 @@ class NuHomeScreen extends StatelessWidget {
                   pulse: true,
                   onPressed: onInstantStart,
                 ),
+                ..._continueCaption(t),
                 const SizedBox(height: 14), // --nu-space-3 gap + 2px spacer
                 Row(
                   children: [

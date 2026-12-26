@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
 import '../layout/nu_breakpoints.dart';
 import '../theme/nu_theme.dart';
 import '../widgets/nu_background.dart';
 import '../widgets/nu_chip.dart';
+import '../widgets/nu_dialog.dart';
 import '../widgets/nu_divider.dart';
 import '../widgets/nu_glass_panel.dart';
 import '../widgets/nu_keypad.dart';
@@ -13,7 +15,9 @@ import '../widgets/nu_link_button.dart';
 import '../widgets/nu_number_ring.dart';
 import '../widgets/nu_player_panel.dart';
 import '../widgets/nu_primary_button.dart';
+import '../widgets/nu_series_chip.dart';
 import '../widgets/nu_text.dart';
+import '../widgets/nu_toggle.dart';
 
 /// One player's half of [NuLocalDuelScreen] — the "my side" subset of
 /// [NuCombatDuelScreen]'s flat prop list ([NuPlayerPanel] status fields,
@@ -50,6 +54,11 @@ class NuLocalDuelPlayerData {
   final double ringProgress;
   final NuRingFeedback ringFeedback;
 
+  /// Not Just Color — screen-reader labels for the ring's check/cross
+  /// ([NuNumberRing.correctLabel]/[NuNumberRing.wrongLabel]), pre-localized.
+  final String? ringCorrectLabel;
+  final String? ringWrongLabel;
+
   final void Function(String digit)? onDigit;
   final VoidCallback? onShuffle;
   final VoidCallback? onMenuOpen;
@@ -78,6 +87,8 @@ class NuLocalDuelPlayerData {
     this.ringValue = '',
     this.ringProgress = 1.0,
     this.ringFeedback = NuRingFeedback.none,
+    this.ringCorrectLabel,
+    this.ringWrongLabel,
     this.onDigit,
     this.onShuffle,
     this.onMenuOpen,
@@ -111,6 +122,16 @@ class NuLocalDuelResultData {
   final String answer;
   final String reasonText;
 
+  /// Rematch Series (idea 2026-12-26-01): this side's own view of the
+  /// running tally ("Series 2 – 1", this player first — the other half
+  /// mirrors it), shown as a [NuSeriesChip] directly above [reasonText]'s
+  /// chip. Null (the default) = no chip.
+  final String? seriesLabel;
+
+  /// Which number in [seriesLabel] just went up ([NuSeriesChip.you] /
+  /// [NuSeriesChip.opponent]) — it pulses once. Null = static.
+  final int? seriesPulseSide;
+
   /// Whether this side and the other side have each tapped Ready yet —
   /// mirrors `CombatState.isPlayerReady`/`isOpponentReady` directly.
   final bool youReady;
@@ -137,6 +158,8 @@ class NuLocalDuelResultData {
     this.opponentScore = '0',
     this.answer = '',
     this.reasonText = '',
+    this.seriesLabel,
+    this.seriesPulseSide,
     this.youReady = false,
     this.opponentReady = false,
     this.readyStatusLabel = 'Ready',
@@ -180,9 +203,29 @@ class NuLocalDuelResultData {
 /// through a constructor param, same convention as every other `Nu*`
 /// screen. It does not gate itself on device class/orientation/size; a
 /// later wiring step owns that (`fitsLocalDuel` in `nu_breakpoints.dart`).
+///
+/// [menuOpen] shows the same Menu [NuDialog] [NuCombatDuelScreen] uses
+/// (Resume / Sound / Vibrate / Main menu) over the whole split — the one
+/// place this screen reads `AppLocalizations` itself, so the two dialogs
+/// stay word-for-word identical. It faces player 2 (rotated 180°) when only
+/// player 2 is active (only the active player's pause key is enabled), and
+/// is upright otherwise. The split underneath ignores taps while it shows.
 class NuLocalDuelScreen extends StatelessWidget {
   final NuLocalDuelPlayerData player1;
   final NuLocalDuelPlayerData player2;
+
+  final bool menuOpen;
+  final VoidCallback? onResume;
+  final VoidCallback? onMainMenu;
+
+  /// Forfeit on Purpose (idea 2026-12-26-09): after a first tap on the
+  /// menu's Main menu, the same button reads "Tap again to leave" in the
+  /// error tone; the caller owns the arm window and the second tap.
+  final bool mainMenuArmed;
+  final bool soundOn;
+  final ValueChanged<bool>? onToggleSound;
+  final bool vibrateOn;
+  final ValueChanged<bool>? onToggleVibrate;
 
   const NuLocalDuelScreen({
     super.key,
@@ -191,6 +234,14 @@ class NuLocalDuelScreen extends StatelessWidget {
       label: 'Player 2',
       active: false,
     ),
+    this.menuOpen = false,
+    this.onResume,
+    this.onMainMenu,
+    this.mainMenuArmed = false,
+    this.soundOn = true,
+    this.onToggleSound,
+    this.vibrateOn = true,
+    this.onToggleVibrate,
   });
 
   @override
@@ -223,13 +274,44 @@ class NuLocalDuelScreen extends StatelessWidget {
             ],
           );
 
-    return NuBackground(
+    final background = NuBackground(
       child: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(sizes.gutter),
           child: split,
         ),
       ),
+    );
+
+    // Same tree shape open or closed, so opening the menu never remounts
+    // the split underneath.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        IgnorePointer(ignoring: menuOpen, child: background),
+        if (menuOpen)
+          Transform.rotate(
+            angle: player2.active && !player1.active ? math.pi : 0,
+            child: _menuDialog(AppLocalizations.of(context)!),
+          ),
+      ],
+    );
+  }
+
+  /// Same title / actions / toggles as [NuCombatDuelScreen]'s menu dialog.
+  Widget _menuDialog(AppLocalizations t) {
+    return NuDialog(
+      title: t.menuTitle,
+      primaryLabel: t.resume,
+      onPrimary: onResume,
+      secondaryLabel: mainMenuArmed ? t.leaveTapAgain : t.mainMenu,
+      onSecondary: onMainMenu,
+      secondaryDanger: mainMenuArmed,
+      children: [
+        NuToggle(label: t.soundOn, value: soundOn, onChanged: onToggleSound),
+        NuToggle(
+            label: t.vibrate, value: vibrateOn, onChanged: onToggleVibrate),
+      ],
     );
   }
 
@@ -289,6 +371,8 @@ class NuLocalDuelScreen extends StatelessWidget {
       progress: data.ringProgress,
       size: sizes.localDuelRingSize,
       feedback: data.ringFeedback,
+      correctLabel: data.ringCorrectLabel,
+      wrongLabel: data.ringWrongLabel,
     );
     final keypad = Opacity(
       opacity: data.active ? 1.0 : 0.5,
@@ -389,6 +473,12 @@ class NuLocalDuelScreen extends StatelessWidget {
                   const SizedBox(height: 8), // --nu-space-2
                   NuText(result.answer, variant: NuTextVariant.h2),
                   const SizedBox(height: 8), // --nu-space-2
+                  if (result.seriesLabel != null) ...[
+                    NuSeriesChip(
+                        label: result.seriesLabel!,
+                        pulseSide: result.seriesPulseSide),
+                    const SizedBox(height: 8), // --nu-space-2
+                  ],
                   NuChip(label: result.reasonText, tone: NuChipTone.tertiary),
                   const SizedBox(height: 16), // --nu-space-4
                   NuGlassPanel(

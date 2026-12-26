@@ -14,6 +14,7 @@ import '../widgets/nu_emotion_burst_presets.dart';
 import '../widgets/nu_dialog.dart';
 import '../widgets/nu_equation_choices.dart';
 import '../widgets/nu_hud.dart';
+import '../widgets/nu_icon_button.dart';
 import '../widgets/nu_keypad.dart';
 import '../widgets/nu_level_up_beat.dart';
 import '../widgets/nu_new_best_beat.dart';
@@ -80,6 +81,11 @@ class NuGameplayScreen extends StatefulWidget {
   final double ringProgress;
   final NuRingFeedback ringFeedback;
 
+  /// Kind Miss (idea 2026-12-25-02) — forwarded to [NuNumberRing.missNote]:
+  /// a calm muted line shown in the ring's centre instead of [ringValue].
+  /// Regular only; `null` (the default) keeps today's ring exactly.
+  final String? missNote;
+
   /// Momentum Combo scoring tier 0..3 — only drives the ring pulse's peak
   /// scale now ([_comboPulseScale]); the HUD combo meter was removed by
   /// Combo Word Bursts (idea 2026-12-14-02 §7). `lib/design/` never derives
@@ -121,6 +127,19 @@ class NuGameplayScreen extends StatefulWidget {
   /// "New best" to screen readers. 0 never plays.
   final int newBestToken;
 
+  /// Hint Lamp (idea 2026-12-25-03) — one small lightbulb [NuIconButton]
+  /// at the end of the HUD row (Regular only; ignored when
+  /// [isPickRightMode]). `false` (the default) keeps today's HUD exactly,
+  /// with no reserved slot. [hintLampEnabled] `false` (or a null
+  /// [onHintLamp]) shows it in the button's own disabled styling.
+  final bool showHintLamp;
+  final bool hintLampEnabled;
+  final VoidCallback? onHintLamp;
+
+  /// Screen-reader label of the lamp; defaults to the localized
+  /// `hintLampLabel` (the adapter passes `hintLampUsedLabel` once used).
+  final String? hintLampSemanticLabel;
+
   /// Forwarded to [NuKeypad.onDigit]/`onFn` as-is — `null` renders a
   /// visually disabled key (matches [NuKeypad]'s own convention). The pause
   /// key is always enabled (it only ever opens the local pause dialog).
@@ -133,6 +152,12 @@ class NuGameplayScreen extends StatefulWidget {
   final VoidCallback? onResume;
   final VoidCallback? onRestart;
   final VoidCallback? onMainMenu;
+
+  /// Back Means Pause (idea 2026-12-26-02) — bumps (any change) toggle the
+  /// Paused dialog exactly as if the pause key (closed → open, fires
+  /// [onPause]) or Resume (open → closed, fires [onResume]) were tapped.
+  /// The caller decides when a bump is allowed. 0 (the default) never acts.
+  final int pauseToggleToken;
 
   final bool soundOn;
   final bool vibrateOn;
@@ -177,6 +202,7 @@ class NuGameplayScreen extends StatefulWidget {
     this.ringValue = '',
     required this.ringProgress,
     this.ringFeedback = NuRingFeedback.none,
+    this.missNote,
     this.comboTier = 0,
     this.comboPulseToken = 0,
     this.comboBurstToken = 0,
@@ -185,12 +211,17 @@ class NuGameplayScreen extends StatefulWidget {
     this.levelUpLevel = 1,
     this.bestChase,
     this.newBestToken = 0,
+    this.showHintLamp = false,
+    this.hintLampEnabled = true,
+    this.onHintLamp,
+    this.hintLampSemanticLabel,
     this.onDigit,
     this.onShuffle,
     this.onPause,
     this.onResume,
     this.onRestart,
     this.onMainMenu,
+    this.pauseToggleToken = 0,
     this.soundOn = true,
     this.vibrateOn = true,
     this.onToggleSound,
@@ -323,6 +354,13 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     }
     if (oldWidget.levelUpToken != widget.levelUpToken) {
       _scheduleLevelUpAnnouncement();
+    }
+    // Back Means Pause: the build that follows this call shows the change,
+    // so the flag is set directly (no setState inside didUpdateWidget).
+    if (oldWidget.pauseToggleToken != widget.pauseToggleToken &&
+        widget.pauseToggleToken != 0) {
+      _showPaused = !_showPaused;
+      (_showPaused ? widget.onPause : widget.onResume)?.call();
     }
     // Best-Run Chase: the NEW BEST beat has no lead-in, so announce at once
     // (regardless of reduce motion). Never 0 -> the adapter never bumps in
@@ -540,6 +578,39 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     );
   }
 
+  /// Regular mode's HUD row: the [_hud] as today, plus the Hint Lamp at the
+  /// end of the same row when [NuGameplayScreen.showHintLamp] (no new row,
+  /// nowhere near the keypad). With a capped HUD the cap grows by exactly
+  /// the lamp's slot, so the HUD keeps today's width and the lamp sits
+  /// right beside it instead of at the far screen edge.
+  Widget _regularHudRow(
+      BuildContext context, AppLocalizations t, NuLayout layout) {
+    final maxWidth = _hudMaxFor(context, layout);
+    if (!widget.showHintLamp) return _hud(context, t, maxWidth);
+    final sizes = NuSizes.resolve(context);
+    const gap = 8.0; // --nu-space-2
+    final row = Row(
+      children: [
+        Expanded(child: _hud(context, t, null)),
+        const SizedBox(width: gap),
+        NuIconButton(
+          icon: Icons.lightbulb_outline,
+          small: true,
+          semanticLabel: widget.hintLampSemanticLabel ?? t.hintLampLabel,
+          onPressed: widget.hintLampEnabled ? widget.onHintLamp : null,
+        ),
+      ],
+    );
+    if (maxWidth == null) return row;
+    return Center(
+      child: ConstrainedBox(
+        constraints:
+            BoxConstraints(maxWidth: maxWidth + gap + sizes.iconButton),
+        child: row,
+      ),
+    );
+  }
+
   /// Regular-mode ring slot (portrait and both landscape layouts): the
   /// ring + cue block, plus a sibling [NuComboBurst] layer centred and scaled
   /// exactly like it (same `FittedBox(scaleDown)` over a `ringSize` box).
@@ -631,6 +702,9 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
             size: sizes.ringSize,
             feedback: widget.ringFeedback,
             explodeDuration: _kNumberExplode,
+            missNote: widget.missNote,
+            correctLabel: t.feedbackCorrect,
+            wrongLabel: t.feedbackWrong,
           ),
           // const SizedBox(height: 12), // --nu-space-3
           // Text(
@@ -744,6 +818,8 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
                 isEnabled: widget.isEquationsEnabled,
                 onSelect: widget.onSelectEquation,
                 optionKeys: widget.optionKeys,
+                correctLabel: t.feedbackCorrect,
+                wrongLabel: t.feedbackWrong,
               ),
             ),
           ),
@@ -761,7 +837,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _hud(context, t, _hudMaxFor(context, layout)),
+        _regularHudRow(context, t, layout),
         // `FittedBox` (inside the slot) so the ring gives way (rather than
         // overflowing) on a short phone now that the keypad uses the refs'
         // larger keys.
@@ -786,7 +862,7 @@ class _NuGameplayScreenState extends State<NuGameplayScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _hud(context, t, _hudMaxFor(context, layout)),
+        _regularHudRow(context, t, layout),
         Expanded(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 
+import '../support/nu_test_l10n.dart';
+
 /// Cosmic spec-compliance (`.plans/cosmic-spec-compliance/PLAN.md` step 5):
 /// C16 — keypad keys must render real frosted-glass (BackdropFilter) + thin
 /// aurora edge, not just the prior session's teal-tinted gradient. Pass
@@ -38,7 +40,7 @@ class _Harness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bundle = NuThemeRegistry.of(NuThemeId.cosmic);
-    return Directionality(
+    return withNuL10n(Directionality(
       textDirection: TextDirection.ltr,
       child: RepaintBoundary(
         key: boundaryKey,
@@ -56,7 +58,7 @@ class _Harness extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

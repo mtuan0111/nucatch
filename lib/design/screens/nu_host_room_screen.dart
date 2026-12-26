@@ -35,6 +35,17 @@ class NuHostRoomScreen extends StatelessWidget {
   final String connectionStatusText;
   final String? warningText;
 
+  /// Friendly Connection Help: when non-null (typically a
+  /// `NuConnectionHelpCard`), shown in place of the waiting area — the
+  /// status line, the Bluetooth connection row and the ready section — while
+  /// the icon, room code and [warningText] stay where they are.
+  final Widget? helpCard;
+
+  /// One muted line under the room code while waiting for a guest (e.g.
+  /// "Ask a friend to open Combat > Join…"). Only shown with a [roomCode]
+  /// and no [helpCard]; the host decides when it applies.
+  final String? waitingHint;
+
   const NuHostRoomScreen({
     super.key,
     this.onBack,
@@ -47,6 +58,8 @@ class NuHostRoomScreen extends StatelessWidget {
     this.connected = false,
     this.connectionStatusText = '',
     this.warningText,
+    this.helpCard,
+    this.waitingHint,
   });
 
   @override
@@ -120,28 +133,45 @@ class NuHostRoomScreen extends StatelessWidget {
           NuText(t.roomCode, variant: NuTextVariant.caption, muted: true),
           const SizedBox(height: 8), // --nu-space-2
           NuRoomCode(code: roomCode!),
-          const SizedBox(height: 16), // --nu-space-4
-        ],
-        NuText(statusText,
-            variant: NuTextVariant.body, textAlign: TextAlign.center),
-        const SizedBox(height: 16), // --nu-space-4
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              connected ? Icons.bluetooth_connected : Icons.bluetooth_searching,
-              size: 18,
-              color: connected ? theme.success : theme.onSurfaceVariant,
-            ),
-            const SizedBox(width: 8), // --nu-space-2
-            Flexible(
-              child: Text(
-                connectionStatusText,
-                style: theme.caption.copyWith(
-                    color: connected ? theme.success : theme.onSurfaceVariant),
-              ),
+          if (waitingHint != null && helpCard == null) ...[
+            const SizedBox(height: 8), // --nu-space-2
+            NuText(
+              waitingHint!,
+              variant: NuTextVariant.caption,
+              muted: true,
+              textAlign: TextAlign.center,
             ),
           ],
+          const SizedBox(height: 16), // --nu-space-4
+        ],
+        if (helpCard != null)
+          helpCard!
+        else ...[
+          NuText(statusText,
+              variant: NuTextVariant.body, textAlign: TextAlign.center),
+          const SizedBox(height: 16), // --nu-space-4
+          _connectionRow(theme),
+        ],
+      ],
+    );
+  }
+
+  Widget _connectionRow(NuTheme theme) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          connected ? Icons.bluetooth_connected : Icons.bluetooth_searching,
+          size: 18,
+          color: connected ? theme.success : theme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 8), // --nu-space-2
+        Flexible(
+          child: Text(
+            connectionStatusText,
+            style: theme.caption.copyWith(
+                color: connected ? theme.success : theme.onSurfaceVariant),
+          ),
         ),
       ],
     );
@@ -151,7 +181,7 @@ class NuHostRoomScreen extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (guestJoined) ...[
+        if (guestJoined && helpCard == null) ...[
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

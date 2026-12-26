@@ -7,6 +7,9 @@ import 'package:nucatch/blocs/objects/combat/combat_bloc.dart';
 import 'package:nucatch/blocs/objects/combat/combat_event.dart';
 import 'package:nucatch/blocs/objects/combat/combat_state.dart';
 import 'package:nucatch/design/nu_design.dart';
+import 'package:nucatch/blocs/objects/tutorial/tutorial_cubit.dart';
+import 'package:nucatch/helpers/game_back_handler.dart';
+import 'package:nucatch/helpers/locale_format.dart';
 import 'package:nucatch/helpers/tour_keys.dart';
 import 'package:nucatch/localization/app_localizations.dart';
 import 'package:nucatch/widgets/tutorial_overlay.dart';
@@ -83,25 +86,44 @@ class NuYouWinScreenWired extends StatelessWidget {
       },
       child: BlocBuilder<CombatBloc, CombatState>(
         builder: (context, state) {
-          return Stack(
-            children: [
-              NuYouWinScreen(
-                onBack: () => _returnToMenu(context),
-                title: state.isWinner == false ? t.youLose : t.youWin,
-                youScore: '${state.point}',
-                opponentScore: '${state.opponentScore}',
-                answer: state.correctEquationDisplay ?? state.expect ?? '',
-                reasonText: _reasonText(t, state.gameEndReason),
-                youStatus: state.isPlayerReady ? t.readyLabel : t.waitingLabel,
-                opponentStatus:
-                    state.isOpponentReady ? t.readyLabel : t.waitingLabel,
-                onReadyPlayAgain: () =>
-                    combatBloc.add(CombatRestartReady(isReady: true)),
-                onReturnToMenu: () => _returnToMenu(context),
-                resultKey: TourKeys.combatResultKey,
-              ),
-              const TutorialOverlay(),
-            ],
+          // Back Means Pause (idea 2026-12-26-02): back = Return to menu,
+          // ignored in any tutorial arc.
+          return GameBackScope(
+            onBack: () {
+              if (!context.read<TutorialCubit>().state.isActive) {
+                _returnToMenu(context);
+              }
+            },
+            child: Stack(
+              children: [
+                NuYouWinScreen(
+                  onBack: () => _returnToMenu(context),
+                  title: state.isWinner == false ? t.youLose : t.youWin,
+                  youScore: formatScore(context, state.point),
+                  opponentScore: formatScore(context, state.opponentScore),
+                  answer: state.correctEquationDisplay ?? state.expect ?? '',
+                  reasonText: _reasonText(t, state.gameEndReason),
+                  // Rematch Series: from the second finished match on.
+                  seriesLabel: state.showSeries
+                      ? t.seriesScore(state.seriesWins, state.seriesLosses)
+                      : null,
+                  seriesPulseSide: switch (state.seriesJustRaisedMine) {
+                    true => NuSeriesChip.you,
+                    false => NuSeriesChip.opponent,
+                    null => null,
+                  },
+                  youStatus:
+                      state.isPlayerReady ? t.readyLabel : t.waitingLabel,
+                  opponentStatus:
+                      state.isOpponentReady ? t.readyLabel : t.waitingLabel,
+                  onReadyPlayAgain: () =>
+                      combatBloc.add(CombatRestartReady(isReady: true)),
+                  onReturnToMenu: () => _returnToMenu(context),
+                  resultKey: TourKeys.combatResultKey,
+                ),
+                const TutorialOverlay(),
+              ],
+            ),
           );
         },
       ),

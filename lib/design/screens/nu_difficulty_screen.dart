@@ -41,6 +41,14 @@ class NuDifficultyScreen extends StatelessWidget {
   final NuChoiceCardVariant? nudgeVariant;
   final String? nudgeLabel;
 
+  /// Plain-Words Difficulty Cards: one already-formatted short line per
+  /// difficulty card, passed straight to [NuChoiceCard.description] (the
+  /// same slot Pick Right / Sprint use). Null shows no line.
+  final String? easyDescription;
+  final String? mediumDescription;
+  final String? hardDescription;
+  final String? extremeDescription;
+
   /// Optional extra content under the cards (Pass & Play's handicap chips).
   final Widget? footer;
 
@@ -57,6 +65,10 @@ class NuDifficultyScreen extends StatelessWidget {
     this.lastPlayed,
     this.nudgeVariant,
     this.nudgeLabel,
+    this.easyDescription,
+    this.mediumDescription,
+    this.hardDescription,
+    this.extremeDescription,
     this.footer,
   });
 
@@ -117,6 +129,7 @@ class NuDifficultyScreen extends StatelessWidget {
                   title: t.easy,
                   index: 1,
                   badge: _badgeFor(NuChoiceCardVariant.easy, t),
+                  description: easyDescription,
                   onPressed: onEasy,
                 ),
                 const SizedBox(height: 16), // --nu-space-4
@@ -125,6 +138,7 @@ class NuDifficultyScreen extends StatelessWidget {
                   title: t.medium,
                   index: 2,
                   badge: _badgeFor(NuChoiceCardVariant.medium, t),
+                  description: mediumDescription,
                   onPressed: onMedium,
                 ),
                 const SizedBox(height: 16), // --nu-space-4
@@ -133,6 +147,7 @@ class NuDifficultyScreen extends StatelessWidget {
                   title: t.hard,
                   index: 3,
                   badge: _badgeFor(NuChoiceCardVariant.hard, t),
+                  description: hardDescription,
                   onPressed: onHard,
                 ),
                 const SizedBox(height: 16), // --nu-space-4
@@ -141,6 +156,7 @@ class NuDifficultyScreen extends StatelessWidget {
                   title: t.extreme,
                   index: 4,
                   badge: _badgeFor(NuChoiceCardVariant.extreme, t),
+                  description: extremeDescription,
                   onPressed: onExtreme,
                 ),
                 const SizedBox(height: 8), // --nu-space-2
@@ -203,11 +219,31 @@ class NuDifficultyScreen extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final (variant, title, onPressed) in [
-                      (NuChoiceCardVariant.easy, t.easy, onEasy),
-                      (NuChoiceCardVariant.medium, t.medium, onMedium),
-                      (NuChoiceCardVariant.hard, t.hard, onHard),
-                      (NuChoiceCardVariant.extreme, t.extreme, onExtreme),
+                    for (final (variant, title, description, onPressed) in [
+                      (
+                        NuChoiceCardVariant.easy,
+                        t.easy,
+                        easyDescription,
+                        onEasy
+                      ),
+                      (
+                        NuChoiceCardVariant.medium,
+                        t.medium,
+                        mediumDescription,
+                        onMedium
+                      ),
+                      (
+                        NuChoiceCardVariant.hard,
+                        t.hard,
+                        hardDescription,
+                        onHard
+                      ),
+                      (
+                        NuChoiceCardVariant.extreme,
+                        t.extreme,
+                        extremeDescription,
+                        onExtreme
+                      ),
                     ]) ...[
                       if (variant != NuChoiceCardVariant.easy)
                         const SizedBox(width: 16), // --nu-space-4
@@ -216,6 +252,7 @@ class NuDifficultyScreen extends StatelessWidget {
                           variant: variant,
                           layout: NuChoiceCardLayout.tile,
                           title: title,
+                          description: description,
                           onPressed: onPressed,
                         ),
                       ),

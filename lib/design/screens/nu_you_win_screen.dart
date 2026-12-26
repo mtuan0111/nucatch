@@ -10,6 +10,7 @@ import '../widgets/nu_link_button.dart';
 import '../widgets/nu_primary_button.dart';
 import '../widgets/nu_reward.dart';
 import '../widgets/nu_screen_header.dart';
+import '../widgets/nu_series_chip.dart';
 
 const _winTextShadow1 = Color(0xB3FF4D8D); // 0 0 14px rgba(255,77,141,.7)
 const _avatarYou = RadialGradient(
@@ -46,6 +47,15 @@ class NuYouWinScreen extends StatelessWidget {
   /// `Nu*` screen.
   final String? reasonText;
 
+  /// Rematch Series (idea 2026-12-26-01): the running tally chip's text
+  /// (e.g. "Series 2 – 1", you first), shown as a [NuSeriesChip] directly
+  /// above the reason chip. Null (the default) = no chip, today's screen.
+  final String? seriesLabel;
+
+  /// Which number in [seriesLabel] just went up ([NuSeriesChip.you] /
+  /// [NuSeriesChip.opponent]) — it pulses once. Null = static.
+  final int? seriesPulseSide;
+
   final String? youStatus;
   final String? opponentStatus;
   final VoidCallback? onReadyPlayAgain;
@@ -63,6 +73,8 @@ class NuYouWinScreen extends StatelessWidget {
     this.opponentScore = '4',
     this.answer = '58',
     this.reasonText,
+    this.seriesLabel,
+    this.seriesPulseSide,
     this.youStatus,
     this.opponentStatus,
     this.onReadyPlayAgain,
@@ -143,21 +155,26 @@ class NuYouWinScreen extends StatelessWidget {
           ),
         ),
         NuReward(width: sizes.youWinRewardWidth),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            _scoreColumn(theme, t.you, youScore, theme.primaryBright),
-            const SizedBox(width: 24), // --nu-space-6
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child:
-                  Text('–', style: theme.display.copyWith(color: theme.muted)),
-            ),
-            const SizedBox(width: 24), // --nu-space-6
-            _scoreColumn(
-                theme, t.opponent, opponentScore, theme.onTertiaryContainer),
-          ],
+        // Scale-down only: a 4+ digit score ("1,250 – 9,870") shrinks to
+        // fit the width instead of overflowing; short scores render as-is.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _scoreColumn(theme, t.you, youScore, theme.primaryBright),
+              const SizedBox(width: 24), // --nu-space-6
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text('–',
+                    style: theme.display.copyWith(color: theme.muted)),
+              ),
+              const SizedBox(width: 24), // --nu-space-6
+              _scoreColumn(
+                  theme, t.opponent, opponentScore, theme.onTertiaryContainer),
+            ],
+          ),
         ),
         const SizedBox(height: 4), // --nu-space-1
         Text(t.theCorrectIs, style: theme.body),
@@ -166,6 +183,10 @@ class NuYouWinScreen extends StatelessWidget {
           style: theme.display.copyWith(fontSize: sizes.headlineMedium),
         ),
         const SizedBox(height: 8), // --nu-space-2
+        if (seriesLabel != null) ...[
+          NuSeriesChip(label: seriesLabel!, pulseSide: seriesPulseSide),
+          const SizedBox(height: 8), // --nu-space-2
+        ],
         NuChip(
             label: reasonText ?? t.opponentRanOutOfLives,
             tone: NuChipTone.tertiary),

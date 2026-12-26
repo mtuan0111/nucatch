@@ -1,6 +1,7 @@
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/blocs/objects/turn/turn_state.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 
 class CombatState extends TurnState {
@@ -52,6 +53,15 @@ class CombatState extends TurnState {
   final int opponentReactionId;
   final int opponentReactionSeq;
 
+  /// Rematch Series (idea 2026-12-26-01): matches this player has won /
+  /// lost against the same opponent since entering the room. Counted once
+  /// per match in `CombatBloc._onCombatGameEnded` (only for
+  /// [countsTowardSeries] reasons, never in the tutorial); carried across
+  /// rematches and a difficulty change; reset by `CombatBlocReset` and the
+  /// tutorial seed (both emit a fresh state).
+  final int seriesWins;
+  final int seriesLosses;
+
   const CombatState({
     // Combat-specific parameters
     this.isHost = false,
@@ -77,6 +87,8 @@ class CombatState extends TurnState {
     this.opponentPause = OpponentPause.none,
     this.opponentReactionId = -1,
     this.opponentReactionSeq = 0,
+    this.seriesWins = 0,
+    this.seriesLosses = 0,
     // TurnState parameters
     super.level = 0,
     super.timesCorrect = 0,
@@ -108,6 +120,18 @@ class CombatState extends TurnState {
     super.tutorialGeneration,
     super.sprintRemainingMs,
     super.previousSprintBest,
+    // Kind Miss (TurnState, Solo only — Combat never sets these).
+    super.lastMiss,
+    super.missAnswer,
+    super.missWasClose,
+    super.missSeq,
+    // Personal Pace (TurnState, Solo only — Combat never sets these).
+    super.paceTotalMs,
+    super.paceAnswers,
+    super.paceDigits,
+    super.paceComparison,
+    // Hint Lamp (TurnState, Solo only — Combat never sets it).
+    super.hintUsed,
   });
 
   @override
@@ -139,6 +163,8 @@ class CombatState extends TurnState {
     OpponentPause? opponentPause,
     int? opponentReactionId,
     int? opponentReactionSeq,
+    int? seriesWins,
+    int? seriesLosses,
     // TurnState parameters
     int? level,
     int? timesCorrect,
@@ -170,6 +196,22 @@ class CombatState extends TurnState {
     int? tutorialGeneration,
     int? sprintRemainingMs,
     int? previousSprintBest,
+    // Kind Miss: inherited from TurnState's copyWith; Combat never sets
+    // them, only carries them through.
+    TurnMiss? lastMiss,
+    String? missAnswer,
+    bool? missWasClose,
+    int? missSeq,
+    bool clearMiss = false,
+    // Personal Pace: inherited from TurnState's copyWith; Combat never sets
+    // them, only carries them through.
+    int? paceTotalMs,
+    int? paceAnswers,
+    int? paceDigits,
+    PaceComparison? paceComparison,
+    // Hint Lamp: inherited from TurnState's copyWith; Combat never sets it,
+    // only carries it through.
+    bool? hintUsed,
   }) {
     return CombatState(
       // Combat-specific
@@ -201,6 +243,8 @@ class CombatState extends TurnState {
       opponentPause: opponentPause ?? this.opponentPause,
       opponentReactionId: opponentReactionId ?? this.opponentReactionId,
       opponentReactionSeq: opponentReactionSeq ?? this.opponentReactionSeq,
+      seriesWins: seriesWins ?? this.seriesWins,
+      seriesLosses: seriesLosses ?? this.seriesLosses,
       // TurnState
       level: level ?? this.level,
       timesCorrect: timesCorrect ?? this.timesCorrect,
@@ -232,8 +276,25 @@ class CombatState extends TurnState {
       tutorialGeneration: tutorialGeneration ?? this.tutorialGeneration,
       sprintRemainingMs: sprintRemainingMs ?? this.sprintRemainingMs,
       previousSprintBest: previousSprintBest ?? this.previousSprintBest,
+      lastMiss: clearMiss ? TurnMiss.none : (lastMiss ?? this.lastMiss),
+      missAnswer: clearMiss ? null : (missAnswer ?? this.missAnswer),
+      missWasClose: clearMiss ? false : (missWasClose ?? this.missWasClose),
+      missSeq: missSeq ?? this.missSeq,
+      paceTotalMs: paceTotalMs ?? this.paceTotalMs,
+      paceAnswers: paceAnswers ?? this.paceAnswers,
+      paceDigits: paceDigits ?? this.paceDigits,
+      paceComparison: paceComparison ?? this.paceComparison,
+      hintUsed: hintUsed ?? this.hintUsed,
     );
   }
+
+  /// Hint Lamp is Solo only: Combat never shows or accepts it, whatever
+  /// its difficulty.
+  @override
+  bool get hintLampAvailable => false;
+
+  @override
+  bool get canUseHint => false;
 
   // Combat-specific computed properties
 
@@ -257,6 +318,28 @@ class CombatState extends TurnState {
       difficultyModel?.difficulty == Difficulty.pickRight
           ? kCombatPickRightTimerPerTurn.toDouble()
           : tapTimerDuration;
+
+  /// Rematch Series: the result screens show the running tally from the
+  /// second finished match onward (after match 1 the title says it all).
+  bool get showSeries => seriesWins + seriesLosses >= 2;
+
+  /// Rematch Series: while the result shows the tally ([showSeries]), whose
+  /// number this match's end just raised — true = mine ([seriesWins]),
+  /// false = the opponent's ([seriesLosses]), null = nothing changed (match
+  /// still running, or it ended for a reason that doesn't count).
+  bool? get seriesJustRaisedMine =>
+      showSeries && !isTutorial && countsTowardSeries(gameEndReason)
+          ? isWinner
+          : null;
+
+  /// Rematch Series: whether a match that ended for [reason] counts toward
+  /// [seriesWins]/[seriesLosses]. Only real match ends — a disconnect ends
+  /// the session anyway, and leaving the away-claims out keeps both
+  /// devices' tallies mirror images of each other.
+  static bool countsTowardSeries(GameEndReason? reason) =>
+      reason == GameEndReason.opponentLivesOut ||
+      reason == GameEndReason.myLivesOut ||
+      reason == GameEndReason.timeout;
 
   bool get isComplete => myInput == expect;
   bool get hasGameEnded => isWinner != null;

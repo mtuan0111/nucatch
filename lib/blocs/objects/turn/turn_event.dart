@@ -143,6 +143,10 @@ class TapTimerReset extends TurnEvent {}
 
 class Renew extends TurnEvent {}
 
+/// Hint Lamp (idea 2026-12-25-03): fill in the current expression's first
+/// digit as if typed. A no-op unless `TurnState.canUseHint`.
+class HintLampUsed extends TurnEvent {}
+
 /// Pick Right mode: button tap event (0=left, 1=right)
 class PickRightButtonTap extends TurnEvent {
   final int buttonIndex;

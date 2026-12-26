@@ -42,6 +42,31 @@ void main() {
     expect(quit, 1);
   });
 
+  testWidgets('secondaryDanger shows the secondary label in NuTheme.error',
+      (tester) async {
+    final error = NuThemeRegistry.of(NuThemeId.tealGlow).theme.error;
+    Color? quitColor() => tester.widget<Text>(find.text('QUIT')).style?.color;
+
+    await tester.pumpWidget(const _Harness(
+      child: NuDialog(
+          title: 'Menu', primaryLabel: 'Resume', secondaryLabel: 'Quit'),
+    ));
+    expect(quitColor(), isNot(error));
+
+    await tester.pumpWidget(const _Harness(
+      child: NuDialog(
+        title: 'Menu',
+        primaryLabel: 'Resume',
+        secondaryLabel: 'Quit',
+        secondaryDanger: true,
+      ),
+    ));
+    expect(
+        tester.widget<NuSecondaryButton>(find.byType(NuSecondaryButton)).danger,
+        isTrue);
+    expect(quitColor(), error);
+  });
+
   group('goldens', () {
     for (final size in [
       (name: 'phone', size: Size(390, 600)),

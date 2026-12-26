@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
+import '../theme/nu_motion.dart';
 import '../theme/nu_reduce_motion.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
@@ -48,6 +50,22 @@ class NuNumberRing extends StatefulWidget {
   /// ring is created.
   final Duration explodeDuration;
 
+  /// Kind Miss (idea 2026-12-25-02) — when non-null, the centre shows this
+  /// one calm, muted line (e.g. "So close! It was 42") in place of [value];
+  /// the arc, the wrong shake and everything else are unchanged. No motion
+  /// of its own: the swap is the beat. The single place a miss is shown in
+  /// the ring; Not Just Color (2026-12-25-06) puts a small cross at the
+  /// start of that same line.
+  final String? missNote;
+
+  /// Not Just Color (idea 2026-12-25-06) — screen-reader labels for the
+  /// shape cues: the check shown in the centre while [feedback] is
+  /// [NuRingFeedback.correct] ([correctLabel]) and the cross at the start
+  /// of the [missNote] line ([wrongLabel]). Localized by the caller; when
+  /// null the glyph still shows but is hidden from screen readers.
+  final String? correctLabel;
+  final String? wrongLabel;
+
   const NuNumberRing({
     super.key,
     required this.value,
@@ -55,6 +73,9 @@ class NuNumberRing extends StatefulWidget {
     required this.size,
     this.feedback = NuRingFeedback.none,
     this.explodeDuration = const Duration(milliseconds: 600),
+    this.missNote,
+    this.correctLabel,
+    this.wrongLabel,
   });
 
   @override
@@ -187,7 +208,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   Widget _buildRetroPixel(NuTheme theme) {
     return Semantics(
       container: true,
-      label: 'Number ${widget.value}',
+      label: _semanticsLabel,
       child: RepaintBoundary(
         child: SizedBox(
           width: widget.size,
@@ -224,7 +245,8 @@ class _NuNumberRingState extends State<NuNumberRing>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Expanded(
-                        child: Center(
+                        child: _centreOr(
+                          theme,
                           child: ExcludeSemantics(
                             child: Opacity(
                               opacity: explodeOpacity,
@@ -278,7 +300,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   Widget _buildClayToy(NuTheme theme) {
     return Semantics(
       container: true,
-      label: 'Number ${widget.value}',
+      label: _semanticsLabel,
       child: RepaintBoundary(
         child: SizedBox(
           width: widget.size,
@@ -308,7 +330,8 @@ class _NuNumberRingState extends State<NuNumberRing>
                     arcColor: theme.primary,
                     errorColor: theme.error,
                   ),
-                  child: Center(
+                  child: _centreOr(
+                    theme,
                     child: ExcludeSemantics(
                       child: Opacity(
                         opacity: explodeOpacity,
@@ -363,7 +386,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   Widget _buildDoodleNotebook(NuTheme theme) {
     return Semantics(
       container: true,
-      label: 'Number ${widget.value}',
+      label: _semanticsLabel,
       child: RepaintBoundary(
         child: SizedBox(
           width: widget.size,
@@ -393,7 +416,8 @@ class _NuNumberRingState extends State<NuNumberRing>
                     track: theme.outline.withValues(alpha: 0.25),
                     arc: ringColor,
                   ),
-                  child: Center(
+                  child: _centreOr(
+                    theme,
                     child: ExcludeSemantics(
                       child: Opacity(
                         opacity: explodeOpacity,
@@ -438,7 +462,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   Widget _buildBoldSwiss(NuTheme theme) {
     return Semantics(
       container: true,
-      label: 'Number ${widget.value}',
+      label: _semanticsLabel,
       child: RepaintBoundary(
         child: SizedBox(
           width: widget.size,
@@ -461,11 +485,12 @@ class _NuNumberRingState extends State<NuNumberRing>
                   // reuses the explode timeline's own fade-out curve.
                   final explodeT = _explodeController.value;
                   final isCorrect = widget.feedback == NuRingFeedback.correct;
+                  const flashPeak = 0.85;
                   final flashOpacity = isCorrect
                       ? (1 -
                               Curves.easeIn
                                   .transform(explodeT.clamp(0.0, 1.0))) *
-                          0.85
+                          flashPeak
                       : 0.0;
                   final fontSize = widget.size * 0.56;
                   return Container(
@@ -477,33 +502,63 @@ class _NuNumberRingState extends State<NuNumberRing>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // `.mis .ghost`: offset (+4,+4), electric @ 70%,
-                            // behind the real layer — jitters on `wrong`.
-                            Transform.translate(
-                              offset: Offset(4 + jitterX, 4),
-                              child: Text(
-                                widget.value,
-                                style: theme.display.copyWith(
-                                  fontSize: fontSize,
-                                  decoration: TextDecoration.none,
-                                  color: Color.lerp(theme.secondary,
-                                          theme.error, isWrong ? feedbackT : 0)!
-                                      .withValues(alpha: 0.7),
+                        if (widget.missNote != null)
+                          _missNoteLine(theme)
+                        else
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // Not Just Color: while correct the digits
+                              // give way (layout kept, nothing moves) to the
+                              // check, inked against the yellow flash behind
+                              // it and settling to `success` as it fades.
+                              Visibility(
+                                visible: !isCorrect,
+                                maintainSize: true,
+                                maintainAnimation: true,
+                                maintainState: true,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    // `.mis .ghost`: offset (+4,+4),
+                                    // electric @ 70%, behind the real
+                                    // layer — jitters on `wrong`.
+                                    Transform.translate(
+                                      offset: Offset(4 + jitterX, 4),
+                                      child: Text(
+                                        widget.value,
+                                        style: theme.display.copyWith(
+                                          fontSize: fontSize,
+                                          decoration: TextDecoration.none,
+                                          color: Color.lerp(
+                                                  theme.secondary,
+                                                  theme.error,
+                                                  isWrong ? feedbackT : 0)!
+                                              .withValues(alpha: 0.7),
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      widget.value,
+                                      style: theme.display.copyWith(
+                                        fontSize: fontSize,
+                                        decoration: TextDecoration.none,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
-                            Text(
-                              widget.value,
-                              style: theme.display.copyWith(
-                                fontSize: fontSize,
-                                decoration: TextDecoration.none,
-                              ),
-                            ),
-                          ],
-                        ),
+                              if (isCorrect)
+                                _correctGlyph(
+                                  theme,
+                                  color: Color.lerp(
+                                    theme.success,
+                                    theme.onPrimary,
+                                    (flashOpacity / flashPeak).clamp(0.0, 1.0),
+                                  )!,
+                                ),
+                            ],
+                          ),
                         const SizedBox(height: 10),
                         // `.countdown .bar .fill` — a thick flat bar, no
                         // radius/glow, shrinking as `progress` drains.
@@ -541,7 +596,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   Widget _buildNeonArcade(NuTheme theme) {
     return Semantics(
       container: true,
-      label: 'Number ${widget.value}',
+      label: _semanticsLabel,
       child: RepaintBoundary(
         child: SizedBox(
           width: widget.size,
@@ -566,7 +621,8 @@ class _NuNumberRingState extends State<NuNumberRing>
                     arcColor: theme.primary,
                     errorColor: theme.energy,
                   ),
-                  child: Center(
+                  child: _centreOr(
+                    theme,
                     child: ExcludeSemantics(
                       child: Opacity(
                         opacity: explodeOpacity,
@@ -631,7 +687,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   Widget _buildCosmic(NuTheme theme) {
     return Semantics(
       container: true,
-      label: 'Number ${widget.value}',
+      label: _semanticsLabel,
       child: RepaintBoundary(
         child: SizedBox(
           width: widget.size,
@@ -665,7 +721,8 @@ class _NuNumberRingState extends State<NuNumberRing>
                     starColor: theme.primaryBright,
                     errorColor: theme.error,
                   ),
-                  child: Center(
+                  child: _centreOr(
+                    theme,
                     child: ExcludeSemantics(
                       child: Opacity(
                         opacity: explodeOpacity,
@@ -707,7 +764,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   Widget _buildTealGlow(NuTheme theme) {
     return Semantics(
       container: true,
-      label: 'Number ${widget.value}',
+      label: _semanticsLabel,
       child: RepaintBoundary(
         child: SizedBox(
           width: widget.size,
@@ -745,7 +802,8 @@ class _NuNumberRingState extends State<NuNumberRing>
                     glowColor: theme.glowPrimary,
                     errorColor: theme.error,
                   ),
-                  child: Center(
+                  child: _centreOr(
+                    theme,
                     child: ExcludeSemantics(
                       child: Opacity(
                         opacity: explodeOpacity,
@@ -804,7 +862,7 @@ class _NuNumberRingState extends State<NuNumberRing>
   Widget _buildHoloHud(NuTheme theme) {
     return Semantics(
       container: true,
-      label: 'Number ${widget.value}',
+      label: _semanticsLabel,
       child: RepaintBoundary(
         child: SizedBox(
           width: widget.size,
@@ -833,7 +891,8 @@ class _NuNumberRingState extends State<NuNumberRing>
                     onColor: onColor,
                     offColor: Colors.white.withValues(alpha: 0.08),
                   ),
-                  child: Center(
+                  child: _centreOr(
+                    theme,
                     child: ExcludeSemantics(
                       child: Opacity(
                         opacity: explodeOpacity,
@@ -867,6 +926,132 @@ class _NuNumberRingState extends State<NuNumberRing>
                 ),
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Screen-reader label: the miss note when one is showing, else the number
+  /// — spoken as raw digits, without the display-only thin-space (U+2009)
+  /// grouping a caller may add (Readable Long Numbers).
+  String get _semanticsLabel =>
+      widget.missNote ??
+      AppLocalizations.of(context)!
+          .numberRingSemantics(widget.value.replaceAll('\u2009', ''));
+
+  /// The centre slot every ring builder shares: its own [child] (the
+  /// digits) centred as before, or the Kind Miss line when [NuNumberRing.
+  /// missNote] is set — one implementation for every theme.
+  ///
+  /// Not Just Color: while [NuNumberRing.feedback] is correct the check
+  /// sits in the same slot, outside the digits' explode transform (it never
+  /// grows or travels with them) — the digits keep their own grow-and-fade
+  /// underneath. With reduced motion the digits don't explode, so they step
+  /// aside and the check shows alone, at once.
+  Widget _centreOr(NuTheme theme, {required Widget child}) {
+    if (widget.missNote != null) return Center(child: _missNoteLine(theme));
+    if (widget.feedback != NuRingFeedback.correct) {
+      return Center(child: child);
+    }
+    final reduceMotion = nuReduceMotion(context);
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        if (!reduceMotion) Center(child: child),
+        Center(child: _correctGlyph(theme)),
+      ],
+    );
+  }
+
+  /// The correct-answer check: [NuTheme.success] (follows the colour-safe
+  /// swap), ~0.3 x the ring, faded in over [NuMotion.press] — or shown at
+  /// full opacity at once under reduced motion. Fade only: no scale, no
+  /// travel.
+  Widget _correctGlyph(NuTheme theme, {Color? color}) {
+    final glyph = _labelledGlyph(
+      Icon(
+        Icons.check_rounded,
+        size: widget.size * 0.3,
+        color: color ?? theme.success,
+      ),
+      widget.correctLabel,
+    );
+    if (nuReduceMotion(context)) return glyph;
+    final motion = Theme.of(context).extension<NuMotion>()!;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: motion.press,
+      curve: motion.settleCurve,
+      builder: (context, t, child) => Opacity(opacity: t, child: child),
+      child: glyph,
+    );
+  }
+
+  /// One screen-reader node per shape cue ("Correct"/"Wrong"), or none when
+  /// the caller passed no label.
+  Widget _labelledGlyph(Widget icon, String? label) {
+    if (label == null) return ExcludeSemantics(child: icon);
+    return Semantics(
+      container: true,
+      label: label,
+      excludeSemantics: true,
+      child: icon,
+    );
+  }
+
+  /// Kind Miss line: one muted, centred text (at most 2 lines) that always
+  /// fits inside the ring — wrapped at ~0.68 x the ring and scaled down (never
+  /// clipped by the disc) when a long locale or a large font setting needs
+  /// it. Theme tokens only: [NuTheme.body] in [NuTheme.onSurface] at 70%, no
+  /// error tint. Grows with the ring the way the digits do, never below the
+  /// body size.
+  ///
+  /// Not Just Color: a small cross in [NuTheme.error] (follows the
+  /// colour-safe swap) leads the line — the shape tells a miss apart even
+  /// when the colours don't. Part of the same line, so still one beat.
+  Widget _missNoteLine(NuTheme theme) {
+    final maxWidth = widget.size * 0.68;
+    final bodySize = theme.body.fontSize ?? 15;
+    final fontSize = math.max(bodySize, widget.size * 0.08);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: maxWidth,
+        maxHeight: widget.size * 0.36,
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _labelledGlyph(
+                Icon(
+                  Icons.close_rounded,
+                  size: fontSize * 1.1,
+                  color: theme.error,
+                ),
+                widget.wrongLabel,
+              ),
+              SizedBox(width: fontSize * 0.3),
+              Flexible(
+                child: ExcludeSemantics(
+                  child: Text(
+                    widget.missNote!,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.body.copyWith(
+                      fontSize: fontSize,
+                      color: theme.onSurface.withValues(alpha: 0.7),
+                      decoration: TextDecoration.none,
+                      shadows: const [],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

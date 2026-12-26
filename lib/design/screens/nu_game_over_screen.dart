@@ -43,6 +43,12 @@ class NuGameOverScreen extends StatefulWidget {
   /// spotlight never points at a moving number.
   final int? scoreValue;
 
+  /// Formats each count-up frame the same way as [score] (Local Dates &
+  /// Numbers, idea 2026-12-26-06 — e.g. "12,450" / "12.450"), so the rolling
+  /// number never switches style on its last frame. Null, the default, keeps
+  /// plain `'$shown'`. Display only: comparisons stay on the ints.
+  final String Function(int)? formatScore;
+
   /// The best before this run — with [isNewBest], the Best chip turns gold
   /// (one pulse) as the count passes it. Null: gold from the first frame.
   final int? previousBest;
@@ -56,6 +62,24 @@ class NuGameOverScreen extends StatefulWidget {
   /// hidden entirely (no reserved space) when null or < 2 (spec §3). Always
   /// tertiary-toned so it reads secondary to the gold best-score highlight.
   final int? bestCombo;
+
+  /// Personal Pace — this run's average answer speed, already formatted
+  /// (e.g. "1.4 s / answer"). Shown as a tertiary "Pace" chip directly
+  /// under the Best combo chip; null (the default) keeps today's UI, so the
+  /// tutorial summary and anything else that doesn't pass it are unchanged.
+  final String? paceValue;
+
+  /// Personal Pace — one muted line under the Pace chip comparing this run
+  /// with the player's usual (e.g. "0.2 s faster than your usual"). Only
+  /// shown with [paceValue].
+  final String? paceNote;
+
+  /// Level Reached (idea 2026-12-26-10) — the level the run ended on. When
+  /// set, the "Score" overline above the big number reads "Score · Level N"
+  /// (same line, same style; nothing else is added to the panel). Null, the
+  /// default, keeps the plain "Score" overline — Sprint (no levels), the
+  /// tutorial summary and previews pass null.
+  final int? level;
 
   final String answer;
   final String playerName;
@@ -75,14 +99,32 @@ class NuGameOverScreen extends StatefulWidget {
   /// panel.
   final Key? summaryKey;
 
+  /// Breather Nudge — one muted "maybe stretch" line under the actions,
+  /// shown only when set (null, the default, keeps today's UI — tutorial
+  /// summary and previews are unchanged). No animation of its own: it rides
+  /// the panel's enter animation (and its reduced-motion handling).
+  final String? breatherText;
+
+  /// Breather Nudge — label of the quiet text link under [breatherText]
+  /// (e.g. "Take a break"); the link is omitted when null. Never a second
+  /// primary button — Play Again stays the only one.
+  final String? breatherActionLabel;
+
+  /// Breather Nudge — the [breatherActionLabel] link's action.
+  final VoidCallback? onTakeBreak;
+
   const NuGameOverScreen({
     super.key,
     this.score = '145',
     this.bestScore = '185',
     this.scoreValue,
+    this.formatScore,
     this.previousBest,
     this.isNewBest = false,
     this.bestCombo,
+    this.paceValue,
+    this.paceNote,
+    this.level,
     this.answer = '478',
     this.playerName = 'Anonymous',
     this.mode = 'Medium Mode',
@@ -91,6 +133,9 @@ class NuGameOverScreen extends StatefulWidget {
     this.onDifficultySetting,
     this.onMainMenu,
     this.summaryKey,
+    this.breatherText,
+    this.breatherActionLabel,
+    this.onTakeBreak,
   });
 
   @override
@@ -225,10 +270,25 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
       required bool showHeroInside,
       bool showAnswerInside = true}) {
     final theme = Theme.of(context).extension<NuTheme>()!;
-    final semanticsLabel = widget.bestScore != null
-        ? '${t.score} ${widget.score}, ${t.best} ${widget.bestScore}, '
-            '${t.answerWas} ${widget.answer}'
-        : '${t.score} ${widget.score}, ${t.answerWas} ${widget.answer}';
+    final level = widget.level;
+    final scoreHeading =
+        level != null ? t.gameOverScoreWithLevel(level) : t.score;
+    final levelLabel = level != null ? ', ${t.levelUpLabel(level)}' : '';
+    // Spoken as raw digits, without the display-only thin-space (U+2009)
+    // grouping a caller may add (Readable Long Numbers).
+    final spokenAnswer = widget.answer.replaceAll('\u2009', '');
+    final baseLabel = widget.bestScore != null
+        ? '${t.score} ${widget.score}$levelLabel, ${t.best} '
+            '${widget.bestScore}, ${t.answerWas} $spokenAnswer'
+        : '${t.score} ${widget.score}$levelLabel, ${t.answerWas} '
+            '$spokenAnswer';
+    final showPace = widget.paceValue != null;
+    final semanticsLabel = !showPace
+        ? baseLabel
+        : widget.paceNote != null
+            ? '$baseLabel, ${t.pacePaceLabel} ${widget.paceValue}, '
+                '${widget.paceNote}'
+            : '$baseLabel, ${t.pacePaceLabel} ${widget.paceValue}';
 
     return Semantics(
       label: semanticsLabel,
@@ -243,7 +303,15 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                 _hero(t, theme, sizes, compact: compact),
                 const SizedBox(height: 4), // --nu-space-1
               ],
-              NuText(t.score, variant: NuTextVariant.overline),
+              // Level Reached: always one line — fits the narrowest phone
+              // panel in every measured locale at Level 12; anything longer
+              // ellipsizes rather than wrapping or overflowing.
+              NuText(
+                scoreHeading,
+                variant: NuTextVariant.overline,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 2),
               _scoreNumber(context, theme, sizes, compact: compact),
               if (widget.bestScore != null) ...[
@@ -262,6 +330,27 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                   value: 'x${widget.bestCombo}',
                   tone: NuChipTone.tertiary,
                 ),
+              ],
+              // Personal Pace — stacked directly under Best combo (or Best,
+              // or the score, whichever is last) with the same gap; tertiary
+              // and self-sizing like its siblings (R15). No animation of its
+              // own: it rides the panel's enter animation.
+              if (showPace) ...[
+                const SizedBox(height: 8), // --nu-space-2
+                NuChip(
+                  label: t.pacePaceLabel,
+                  value: widget.paceValue,
+                  tone: NuChipTone.tertiary,
+                ),
+                if (widget.paceNote != null) ...[
+                  const SizedBox(height: 4), // --nu-space-1
+                  NuText(
+                    widget.paceNote!,
+                    variant: NuTextVariant.body,
+                    muted: true,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ],
               if (showAnswerInside) ...[
                 const SizedBox(height: 12), // --nu-space-3
@@ -359,7 +448,7 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
         return _numDisplay(
           theme,
           sizes,
-          done ? widget.score : '$shown',
+          done ? widget.score : (widget.formatScore?.call(shown) ?? '$shown'),
           compact: compact,
           tabular: true,
         );
@@ -403,6 +492,32 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
           Shadow(color: theme.primary.withValues(alpha: 0.55), blurRadius: 20),
         ],
       ),
+    );
+  }
+
+  /// Breather Nudge: the muted line + its quiet link, shared by both
+  /// layouts. Only built when [NuGameOverScreen.breatherText] is set.
+  Widget _breather() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NuText(
+          widget.breatherText!,
+          variant: NuTextVariant.body,
+          muted: true,
+          textAlign: TextAlign.center,
+        ),
+        if (widget.breatherActionLabel != null) ...[
+          const SizedBox(height: 4), // --nu-space-1
+          Center(
+            child: NuLinkButton(
+              label: widget.breatherActionLabel!,
+              onPressed: widget.onTakeBreak,
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -484,6 +599,13 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                 ),
               ],
             ),
+            if (widget.breatherText != null) ...[
+              const SizedBox(height: 16), // --nu-space-4
+              SizedBox(
+                width: sizes.gameOverCtaWidth,
+                child: _breather(),
+              ),
+            ],
           ],
         ),
       ),
@@ -541,6 +663,10 @@ class _NuGameOverScreenState extends State<NuGameOverScreen>
                     variant: NuLinkButtonVariant.pill,
                     onPressed: widget.onMainMenu,
                   ),
+                  if (widget.breatherText != null) ...[
+                    const SizedBox(height: 16), // --nu-space-4
+                    _breather(),
+                  ],
                 ],
               ),
             ),

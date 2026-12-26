@@ -252,6 +252,54 @@ abstract class AppLocalizations {
   /// **'Sound'**
   String get sound;
 
+  /// Settings: background music on/off toggle label (sound effects are not affected)
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get settingsMusic;
+
+  /// Settings: section caption above Name / Player badge / Account
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get settingsSectionProfile;
+
+  /// Settings: section caption above Theme / Font size / Language
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get settingsSectionLook;
+
+  /// Settings: section caption above Volume / Music / Vibrate
+  ///
+  /// In en, this message translates to:
+  /// **'Sound & touch'**
+  String get settingsSectionSound;
+
+  /// Settings: section caption above the keypad, reduce-motion and colour-safe rows
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get settingsSectionPlay;
+
+  /// Settings: section caption above the leaderboard rows slider and Only show my records
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get settingsSectionLeaderboard;
+
+  /// Settings: section caption above Restart tour
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get settingsSectionHelp;
+
+  /// Settings: label of the slider that sets how many leaderboard rows are loaded (20-100)
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard rows'**
+  String get settingsLeaderboardRows;
+
   /// Pause dialog: vibration toggle label
   ///
   /// In en, this message translates to:
@@ -309,7 +357,7 @@ abstract class AppLocalizations {
   /// Top score screen: empty state when there are no recorded turns
   ///
   /// In en, this message translates to:
-  /// **'No scores yet'**
+  /// **'No scores yet — your first round will show up here.'**
   String get noScoresYet;
 
   /// Badge shown on the difficulty the player used most recently (smart default)
@@ -2183,7 +2231,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressNeedRuns.
   ///
   /// In en, this message translates to:
-  /// **'Play {count} games at {mode} to see your trend.'**
+  /// **'Play {count} rounds at {mode} and your trend will show up here.'**
   String progressNeedRuns(String count, String mode);
 
   /// No description provided for @progressAverage.
@@ -2287,6 +2335,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show reactions'**
   String get reactUnmute;
+
+  /// Kind Miss: calm one-beat line in the number ring after a wrong digit (the same expression stays live, so never the answer)
+  ///
+  /// In en, this message translates to:
+  /// **'Not that one — keep going'**
+  String get missKeepGoing;
+
+  /// Kind Miss: shown in the number ring when a turn is lost after at least half the digits were typed
+  ///
+  /// In en, this message translates to:
+  /// **'So close! It was {answer}'**
+  String missSoCloseAnswer(String answer);
+
+  /// Kind Miss: shown in the number ring when a turn is lost (timeout or Sprint miss)
+  ///
+  /// In en, this message translates to:
+  /// **'The answer was {answer}'**
+  String missAnswerWas(String answer);
+
+  /// Settings toggle label (Not Just Color): swaps the correct/wrong colours for a colour-blind-safe blue/orange pair
+  ///
+  /// In en, this message translates to:
+  /// **'Colour-blind friendly colours'**
+  String get colourSafe;
+
+  /// Settings caption under the colour-blind friendly colours toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Blue for correct, orange for wrong'**
+  String get colourSafeHint;
+
+  /// Screen-reader label of the check icon shown on a correct answer
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get feedbackCorrect;
+
+  /// Screen-reader label of the cross icon shown on a wrong answer
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get feedbackWrong;
+
+  /// Personal Pace: Game Over chip label for the player's average answer speed this run
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get pacePaceLabel;
+
+  /// Personal Pace: Game Over chip value, average seconds per correct answer (s is already formatted with one decimal)
+  ///
+  /// In en, this message translates to:
+  /// **'{s} s / answer'**
+  String pacePerAnswer(String s);
+
+  /// Personal Pace: Game Over chip value in Pick Right, average seconds per correct pick
+  ///
+  /// In en, this message translates to:
+  /// **'{s} s / pick'**
+  String pacePerPick(String s);
+
+  /// Personal Pace: muted note under the Pace chip when this run was faster than the player's usual at this difficulty
+  ///
+  /// In en, this message translates to:
+  /// **'{s} s faster than your usual'**
+  String paceFaster(String s);
+
+  /// Personal Pace: muted note under the Pace chip when this run was slower than the player's usual at this difficulty
+  ///
+  /// In en, this message translates to:
+  /// **'{s} s slower than your usual'**
+  String paceSlower(String s);
+
+  /// Personal Pace: muted note under the Pace chip when this run was within about 5% of the player's usual
+  ///
+  /// In en, this message translates to:
+  /// **'About your usual'**
+  String get paceAboutUsual;
+
+  /// Personal Pace: muted note under the Pace chip until 3 earlier runs exist at this difficulty; difficulty is the localized difficulty name
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Play 1 more round of {difficulty} to see your usual} other{Play {n} more rounds of {difficulty} to see your usual}}'**
+  String paceNeedMore(int n, String difficulty);
+
+  /// Difficulty screen: one short plain-words line on the Easy card - what you do and the per-turn time limit in seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Type the number · {seconds}s a turn'**
+  String difficultyCardEasy(int seconds);
+
+  /// Difficulty screen: one short plain-words line on the Medium card - addition/subtraction sums and the per-turn time limit
+  ///
+  /// In en, this message translates to:
+  /// **'Plus & minus · {seconds}s'**
+  String difficultyCardMedium(int seconds);
+
+  /// Difficulty screen: one short plain-words line on the Hard card - multiplication/division sums and the per-turn time limit
+  ///
+  /// In en, this message translates to:
+  /// **'Times & divide · {seconds}s'**
+  String difficultyCardHard(int seconds);
+
+  /// Difficulty screen: one short plain-words line on the Extreme card - a random mix of plain numbers, plus/minus and times/divide, and the per-turn time limit
+  ///
+  /// In en, this message translates to:
+  /// **'A mix of everything · {seconds}s'**
+  String difficultyCardExtreme(int seconds);
+
+  /// Top score screen: button on the empty leaderboard state - starts a round the same way as Home's Instant Start (saved difficulty, or Easy on first launch)
+  ///
+  /// In en, this message translates to:
+  /// **'Play a round'**
+  String get playARound;
+
+  /// Home: muted caption under the Instant Start button naming the mode Instant Start will play (the player's saved choice). Hidden on first launch.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · {mode}'**
+  String continueWith(String mode);
+
+  /// Combat Host/Join Room: calm help card shown in place of the waiting/discovery area when the Bluetooth permission was not granted
+  ///
+  /// In en, this message translates to:
+  /// **'NuCatch needs Bluetooth permission to find nearby players.'**
+  String get connectionHelpPermissionMessage;
+
+  /// Combat Host/Join Room: calm help card shown when Bluetooth setup, discovery, connecting or getting ready failed (also covers Bluetooth being off)
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t connect. Check that Bluetooth is on, then try again.'**
+  String get connectionHelpCouldNotConnectMessage;
+
+  /// Combat Host/Join Room help card: primary button when the Bluetooth permission was permanently denied - opens the app system settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get connectionHelpOpenSettings;
+
+  /// Combat Host/Join Room help card: primary button - runs the Bluetooth setup again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get connectionHelpTryAgain;
+
+  /// Combat Host/Join Room help card: quiet link that opens same-device Pass & Play instead of a Bluetooth match
+  ///
+  /// In en, this message translates to:
+  /// **'Play Pass & Play instead'**
+  String get connectionHelpPlayPassAndPlay;
+
+  /// Combat Host Room: muted line under the room code while waiting for a guest - tells the player how a friend joins (Combat Mode screen, then Join Room)
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a friend to open Combat > Join on a phone nearby.'**
+  String get combatHostWaitingHint;
+
+  /// Breather Nudge: one muted line on Solo Game Over, shown once per app session after about 20 minutes of active play - a gentle, optional suggestion to stretch
+  ///
+  /// In en, this message translates to:
+  /// **'Nice session! Maybe stretch for a minute?'**
+  String get breatherNudgeLine;
+
+  /// Breather Nudge: quiet text link under the breather line on Solo Game Over - returns to the Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Take a break'**
+  String get breatherTakeBreak;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first finished Solo run (any mode, any score)
+  ///
+  /// In en, this message translates to:
+  /// **'Your first run is done. Nice start!'**
+  String get smallWinFirstRun;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first Medium run; 'Medium' matches difficultyMediumTitle
+  ///
+  /// In en, this message translates to:
+  /// **'First Medium run. Stepping up!'**
+  String get smallWinFirstMedium;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first Hard run; 'Hard' matches difficultyHardTitle
+  ///
+  /// In en, this message translates to:
+  /// **'First Hard run. Bold move!'**
+  String get smallWinFirstHard;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first Extreme run; 'Extreme' matches difficultyExtremeTitle
+  ///
+  /// In en, this message translates to:
+  /// **'First Extreme run. Impressive!'**
+  String get smallWinFirstExtreme;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first finished 60-second Sprint run; 'Sprint' matches sprintTitle
+  ///
+  /// In en, this message translates to:
+  /// **'First Sprint finished. Quick hands!'**
+  String get smallWinFirstSprint;
+
+  /// Small Wins: one-time toast on Solo Game Over after the player's first run with 5 correct answers in a row
+  ///
+  /// In en, this message translates to:
+  /// **'First 5 in a row. Great rhythm!'**
+  String get smallWinFirstCombo;
+
+  /// Hint Lamp: screen-reader label of the lightbulb button on the Easy/Medium Regular gameplay HUD; one tap fills in the first digit and the answer scores half its points
+  ///
+  /// In en, this message translates to:
+  /// **'Show the first digit (half points)'**
+  String get hintLampLabel;
+
+  /// Hint Lamp: screen-reader label of the dimmed lightbulb button after the hint was used on the current number (re-enables on the next number)
+  ///
+  /// In en, this message translates to:
+  /// **'Hint used for this number'**
+  String get hintLampUsedLabel;
+
+  /// Player Badge: Settings row title for the local-only nickname + symbol badge
+  ///
+  /// In en, this message translates to:
+  /// **'Player badge'**
+  String get playerBadgeRowTitle;
+
+  /// Player Badge: Settings row value when no badge is set
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get playerBadgeRowNotSet;
+
+  /// Player Badge: one-line explanation at the top of the in-place badge editor in Settings; stresses the badge never leaves the device
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a nickname and a symbol. They stay on this device.'**
+  String get playerBadgeEditorTitle;
+
+  /// Player Badge: placeholder of the nickname text field (max 12 characters)
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get playerBadgeNameHint;
+
+  /// Player Badge: button that saves the nickname + symbol
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get playerBadgeSave;
+
+  /// Player Badge: button that removes the badge
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get playerBadgeClear;
+
+  /// Player Badge: screen-reader label of one of the 12 symbol tiles, numbered 1-12
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol {number}'**
+  String playerBadgeGlyphLabel(int number);
+
+  /// Combat match menu: the Main menu button's label for 3 seconds after its first tap; a second tap forfeits the match
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to forfeit'**
+  String get forfeitTapAgain;
+
+  /// Pass & Play match menu: the Main menu button's label for 3 seconds after its first tap; a second tap leaves the match
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to leave'**
+  String get leaveTapAgain;
+
+  /// Solo Game Over (Regular and Pick Right): the small overline above the big final score, naming the level the run ended on. Displayed uppercase with letter-spacing on one line inside the score panel, so keep it short (about 22 characters or fewer). Reuses the 'score' and 'level' words; the middle dot separates them. {level} is the level number.
+  ///
+  /// In en, this message translates to:
+  /// **'Score · Level {level}'**
+  String gameOverScoreWithLevel(int level);
+
+  /// Screen-reader label only (never shown): the big number in the gameplay countdown ring. {value} is the number the player must match, read as-is.
+  ///
+  /// In en, this message translates to:
+  /// **'Number {value}'**
+  String numberRingSemantics(String value);
+
+  /// Screen-reader label only (never shown): the keypad's shuffle key (re-rolls the expression in Solo, passes the turn in Combat).
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get keyShuffleSemantics;
+
+  /// Screen-reader label only (never shown): the keypad's back-arrow key that opens the in-game menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to menu'**
+  String get keyBackToMenuSemantics;
+
+  /// Screen-reader label only (never shown): the keypad's pause key; an action, so use the verb form.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get keyPauseSemantics;
+
+  /// Screen-reader label only (never shown): the keypad's check-mark key that submits the typed answer; an action, so use the verb form.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get keySubmitSemantics;
+
+  /// Screen-reader label only (never shown): the whole number keypad on the gameplay screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad'**
+  String get keypadSemantics;
+
+  /// Screen-reader label only (never shown): the left half of the number keypad when it is split across both sides of a landscape screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad left'**
+  String get keypadLeftSemantics;
+
+  /// Screen-reader label only (never shown): the right half of the number keypad when it is split across both sides of a landscape screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keypad right'**
+  String get keypadRightSemantics;
+
+  /// Screen-reader label only (never shown): the gameplay HUD's bar showing progress through the current level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level progress'**
+  String get levelProgressSemantics;
+
+  /// Screen-reader label only (never shown): the row of hearts showing the player's remaining lives. {current} is the lives left, {total} the number of hearts in the row.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total} lives'**
+  String livesCountSemantics(int current, int total);
+
+  /// Screen-reader label only (never shown): a row of stars (e.g. stars earned). {current} is the filled stars, {total} the number of stars in the row.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total} stars'**
+  String starsCountSemantics(int current, int total);
+
+  /// Combat result screens (Rematch Series): a small chip with the running tally of matches won against the same opponent since entering the room, shown from the second finished match on. {wins} is this player's match wins, {losses} the opponent's; keep {wins} before {losses} and keep it short (a chip).
+  ///
+  /// In en, this message translates to:
+  /// **'Series {wins} – {losses}'**
+  String seriesScore(int wins, int losses);
 }
 
 class _AppLocalizationsDelegate

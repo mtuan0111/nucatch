@@ -3,6 +3,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nucatch/design/nu_design.dart';
 
+import '../support/nu_test_l10n.dart';
+
 class _Harness extends StatelessWidget {
   final Widget child;
   const _Harness({required this.child});
@@ -10,7 +12,7 @@ class _Harness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bundle = NuThemeRegistry.of(NuThemeId.tealGlow);
-    return Theme(
+    return withNuL10n(Theme(
       data: bundle.toThemeData(),
       child: Directionality(
         textDirection: TextDirection.ltr,
@@ -21,7 +23,7 @@ class _Harness extends StatelessWidget {
           child: child,
         ),
       ),
-    );
+    ));
   }
 }
 

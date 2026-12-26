@@ -80,6 +80,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sound => '音效';
 
   @override
+  String get settingsMusic => '音乐';
+
+  @override
+  String get settingsSectionProfile => '个人资料';
+
+  @override
+  String get settingsSectionLook => '外观';
+
+  @override
+  String get settingsSectionSound => '声音与触感';
+
+  @override
+  String get settingsSectionPlay => '游戏';
+
+  @override
+  String get settingsSectionLeaderboard => '排行榜';
+
+  @override
+  String get settingsSectionHelp => '帮助';
+
+  @override
+  String get settingsLeaderboardRows => '排行榜行数';
+
+  @override
   String get vibrate => '震动';
 
   @override
@@ -107,7 +131,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pickRightDesc => '选择正确答案';
 
   @override
-  String get noScoresYet => '暂无分数记录';
+  String get noScoresYet => '暂无分数记录——你的第一局成绩会显示在这里。';
 
   @override
   String get lastPlayedLabel => '上次游玩';
@@ -1136,7 +1160,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return '在$mode玩满$count局即可查看你的趋势。';
+    return '在$mode玩满$count局，你的趋势就会显示在这里。';
   }
 
   @override
@@ -1199,4 +1223,220 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reactUnmute => '显示表情';
+
+  @override
+  String get missKeepGoing => '不是这个，继续加油';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return '差一点！答案是 $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return '答案是 $answer';
+  }
+
+  @override
+  String get colourSafe => '色盲友好配色';
+
+  @override
+  String get colourSafeHint => '蓝色表示正确，橙色表示错误';
+
+  @override
+  String get feedbackCorrect => '正确';
+
+  @override
+  String get feedbackWrong => '错误';
+
+  @override
+  String get pacePaceLabel => '速度';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '每题 $s 秒';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '每次选择 $s 秒';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return '比平时快 $s 秒';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return '比平时慢 $s 秒';
+  }
+
+  @override
+  String get paceAboutUsual => '和平时差不多';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '再玩 $n 轮$difficulty即可查看你的平时速度',
+      one: '再玩 1 轮$difficulty即可查看你的平时速度',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return '输入数字 · 每回合 $seconds 秒';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return '加减法 · $seconds 秒';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return '乘除法 · $seconds 秒';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return '全部混合 · $seconds 秒';
+  }
+
+  @override
+  String get playARound => '来一局';
+
+  @override
+  String continueWith(String mode) {
+    return '继续 · $mode';
+  }
+
+  @override
+  String get connectionHelpPermissionMessage => 'NuCatch 需要蓝牙权限才能找到附近的玩家。';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage => '暂时没能连接。请确认蓝牙已打开，然后再试一次。';
+
+  @override
+  String get connectionHelpOpenSettings => '打开设置';
+
+  @override
+  String get connectionHelpTryAgain => '再试一次';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => '改玩传递对战';
+
+  @override
+  String get combatHostWaitingHint => '请附近的朋友在手机上打开“对战 > 加入”。';
+
+  @override
+  String get breatherNudgeLine => '这段时间玩得真棒！要不要起来伸展一分钟？';
+
+  @override
+  String get breatherTakeBreak => '休息一下';
+
+  @override
+  String get smallWinFirstRun => '完成了第一轮，开局不错！';
+
+  @override
+  String get smallWinFirstMedium => '首次完成中等模式，更进一步！';
+
+  @override
+  String get smallWinFirstHard => '首次完成困难模式，好大胆！';
+
+  @override
+  String get smallWinFirstExtreme => '首次完成极限模式，太厉害了！';
+
+  @override
+  String get smallWinFirstSprint => '首次完成冲刺，手真快！';
+
+  @override
+  String get smallWinFirstCombo => '首次连对5题，节奏真棒！';
+
+  @override
+  String get hintLampLabel => '显示第一位数字（得分减半）';
+
+  @override
+  String get hintLampUsedLabel => '本题已使用提示';
+
+  @override
+  String get playerBadgeRowTitle => '玩家徽章';
+
+  @override
+  String get playerBadgeRowNotSet => '未设置';
+
+  @override
+  String get playerBadgeEditorTitle => '选择一个昵称和一个图标，仅保存在本设备上。';
+
+  @override
+  String get playerBadgeNameHint => '昵称';
+
+  @override
+  String get playerBadgeSave => '保存';
+
+  @override
+  String get playerBadgeClear => '清除';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return '图标 $number';
+  }
+
+  @override
+  String get forfeitTapAgain => '再次点击以认输';
+
+  @override
+  String get leaveTapAgain => '再次点击以离开';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return '分数 · 等级 $level';
+  }
+
+  @override
+  String numberRingSemantics(String value) {
+    return '数字 $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => '换题';
+
+  @override
+  String get keyBackToMenuSemantics => '返回菜单';
+
+  @override
+  String get keyPauseSemantics => '暂停';
+
+  @override
+  String get keySubmitSemantics => '提交';
+
+  @override
+  String get keypadSemantics => '键盘';
+
+  @override
+  String get keypadLeftSemantics => '左侧键盘';
+
+  @override
+  String get keypadRightSemantics => '右侧键盘';
+
+  @override
+  String get levelProgressSemantics => '等级进度';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return '共 $total 条命，剩 $current 条';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '获得 $current 颗星，共 $total 颗';
+  }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return '系列赛 $wins – $losses';
+  }
 }

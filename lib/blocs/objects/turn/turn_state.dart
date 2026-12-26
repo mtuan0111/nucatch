@@ -1,6 +1,7 @@
 import 'package:nucatch/blocs/navs/player/player_nav_state.dart';
 import 'package:nucatch/helpers/combo_words.dart';
 import 'package:nucatch/helpers/const.dart';
+import 'package:nucatch/helpers/pace_history.dart';
 import 'package:nucatch/models/turn_record_model.dart';
 
 enum TurnStatus {
@@ -12,6 +13,21 @@ enum TurnStatus {
   rest,
 
   gameOver,
+}
+
+/// Kind Miss (idea 2026-12-25-02) — the last miss the answer line should
+/// acknowledge, set by `TurnBloc` and cleared when the next expression
+/// starts. Never set in the tutorial, on Pick Right, or by a game-over miss.
+enum TurnMiss {
+  none,
+
+  /// A wrong digit cost a life but the same expression stays live: the line
+  /// shows a calm "keep going" for one beat, never the answer.
+  wrongDigit,
+
+  /// The turn was lost (timeout, or a Sprint miss): the line shows the
+  /// answer ([TurnState.missAnswer]) during the existing gap.
+  turnLost,
 }
 
 class TurnState {
@@ -85,6 +101,37 @@ class TurnState {
   /// chip (null = no earlier Sprint run).
   final int? previousSprintBest;
 
+  /// Kind Miss — see [TurnMiss]. [missAnswer] is the expected answer of a
+  /// [TurnMiss.turnLost] (null for [TurnMiss.wrongDigit]); [missWasClose] is
+  /// true when at least half its digits had been typed.
+  final TurnMiss lastMiss;
+  final String? missAnswer;
+  final bool missWasClose;
+
+  /// Bumped on every Kind Miss set, so a delayed clear only clears the miss
+  /// it was scheduled for.
+  final int missSeq;
+
+  /// Personal Pace (idea 2026-12-25-01) — this run's counted (correct,
+  /// non-tutorial, unpaused) answer time, answer count and digits typed in
+  /// them (Pick Right: 1 per pick). Accumulated by `TurnBloc`; reset with
+  /// every fresh state.
+  final int paceTotalMs;
+  final int paceAnswers;
+  final int paceDigits;
+
+  /// Personal Pace — this run against the player's usual at its difficulty,
+  /// computed at `End` (null until then, or when the run had too few
+  /// answers).
+  final PaceComparison? paceComparison;
+
+  /// Hint Lamp (idea 2026-12-25-03) — true once the lamp filled in the
+  /// current expression's first digit. Reset by `TurnBloc` whenever the next
+  /// expression starts (`SetLevel`) or a fresh state is emitted. A hinted
+  /// answer scores half its points (min 1), leaves the combo unchanged and
+  /// is never counted towards Personal Pace.
+  final bool hintUsed;
+
   const TurnState({
     this.level = 0,
     this.timesCorrect = 0,
@@ -117,6 +164,15 @@ class TurnState {
     this.tutorialGeneration = 0,
     this.sprintRemainingMs = 0,
     this.previousSprintBest,
+    this.lastMiss = TurnMiss.none,
+    this.missAnswer,
+    this.missWasClose = false,
+    this.missSeq = 0,
+    this.paceTotalMs = 0,
+    this.paceAnswers = 0,
+    this.paceDigits = 0,
+    this.paceComparison,
+    this.hintUsed = false,
   });
 
   TurnState copyWith({
@@ -151,6 +207,18 @@ class TurnState {
     int? tutorialGeneration,
     int? sprintRemainingMs,
     int? previousSprintBest,
+    TurnMiss? lastMiss,
+    String? missAnswer,
+    bool? missWasClose,
+    int? missSeq,
+    int? paceTotalMs,
+    int? paceAnswers,
+    int? paceDigits,
+    PaceComparison? paceComparison,
+    bool? hintUsed,
+
+    /// Resets [lastMiss]/[missAnswer]/[missWasClose] (keeps [missSeq]).
+    bool clearMiss = false,
   }) {
     return TurnState(
       level: level ?? this.level,
@@ -186,6 +254,15 @@ class TurnState {
       tutorialGeneration: tutorialGeneration ?? this.tutorialGeneration,
       sprintRemainingMs: sprintRemainingMs ?? this.sprintRemainingMs,
       previousSprintBest: previousSprintBest ?? this.previousSprintBest,
+      lastMiss: clearMiss ? TurnMiss.none : (lastMiss ?? this.lastMiss),
+      missAnswer: clearMiss ? null : (missAnswer ?? this.missAnswer),
+      missWasClose: clearMiss ? false : (missWasClose ?? this.missWasClose),
+      missSeq: missSeq ?? this.missSeq,
+      paceTotalMs: paceTotalMs ?? this.paceTotalMs,
+      paceAnswers: paceAnswers ?? this.paceAnswers,
+      paceDigits: paceDigits ?? this.paceDigits,
+      paceComparison: paceComparison ?? this.paceComparison,
+      hintUsed: hintUsed ?? this.hintUsed,
     );
   }
 
@@ -227,6 +304,34 @@ class TurnState {
   ComboWordTier? get comboWordTier => comboWordTierFor(comboCount);
 
   int get currentTypingIndex => typing.length;
+
+  /// Hint Lamp (idea 2026-12-25-03) — whether the lamp is part of this
+  /// game at all: Regular Solo on Easy or Medium, outside the in-game
+  /// tutorial. Hard, Extreme, Sprint and Pick Right each carry their own
+  /// [Difficulty], so they are excluded here. When false the lamp is hidden.
+  bool get hintLampAvailable {
+    final difficulty = difficultyModel?.difficulty;
+    return !isTutorial &&
+        (difficulty == Difficulty.easy || difficulty == Difficulty.medium);
+  }
+
+  /// Hint Lamp — whether a tap would fill in the first digit right now:
+  /// [hintLampAvailable], input open (`playing`, unpaused, not loading),
+  /// not used on this expression yet, nothing typed, a 2+ digit answer and
+  /// not inside a lost turn's answer beat. Shown disabled when
+  /// [hintLampAvailable] but this is false.
+  bool get canUseHint {
+    final answer = expect ?? '';
+    return hintLampAvailable &&
+        status == TurnStatus.playing &&
+        !isTimerPaused &&
+        !isLoading &&
+        !hintUsed &&
+        typing.isEmpty &&
+        answer.length >= 2 &&
+        lastMiss != TurnMiss.turnLost;
+  }
+
   bool get isFinishTarget => (expect?.isNotEmpty ?? false) && expect == typing;
 
   int get getTimeShowTarget => 1000 + level * diffShowLevelMilisecond;

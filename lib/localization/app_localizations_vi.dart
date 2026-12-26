@@ -81,6 +81,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sound => 'Âm thanh';
 
   @override
+  String get settingsMusic => 'Nhạc';
+
+  @override
+  String get settingsSectionProfile => 'Hồ sơ';
+
+  @override
+  String get settingsSectionLook => 'Giao diện';
+
+  @override
+  String get settingsSectionSound => 'Âm thanh & cảm ứng';
+
+  @override
+  String get settingsSectionPlay => 'Chơi';
+
+  @override
+  String get settingsSectionLeaderboard => 'Bảng xếp hạng';
+
+  @override
+  String get settingsSectionHelp => 'Trợ giúp';
+
+  @override
+  String get settingsLeaderboardRows => 'Số dòng bảng xếp hạng';
+
+  @override
   String get vibrate => 'Rung';
 
   @override
@@ -108,7 +132,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickRightDesc => 'Chọn đáp án đúng';
 
   @override
-  String get noScoresYet => 'Chưa có điểm số nào';
+  String get noScoresYet =>
+      'Chưa có điểm số nào — ván đầu tiên của bạn sẽ hiện ở đây.';
 
   @override
   String get lastPlayedLabel => 'Chơi gần nhất';
@@ -1205,7 +1230,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'Chơi $count ván $mode để xem xu hướng của bạn.';
+    return 'Chơi $count ván $mode và xu hướng của bạn sẽ hiện ở đây.';
   }
 
   @override
@@ -1268,4 +1293,230 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reactUnmute => 'Hiện phản ứng';
+
+  @override
+  String get missKeepGoing => 'Không phải số đó — cứ tiếp tục nhé';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'Suýt nữa! Đáp án là $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'Đáp án là $answer';
+  }
+
+  @override
+  String get colourSafe => 'Màu thân thiện với người mù màu';
+
+  @override
+  String get colourSafeHint => 'Xanh dương là đúng, cam là sai';
+
+  @override
+  String get feedbackCorrect => 'Đúng';
+
+  @override
+  String get feedbackWrong => 'Sai';
+
+  @override
+  String get pacePaceLabel => 'Tốc độ';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s giây / câu';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s giây / lựa chọn';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return 'Nhanh hơn thường lệ $s giây';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return 'Chậm hơn thường lệ $s giây';
+  }
+
+  @override
+  String get paceAboutUsual => 'Như thường lệ';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Chơi thêm $n lượt ở chế độ $difficulty để xem tốc độ thường lệ của bạn',
+      one:
+          'Chơi thêm 1 lượt ở chế độ $difficulty để xem tốc độ thường lệ của bạn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return 'Nhập con số · $seconds giây mỗi lượt';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'Cộng và trừ · $seconds giây';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'Nhân và chia · $seconds giây';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'Kết hợp tất cả · $seconds giây';
+  }
+
+  @override
+  String get playARound => 'Chơi một ván';
+
+  @override
+  String continueWith(String mode) {
+    return 'Tiếp tục · $mode';
+  }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'NuCatch cần quyền Bluetooth để tìm người chơi ở gần.';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'Chưa kết nối được. Hãy kiểm tra Bluetooth đã bật chưa rồi thử lại.';
+
+  @override
+  String get connectionHelpOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get connectionHelpTryAgain => 'Thử lại';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'Chơi Chuyền Tay Chơi thay thế';
+
+  @override
+  String get combatHostWaitingHint =>
+      'Rủ một người bạn ở gần mở Đối kháng > Tham gia trên điện thoại của họ.';
+
+  @override
+  String get breatherNudgeLine =>
+      'Phiên chơi tuyệt vời! Thử vươn vai một phút nhé?';
+
+  @override
+  String get breatherTakeBreak => 'Nghỉ một lát';
+
+  @override
+  String get smallWinFirstRun =>
+      'Bạn đã xong lượt chơi đầu tiên. Khởi đầu tốt!';
+
+  @override
+  String get smallWinFirstMedium => 'Lượt Trung bình đầu tiên. Tiến lên nào!';
+
+  @override
+  String get smallWinFirstHard => 'Lượt Khó đầu tiên. Thật táo bạo!';
+
+  @override
+  String get smallWinFirstExtreme => 'Lượt Cực kỳ khó đầu tiên. Ấn tượng!';
+
+  @override
+  String get smallWinFirstSprint =>
+      'Xong lượt Chạy nước rút đầu tiên. Tay nhanh thật!';
+
+  @override
+  String get smallWinFirstCombo =>
+      'Lần đầu đúng 5 câu liên tiếp. Nhịp tuyệt vời!';
+
+  @override
+  String get hintLampLabel => 'Hiện chữ số đầu tiên (nửa số điểm)';
+
+  @override
+  String get hintLampUsedLabel => 'Đã dùng gợi ý cho số này';
+
+  @override
+  String get playerBadgeRowTitle => 'Huy hiệu người chơi';
+
+  @override
+  String get playerBadgeRowNotSet => 'Chưa đặt';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'Chọn biệt danh và một biểu tượng. Chúng chỉ lưu trên thiết bị này.';
+
+  @override
+  String get playerBadgeNameHint => 'Biệt danh';
+
+  @override
+  String get playerBadgeSave => 'Lưu';
+
+  @override
+  String get playerBadgeClear => 'Xóa';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'Biểu tượng $number';
+  }
+
+  @override
+  String get forfeitTapAgain => 'Chạm lần nữa để bỏ cuộc';
+
+  @override
+  String get leaveTapAgain => 'Chạm lần nữa để rời đi';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'Điểm số · Cấp độ $level';
+  }
+
+  @override
+  String numberRingSemantics(String value) {
+    return 'Số $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'Xáo trộn';
+
+  @override
+  String get keyBackToMenuSemantics => 'Quay lại menu';
+
+  @override
+  String get keyPauseSemantics => 'Tạm dừng';
+
+  @override
+  String get keySubmitSemantics => 'Gửi';
+
+  @override
+  String get keypadSemantics => 'Bàn phím';
+
+  @override
+  String get keypadLeftSemantics => 'Bàn phím bên trái';
+
+  @override
+  String get keypadRightSemantics => 'Bàn phím bên phải';
+
+  @override
+  String get levelProgressSemantics => 'Tiến độ cấp độ';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return '$current trên $total mạng';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '$current trên $total sao';
+  }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'Loạt trận $wins – $losses';
+  }
 }

@@ -80,6 +80,30 @@ class AppLocalizationsId extends AppLocalizations {
   String get sound => 'Suara';
 
   @override
+  String get settingsMusic => 'Musik';
+
+  @override
+  String get settingsSectionProfile => 'Profil';
+
+  @override
+  String get settingsSectionLook => 'Tampilan';
+
+  @override
+  String get settingsSectionSound => 'Suara & sentuhan';
+
+  @override
+  String get settingsSectionPlay => 'Main';
+
+  @override
+  String get settingsSectionLeaderboard => 'Papan peringkat';
+
+  @override
+  String get settingsSectionHelp => 'Bantuan';
+
+  @override
+  String get settingsLeaderboardRows => 'Baris papan peringkat';
+
+  @override
   String get vibrate => 'Getaran';
 
   @override
@@ -107,7 +131,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get pickRightDesc => 'Pilih jawaban yang benar';
 
   @override
-  String get noScoresYet => 'Belum ada skor';
+  String get noScoresYet =>
+      'Belum ada skor — ronde pertama kamu akan muncul di sini.';
 
   @override
   String get lastPlayedLabel => 'Terakhir dimainkan';
@@ -1205,7 +1230,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'Mainkan $count permainan di $mode untuk melihat tren kamu.';
+    return 'Mainkan $count ronde di $mode, lalu tren kamu akan muncul di sini.';
   }
 
   @override
@@ -1269,4 +1294,229 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reactUnmute => 'Tampilkan reaksi';
+
+  @override
+  String get missKeepGoing => 'Bukan yang itu — lanjutkan';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'Hampir! Jawabannya $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'Jawabannya adalah $answer';
+  }
+
+  @override
+  String get colourSafe => 'Warna ramah buta warna';
+
+  @override
+  String get colourSafeHint => 'Biru untuk benar, oranye untuk salah';
+
+  @override
+  String get feedbackCorrect => 'Benar';
+
+  @override
+  String get feedbackWrong => 'Salah';
+
+  @override
+  String get pacePaceLabel => 'Kecepatan';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s dtk / jawaban';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s dtk / pilihan';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return '$s dtk lebih cepat dari biasanya';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return '$s dtk lebih lambat dari biasanya';
+  }
+
+  @override
+  String get paceAboutUsual => 'Seperti biasanya';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Mainkan $n ronde lagi di $difficulty untuk melihat kecepatan biasamu',
+      one:
+          'Mainkan 1 ronde lagi di $difficulty untuk melihat kecepatan biasamu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return 'Ketik angkanya · $seconds dtk per giliran';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'Tambah & kurang · $seconds dtk';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'Kali & bagi · $seconds dtk';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'Campuran semuanya · $seconds dtk';
+  }
+
+  @override
+  String get playARound => 'Main satu ronde';
+
+  @override
+  String continueWith(String mode) {
+    return 'Lanjutkan · $mode';
+  }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'NuCatch perlu izin Bluetooth untuk menemukan pemain di dekatmu.';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'Belum bisa terhubung. Pastikan Bluetooth menyala, lalu coba lagi.';
+
+  @override
+  String get connectionHelpOpenSettings => 'Buka Pengaturan';
+
+  @override
+  String get connectionHelpTryAgain => 'Coba lagi';
+
+  @override
+  String get connectionHelpPlayPassAndPlay => 'Main Oper & Main saja';
+
+  @override
+  String get combatHostWaitingHint =>
+      'Minta teman di dekatmu membuka Pertarungan > Gabung di ponselnya.';
+
+  @override
+  String get breatherNudgeLine =>
+      'Sesi yang seru! Mungkin peregangan sebentar satu menit?';
+
+  @override
+  String get breatherTakeBreak => 'Istirahat dulu';
+
+  @override
+  String get smallWinFirstRun => 'Ronde pertamamu selesai. Awal yang bagus!';
+
+  @override
+  String get smallWinFirstMedium => 'Ronde Sedang pertama. Naik level!';
+
+  @override
+  String get smallWinFirstHard => 'Ronde Sulit pertama. Berani sekali!';
+
+  @override
+  String get smallWinFirstExtreme => 'Ronde Ekstrem pertama. Mengesankan!';
+
+  @override
+  String get smallWinFirstSprint =>
+      'Sprint pertama selesai. Tangan yang cepat!';
+
+  @override
+  String get smallWinFirstCombo =>
+      'Pertama kali 5 berturut-turut. Ritme yang hebat!';
+
+  @override
+  String get hintLampLabel => 'Tampilkan digit pertama (setengah poin)';
+
+  @override
+  String get hintLampUsedLabel => 'Petunjuk sudah dipakai untuk angka ini';
+
+  @override
+  String get playerBadgeRowTitle => 'Lencana pemain';
+
+  @override
+  String get playerBadgeRowNotSet => 'Belum diatur';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'Pilih nama panggilan dan simbol. Keduanya hanya tersimpan di perangkat ini.';
+
+  @override
+  String get playerBadgeNameHint => 'Nama panggilan';
+
+  @override
+  String get playerBadgeSave => 'Simpan';
+
+  @override
+  String get playerBadgeClear => 'Hapus';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'Simbol $number';
+  }
+
+  @override
+  String get forfeitTapAgain => 'Ketuk lagi untuk menyerah';
+
+  @override
+  String get leaveTapAgain => 'Ketuk lagi untuk keluar';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'Skor · Level $level';
+  }
+
+  @override
+  String numberRingSemantics(String value) {
+    return 'Angka $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'Acak';
+
+  @override
+  String get keyBackToMenuSemantics => 'Kembali ke menu';
+
+  @override
+  String get keyPauseSemantics => 'Jeda';
+
+  @override
+  String get keySubmitSemantics => 'Kirim';
+
+  @override
+  String get keypadSemantics => 'Papan tombol';
+
+  @override
+  String get keypadLeftSemantics => 'Papan tombol kiri';
+
+  @override
+  String get keypadRightSemantics => 'Papan tombol kanan';
+
+  @override
+  String get levelProgressSemantics => 'Progres level';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return '$current dari $total nyawa';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '$current dari $total bintang';
+  }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'Seri $wins – $losses';
+  }
 }

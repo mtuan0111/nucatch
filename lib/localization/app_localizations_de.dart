@@ -81,6 +81,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sound => 'Ton';
 
   @override
+  String get settingsMusic => 'Musik';
+
+  @override
+  String get settingsSectionProfile => 'Profil';
+
+  @override
+  String get settingsSectionLook => 'Darstellung';
+
+  @override
+  String get settingsSectionSound => 'Ton & Haptik';
+
+  @override
+  String get settingsSectionPlay => 'Spielen';
+
+  @override
+  String get settingsSectionLeaderboard => 'Bestenliste';
+
+  @override
+  String get settingsSectionHelp => 'Hilfe';
+
+  @override
+  String get settingsLeaderboardRows => 'Zeilen der Bestenliste';
+
+  @override
   String get vibrate => 'Vibration';
 
   @override
@@ -108,7 +132,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pickRightDesc => 'Wähle die richtige Antwort';
 
   @override
-  String get noScoresYet => 'Noch keine Punktzahlen';
+  String get noScoresYet =>
+      'Noch keine Punktzahlen – deine erste Runde erscheint hier.';
 
   @override
   String get lastPlayedLabel => 'Zuletzt gespielt';
@@ -1212,7 +1237,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String progressNeedRuns(String count, String mode) {
-    return 'Spiele $count Partien im Modus $mode, um deinen Verlauf zu sehen.';
+    return 'Spiele $count Runden im Modus $mode, dann erscheint hier dein Verlauf.';
   }
 
   @override
@@ -1275,4 +1300,230 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reactUnmute => 'Reaktionen zeigen';
+
+  @override
+  String get missKeepGoing => 'Nicht diese Ziffer – mach weiter';
+
+  @override
+  String missSoCloseAnswer(String answer) {
+    return 'Knapp! Es war $answer';
+  }
+
+  @override
+  String missAnswerWas(String answer) {
+    return 'Die Antwort war $answer';
+  }
+
+  @override
+  String get colourSafe => 'Farben für Farbenblinde';
+
+  @override
+  String get colourSafeHint => 'Blau für richtig, Orange für falsch';
+
+  @override
+  String get feedbackCorrect => 'Richtig';
+
+  @override
+  String get feedbackWrong => 'Falsch';
+
+  @override
+  String get pacePaceLabel => 'Tempo';
+
+  @override
+  String pacePerAnswer(String s) {
+    return '$s s / Antwort';
+  }
+
+  @override
+  String pacePerPick(String s) {
+    return '$s s / Wahl';
+  }
+
+  @override
+  String paceFaster(String s) {
+    return '$s s schneller als sonst';
+  }
+
+  @override
+  String paceSlower(String s) {
+    return '$s s langsamer als sonst';
+  }
+
+  @override
+  String get paceAboutUsual => 'Etwa wie sonst';
+
+  @override
+  String paceNeedMore(int n, String difficulty) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'Noch $n Runden im Modus $difficulty, dann siehst du dein übliches Tempo',
+      one:
+          'Noch 1 Runde im Modus $difficulty, dann siehst du dein übliches Tempo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String difficultyCardEasy(int seconds) {
+    return 'Zahl eintippen · $seconds s pro Zug';
+  }
+
+  @override
+  String difficultyCardMedium(int seconds) {
+    return 'Plus & Minus · $seconds s';
+  }
+
+  @override
+  String difficultyCardHard(int seconds) {
+    return 'Mal & geteilt · $seconds s';
+  }
+
+  @override
+  String difficultyCardExtreme(int seconds) {
+    return 'Alles gemischt · $seconds s';
+  }
+
+  @override
+  String get playARound => 'Eine Runde spielen';
+
+  @override
+  String continueWith(String mode) {
+    return 'Weiter · $mode';
+  }
+
+  @override
+  String get connectionHelpPermissionMessage =>
+      'NuCatch braucht die Bluetooth-Berechtigung, um Spieler in der Nähe zu finden.';
+
+  @override
+  String get connectionHelpCouldNotConnectMessage =>
+      'Die Verbindung hat nicht geklappt. Prüfe, ob Bluetooth an ist, und versuche es dann noch einmal.';
+
+  @override
+  String get connectionHelpOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get connectionHelpTryAgain => 'Noch einmal versuchen';
+
+  @override
+  String get connectionHelpPlayPassAndPlay =>
+      'Stattdessen Weitergeben & Spielen';
+
+  @override
+  String get combatHostWaitingHint =>
+      'Bitte jemanden in der Nähe, auf dem Handy Kampf > Beitreten zu öffnen.';
+
+  @override
+  String get breatherNudgeLine =>
+      'Starke Session! Vielleicht kurz eine Minute strecken?';
+
+  @override
+  String get breatherTakeBreak => 'Pause machen';
+
+  @override
+  String get smallWinFirstRun =>
+      'Deine erste Runde ist geschafft. Guter Start!';
+
+  @override
+  String get smallWinFirstMedium => 'Erste Runde auf Mittel. Es geht aufwärts!';
+
+  @override
+  String get smallWinFirstHard => 'Erste Runde auf Schwer. Mutig!';
+
+  @override
+  String get smallWinFirstExtreme => 'Erste Runde auf Extrem. Beeindruckend!';
+
+  @override
+  String get smallWinFirstSprint => 'Erster Sprint geschafft. Flinke Finger!';
+
+  @override
+  String get smallWinFirstCombo =>
+      'Zum ersten Mal 5 in Folge. Toller Rhythmus!';
+
+  @override
+  String get hintLampLabel => 'Erste Ziffer zeigen (halbe Punkte)';
+
+  @override
+  String get hintLampUsedLabel => 'Hinweis für diese Zahl genutzt';
+
+  @override
+  String get playerBadgeRowTitle => 'Spielerabzeichen';
+
+  @override
+  String get playerBadgeRowNotSet => 'Nicht festgelegt';
+
+  @override
+  String get playerBadgeEditorTitle =>
+      'Wähle einen Spitznamen und ein Symbol. Beides bleibt auf diesem Gerät.';
+
+  @override
+  String get playerBadgeNameHint => 'Spitzname';
+
+  @override
+  String get playerBadgeSave => 'Speichern';
+
+  @override
+  String get playerBadgeClear => 'Löschen';
+
+  @override
+  String playerBadgeGlyphLabel(int number) {
+    return 'Symbol $number';
+  }
+
+  @override
+  String get forfeitTapAgain => 'Nochmal tippen zum Aufgeben';
+
+  @override
+  String get leaveTapAgain => 'Nochmal tippen zum Verlassen';
+
+  @override
+  String gameOverScoreWithLevel(int level) {
+    return 'Punkte · Level $level';
+  }
+
+  @override
+  String numberRingSemantics(String value) {
+    return 'Zahl $value';
+  }
+
+  @override
+  String get keyShuffleSemantics => 'Mischen';
+
+  @override
+  String get keyBackToMenuSemantics => 'Zurück zum Menü';
+
+  @override
+  String get keyPauseSemantics => 'Pausieren';
+
+  @override
+  String get keySubmitSemantics => 'Bestätigen';
+
+  @override
+  String get keypadSemantics => 'Tastenfeld';
+
+  @override
+  String get keypadLeftSemantics => 'Tastenfeld links';
+
+  @override
+  String get keypadRightSemantics => 'Tastenfeld rechts';
+
+  @override
+  String get levelProgressSemantics => 'Level-Fortschritt';
+
+  @override
+  String livesCountSemantics(int current, int total) {
+    return '$current von $total Leben';
+  }
+
+  @override
+  String starsCountSemantics(int current, int total) {
+    return '$current von $total Sternen';
+  }
+
+  @override
+  String seriesScore(int wins, int losses) {
+    return 'Serie $wins – $losses';
+  }
 }

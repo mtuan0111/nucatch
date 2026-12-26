@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
 import '../theme/nu_theme.dart';
 import '../theme/nu_theme_id.dart';
 
@@ -33,25 +34,30 @@ class NuStars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).extension<NuTheme>()!;
+    // One localized screen-reader label for every theme's row.
+    final t = AppLocalizations.of(context)!;
+    final label = shape == NuStarsShape.heart
+        ? t.livesCountSemantics(count, total)
+        : t.starsCountSemantics(count, total);
     switch (theme.id) {
       case NuThemeId.cosmic:
-        return _buildCosmic(theme);
+        return _buildCosmic(theme, label);
       case NuThemeId.doodleNotebook:
-        return _buildDoodleNotebook(theme);
+        return _buildDoodleNotebook(theme, label);
       case NuThemeId.lunarNewYear: // bridges to Teal Glow's token-driven build
       case NuThemeId.tealGlow:
       case NuThemeId.christmasNewYear:
-        return _buildTealGlow(theme);
+        return _buildTealGlow(theme, label);
       case NuThemeId.retroPixel:
-        return _buildRetroPixel(theme);
+        return _buildRetroPixel(theme, label);
       case NuThemeId.boldSwiss:
-        return _buildBoldSwiss(theme);
+        return _buildBoldSwiss(theme, label);
       case NuThemeId.clayToy:
-        return _buildClayToy(theme);
+        return _buildClayToy(theme, label);
       case NuThemeId.holoHud:
-        return _buildHoloHud(theme);
+        return _buildHoloHud(theme, label);
       case NuThemeId.neonArcade:
-        return _buildNeonArcade(theme);
+        return _buildNeonArcade(theme, label);
       default:
         throw UnimplementedError(
             'NuStars for ${theme.id} is not implemented yet.');
@@ -63,11 +69,9 @@ class NuStars extends StatelessWidget {
   /// glyph ([_PixelGlyphPainter]) instead of Material's smooth
   /// `Icons.star`/`Icons.favorite`, matching Theme Lock E's "no smooth
   /// gradients or glows".
-  Widget _buildRetroPixel(NuTheme theme) {
+  Widget _buildRetroPixel(NuTheme theme, String label) {
     final filledColor = color ?? theme.gold;
     final gap = (size / 7).roundToDouble();
-    final label =
-        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
 
     return Semantics(
       label: label,
@@ -101,11 +105,9 @@ class NuStars extends StatelessWidget {
   /// written spec wins, and the current `swiss_registry.html` C19 cell
   /// confirms it: "squares = stars, circles = hearts"). Flat fills, no
   /// gradient/glow — unfilled slots are a hollow outline at [NuTheme.empty].
-  Widget _buildBoldSwiss(NuTheme theme) {
+  Widget _buildBoldSwiss(NuTheme theme, String label) {
     final filledColor = color ?? theme.gold;
     final gap = (size / 7).roundToDouble();
-    final label =
-        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
 
     return Semantics(
       label: label,
@@ -141,13 +143,11 @@ class NuStars extends StatelessWidget {
   /// `--butter-rim`), filled hearts use `theme.secondary` (`--coral`), both
   /// flat (no glow), empty slots use `theme.empty` (already the registry's
   /// exact `rgba(59,47,42,.15)`).
-  Widget _buildClayToy(NuTheme theme) {
+  Widget _buildClayToy(NuTheme theme, String label) {
     final filledColor =
         color ?? (shape == NuStarsShape.heart ? theme.secondary : theme.gold);
     final icon = shape == NuStarsShape.heart ? Icons.favorite : Icons.star;
     final gap = (size / 7).roundToDouble();
-    final label =
-        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
 
     return Semantics(
       label: label,
@@ -176,11 +176,9 @@ class NuStars extends StatelessWidget {
   /// diagonal ink strike (registry `.hearts .ico.empty{text-decoration:
   /// line-through}` — approximated with a drawn line since `Icon` has no
   /// text-decoration of its own).
-  Widget _buildDoodleNotebook(NuTheme theme) {
+  Widget _buildDoodleNotebook(NuTheme theme, String label) {
     final filledColor = color ?? theme.gold;
     final gap = (size / 7).roundToDouble();
-    final label =
-        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
 
     return Semantics(
       label: label,
@@ -222,15 +220,13 @@ class NuStars extends StatelessWidget {
   /// C19 — HTML `.stars .ico{color:cyan}` / `.hearts .ico{color:magenta;
   /// fill:currentColor}`, empty = outline-only `rgba(255,255,255,.18)`/
   /// `.3` stroke — an outline icon, not a dimmed filled one.
-  Widget _buildNeonArcade(NuTheme theme) {
+  Widget _buildNeonArcade(NuTheme theme, String label) {
     final filledColor =
         color ?? (shape == NuStarsShape.heart ? theme.energy : theme.primary);
     final icon = shape == NuStarsShape.heart ? Icons.favorite : Icons.star;
     final emptyIcon =
         shape == NuStarsShape.heart ? Icons.favorite_border : Icons.star_border;
     final gap = (size / 7).roundToDouble();
-    final label =
-        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
 
     return Semantics(
       label: label,
@@ -259,11 +255,9 @@ class NuStars extends StatelessWidget {
   /// different shape per icon kind, not just a palette swap: the star glyph
   /// becomes a sparkle, and the heart becomes a glowing orb rather than
   /// Material's `Icons.favorite`.
-  Widget _buildCosmic(NuTheme theme) {
+  Widget _buildCosmic(NuTheme theme, String label) {
     final filledColor = color ?? theme.gold;
     final gap = (size / 7).roundToDouble();
-    final label =
-        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
 
     return Semantics(
       label: label,
@@ -309,13 +303,11 @@ class NuStars extends StatelessWidget {
     );
   }
 
-  Widget _buildTealGlow(NuTheme theme) {
+  Widget _buildTealGlow(NuTheme theme, String label) {
     final filledColor = color ?? theme.gold;
     final icon = shape == NuStarsShape.heart ? Icons.favorite : Icons.star;
     // nu.css `renderVals()`: `gap: Math.round(size / 7)`.
     final gap = (size / 7).roundToDouble();
-    final label =
-        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
 
     return Semantics(
       label: label,
@@ -341,13 +333,11 @@ class NuStars extends StatelessWidget {
   /// (`design/nucatch-component-spec.md` Theme H). Registry `.pips .ico`
   /// (star, filled) is cyan; `.pips.shield .ico` (shield, filled) is red;
   /// both empty states are the same muted gray (`rgba(255,255,255,.15)`).
-  Widget _buildHoloHud(NuTheme theme) {
+  Widget _buildHoloHud(NuTheme theme, String label) {
     final icon = shape == NuStarsShape.heart ? Icons.shield : Icons.star;
     final filledColor =
         color ?? (shape == NuStarsShape.heart ? theme.error : theme.primary);
     final gap = (size / 7).roundToDouble();
-    final label =
-        '$count of $total ${shape == NuStarsShape.heart ? "lives" : "stars"}';
 
     return Semantics(
       label: label,
